@@ -8,7 +8,7 @@ import { useSpeech } from '../../components/speech/SpeechProvider';
 import { useProgress } from '../progress/ProgressContext';
 import { clearExploreRun } from '../assessment/exploreRun';
 import { useSettings } from './SettingsContext';
-import { LIMITS, type MotionMode, type SpeechMode, type ZhuyinMode } from './settingsModel';
+import { LIMITS, type MotionMode, type ScanMode, type SpeechMode, type ZhuyinMode } from './settingsModel';
 import '../progress/pages.css';
 
 const pct = (v: number) => `${Math.round(v * 100)}%`;
@@ -132,6 +132,49 @@ export function SettingsPage() {
                 { value: 'off', label: '不要動畫' },
               ]}
             />
+          </section>
+
+          <section className="panel stack" aria-labelledby="set-scan">
+            <h2 id="set-scan">
+              <Zh>一個按鍵也能玩</Zh>
+            </h2>
+            <p className="muted">
+              <Zh>{'畫面上的選項會一個一個亮起來（粗黑框加綠色外圈），也會照朗讀設定念出來。選到的就跟按下去一樣，還是要先選再按「確定」，也可以「重新選」。'}</Zh>
+            </p>
+            <Segmented<ScanMode>
+              legend="怎麼亮起來"
+              value={s.scanMode}
+              onChange={(v) => update({ scanMode: v })}
+              options={[
+                { value: 'off', label: '關閉' },
+                { value: 'keys', label: '用兩個按鍵' },
+                { value: 'auto', label: '自動輪流亮起' },
+              ]}
+            />
+            {s.scanMode === 'keys' && (
+              <p className="muted">
+                <Zh>{'空白鍵：亮到下一個。Enter 鍵：選這個。（Shift＋空白鍵：回到上一個）'}</Zh>
+              </p>
+            )}
+            {s.scanMode === 'auto' && (
+              <>
+                <p className="muted">
+                  <Zh>{'亮光會自己往下走。按空白鍵或 Enter 鍵：選這個。'}</Zh>
+                </p>
+                <Stepper
+                  label="每一個亮多久"
+                  value={s.scanSeconds}
+                  {...LIMITS.scanSeconds}
+                  format={(v) => `${v} 秒`}
+                  onChange={(v) => update({ scanSeconds: v })}
+                  decreaseLabel="快一點"
+                  increaseLabel="慢一點"
+                />
+              </>
+            )}
+            <p className="muted">
+              <Zh>{'這個功能已經用鍵盤模擬測試過，還沒有和真的開關按鍵或使用者一起測試。'}</Zh>
+            </p>
           </section>
 
           <section className="panel stack" aria-labelledby="set-learn">

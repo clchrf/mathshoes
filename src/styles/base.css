@@ -190,3 +190,27 @@ textarea {
     max-width: none;
   }
 }
+
+/* 一個按鍵也能玩: the lit choice has a thick black frame AND a wide green ring
+   (thickness, not colour alone); it never blinks. */
+html[data-scan] [data-scan-current] {
+  outline: 5px solid var(--c-ink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 11px var(--accent);
+  border-radius: var(--r-md);
+  position: relative;
+  z-index: 5;
+}
+.scan-rest {
+  position: fixed;
+  left: 50%;
+  bottom: 96px;
+  transform: translateX(-50%);
+  z-index: 50;
+  margin: 0;
+  padding: var(--s-3) var(--s-5);
+  background: var(--surface);
+  border: var(--bw-strong) solid var(--c-ink);
+  border-radius: var(--r-pill);
+  max-width: calc(100vw - 32px);
+}

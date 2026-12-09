@@ -1,0 +1,121 @@
+import { expect, test, type Page } from '@playwright/test';
+
+function openAt(page: Page, settings: Record<string, unknown>) {
+  return page.addInitScript((settings) => {
+    if (sessionStorage.getItem('e2e-init')) return;
+    sessionStorage.setItem('e2e-init', '1');
+    localStorage.clear();
+    localStorage.setItem('mathshoes:v1:settings', JSON.stringify(settings));
+    const lp = { stepIndex: 5, completed: false, doneSteps: [], widgetState: {}, hintLevels: {}, updatedAt: 1 };
+    localStorage.setItem('mathshoes:v1:progress', JSON.stringify({ version: 1, skills: {}, lessons: { 'balls-explore': lp }, assessment: null, recent: [] }));
+  }, settings);
+}
+
+/** Press Space until the lit item matches, like a child with one "next" key. */
+async function scanTo(page: Page, match: (el: { tag: string; value: string; speak: string }) => boolean, max = 40) {
+  for (let i = 0; i < max; i++) {
+    await page.keyboard.press(' ');
+    const el = await page.evaluate(() => {
+      const a = document.activeElement as HTMLInputElement;
+      return { tag: a.tagName, value: a.value ?? '', speak: a.getAttribute('data-speak') ?? '' };
+    });
+    if (match(el)) return;
+  }
+  throw new Error('never lit');
+}
+
+test('one key to move, one key to choose: a lesson answer can be chosen and confirmed with Space and Enter', async ({ page }) => {
+  await openAt(page, { scanMode: 'keys' });
+  await page.goto('/learn/balls-explore');
+  await expect(page.locator('html')).toHaveAttribute('data-scan', 'keys');
+  await scanTo(page, (el) => el.tag === 'INPUT' && el.value === '7');
+  // the lit option has the visible frame (on its label)
+  await expect(page.locator('[data-scan-current]')).toHaveCount(1);
+  await expect(page.locator('[data-scan-current]')).toContainText('7');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('radio', { name: '7' })).toBeChecked();
+  // still select → confirm, with 重新選 available
+  await scanTo(page, (el) => el.speak === '確定');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.lesson__feedback')).toContainText('對了');
+  // only one item is ever lit
+  await page.keyboard.press(' ');
+  await expect(page.locator('[data-scan-current]')).toHaveCount(1);
+});
+
+test('scanning a whole step and the next: the light starts on the task, never on 返回, and follows real focus', async ({ page }) => {
+  await openAt(page, { scanMode: 'keys' });
+  await page.goto('/learn/balls-explore');
+  await page.keyboard.press(' ');
+  // the first lit item is part of the task, not the tool bar
+  await expect(page.locator('[data-scan-current]')).not.toHaveAttribute('data-speak', '返回');
+  await scanTo(page, (el) => el.tag === 'INPUT' && el.value === '7');
+  await page.keyboard.press('Enter');
+  await scanTo(page, (el) => el.speak === '確定');
+  await page.keyboard.press('Enter');
+  // after answering, the locked options are skipped
+  await scanTo(page, (el) => el.speak === '下一步');
+  await page.keyboard.press('Enter');
+  // new step: focus is on the heading, so nothing is lit and Enter cannot choose an unlit thing
+  await expect(page.locator('[data-scan-current]')).toHaveCount(0);
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/learn\/balls-explore/);
+  await expect(page.locator('[data-scan-current]')).toHaveCount(1);
+  await expect(page.locator('[data-scan-current]')).not.toHaveAttribute('data-speak', '返回');
+});
+
+test('after answering, locked choices are not lit', async ({ page }) => {
+  await openAt(page, { scanMode: 'keys' });
+  await page.goto('/learn/balls-explore');
+  await scanTo(page, (el) => el.tag === 'INPUT' && el.value === '7');
+  await page.keyboard.press('Enter');
+  await scanTo(page, (el) => el.speak === '確定');
+  await page.keyboard.press('Enter');
+  for (let i = 0; i < 25; i++) {
+    await page.keyboard.press(' ');
+    expect(await page.evaluate(() => (document.activeElement as HTMLInputElement).type)).not.toBe('radio');
+  }
+});
+
+test('automatic scanning moves the light by itself', async ({ page }) => {
+  await openAt(page, { scanMode: 'auto', scanSeconds: 1.5 });
+  await page.goto('/learn/balls-explore');
+  await expect(page.locator('[data-scan-current]')).toHaveCount(1, { timeout: 4000 });
+  const first = await page.evaluate(() => document.activeElement?.outerHTML);
+  await page.waitForTimeout(1700);
+  const second = await page.evaluate(() => document.activeElement?.outerHTML);
+  expect(second).not.toBe(first);
+});
+
+test('scanning is off by default and Space keeps its normal meaning', async ({ page }) => {
+  await page.goto('/learn/balls-explore');
+  await expect(page.locator('html')).not.toHaveAttribute('data-scan', /.+/);
+  await page.keyboard.press(' ');
+  await expect(page.locator('[data-scan-current]')).toHaveCount(0);
+});
+
+test('automatic scanning waits the full time again after every press', async ({ page }) => {
+  await openAt(page, { scanMode: 'auto', scanSeconds: 2 });
+  await page.goto('/learn/balls-explore');
+  await expect(page.locator('[data-scan-current]')).toHaveCount(1, { timeout: 4000 });
+  await page.waitForTimeout(1500);
+  await page.keyboard.press('Shift'); // not a scan key: nothing happens
+  const lit = () => page.evaluate(() => document.querySelector('[data-scan-current]')?.outerHTML ?? '');
+  // choose the lit item (a number option): then the light must stay at least ~2 s
+  await scanToAuto(page);
+  const after = await lit();
+  await page.waitForTimeout(1200);
+  expect(await lit()).toBe(after);
+});
+
+async function scanToAuto(page: Page) {
+  for (let i = 0; i < 40; i++) {
+    const v = await page.evaluate(() => (document.activeElement as HTMLInputElement).value ?? '');
+    if (v === '6' || v === '7' || v === '8') {
+      await page.keyboard.press(' ');
+      return;
+    }
+    await page.waitForTimeout(250);
+  }
+  throw new Error('no option lit');
+}

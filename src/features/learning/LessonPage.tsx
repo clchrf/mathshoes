@@ -181,7 +181,7 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
 
   return (
     <main id="main" className="lesson" data-phase={step.phase}>
-      <div className="lesson__bar">
+      <div className="lesson__bar" data-scan-group="tools">
         <LinkButton to="/learn" label="返回" icon="arrow-left" variant="ghost" className="lesson__back" />
         <h1 className="lesson__title">
           <Zh>{lesson.title}</Zh>

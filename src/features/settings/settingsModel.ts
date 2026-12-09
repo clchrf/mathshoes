@@ -2,6 +2,8 @@ export type ZhuyinMode = 'all' | 'hard' | 'off';
 /** all = every meaningful click; content = lesson/math only; manual = only 🔊 buttons; off = silent */
 export type SpeechMode = 'all' | 'content' | 'manual' | 'off';
 export type MotionMode = 'auto' | 'on' | 'off';
+/** 一個按鍵也能玩: off / keys (Space = next, Enter = choose) / auto (lights move by themselves, any key chooses) */
+export type ScanMode = 'off' | 'keys' | 'auto';
 
 export interface Settings {
   zhuyinMode: ZhuyinMode;
@@ -29,6 +31,10 @@ export interface Settings {
   playMinutes: number;
   /** suggested rest in minutes (5–20) */
   restMinutes: number;
+  /** step scanning (default off) */
+  scanMode: ScanMode;
+  /** seconds per item in automatic scanning (1.5–5) */
+  scanSeconds: number;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -49,6 +55,8 @@ export const DEFAULT_SETTINGS: Settings = {
   breakReminder: true,
   playMinutes: 30,
   restMinutes: 10,
+  scanMode: 'off',
+  scanSeconds: 3,
 };
 
 export const LIMITS = {
@@ -59,6 +67,7 @@ export const LIMITS = {
   speechVolume: { min: 0.2, max: 1, step: 0.2 },
   playMinutes: { min: 10, max: 60, step: 5 },
   restMinutes: { min: 5, max: 20, step: 5 },
+  scanSeconds: { min: 1.5, max: 5, step: 0.5 },
 } as const;
 
 /** Merge stored settings with defaults, dropping unknown/invalid values. */
@@ -81,6 +90,8 @@ export function sanitizeSettings(raw: unknown): Settings {
   pick('hintStart', (v) => v === 1 || v === 2 || v === 3);
   pick('playMinutes', inRange('playMinutes'));
   pick('restMinutes', inRange('restMinutes'));
+  pick('scanMode', (v) => v === 'off' || v === 'keys' || v === 'auto');
+  pick('scanSeconds', inRange('scanSeconds'));
   for (const k of ['soundEffects', 'focusMode', 'largeButtons', 'highContrast', 'stepByStep', 'breakReminder'] as const) {
     pick(k, (v) => typeof v === 'boolean');
   }

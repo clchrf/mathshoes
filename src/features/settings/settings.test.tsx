@@ -21,6 +21,11 @@ describe('settings', () => {
     expect(s.largeButtons).toBe(false);
     expect(s.hintStart).toBe(3);
   });
+  it('step scanning is off by default and only takes known values', () => {
+    expect(DEFAULT_SETTINGS.scanMode).toBe('off');
+    expect(sanitizeSettings({ scanMode: 'auto', scanSeconds: 2 })).toMatchObject({ scanMode: 'auto', scanSeconds: 2 });
+    expect(sanitizeSettings({ scanMode: 'eyes', scanSeconds: 0.2 })).toMatchObject({ scanMode: 'off', scanSeconds: 3 });
+  });
   it('applies to <html> immediately and persists locally', () => {
     function Probe() {
       const { update } = useSettings();
