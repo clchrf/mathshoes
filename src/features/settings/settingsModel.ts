@@ -35,6 +35,10 @@ export interface Settings {
   scanMode: ScanMode;
   /** seconds per item in automatic scanning (1.5–5) */
   scanSeconds: number;
+  /** 誤觸保護: ignore a second press that comes too soon (default off) */
+  tapGuard: boolean;
+  /** how soon counts as "too soon", in ms (300–1500) */
+  tapGuardMs: number;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -57,6 +61,8 @@ export const DEFAULT_SETTINGS: Settings = {
   restMinutes: 10,
   scanMode: 'off',
   scanSeconds: 3,
+  tapGuard: false,
+  tapGuardMs: 600,
 };
 
 export const LIMITS = {
@@ -68,6 +74,7 @@ export const LIMITS = {
   playMinutes: { min: 10, max: 60, step: 5 },
   restMinutes: { min: 5, max: 20, step: 5 },
   scanSeconds: { min: 1.5, max: 5, step: 0.5 },
+  tapGuardMs: { min: 300, max: 1500, step: 100 },
 } as const;
 
 /** Merge stored settings with defaults, dropping unknown/invalid values. */
@@ -92,7 +99,8 @@ export function sanitizeSettings(raw: unknown): Settings {
   pick('restMinutes', inRange('restMinutes'));
   pick('scanMode', (v) => v === 'off' || v === 'keys' || v === 'auto');
   pick('scanSeconds', inRange('scanSeconds'));
-  for (const k of ['soundEffects', 'focusMode', 'largeButtons', 'highContrast', 'stepByStep', 'breakReminder'] as const) {
+  pick('tapGuardMs', inRange('tapGuardMs'));
+  for (const k of ['soundEffects', 'focusMode', 'largeButtons', 'highContrast', 'stepByStep', 'breakReminder', 'tapGuard'] as const) {
     pick(k, (v) => typeof v === 'boolean');
   }
   return s;

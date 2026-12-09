@@ -26,6 +26,11 @@ describe('settings', () => {
     expect(sanitizeSettings({ scanMode: 'auto', scanSeconds: 2 })).toMatchObject({ scanMode: 'auto', scanSeconds: 2 });
     expect(sanitizeSettings({ scanMode: 'eyes', scanSeconds: 0.2 })).toMatchObject({ scanMode: 'off', scanSeconds: 3 });
   });
+  it('tap guard is off by default and keeps its time in range', () => {
+    expect(DEFAULT_SETTINGS.tapGuard).toBe(false);
+    expect(sanitizeSettings({ tapGuard: true, tapGuardMs: 900 })).toMatchObject({ tapGuard: true, tapGuardMs: 900 });
+    expect(sanitizeSettings({ tapGuard: 'yes', tapGuardMs: 50 })).toMatchObject({ tapGuard: false, tapGuardMs: 600 });
+  });
   it('applies to <html> immediately and persists locally', () => {
     function Probe() {
       const { update } = useSettings();

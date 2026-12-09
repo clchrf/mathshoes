@@ -8,6 +8,7 @@ import { ZhuyinToggle } from '../features/settings/ZhuyinToggle';
 import { SpeechQuickToggle } from '../features/settings/SpeechQuickToggle';
 import { BreakReminder } from '../features/wellbeing/BreakReminder';
 import { ScanController } from '../components/accessibility/ScanController';
+import { TapGuard } from '../components/accessibility/TapGuard';
 
 export const NAV_ITEMS: Array<{ to: string; label: string; icon: IconName }> = [
   { to: '/learn', label: '我的學習', icon: 'map' },
@@ -101,6 +102,7 @@ export function Layout() {
       <BreakReminder />
       <Outlet />
       <ScanController />
+      <TapGuard />
       {!inLesson && (
         <footer className="site-footer">
           <div className="site-footer__inner">

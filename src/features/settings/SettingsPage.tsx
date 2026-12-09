@@ -177,6 +177,32 @@ export function SettingsPage() {
             </p>
           </section>
 
+          <section className="panel stack" aria-labelledby="set-tap">
+            <h2 id="set-tap">
+              <Zh>誤觸保護</Zh>
+            </h2>
+            <Switch
+              label="不小心按兩下，只算一下"
+              checked={s.tapGuard}
+              onChange={(v) => update({ tapGuard: v })}
+              description="按了一下以後，很快又按到的那一下不算。手比較容易抖、容易連按時可以打開。"
+            />
+            {s.tapGuard && (
+              <Stepper
+                label="多久以內不算"
+                value={s.tapGuardMs}
+                {...LIMITS.tapGuardMs}
+                format={(v) => `${(v / 1000).toFixed(1)} 秒`}
+                onChange={(v) => update({ tapGuardMs: v })}
+                decreaseLabel="短一點"
+                increaseLabel="長一點"
+              />
+            )}
+            <p className="muted">
+              <Zh>{'想要更好按，也可以一起打開「更大的按鈕」。用鍵盤按的不受影響。這個功能還沒有和小朋友一起試用過。'}</Zh>
+            </p>
+          </section>
+
           <section className="panel stack" aria-labelledby="set-learn">
             <h2 id="set-learn">
               <Zh>學習方式</Zh>
