@@ -125,7 +125,7 @@ export default function Party() {
             {Array.from({ length: t.friends }, (_, f) => (
               <li key={f} className="party-friend">
                 <FrogMascot size={44} mood={s.done ? 'happy' : 'default'} />
-                <div className="party-plate" aria-label={`第 ${f + 1} 個朋友的盤子：有 ${each} 顆`} role="img">
+                <div className="party-plate" aria-label={s.done ? `第 ${f + 1} 個朋友的盤子：有 ${each} 顆` : `第 ${f + 1} 個朋友的盤子`} role="img">
                   {Array.from({ length: each }, (_, i) => (
                     <Candy key={i} />
                   ))}
