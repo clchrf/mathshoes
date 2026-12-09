@@ -126,3 +126,58 @@ test('supermarket: which is cheaper — 左邊｜一樣｜右邊, select then co
   await page.locator('main button[data-speak="確定"]').click();
   await expect(page.locator('.frog-says').last()).toContainText(p === q ? '一樣貴' : '比較便宜');
 });
+
+function busAt(page: import('@playwright/test').Page, state: Record<string, unknown>) {
+  return page.addInitScript((state) => {
+    if (sessionStorage.getItem('e2e-init')) return;
+    sessionStorage.setItem('e2e-init', '1');
+    localStorage.clear();
+    localStorage.setItem('mathshoes:v1:town:bus', JSON.stringify(state));
+  }, state);
+}
+const BUS = { moved: 0, selected: null, confirmed: null, done: false, hint: 0 };
+
+test('bus stop (getting on): move the riders, then answer; new riders are hollow; the seats never label the total before answering', async ({ page }) => {
+  await busAt(page, { ...BUS, level: 'watch', trip: { start: 8, change: 'on', amount: 5 }, options: [3, 13, 14] });
+  await page.goto('/town/bus');
+  await expect(page.getByRole('radio')).toHaveCount(2); // only 看著數／先想再看: the question comes after moving
+  for (let i = 0; i < 6; i++) await page.locator('main button[data-speak="上車一位"]').click({ force: true }).catch(() => {});
+  await expect(page.locator('main button[data-speak="上車一位"]')).toBeDisabled(); // stops at 5
+  for (const frame of await page.locator('.bus-seats .ten-frame').all()) expect(await frame.getAttribute('aria-label')).not.toMatch(/\d/);
+  // a near miss: no guess about direction
+  await page.locator('main label.choice:has-text("14")').click();
+  await page.locator('main button[data-speak="確定"]').click();
+  await expect(page.locator('.frog-says').last()).toContainText('再數一次：從 8 開始，往上數 5 個');
+  await page.locator('main button[data-speak="重新選"]').click();
+  await page.locator('main label.choice:has-text("13")').click();
+  await page.locator('main button[data-speak="確定"]').click();
+  await expect(page.locator('.frog-says').last()).toContainText('現在車上有 13 位');
+  await expect(page.locator('.bus-seats .ten-frame').first()).toHaveAttribute('aria-label', '前面坐了 10 位');
+  await page.reload();
+  await expect(page.locator('.frog-says').last()).toContainText('現在車上有 13 位');
+  await page.goto('/town');
+  await expect(page.locator('.town-place').filter({ hasText: '公車站' })).toContainText('開門了');
+});
+
+test('bus stop (getting off): the other-way answer gets a question about direction', async ({ page }) => {
+  await busAt(page, { ...BUS, level: 'watch', trip: { start: 12, change: 'off', amount: 4 }, options: [8, 9, 16] });
+  await page.goto('/town/bus');
+  for (let i = 0; i < 4; i++) await page.locator('main button[data-speak="下車一位"]').click();
+  await page.locator('main label.choice:has-text("16")').click();
+  await page.locator('main button[data-speak="確定"]').click();
+  await expect(page.locator('.frog-says').last()).toContainText('變多還是變少');
+});
+
+test('bus stop: 先想再看 keeps the windows closed after a wrong answer; level-3 help opens them; 看著數 keeps the same bus', async ({ page }) => {
+  await busAt(page, { ...BUS, level: 'think', trip: { start: 8, change: 'on', amount: 5 }, options: [3, 13, 14] });
+  await page.goto('/town/bus');
+  await expect(page.locator('.bus-seats')).toHaveCount(0);
+  await expect(page.locator('.bus-window')).toHaveCount(4);
+  await page.locator('main label.choice:has-text("3")').first().click();
+  await page.locator('main button[data-speak="確定"]').click();
+  await expect(page.locator('.bus-seats')).toHaveCount(0);
+  for (let i = 0; i < 3; i++) await page.locator('main button[data-speak="提示"]').click();
+  await expect(page.locator('.bus-seats')).toBeVisible();
+  await page.locator('main label:has-text("看著數")').click();
+  await expect(page.locator('.town-bubble')).toContainText('車上有 8 位，這一站上來 5 位');
+});

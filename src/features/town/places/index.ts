@@ -4,6 +4,7 @@ import type { BuildingKind } from '../art';
 import BreakfastShop from './BreakfastShop';
 import ShoeCabinet from './ShoeCabinet';
 import Supermarket from './Supermarket';
+import BusStop from './BusStop';
 
 export interface PlaceDef {
   id: string;
@@ -40,7 +41,15 @@ export const PLACES: PlaceDef[] = [
     building: 'market',
     Component: Supermarket,
   },
+  {
+    id: 'bus',
+    title: '公車站',
+    purpose: '公車停下來，有人上車、有人下車。車上 20 個座位排成兩個十格板，數一數現在車上有幾位。',
+    tag: '加入、拿走',
+    building: 'bus',
+    Component: BusStop,
+  },
 ];
 
 /** Shown on the street as an empty lot; not playable yet. */
-export const COMING_SOON = ['公車站', '電梯', '生日派對'];
+export const COMING_SOON = ['電梯', '生日派對'];

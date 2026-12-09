@@ -6,7 +6,12 @@ const SOFT = '#EAF5DB';
 const GREY = '#ECEEE9';
 const EGG = '#FFF1A8';
 
-export type BuildingKind = 'breakfast' | 'shoes' | 'market' | 'lot';
+export type BuildingKind = 'breakfast' | 'shoes' | 'market' | 'bus' | 'lot';
+
+/** Four small lamps on the shelter roof: `level` of them are lit (bus stop). */
+function lampsLit(level: number) {
+  return [0, 1, 2, 3].map((i) => <circle key={i} cx={32 + i * 16} cy={50} r={5} fill={i < level ? GREEN : '#FFFFFF'} stroke={INK} strokeWidth={2} />);
+}
 
 /** A small shop. `level` 0–4 lights that many windows (and opens the door from 1). */
 export function Building({ kind, level }: { kind: BuildingKind; level: number }) {
@@ -16,6 +21,20 @@ export function Building({ kind, level }: { kind: BuildingKind; level: number })
     [76, 44],
     [98, 44],
   ];
+  if (kind === 'bus') {
+    // a bus stop: shelter roof, a pole with a round sign, and the bench
+    return (
+      <svg className="town-building" viewBox="0 0 140 110" aria-hidden="true" focusable="false">
+        <rect x={14} y={28} width={86} height={10} rx={4} fill={GREEN} stroke={INK} strokeWidth={2.5} />
+        <path d="M22 38V102M92 38V102" stroke={INK} strokeWidth={3} strokeLinecap="round" />
+        <rect x={30} y={78} width={54} height={8} rx={3} fill={level > 0 ? SOFT : '#FFFFFF'} stroke={INK} strokeWidth={2} />
+        {lampsLit(level)}
+        <path d="M118 30V102" stroke={INK} strokeWidth={3} strokeLinecap="round" />
+        <circle cx={118} cy={26} r={13} fill="#FFFFFF" stroke={INK} strokeWidth={2.5} />
+        <rect x={111} y={21} width={14} height={9} rx={2} fill={GREEN} stroke={INK} strokeWidth={1.5} />
+      </svg>
+    );
+  }
   if (kind === 'lot') {
     return (
       <svg className="town-building" viewBox="0 0 140 110" aria-hidden="true" focusable="false">

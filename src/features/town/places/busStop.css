@@ -1,0 +1,38 @@
+/* 公車站: a flat bus body; the seats are two ten-frames (front | back). */
+.bus {
+  width: 100%;
+  padding: var(--s-4) var(--s-3);
+  background: var(--accent-soft);
+  border: var(--bw-strong) solid var(--c-ink);
+  border-radius: var(--r-lg) var(--r-lg) var(--r-md) var(--r-md);
+}
+.bus-seats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-3);
+}
+.bus-windows {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+}
+/* closed windows: drawn curtains (stripes), not colour alone */
+.bus-window {
+  width: 56px;
+  height: 44px;
+  border: 2.5px solid var(--c-ink);
+  border-radius: var(--r-sm);
+  background: repeating-linear-gradient(90deg, var(--surface) 0 6px, var(--pill) 6px 12px);
+}
+.bus-windows__text {
+  flex-basis: 100%;
+  margin: var(--s-2) 0 0;
+  text-align: center;
+}
+.bus-moves {
+  width: 100%;
+}
