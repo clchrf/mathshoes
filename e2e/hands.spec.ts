@@ -46,3 +46,22 @@ test('two hands: the "how many fingers?" question does not label or speak the to
   await expect(page.locator('.hands')).toHaveAttribute('data-speak', '兩隻手');
   await expect(page.locator('.widget-hands button')).toHaveCount(0);
 });
+
+test('two hands in 湊十: before answering, nothing names how many are missing (the answer)', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('e2e-init')) return;
+    sessionStorage.setItem('e2e-init', '1');
+    localStorage.clear();
+    const lp = { stepIndex: 7, completed: false, doneSteps: [], widgetState: {}, hintLevels: {}, updatedAt: 1 };
+    localStorage.setItem('mathshoes:v1:progress', JSON.stringify({ version: 1, skills: {}, lessons: { 'make-ten': lp }, assessment: null, recent: [] }));
+  });
+  await page.goto('/learn/make-ten');
+  await expect(page.locator('.lesson__prompt-text')).toContainText('還差幾根');
+  const said = await page.evaluate(() =>
+    [...document.querySelectorAll('.widget-hands [aria-label], .widget-hands [data-speak]')]
+      .filter((el) => !el.closest('.ten-frame__cell, [role="gridcell"]') && !(el as HTMLElement).matches('.ten-frame *'))
+      .map((el) => `${el.getAttribute('aria-label') ?? ''} ${el.getAttribute('data-speak') ?? ''}`)
+      .join(' | '),
+  );
+  expect(said).not.toMatch(/4|四|空/);
+});

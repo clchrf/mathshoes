@@ -165,6 +165,31 @@ const lesson: Lesson = {
       ],
     },
     {
+      id: 'hands-to-ten',
+      phase: 'practice',
+      prompt: '兩隻手一共有 10 根手指。畫裡的手舉起了 6 根，還差幾根，兩隻手就全部舉起來？',
+      widget: { type: 'hands', props: { start: 6, controls: false, showWords: false } },
+      choice: {
+        legend: '還差幾根就是 10？',
+        options: [
+          { value: '3', label: '3', numeric: true },
+          { value: '4', label: '4', numeric: true },
+          { value: '5', label: '5', numeric: true },
+        ],
+        answer: '4',
+        correctFeedback: '對了！放下的手指有 4 根。6 和 4 湊成 10，十格板上也是 6 顆和 4 個空格。',
+        retryFeedback: '看一看：還有幾根手指是放下的？十格板上有幾個空格？',
+      },
+      skillIds: ['C5'],
+      hints: [
+        { level: 1, text: '看看哪些手指是放下的（短短的、虛線的）。' },
+        { level: 2, text: '左手已經全部舉起來了，是 5。右手還差幾根？' },
+        { level: 3, text: '看旁邊的十格板：空格的數量，就是還差的手指。' },
+        { level: 4, text: '左手 5 根，加上右手舉起的 1 根，是 6。接著數放下的手指：7……再往下數，數到 10。' },
+        { level: 5, text: '6 再 4 根就是 10：舉起的 6 根和放下的 4 根，合起來是兩整隻手。6＋4＝10。' },
+      ],
+    },
+    {
       id: 'eggs-rest',
       phase: 'apply',
       prompt: '一盒蛋可以放十顆。盒子裡有九顆蛋，桌上還有三顆。先把盒子裝滿，桌上還剩幾顆？',

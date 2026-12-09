@@ -141,8 +141,33 @@ const lesson: Lesson = {
       hints: [
         { level: 1, text: '整體是七，看得見的部分是五。' },
         { level: 2, text: '五再多幾個，就是七？' },
-        { level: 3, text: '可以伸出手指：先想著五，再一根一根加，加到七。' },
+        { level: 3, text: '先想著五，再往後數到七：六、七。數了幾下？' },
         { level: 5, text: '五、六、七：從五往後數兩個就到七，所以右邊有兩顆。7 = 5 + 2。' },
+      ],
+    },
+    {
+      id: 'hands-part',
+      phase: 'practice',
+      prompt: '畫裡的手舉起了 9 根手指。左手是一整隻手。9 可以分成 5 和幾？',
+      widget: { type: 'hands', props: { start: 9, controls: false, showWords: false, showFrame: false } },
+      choice: {
+        legend: '9 可以分成 5 和幾？',
+        options: [
+          { value: '3', label: '3', numeric: true },
+          { value: '4', label: '4', numeric: true },
+          { value: '5', label: '5', numeric: true },
+        ],
+        answer: '4',
+        correctFeedback: '對了！左手 5 根、右手 4 根，合起來是 9。9＝5＋4。',
+        retryFeedback: '左手是 5 根。再看右手：舉起來的有幾根？',
+      },
+      skillIds: ['C2'],
+      hints: [
+        { level: 1, text: '9 根手指分在兩隻手上。' },
+        { level: 2, text: '左手是一整隻手，5 根。只要看右手。' },
+        { level: 3, text: '右手舉起來的手指是長長的、實心的；放下的是短短的、虛線的。' },
+        { level: 4, text: '右手只有一根是放下的。一整隻手是 5 根，少了一根是幾根？' },
+        { level: 5, text: '右手舉起 4 根。5 和 4 合起來是 9：9＝5＋4。' },
       ],
     },
     {

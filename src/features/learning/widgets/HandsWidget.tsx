@@ -60,13 +60,13 @@ export default function HandsWidget({ props, state, setState, hintLevel }: Widge
         <Hands count={s.count} ringLeft={hintLevel >= 3} label={showWords ? undefined : '兩隻手'} />
         {showFrame && (
           <div className="hands-board__frame">
-            <TenFrame solid={s.count} size={30} />
+            <TenFrame solid={s.count} size={30} label={showWords ? undefined : '十格板'} />
           </div>
         )}
       </div>
       {hintLevel >= 3 && (
         <p className="hands-hint">
-          <Zh>{'虛線圈起來的是一整隻手：5 根手指，就是十格板上面的一整排。'}</Zh>
+          <Zh>{showFrame ? '虛線圈起來的是一整隻手：5 根手指，就是十格板上面的一整排。' : '虛線圈起來的是一整隻手：5 根手指。'}</Zh>
         </p>
       )}
 
