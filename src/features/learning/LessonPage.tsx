@@ -211,9 +211,10 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
         </div>
       </div>
 
-      <div className="lesson__progress" aria-label={`第${index + 1}步，共${steps.length}步`}>
+      {/* at a piece end the lesson already points at the NEXT step: show the step just finished */}
+      <div className="lesson__progress" aria-label={`第${pieceEnd ? index : index + 1}步，共${steps.length}步`}>
         <span className="lesson__count num" aria-hidden="true">
-          {index + 1}／{steps.length}
+          {pieceEnd ? index : index + 1}／{steps.length}
         </span>
         {/* with short pieces, the piece marks below show where we are; the long bar would be a third progress display */}
         <ol className="lesson__dots" aria-hidden="true" hidden={settings.shortPieces && piece.chunks > 1}>

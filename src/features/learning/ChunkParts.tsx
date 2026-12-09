@@ -64,11 +64,13 @@ export function ChunkEnd({
         <div className="chunk-end__choices">
           <Button label="休息一下" icon="pause" size="lg" onClick={onRest} />
           <LinkButton to="/learn" label="換一個" icon="swap" size="lg" />
-          <Button label="再一小段" iconAfter="arrow-right" variant="primary" size="lg" onClick={onMore} />
         </div>
       </section>
+      {/* 再一小段 goes forward, so it sits where 下一步 always is: bottom right */}
       <nav className="lesson__nav" aria-label="步驟">
         <Button label="上一步" icon="arrow-left" onClick={onBack} size="lg" />
+        <span aria-hidden="true" />
+        <Button label="再一小段" iconAfter="arrow-right" variant="primary" size="lg" onClick={onMore} />
       </nav>
     </>
   );
