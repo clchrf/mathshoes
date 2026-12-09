@@ -219,3 +219,51 @@ test('party: balloons by twos; level-3 help counts along but leaves the last num
   await page.locator('main button[data-speak="確定"]').click();
   await expect(page.locator('.frog-says').last()).toContainText('一共 8 個氣球');
 });
+
+function liftAt(page: import('@playwright/test').Page, state: Record<string, unknown>) {
+  return page.addInitScript((state) => {
+    if (sessionStorage.getItem('e2e-init')) return;
+    sessionStorage.setItem('e2e-init', '1');
+    localStorage.clear();
+    localStorage.setItem('mathshoes:v1:town:lift', JSON.stringify(state));
+  }, state);
+}
+const LIFT = { ride: { from: 7, by: 5 }, at: 7, selected: null, confirmed: null, done: false, hint: 0, options: [2, 12, 13] };
+
+test('elevator: drive floor by floor, the expression grows; stopping the wrong way asks about up/down', async ({ page }) => {
+  await liftAt(page, { ...LIFT, level: 'drive' });
+  await page.goto('/town/lift');
+  await expect(page.locator('.town-bubble')).toContainText('你在 7 樓，要往上 5 層');
+  await expect(page.locator('.town-bubble')).not.toContainText('12');
+  const upBtn = page.locator('main button[data-speak="往上一層"]');
+  const downBtn = page.locator('main button[data-speak="往下一層"]');
+  // decrease on the left, increase on the right
+  const [d, u] = [await downBtn.boundingBox(), await upBtn.boundingBox()];
+  expect(d!.x).toBeLessThan(u!.x);
+  for (let i = 0; i < 5; i++) await downBtn.click();
+  await page.locator('main button[data-speak="停在這裡"]').click();
+  await expect(page.locator('.frog-says').last()).toContainText('變大還是變小');
+  await page.locator('main button[data-speak="從頭再開"]').click();
+  for (let i = 0; i < 3; i++) await upBtn.click();
+  await expect(page.locator('.lift-sofar')).toContainText('7＋3＝10');
+  for (let i = 0; i < 2; i++) await upBtn.click();
+  await page.locator('main button[data-speak="停在這裡"]').click();
+  await expect(page.locator('.frog-says').last()).toContainText('7＋5＝12');
+  await page.goto('/town');
+  await expect(page.locator('.town-place').filter({ hasText: '電梯' })).toContainText('開門了');
+  await expect(page.locator('.town-place--lot')).toHaveCount(0); // every place is open now
+});
+
+test('elevator: think first — the stop is not shown before answering; level-3 marks the way but not the stop', async ({ page }) => {
+  await liftAt(page, { ...LIFT, level: 'think' });
+  await page.goto('/town/lift');
+  await expect(page.locator('.lift-floor.is-here .lift-floor__num')).toHaveText('7');
+  const hint = page.locator('main button[data-speak="提示"]');
+  for (let i = 0; i < 3; i++) await hint.click();
+  const marked = page.locator('.lift-floor:has(.lift-dot) .lift-floor__num');
+  await expect(marked).toHaveText(['11', '10', '9', '8']);
+  await page.locator('main label.choice:has-text("12")').click();
+  await page.locator('main button[data-speak="確定"]').click();
+  await expect(page.locator('.lift-floor.is-here .lift-floor__num')).toHaveText('12');
+  await expect(page.locator('.frog-says').last()).toContainText('往上是加');
+});

@@ -1,0 +1,89 @@
+/* 電梯: the floors are a vertical number line (20 樓 at the top). */
+.lift-layout {
+  display: flex;
+  /* side by side even at 320px: the lift and the buttons stay in view together */
+  flex-wrap: nowrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: var(--s-3);
+  width: 100%;
+}
+.lift-shaft {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  padding: var(--s-1);
+  background: var(--surface);
+  border: var(--bw-strong) solid var(--c-ink);
+  border-radius: var(--r-md);
+}
+.lift-floor {
+  display: grid;
+  grid-template-columns: 2.2em 46px;
+  align-items: center;
+  /* em, so the floors grow with the text-size setting instead of overlapping */
+  min-height: 1.3em;
+  line-height: 1.2;
+  border-bottom: 1px solid var(--grid-line);
+}
+.lift-floor:last-child {
+  border-bottom: 0;
+}
+.lift-floor__num {
+  font-weight: 700;
+  text-align: right;
+  padding-right: var(--s-2);
+}
+.lift-floor__cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  border-left: 2px solid var(--c-ink);
+  border-right: 2px solid var(--c-ink);
+}
+/* the start floor: a dashed frame (shape, not colour) */
+.lift-floor.is-start .lift-floor__cell {
+  outline: 2px dashed var(--c-ink);
+  outline-offset: -3px;
+}
+.lift-floor.is-here .lift-floor__num {
+  font-weight: 900;
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+}
+.lift-car {
+  width: 38px;
+  height: 18px;
+}
+.lift-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--c-ink);
+}
+.lift-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-3);
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 28rem;
+}
+.lift-sofar {
+  margin: 0;
+  padding: var(--s-2) var(--s-4);
+  font-size: clamp(1.3rem, 5vw, 1.8rem);
+  font-weight: 800;
+  border: var(--bw) solid var(--hairline);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+.lift-moves {
+  width: 100%;
+  /* side by side: 往下 left, 往上 right (減左增右). When they must wrap at
+     narrow widths, 往上 goes on top, like the shaft next to it. */
+  flex-wrap: wrap-reverse;
+  /* note: Tab order stays 往下 → 往上 (recorded in ACCESSIBILITY.md) */
+}

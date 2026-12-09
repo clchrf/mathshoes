@@ -6,6 +6,7 @@ import ShoeCabinet from './ShoeCabinet';
 import Supermarket from './Supermarket';
 import BusStop from './BusStop';
 import Party from './Party';
+import Elevator from './Elevator';
 
 export interface PlaceDef {
   id: string;
@@ -58,7 +59,15 @@ export const PLACES: PlaceDef[] = [
     building: 'party',
     Component: Party,
   },
+  {
+    id: 'lift',
+    title: '電梯',
+    purpose: '大樓的樓層是一條直直的數線：往上是加，往下是減。幫客人把電梯開到對的樓層。',
+    tag: '數線、往上往下的加減',
+    building: 'lift',
+    Component: Elevator,
+  },
 ];
 
 /** Shown on the street as an empty lot; not playable yet. */
-export const COMING_SOON = ['電梯'];
+export const COMING_SOON: string[] = [];

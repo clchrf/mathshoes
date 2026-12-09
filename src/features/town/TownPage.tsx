@@ -73,17 +73,19 @@ function TownMap() {
             </li>
           );
         })}
-        <li>
-          <div className="town-place town-place--lot" data-speak={`還在蓋的地方：${COMING_SOON.join('、')}`} data-speak-kind="ui">
-            <Building kind="lot" level={0} />
-            <span className="town-place__title">
-              <Zh>還在蓋</Zh>
-            </span>
-            <span className="town-place__desc">
-              <Zh>{`以後會有：${COMING_SOON.join('、')}。`}</Zh>
-            </span>
-          </div>
-        </li>
+        {COMING_SOON.length > 0 && (
+          <li>
+            <div className="town-place town-place--lot" data-speak={`還在蓋的地方：${COMING_SOON.join('、')}`} data-speak-kind="ui">
+              <Building kind="lot" level={0} />
+              <span className="town-place__title">
+                <Zh>還在蓋</Zh>
+              </span>
+              <span className="town-place__desc">
+                <Zh>{`以後會有：${COMING_SOON.join('、')}。`}</Zh>
+              </span>
+            </div>
+          </li>
+        )}
       </ul>
     </main>
   );
