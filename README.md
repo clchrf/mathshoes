@@ -90,11 +90,23 @@ scripts/               注音缺字檢查、截圖等開發工具
 - `counting`：一個一個數
 - `make-ten`：湊十 8＋5
 - `exchange-ten`：十個一換成一個十
-- `jump-add`：加法往右跳
+- `jump-add`：加法往右跳（數字小青蛙）
+- `jump-sub`：減法往左跳 8－3（數字小青蛙「往回跳」，做完這一步才出現）
+- `borrow-ten`：不夠減，拆一個十 23－8（直式減法「拆一個十」）
+- `pair-up`：一個對一個配對（數量比較「配對」）
+- `conservation`：拉開了還是一樣多（數量守恆「圍成一圈」，先猜、檢查完才出現）
+- `see-groups`：分組一眼看出 7＝5＋2（點數辨識「一邊五、一邊二」）
+- `share-turns`：輪流一次給一片（公平分配「一次給一片」）
+- `split-five`：5 的組合（數字組合「看看清單」，答完才出現）
+
+課程步驟加上 `explainerAfter: true`，動畫說明就只在孩子做完這一步以後才出現，用在會直接說出這一步要孩子自己猜、自己發現的答案的說明。
+
+`counting`、`make-ten`、`exchange-ten` 分別用在圓球數量探索、十格板與湊十、十進位裝箱與直式加法。
 
 寫法與動畫積木見 `DESIGN_SYSTEM.md` 的「動態」。
 
 開發用的檢查工具（開發伺服器要先在 port 5174 執行）：
+- `npx playwright test e2e/explainers.spec.ts`：每一段動畫說明在 320px、動畫關閉時逐格檢查（不超出畫面、按鈕不重疊、字都有注音、直接顯示最後結果），也檢查「做完才出現」的說明不會提早出現。
 - `node scripts/check-explainers.mjs`：檢查每段動畫說明在 320px 寬時，有沒有超出畫面或按鈕重疊。
 - `node scripts/check-motion-off.mjs`：檢查動畫關閉時，每個畫面都直接顯示最後結果。
 - `node scripts/shot-explainer.mjs <課程 id> <步驟序號> [寬度]`：截下每一格的畫面。

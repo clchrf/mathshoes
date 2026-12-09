@@ -518,3 +518,145 @@ dialog[open]::backdrop {
     gap: var(--s-4);
   }
 }
+
+/* borrow-ten explainer: tens LEFT, ones RIGHT (like the column board) */
+.exr {
+  display: flex;
+  gap: var(--s-5);
+  align-items: stretch;
+  justify-content: center;
+  flex-wrap: nowrap;
+}
+.exr__place {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  align-items: end;
+  gap: var(--s-2);
+  min-width: 64px;
+}
+.exr__head {
+  font-weight: 800;
+}
+.exr__tens {
+  display: flex;
+  gap: 6px;
+  align-items: flex-end;
+}
+.exr__ones {
+  display: flex;
+  gap: var(--s-3);
+  align-items: flex-end;
+  padding: 4px;
+}
+.exr__group {
+  display: grid;
+  grid-template-columns: auto;
+  gap: 4px;
+  align-content: end;
+}
+/* the ten ones that came from the opened ten: two columns of five (still the
+   height of the ten it came from), dashed frame */
+.exr__group--opened {
+  grid-template-columns: repeat(2, auto);
+  padding: 4px;
+  border: 2px dashed var(--c-ink);
+  border-radius: var(--r-sm);
+}
+.exr__cube {
+  position: relative;
+  display: inline-flex;
+}
+/* taken away: faded AND crossed out, not colour alone */
+.exr__cube.is-taken > .unit-cube {
+  opacity: 0.3;
+}
+.exr__cross {
+  position: absolute;
+  inset: -2px;
+  background: linear-gradient(to top right, transparent calc(50% - 1.5px), var(--c-ink) calc(50% - 1.5px), var(--c-ink) calc(50% + 1.5px), transparent calc(50% + 1.5px));
+}
+.exr__digit {
+  font-size: 2.2rem;
+  line-height: 1;
+}
+
+/* share-turns explainer: left frog | cookie pile | right frog */
+.exs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s-3);
+  width: 100%;
+  max-width: 420px;
+}
+.exs__frog {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-2);
+}
+.exs__plate {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  min-width: 84px;
+  min-height: 50px;
+  padding: 6px;
+  border: 2px solid var(--grid-line);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+}
+.exs__pile {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 4px;
+  min-width: 40px;
+  min-height: 40px;
+  align-content: center;
+}
+.exs__count {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+/* split-five explainer: two separate plates side by side */
+.exp {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-4);
+  width: 100%;
+}
+.exp__plates {
+  display: flex;
+  gap: var(--s-4);
+  justify-content: center;
+  padding: 6px;
+}
+.exp__plate {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: 4px;
+  width: 132px;
+  min-height: 84px;
+  padding: var(--s-2);
+  border: 2px solid var(--grid-line);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+}
+.exp__whole {
+  font-weight: 800;
+  font-size: 1.2rem;
+}
+@media (max-width: 520px) {
+  .exr {
+    gap: var(--s-3);
+  }
+  .exp__plate {
+    width: 112px;
+  }
+}

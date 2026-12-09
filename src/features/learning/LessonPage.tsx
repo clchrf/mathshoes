@@ -68,7 +68,8 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
   const [paused, setPaused] = useState(false);
   const [feedback, setFeedback] = useState<{ text: string; mood: 'happy' | 'thinking' } | null>(null);
   const [explainerOpen, setExplainerOpen] = useState(false);
-  const explainer = step.explainer ? getExplainer(step.explainer) : undefined;
+  // An explainer marked explainerAfter is a summary: only after the goal is met.
+  const explainer = step.explainer && (!step.explainerAfter || met || done) ? getExplainer(step.explainer) : undefined;
   const headingRef = useRef<HTMLHeadingElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
 

@@ -81,6 +81,8 @@ const lesson: Lesson = {
     },
     {
       id: 'pattern',
+      explainer: 'split-five',
+      explainerAfter: true,
       phase: 'understand',
       prompt: '看看清單：左邊多一顆的時候，右邊會怎樣？',
       widget: { type: 'partwhole', props: { total: 7, initialLeft: 3 }, stateKey: 'pw7' },

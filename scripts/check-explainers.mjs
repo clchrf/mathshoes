@@ -1,7 +1,7 @@
 // Dev: open every lesson explainer at 320px and report sideways overflow or overlapping buttons.
 import { chromium } from '@playwright/test';
 const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 320, height: 800 } });
-for (const [lesson, idx] of [['balls-explore',0],['make-ten',0],['base-ten',1],['number-line-frog',2],['column-add',3]]) {
+for (const [lesson, idx] of [['balls-explore',0],['make-ten',0],['base-ten',1],['number-line-frog',2],['column-add',3],['column-sub',3],['compare',2],['dot-cards',4],['fair-share',1]]) {
   await p.goto(`http://localhost:5174/learn/${lesson}`); await p.waitForTimeout(400);
   for (let i = 0; i < idx; i++) { await p.locator('[data-speak="下一步"]').last().click(); await p.waitForTimeout(200); const s = p.locator('[data-speak="先跳過"]'); if (await s.count()) { await s.click(); await p.waitForTimeout(200); } }
   const btn = p.locator('[data-speak="看動畫說明"]'); if (!(await btn.count())) { console.log(lesson, 'NO EXPLAINER BUTTON'); continue; }

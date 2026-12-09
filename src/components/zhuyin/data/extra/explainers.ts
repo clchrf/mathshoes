@@ -5,4 +5,6 @@ export const CHARS: Record<string, string> = {
   疊: 'ㄉㄧㄝˊ',
 };
 
-export const PHRASES: Record<string, string> = {};
+export const PHRASES: Record<string, string> = {
+  認得: 'ㄖㄣˋ ˙ㄉㄜ',
+};

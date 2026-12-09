@@ -96,6 +96,7 @@ const lesson: Lesson = {
     },
     {
       id: 'exchange',
+      explainer: 'borrow-ten',
       phase: 'operate',
       prompt: '從十位拿一個十，拆成十個一，放到個位。',
       widget: W('exchange'),

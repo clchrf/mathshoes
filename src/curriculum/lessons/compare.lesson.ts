@@ -71,6 +71,7 @@ const lesson: Lesson = {
     },
     {
       id: 'pair-up',
+      explainer: 'pair-up',
       phase: 'operate',
       prompt: '按「一個對一個配對」，再一直按「配一對」，把兩邊的圓球一對一對連起來。',
       widget: { type: 'compare', props: { left: { count: 6, ...big }, right: { count: 7, ...small }, pairButton: 'always' } },

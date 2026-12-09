@@ -71,6 +71,8 @@ const lesson: Lesson = {
     },
     {
       id: 'subtract',
+      explainer: 'jump-sub',
+      explainerAfter: true,
       phase: 'understand',
       prompt: '小青蛙在 9。往回跳兩格，會到哪裡？',
       widget: { type: 'numberline', props: { start: 9, max: 10, twoSteps: true } },

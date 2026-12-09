@@ -115,6 +115,11 @@ export interface LessonStep {
   skillIds?: string[];
   /** id of an animated explanation (src/features/learning/explainers) offered as 看動畫說明 */
   explainer?: string;
+  /**
+   * Offer the explanation only after the step's goal is met, when it would
+   * otherwise tell the child what this step asks them to predict or discover.
+   */
+  explainerAfter?: boolean;
 }
 
 export interface Lesson {

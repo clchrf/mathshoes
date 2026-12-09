@@ -26,6 +26,7 @@ const lesson: Lesson = {
     },
     {
       id: 'give',
+      explainer: 'share-turns',
       phase: 'operate',
       prompt: '按「給左邊的青蛙」或「給右邊的青蛙」，一次給一片，把六片餅乾分完，讓兩隻青蛙一樣多。',
       widget: { type: 'fairshare', props: { items: 6, groups: 2, eachButton: false }, stateKey: 'fs6' },

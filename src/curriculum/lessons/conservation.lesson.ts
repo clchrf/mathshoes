@@ -82,6 +82,8 @@ const lesson: Lesson = {
     },
     {
       id: 'circle',
+      explainer: 'conservation',
+      explainerAfter: true,
       phase: 'understand',
       prompt: '這一次，下面的圓球圍成一圈，又變大了。先猜一猜，再檢查看看。',
       widget: { type: 'conservation', props: { controls: false, predict: true, bottomStyle: { arrangement: 'circle', spacing: 3, size: 3 } } },

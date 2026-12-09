@@ -91,6 +91,7 @@ const lesson: Lesson = {
     },
     {
       id: 'five-and-two',
+      explainer: 'see-groups',
       phase: 'understand',
       prompt: '骰子排法也一樣：一邊是五，一邊是二。看看下面的算式。',
       widget: { type: 'dots', props: { count: 7, arrangement: 'dice', showParts: true, showEquation: 'full' } },

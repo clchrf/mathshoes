@@ -1,6 +1,7 @@
 import type { ExplainerDef } from '../../../components/motion/Explainer';
 import { Item } from '../../../components/math/Item';
 import { Equation } from '../../../components/math/Equation';
+import { Zh } from '../../../components/zhuyin/ZhuyinText';
 import { step } from './parts';
 
 // Part–whole: 5 balls moved one at a time between two plates; the parts
@@ -33,7 +34,7 @@ function Scene({ right, moved = false, whole = false }: { right: number; moved?:
       </div>
       {whole && (
         <span className="exp__whole ex-pop" style={step(1)}>
-          全部還是 <span className="num">{TOTAL}</span>
+          <Zh>全部還是</Zh> <span className="num">{TOTAL}</span>
         </span>
       )}
     </div>

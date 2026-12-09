@@ -10,7 +10,7 @@ const report = [];
 await p.goto('http://localhost:5174/play/frogjump'); await p.waitForTimeout(200);
 await p.locator('main button[data-speak*="往前跳 5"]').click(); await p.waitForTimeout(30);
 report.push(['frog jump', await running(), await faded()]);
-for (const [lesson, idx] of [['balls-explore', 0], ['make-ten', 0], ['base-ten', 1], ['number-line-frog', 2]]) {
+for (const [lesson, idx] of [['balls-explore', 0], ['make-ten', 0], ['base-ten', 1], ['number-line-frog', 2], ['column-sub', 3], ['compare', 2], ['dot-cards', 4], ['fair-share', 1]]) {
   await p.goto(`http://localhost:5174/learn/${lesson}`); await p.waitForTimeout(200);
   for (let i = 0; i < idx; i++) { await p.locator('[data-speak="下一步"]').last().click(); await p.waitForTimeout(100); const s = p.locator('[data-speak="先跳過"]'); if (await s.count()) await s.click(); }
   await p.locator('[data-speak="看動畫說明"]').click(); await p.waitForTimeout(30);

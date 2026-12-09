@@ -30,7 +30,8 @@ const def: ExplainerDef = {
     { caption: '8－3：小青蛙先站在8。', render: () => <NumberLine min={0} max={MAX} frogAt={START} label="數線，小青蛙在8" /> },
     { caption: '減3，就往左跳3格：7、6、5。', render: () => <Hopping />, hold: 4200 },
     {
-      caption: '3個一步也可以一次跳完：一大步－3。',
+      caption: '3個一小步，也可以一次跳完：一大步，減3。',
+      speech: '三個一小步，也可以一次跳完：一大步，減三。',
       render: () => <NumberLine min={0} max={MAX} frogAt={START - SUB} jumps={[{ from: START, to: START - SUB }]} showJumpSizes label="數線，小青蛙從8跳到5" />,
     },
     {
