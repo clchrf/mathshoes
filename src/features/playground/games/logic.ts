@@ -93,6 +93,28 @@ export function describeTensOnes(n: number): string {
   return `${n} 是 ${p.tens} 個十和 ${p.ones} 個一`;
 }
 
+/**
+ * 蘋果裝箱 five-level hints (after packing, before answering). Levels 1–4
+ * never give both numbers: 3 shows each box's 10 (not the total), 4 fills in
+ * the boxes only (the loose apples stay the child's); 5 explains it all.
+ */
+export function appleHintAt(total: number, level: number): string {
+  const p = packTens(total);
+  switch (Math.max(1, Math.min(5, level))) {
+    case 1:
+      return '先看箱子，再看沒裝箱的蘋果。';
+    case 2:
+      return '一箱是 10 顆，就是一個十；沒裝箱的一顆就是一個一。數一數有幾箱，再數一數有幾顆沒裝箱。';
+    case 3:
+      return p.tens <= 1 ? '一箱就是 10 顆，也就是一個十。只有這一箱嗎？再看一次。' : '一箱一箱數：10、20……箱子下面寫了數到哪裡；最後一箱，你接著數。';
+    case 4:
+      // with no loose apples, filling in the boxes would complete the answer: only show the first step
+      return p.ones === 0 ? '第一箱是 10，第二箱是 20……一箱一箱數到最後，是幾個十？沒裝箱的有幾顆？' : '小青蛙幫你填好「幾箱」了。沒裝箱的蘋果有幾顆？換你填。';
+    default:
+      return `${p.tens} 箱是 ${p.tens * 10} 顆，再加上 ${p.ones} 顆沒裝箱的：${describeTensOnes(total)}。`;
+  }
+}
+
 export function newAppleCount(rand: Rand = Math.random): number {
   return randInt(rand, 12, 59);
 }

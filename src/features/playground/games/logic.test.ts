@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  appleHintAt,
   canJump,
   checkPacking,
   coinTotal,
@@ -155,5 +156,17 @@ describe('pairs to ten', () => {
     expect(new Set(used).size).toBe(TEN_CARDS.length);
     for (const [a, b] of pairs) expect(TEN_CARDS[a] + TEN_CARDS[b]).toBe(10);
     expect([...TEN_CARDS]).toEqual([...TEN_CARDS].sort((a, b) => a - b));
+  });
+});
+
+describe('蘋果裝箱 hints', () => {
+  it('levels 1–4 never give both numbers; level 5 explains', () => {
+    for (let l = 1; l <= 4; l++) expect(appleHintAt(34, l)).not.toMatch(/3 個十|4 個一|34/);
+    expect(appleHintAt(34, 5)).toContain('34 是 3 個十和 4 個一');
+    expect(new Set([1, 2, 3, 4, 5].map((l) => appleHintAt(34, l))).size).toBe(5);
+    // one box: no "10、20" that is not on screen; no loose apples: level 4 does not fill anything in
+    expect(appleHintAt(15, 3)).not.toContain('20');
+    expect(appleHintAt(40, 4)).not.toContain('填好');
+    for (let l = 1; l <= 4; l++) expect(appleHintAt(40, l)).not.toMatch(/4 個十|40/);
   });
 });
