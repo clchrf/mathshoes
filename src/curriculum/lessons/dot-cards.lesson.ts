@@ -32,7 +32,7 @@ const lesson: Lesson = {
         options: nums(2, 3, 4),
         answer: '3',
         correctFeedback: '對了！三個點排成斜斜的一條線，像骰子上的三。',
-        retryFeedback: '我們再看一次。可以用手指著，一個一個點點看。',
+        retryFeedback: '我們再看一次。可以用眼睛一個一個點點看。',
       },
       skillIds: ['A1'],
       hints: [

@@ -1,4 +1,5 @@
-import { BallGroup, type Arrangement } from '../../../components/math/BallGroup';
+import { BallGroup, scatterPositions, type Arrangement } from '../../../components/math/BallGroup';
+import { Button } from '../../../components/accessibility/Button';
 import type { ItemKind } from '../../../components/math/Item';
 import { TenFrame } from '../../../components/math/TenFrame';
 import { NumberLine } from '../../../components/math/NumberLine';
@@ -41,15 +42,43 @@ export interface PictureProps {
   revealTotals?: boolean;
 }
 
-export default function PictureWidget({ props }: WidgetProps<PictureProps>) {
+/**
+ * Item indices in reading order (top row first, left to right), so marks go
+ * the way a child reads. Scattered pictures are sorted by their position;
+ * other arrangements are already in order.
+ */
+export function readingOrder(count: number, arrangement: Arrangement, seed = 1): number[] {
+  const idx = Array.from({ length: count }, (_, i) => i);
+  if (arrangement !== 'scatter') return idx;
+  const pos = scatterPositions(count, seed);
+  const rowOf = (i: number) => Math.round(pos[i].y / 10);
+  return idx.sort((a, b) => rowOf(a) - rowOf(b) || pos[a].x - pos[b].x);
+}
+
+export default function PictureWidget({ props, state, setState, hintLevel, mode }: WidgetProps<PictureProps>) {
   const reveal = props.revealTotals ?? false;
   switch (props.show) {
-    case 'balls':
+    case 'balls': {
+      const count = props.count ?? 0;
+      const arrangement = props.arrangement ?? 'scatter';
+      // Level-3 help, without fingers: the frog puts a check on one item per press,
+      // in reading order, so the child can count along without pointing or losing their place.
+      // It never shows or says how many — counting is still the child's.
+      const canMark = hintLevel >= 3 && mode !== 'assessment' && count > 1;
+      const marked = Math.max(0, Math.min(count, Number((state as { marked?: number } | undefined)?.marked ?? 0)));
+      const counted = canMark ? readingOrder(count, arrangement, props.seed).slice(0, marked) : [];
       return (
         <div className="widget widget-picture">
-          <BallGroup count={props.count ?? 0} kind={props.kind} arrangement={props.arrangement ?? 'scatter'} spacing={props.spacing} seed={props.seed} groupLabel={reveal ? undefined : false} />
+          <BallGroup count={count} kind={props.kind} arrangement={arrangement} spacing={props.spacing} seed={props.seed} counted={counted} groupLabel={reveal ? undefined : false} />
+          {canMark && (
+            <div className="tool-actions picture-marks">
+              <Button label="擦掉一個記號" icon="undo" disabled={marked === 0} onClick={() => setState({ ...state, marked: marked - 1 })} />
+              <Button label="幫我做記號" icon="check" variant="primary" disabled={marked >= count} onClick={() => setState({ ...state, marked: marked + 1 })} />
+            </div>
+          )}
         </div>
       );
+    }
     case 'two-groups':
       return (
         <div className="widget widget-picture two-groups">
