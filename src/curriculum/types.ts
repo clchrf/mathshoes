@@ -44,6 +44,7 @@ export type Representation =
   | 'place-value-table'
   | 'equation'
   | 'column'
+  | 'hundred-chart'
   | 'speech';
 
 /**

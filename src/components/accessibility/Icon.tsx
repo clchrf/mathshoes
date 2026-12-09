@@ -27,7 +27,9 @@ export type IconName =
   | 'box'
   | 'unbox'
   | 'eye'
-  | 'swap';
+  | 'swap'
+  | 'arrow-up'
+  | 'arrow-down';
 
 const PATHS: Record<IconName, string> = {
   'arrow-left': 'M15 5l-7 7 7 7M8 12h12',
@@ -57,6 +59,8 @@ const PATHS: Record<IconName, string> = {
   unbox: 'M3 10l9 4 9-4M3 10v8l9 4 9-4v-8M7 4l5 2 5-2',
   eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6z',
   swap: 'M4 8h14l-4-4M20 16H6l4 4',
+  'arrow-up': 'M5 11l7-7 7 7M12 4v16',
+  'arrow-down': 'M5 13l7 7 7-7M12 20V4',
 };
 
 export function Icon({ name, size = 24, title }: { name: IconName; size?: number; title?: string }) {

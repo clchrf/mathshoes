@@ -32,7 +32,7 @@ afterEach(() => {
   localStorage.clear();
 });
 
-const MY_TOOLS = ['dotcards', 'fiveframe', 'tenframe', 'numberrods', 'baseten', 'numberline', 'partwhole', 'placevalue'];
+const MY_TOOLS = ['dotcards', 'fiveframe', 'tenframe', 'numberrods', 'baseten', 'numberline', 'hundredchart', 'partwhole', 'placevalue'];
 
 describe('toolbox', () => {
   it('collects every tool file, sorted by order', () => {

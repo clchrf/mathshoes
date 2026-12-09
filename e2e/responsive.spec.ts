@@ -4,7 +4,8 @@ import { fresh } from './helpers';
 const WIDTHS = [320, 390, 430, 768, 1024, 1440];
 const ROUTES = ['/', '/explore', '/learn', '/map', '/lab', '/play', '/tools', '/print', '/settings', '/about',
   '/learn/balls-explore', '/learn/dot-cards', '/learn/compare', '/learn/conservation', '/learn/number-line-frog',
-  '/learn/part-whole', '/learn/fair-share', '/learn/make-ten', '/learn/base-ten', '/learn/column-add', '/learn/column-sub'];
+  '/learn/part-whole', '/learn/fair-share', '/learn/make-ten', '/learn/base-ten', '/learn/column-add', '/learn/column-sub',
+  '/learn/hundred-chart', '/tools/hundredchart'];
 
 for (const width of WIDTHS) {
   test(`no horizontal scroll at ${width}px`, async ({ page }) => {
