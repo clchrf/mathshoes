@@ -92,7 +92,7 @@ export function ActivityIndex({ title, intro, entries, listLabel }: { title: str
 export function ActivityHeader({ backTo, backLabel, title, purpose, onReset }: { backTo: string; backLabel: string; title: string; purpose: string; onReset?: () => void }) {
   return (
     <header className="activity-head">
-      <div className="activity-head__bar">
+      <div className="activity-head__bar" data-scan-group="tools">
         <LinkButton to={backTo} label={backLabel} icon="arrow-left" variant="quiet" />
         {onReset && <Button label="重新開始" icon="replay" variant="secondary" onClick={onReset} />}
       </div>

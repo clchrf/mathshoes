@@ -48,6 +48,7 @@ export default function BreakfastShop() {
   return (
     <Stage label="早餐店" className="town-scene town-breakfast">
       <Segmented<BreakfastLevel>
+        scanGroup="tools"
         legend="今天想怎麼幫忙？"
         value={s.level}
         onChange={(level) => setS(fresh(level))}

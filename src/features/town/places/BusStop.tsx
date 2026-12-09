@@ -78,6 +78,7 @@ export default function BusStop() {
   return (
     <Stage label="公車站" className="town-scene town-bus">
       <Segmented<BusLevel>
+        scanGroup="tools"
         legend="今天想怎麼幫忙？"
         value={s.level}
         // same bus, other way of looking: go back to 看著數 without a new question

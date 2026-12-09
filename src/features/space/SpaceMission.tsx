@@ -109,6 +109,7 @@ export default function SpaceMission() {
   return (
     <Stage label="太空任務" className="space-game">
       <Segmented<Mission>
+        scanGroup="tools"
         legend="選一個任務"
         value={s.mission}
         onChange={(mission) => setS(newRound(s, { mission }))}
@@ -145,6 +146,7 @@ function FuelMission({ s, setS, arrive, motion }: MissionProps) {
   return (
     <>
       <Segmented<FuelMode>
+        scanGroup="tools"
         legend="怎麼加燃料？"
         value={s.fuelMode}
         onChange={(fuelMode) => setS(newRound(s, { fuelMode }))}
@@ -268,6 +270,7 @@ function FlightMission({ s, setS, arrive, motion }: MissionProps) {
   return (
     <>
       <Segmented<FlightMode>
+        scanGroup="tools"
         legend="飛多遠？"
         value={s.flightMode}
         onChange={(flightMode) => setS(newRound(s, { flightMode }))}

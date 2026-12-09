@@ -62,6 +62,7 @@ export default function ShoeCabinet() {
   return (
     <Stage label="鞋櫃整理" className="town-scene town-shoes">
       <Segmented<ShoeSize>
+        scanGroup="tools"
         legend="要整理哪一個鞋櫃？"
         value={s.size}
         onChange={(size) => setS(fresh(size))}

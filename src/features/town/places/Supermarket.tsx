@@ -102,6 +102,7 @@ export default function Supermarket() {
   return (
     <Stage label="超市" className="town-scene town-market">
       <Segmented<MarketLevel>
+        scanGroup="tools"
         legend="今天想怎麼幫忙？"
         value={s.level}
         onChange={(level) => setS(fresh(level))}

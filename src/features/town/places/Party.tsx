@@ -87,6 +87,7 @@ export default function Party() {
   return (
     <Stage label="生日派對" className="town-scene town-party">
       <Segmented<PartyLevel>
+        scanGroup="tools"
         legend="今天想怎麼幫忙？"
         value={s.level}
         onChange={(level) => setS(fresh(level))}

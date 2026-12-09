@@ -44,7 +44,7 @@ export default function FairShareGame() {
 
   return (
     <Stage label="公平分配" className="game game--share">
-      <Segmented legend="幾隻青蛙" options={[{ value: 2 as const, label: '2 隻' }, { value: 3 as const, label: '3 隻' }]} value={s.frogs} onChange={(frogs) => setS(fresh(s.total, frogs))} />
+      <Segmented scanGroup="tools" legend="幾隻青蛙" options={[{ value: 2 as const, label: '2 隻' }, { value: 3 as const, label: '3 隻' }]} value={s.frogs} onChange={(frogs) => setS(fresh(s.total, frogs))} />
 
       <section className="share-pile" aria-label="還沒分的餅乾">
         <h2 className="pack-area__title">

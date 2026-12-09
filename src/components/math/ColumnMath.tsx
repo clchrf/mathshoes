@@ -613,6 +613,7 @@ export function ColumnMath({ state: s, onChange, mode, editable, highlight = nul
       {tool && (
         <div className="cm-tool-inputs">
           <Segmented
+            scanGroup="tools"
             legend="算法"
             options={[
               { value: '+', label: '加法' },

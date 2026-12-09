@@ -78,6 +78,7 @@ export default function FossilDig() {
   return (
     <Stage label="恐龍化石挖掘" className="fossil-game">
       <Segmented<DigLevel>
+        scanGroup="tools"
         legend="要挖多少骨頭？"
         value={s.level}
         onChange={(level) => setS(newDig(level, s.found))}

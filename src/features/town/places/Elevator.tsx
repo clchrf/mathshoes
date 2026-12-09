@@ -125,6 +125,7 @@ export default function Elevator() {
   return (
     <Stage label="電梯" className="town-scene town-lift">
       <Segmented<LiftLevel>
+        scanGroup="tools"
         legend="今天想怎麼幫忙？"
         value={s.level}
         onChange={(level) => setS(fresh(level))}

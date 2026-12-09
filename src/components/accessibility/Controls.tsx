@@ -74,6 +74,7 @@ export function Segmented<T extends string | number>({
   onChange,
   name,
   hideLegend,
+  scanGroup,
 }: {
   legend: string;
   options: SegmentedOption<T>[];
@@ -81,10 +82,12 @@ export function Segmented<T extends string | number>({
   onChange: (v: T) => void;
   name?: string;
   hideLegend?: boolean;
+  /** "tools": a mode switch that starts over; 一個按鍵也能玩 lights it after the task, not first */
+  scanGroup?: 'tools';
 }) {
   const autoName = useId();
   return (
-    <fieldset className="segmented">
+    <fieldset className="segmented" data-scan-group={scanGroup}>
       <legend className={hideLegend ? 'sr-only' : 'segmented__legend'}>
         <Zh>{legend}</Zh>
       </legend>

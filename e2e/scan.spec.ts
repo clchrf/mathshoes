@@ -119,3 +119,63 @@ async function scanToAuto(page: Page) {
   }
   throw new Error('no option lit');
 }
+
+// Outside lessons too, the light starts on the task — not on 回到…, 重新開始 or a
+// mode switch that would start the activity over.
+for (const route of ['/town/party', '/town/lift', '/town/bus', '/play/fossil', '/play/space', '/play/fairshare']) {
+  test(`one key: the first lit item on ${route} is part of the task, not a tool or a mode switch`, async ({ page }) => {
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem('e2e-init')) return;
+      sessionStorage.setItem('e2e-init', '1');
+      localStorage.clear();
+      localStorage.setItem('mathshoes:v1:settings', JSON.stringify({ scanMode: 'keys' }));
+    });
+    await page.goto(route);
+    await page.locator('h1').first().waitFor();
+    await page.keyboard.press(' ');
+    const lit = await page.evaluate(() => {
+      const el = document.querySelector('[data-scan-current]');
+      const MODES = ['今天想怎麼幫忙？', '要挖多少骨頭？', '選一個任務', '要整理哪一個鞋櫃？', '怎麼加燃料？', '飛多遠？'];
+      const legend = el?.closest('fieldset')?.querySelector('legend')?.textContent?.replace(/[ㄅ-ㄩˊˇˋ˙\s]/g, '') ?? '';
+      return {
+        text: el?.getAttribute('data-speak') ?? el?.textContent?.slice(0, 20),
+        inMain: !!el?.closest('main'),
+        inActivityHeader: !!el?.closest('.activity-head'),
+        modeSwitch: MODES.some((m) => legend.includes(m.replace('？', ''))),
+      };
+    });
+    expect(lit.inMain, JSON.stringify(lit)).toBe(true);
+    expect(lit.inActivityHeader, JSON.stringify(lit)).toBe(false);
+    expect(lit.modeSwitch, JSON.stringify(lit)).toBe(false);
+  });
+}
+
+test('one key: the tools moved after the task are still reached — after the task, before the site header', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('e2e-init')) return;
+    sessionStorage.setItem('e2e-init', '1');
+    localStorage.clear();
+    localStorage.setItem('mathshoes:v1:settings', JSON.stringify({ scanMode: 'keys' }));
+  });
+  await page.goto('/town/party');
+  await page.locator('h1').first().waitFor();
+  const seen: string[] = [];
+  for (let i = 0; i < 40; i++) {
+    await page.keyboard.press(' ');
+    const where = await page.evaluate(() => {
+      const el = document.querySelector('[data-scan-current]');
+      if (!el) return 'none';
+      if (el.closest('.site-header')) return 'header';
+      if (el.closest('[data-scan-group="tools"]')) return `tools:${el.getAttribute('data-speak') ?? el.textContent?.trim().slice(0, 8)}`;
+      return 'task';
+    });
+    if (seen.at(-1) !== where) seen.push(where);
+    if (where === 'header') break;
+  }
+  const firstTool = seen.findIndex((w) => w.startsWith('tools:'));
+  const header = seen.indexOf('header');
+  expect(seen[0]).toBe('task');
+  expect(firstTool).toBeGreaterThan(0);
+  expect(header).toBeGreaterThan(firstTool);
+  for (const name of ['回到小鎮', '分糖果', '發氣球']) expect(seen.some((w) => w.startsWith('tools:') && w.includes(name)), `${name} in ${seen.join(' | ')}`).toBe(true);
+});

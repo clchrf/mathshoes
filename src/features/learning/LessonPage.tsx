@@ -196,6 +196,8 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
   const hint = hintFor(step, lesson, hintLevel);
   const c = readChoice(choiceState);
   const speechText = step.speech ?? step.prompt;
+  // at a piece end the lesson already points at the next step; everything that says "where we are" shows the step just finished
+  const shownIndex = pieceEnd ? index - 1 : index;
 
   return (
     <main id="main" className="lesson" data-phase={step.phase}>
@@ -206,25 +208,28 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
         </h1>
         <div className="lesson__tools">
           <ZhuyinToggle />
-          <SpeakButton text={speechText} label="聽題目" />
+          {!pieceEnd && <SpeakButton text={speechText} label="聽題目" />}
           <Button label="暫停" icon="pause" onClick={openPause} />
         </div>
       </div>
 
       {/* at a piece end the lesson already points at the NEXT step: show the step just finished */}
-      <div className="lesson__progress" aria-label={`第${pieceEnd ? index : index + 1}步，共${steps.length}步`}>
+      <div className="lesson__progress" aria-label={`第${shownIndex + 1}步，共${steps.length}步`}>
         <span className="lesson__count num" aria-hidden="true">
-          {pieceEnd ? index : index + 1}／{steps.length}
+          {shownIndex + 1}／{steps.length}
         </span>
         {/* with short pieces, the piece marks below show where we are; the long bar would be a third progress display */}
         <ol className="lesson__dots" aria-hidden="true" hidden={settings.shortPieces && piece.chunks > 1}>
           {steps.map((s, i) => (
-            <li key={s.id} className={i < index ? 'is-past' : i === index ? 'is-current' : ''} />
+            <li key={s.id} className={i < shownIndex ? 'is-past' : i === shownIndex ? 'is-current' : ''} />
           ))}
         </ol>
-        <span className="lesson__phase">
-          <Zh>{PHASE_LABELS[step.phase]}</Zh>
-        </span>
+        {/* at a piece end the next step's phase would not match the count: hide it */}
+        {!pieceEnd && (
+          <span className="lesson__phase">
+            <Zh>{PHASE_LABELS[step.phase]}</Zh>
+          </span>
+        )}
       </div>
       {settings.shortPieces && !pieceEnd && piece.chunks > 1 && <ChunkStart length={piece.length} within={piece.within} />}
 
@@ -233,7 +238,7 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
           <ol>
             {steps.map((s, i) => (
               <li key={s.id}>
-                <button type="button" className={`overview-step ${i === index ? 'is-current' : ''}`} aria-current={i === index ? 'step' : undefined} onClick={() => goTo(i)} data-speak={s.prompt} data-speak-kind="content">
+                <button type="button" className={`overview-step ${i === shownIndex ? 'is-current' : ''}`} aria-current={i === shownIndex ? 'step' : undefined} onClick={() => goTo(i)} data-speak={s.prompt} data-speak-kind="content">
                   <span className="num">{i + 1}</span>
                   <Zh>{PHASE_LABELS[s.phase]}</Zh>
                   {lp.doneSteps.includes(s.id) && <span className="overview-step__done"><Zh>完成</Zh></span>}
