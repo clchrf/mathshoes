@@ -9,6 +9,7 @@ export const CHARS: Record<string, string> = {
   觸: 'ㄔㄨˋ',
   護: 'ㄏㄨˋ',
   抖: 'ㄉㄡˇ',
+  受: 'ㄕㄡˋ',
 };
 
 export const PHRASES: Record<string, string> = {
