@@ -31,6 +31,19 @@ describe('settings', () => {
     expect(sanitizeSettings({ tapGuard: true, tapGuardMs: 900 })).toMatchObject({ tapGuard: true, tapGuardMs: 900 });
     expect(sanitizeSettings({ tapGuard: 'yes', tapGuardMs: 50 })).toMatchObject({ tapGuard: false, tapGuardMs: 600 });
   });
+  it('一小段: new installs get it on; saves from before it existed keep continuous lessons; explicit choices are kept', () => {
+    expect(DEFAULT_SETTINGS.shortPieces).toBe(true);
+    expect(sanitizeSettings(undefined).shortPieces).toBe(true); // nothing saved yet
+    expect(sanitizeSettings(DEFAULT_SETTINGS).shortPieces).toBe(true); // what a new install loads
+    expect(sanitizeSettings({ zhuyinMode: 'all', textScale: 1 }).shortPieces).toBe(false); // older save, field missing
+    expect(sanitizeSettings({ shortPieces: true }).shortPieces).toBe(true);
+    expect(sanitizeSettings({ shortPieces: false }).shortPieces).toBe(false);
+    expect(sanitizeSettings({ shortPieces: 'yes' }).shortPieces).toBe(true); // a broken value counts as a saved field: default
+    // turning it on later in 設定 sticks after reload
+    const off = sanitizeSettings({ zhuyinMode: 'all' });
+    expect(sanitizeSettings(JSON.parse(JSON.stringify(sanitizeSettings({ ...off, shortPieces: true })))).shortPieces).toBe(true);
+  });
+
   it('applies to <html> immediately and persists locally', () => {
     function Probe() {
       const { update } = useSettings();

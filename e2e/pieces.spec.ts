@@ -1,16 +1,17 @@
 import { expect, test, type Page } from '@playwright/test';
 
-function openAt(page: Page, index: number, settings: Record<string, unknown> = {}) {
+/** settings: null = a new install (nothing saved yet); an object = what an earlier visit saved. */
+function openAt(page: Page, index: number, settings: Record<string, unknown> | null = null, extra: Record<string, unknown> = {}) {
   return page.addInitScript(
-    ({ index, settings }) => {
+    ({ index, settings, extra }) => {
       if (sessionStorage.getItem('e2e-init')) return;
       sessionStorage.setItem('e2e-init', '1');
       localStorage.clear();
-      localStorage.setItem('mathshoes:v1:settings', JSON.stringify(settings));
-      const lp = { stepIndex: index, completed: false, doneSteps: ['zero'], widgetState: {}, hintLevels: {}, updatedAt: 1 };
+      if (settings) localStorage.setItem('mathshoes:v1:settings', JSON.stringify(settings));
+      const lp = { stepIndex: index, completed: false, doneSteps: ['zero'], widgetState: {}, hintLevels: {}, updatedAt: 1, ...extra };
       localStorage.setItem('mathshoes:v1:progress', JSON.stringify({ version: 1, skills: {}, lessons: { 'balls-explore': lp }, assessment: null, recent: [] }));
     },
-    { index, settings },
+    { index, settings, extra },
   );
 }
 
@@ -70,4 +71,32 @@ test('short pieces: after skipping everything, it does not claim the child found
   await page.goto('/learn/balls-explore');
   await expect(page.getByRole('heading', { name: '這一小段做完了' })).toBeVisible();
   await expect(page.locator('.chunk-end__finding')).toHaveCount(0);
+});
+
+// Settings saved before 一小段一小段學 existed have no shortPieces field: those
+// learners keep their continuous lessons, even if a piece stop was saved.
+const OLD_SAVE = { zhuyinMode: 'all', speechMode: 'all', textScale: 1, soundEffects: true };
+
+test('short pieces: an older save without the setting keeps continuous lessons (and a saved stop is ignored)', async ({ page }) => {
+  await openAt(page, 3, OLD_SAVE, { atPieceEnd: true });
+  await page.goto('/learn/balls-explore');
+  await expect(page.locator('.chunk-end')).toHaveCount(0);
+  await expect(page.locator('.chunk-start')).toHaveCount(0);
+  await expect(page.locator('.lesson__count')).toContainText('4');
+  await page.locator('[data-speak="下一步"]').last().click();
+  const skip = page.locator('[data-speak="先跳過"]');
+  if (await skip.count()) await skip.click();
+  await expect(page.locator('.chunk-end')).toHaveCount(0);
+  await expect(page.locator('.lesson__count')).toContainText('5');
+  // the setting is now saved as off, and can be turned on in 設定
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('mathshoes:v1:settings') ?? '{}'));
+  expect(saved.shortPieces).toBe(false);
+});
+
+test('short pieces: an explicit choice to turn it on is kept, and a saved stop is shown again', async ({ page }) => {
+  await openAt(page, 3, { ...OLD_SAVE, shortPieces: true }, { atPieceEnd: true });
+  await page.goto('/learn/balls-explore');
+  await expect(page.getByRole('heading', { name: '這一小段做完了' })).toBeVisible();
+  await page.locator('main').getByRole('button', { name: '再一小段' }).click();
+  await expect(page.locator('.chunk-start')).toContainText('這一小段要做 3 件事');
 });

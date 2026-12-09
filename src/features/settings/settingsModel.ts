@@ -106,5 +106,9 @@ export function sanitizeSettings(raw: unknown): Settings {
   for (const k of ['soundEffects', 'focusMode', 'largeButtons', 'highContrast', 'stepByStep', 'breakReminder', 'tapGuard', 'shortPieces'] as const) {
     pick(k, (v) => typeof v === 'boolean');
   }
+  // Saved settings from before 一小段一小段學 existed have no shortPieces field:
+  // keep those learners' continuous lessons (they can turn it on in 設定).
+  // New installs (no saved settings) get the default; an explicit true/false is kept.
+  if (!('shortPieces' in r)) s.shortPieces = false;
   return s;
 }
