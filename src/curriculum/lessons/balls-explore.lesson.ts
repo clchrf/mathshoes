@@ -151,7 +151,7 @@ const lesson: Lesson = {
       id: 'apples',
       phase: 'apply',
       prompt: '換成蘋果也一樣。這裡有幾顆蘋果？',
-      widget: { type: 'picture', props: { show: 'balls', kind: 'apple', count: 5, arrangement: 'scatter', seed: 4 } },
+      widget: { type: 'picture', props: { show: 'balls', kind: 'apple', count: 5, arrangement: 'scatter', seed: 4, markable: true } },
       choice: {
         legend: '這裡有幾顆蘋果？',
         options: [

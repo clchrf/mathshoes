@@ -150,7 +150,7 @@ const lesson: Lesson = {
       id: 'candy',
       phase: 'apply',
       prompt: '媽媽買了 8 顆糖果，要平均分給哥哥和妹妹。每個人可以拿到幾顆？',
-      widget: { type: 'picture', props: { show: 'balls', kind: 'counter', count: 8, arrangement: 'scatter', seed: 6 } },
+      widget: { type: 'picture', props: { show: 'balls', kind: 'counter', count: 8, arrangement: 'scatter', seed: 6, markable: true } },
       choice: {
         legend: '每個人可以拿到幾顆糖果？',
         options: [

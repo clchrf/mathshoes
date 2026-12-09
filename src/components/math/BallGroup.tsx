@@ -22,7 +22,7 @@ export function scatterCols(count: number): number {
 export function scatterRows(count: number): number {
   return Math.max(3, Math.ceil(count / scatterCols(count)) + 1);
 }
-export function scatterPositions(count: number, seed = 1): Array<{ x: number; y: number }> {
+export function scatterPositions(count: number, seed = 1): Array<{ x: number; y: number; row: number; col: number }> {
   const cols = scatterCols(count);
   const rows = scatterRows(count);
   const rand = mulberry32(seed);
@@ -37,6 +37,8 @@ export function scatterPositions(count: number, seed = 1): Array<{ x: number; y:
     return {
       x: ((col + 0.5 + (rand() - 0.5) * 0.16) / cols) * 100,
       y: ((row + 0.5 + (rand() - 0.5) * 0.16) / rows) * 100,
+      row,
+      col,
     };
   });
 }
