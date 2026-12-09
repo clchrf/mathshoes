@@ -28,3 +28,51 @@ export function playChime(enabled: boolean) {
     /* audio not available */
   }
 }
+
+/**
+ * One soft, low "咚" for counting by listening (聽得到的數感). Quiet and short,
+ * no echo; obeys the sound-effects setting. Speech is stopped first so the
+ * beats are never mixed with words. Returns false when nothing could play.
+ */
+/**
+ * Create / resume the audio context inside a click, so browsers that only
+ * allow sound after a user gesture (e.g. iOS Safari) let the later beats play.
+ */
+export function unlockAudio(): boolean {
+  try {
+    const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AC) return false;
+    ctx = ctx ?? new AC();
+    if (ctx.state === 'suspended') void ctx.resume();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function playBeat(enabled: boolean): boolean {
+  if (!enabled) return false;
+  try {
+    const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AC) return false;
+    getSpeechManager().stop();
+    ctx = ctx ?? new AC();
+    if (ctx.state === 'suspended') void ctx.resume();
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    // high enough for small phone/tablet speakers, still a soft low knock
+    osc.frequency.setValueAtTime(392, now);
+    osc.frequency.exponentialRampToValueAtTime(262, now + 0.18);
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(0.09, now + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.3);
+    return true;
+  } catch {
+    return false;
+  }
+}

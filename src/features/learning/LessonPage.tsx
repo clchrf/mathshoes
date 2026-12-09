@@ -269,8 +269,9 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
         </div>
 
         <div className="lesson__stage">
+          {/* key: a new step always starts a fresh widget (timers, sounds and local UI never carry over) */}
           {step.widget && Widget && (
-            <Widget props={step.widget.props ?? {}} state={widgetState} setState={setWidgetState} hintLevel={hintLevel} mode="lesson" />
+            <Widget key={step.id} props={step.widget.props ?? {}} state={widgetState} setState={setWidgetState} hintLevel={hintLevel} mode="lesson" />
           )}
           {step.widget && !Widget && (
             <p className="muted">

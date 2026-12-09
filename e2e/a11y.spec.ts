@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 import { fresh, pick } from './helpers';
 
 // Automated checks catch only part of WCAG; manual checks are listed in ACCESSIBILITY.md.
-const ROUTES = ['/', '/explore', '/learn', '/map', '/lab', '/play', '/tools', '/print', '/settings', '/about', '/learn/balls-explore', '/learn/column-add', '/learn/make-ten', '/town', '/town/breakfast', '/town/shoes', '/play/space', '/play/fossil', '/learn/hundred-chart', '/tools/hundredchart', '/tools/hands'];
+const ROUTES = ['/', '/explore', '/learn', '/map', '/lab', '/play', '/tools', '/print', '/settings', '/about', '/learn/balls-explore', '/learn/column-add', '/learn/make-ten', '/town', '/town/breakfast', '/town/shoes', '/play/space', '/play/fossil', '/learn/hundred-chart', '/tools/hundredchart', '/tools/hands', '/tools/beats'];
 
 for (const route of ROUTES) {
   test(`axe: ${route}`, async ({ page }) => {

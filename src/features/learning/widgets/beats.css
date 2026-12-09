@@ -1,0 +1,44 @@
+/* 聽得到的數感: one dot per beat, in groups of five (no animation: a dot simply
+   appears when its beat sounds; the one just heard has a thick ring). */
+.beats-board {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-4);
+  width: 100%;
+  min-height: 96px;
+  padding: var(--s-4);
+  background: var(--surface);
+  border: var(--bw) solid var(--hairline);
+  border-radius: var(--r-lg);
+}
+.beats-dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-height: 40px;
+}
+.beats-dots__five {
+  display: flex;
+  gap: var(--s-2);
+}
+.beats-dot {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid #5c9a2c;
+}
+.beats-dot.is-now {
+  box-shadow: 0 0 0 3px var(--surface), 0 0 0 6px var(--c-ink);
+}
+.beats-ears,
+.beats-note {
+  margin: 0;
+  color: var(--text-muted);
+}

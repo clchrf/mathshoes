@@ -11,7 +11,7 @@ const lesson: Lesson = {
   learningObjectives: ['每一顆只數一次', '最後數到的數字，就是一共有幾顆', '一顆也沒有，就是零', '換一種排法，數量不會改變'],
   skillIds: ['A2', 'A4', 'A5', 'A6', 'B3'],
   prerequisiteSkills: [],
-  representations: ['balls', 'objects', 'equation', 'speech'],
+  representations: ['balls', 'objects', 'equation', 'speech', 'ten-frame'],
   instructionSteps: [
     {
       id: 'tap',
@@ -103,6 +103,48 @@ const lesson: Lesson = {
         { level: 1, text: '左邊那一組，像骰子上的五。' },
         { level: 2, text: '先看出五顆，再看看旁邊還有幾顆。' },
         { level: 5, text: '左邊是五顆，右邊是兩顆。五再多兩個，就是七。' },
+      ],
+    },
+    {
+      id: 'listen-four',
+      phase: 'practice',
+      prompt: '用耳朵數數看。按「聽一聽」，數一數「咚」了幾下。可以聽好幾次。',
+      widget: { type: 'beats', props: { mode: 'listen', count: 4 }, stateKey: 'beats4' },
+      choice: {
+        legend: '「咚」了幾下？',
+        options: [
+          { value: '3', label: '3', numeric: true },
+          { value: '4', label: '4', numeric: true },
+          { value: '5', label: '5', numeric: true },
+        ],
+        answer: '4',
+        correctFeedback: '對了！咚、咚、咚、咚，一共四下。聽到的聲音也可以數：下次請大人拍拍手，或聽聽時鐘、腳步聲，數一數有幾下。',
+        retryFeedback: '再聽一次。每聽到一下，就在心裡數一個數。',
+      },
+      skillIds: ['A2', 'A4'],
+      hints: [
+        { level: 1, text: '再按一次「聽一聽」，仔細聽。' },
+        { level: 2, text: '每聽到一下「咚」，就在心裡說一個數：一、二……' },
+        { level: 3, text: '現在圓點會留下來：每響一下，就多一個圓點。再聽一次看看。' },
+        { level: 4, text: '一起數：咚是一、咚是二……再聽一次，接著數下去。' },
+        { level: 5, text: '咚、咚、咚、咚：一、二、三、四。最後數到四，所以是四下。' },
+      ],
+    },
+    {
+      id: 'tap-six',
+      phase: 'practice',
+      prompt: '換你敲。按「咚」，敲出 6 下，和前面放的六顆圓球一樣多。敲好了，按「我敲好了」。',
+      widget: { type: 'beats', props: { mode: 'tap', max: 10, confirm: true }, stateKey: 'tap6' },
+      goal: { kind: 'state', key: 'confirmed', equals: 6 },
+      required: true,
+      doneFeedback: '6 下！十格板上也是一排 5 個，再 1 個。聲音、十格板、圓球都可以表示 6。',
+      skillIds: ['A4', 'A6'],
+      hints: [
+        { level: 1, text: '每按一次「咚」，就數一個數。' },
+        { level: 2, text: '看十格板：上面一排滿了是 5，再一下就是 6。' },
+        { level: 3, text: '十格板上空著的格子有框框：上面一排滿了，下面再一個。' },
+        { level: 4, text: '按「聽我敲的」，一邊聽一邊數，看看是不是 6 下。' },
+        { level: 5, text: '一、二、三、四、五，再一下是六。敲多了可以按「少一下」。' },
       ],
     },
     {
