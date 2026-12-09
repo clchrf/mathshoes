@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { digOrder, partCount } from './fossilArt';
 import { BOX, DINOS, boneLayout, boneOptions, describeBones, digHint, dinoFor, museumLit, newBoneCount, patchOf } from './fossilLogic';
 
 function seq(seed: number) {
@@ -37,6 +38,20 @@ describe('fossil dig', () => {
     }
     for (let i = 0; i < a.length; i++)
       for (let j = i + 1; j < a.length; j++) expect(Math.hypot(a[i].x - a[j].x, a[i].y - a[j].y)).toBeGreaterThan(5);
+  });
+
+  it('keeps every bone inside the oval dig site', () => {
+    for (let seed = 1; seed < 40; seed++)
+      for (const p of boneLayout(seed, 20)) expect(Math.hypot((p.x - 50) / 40, (p.y - 50) / 36)).toBeLessThanOrEqual(1.0001);
+  });
+
+  it('digs up the bones of each fossil, never the same part twice', () => {
+    for (let d = 0; d < DINOS.length; d++) {
+      const order = digOrder(d);
+      expect([...order].sort((a, b) => a - b)).toEqual(Array.from({ length: partCount(d) }, (_, i) => i));
+      // a full first box shows ten different bones of that dinosaur
+      expect(partCount(d)).toBeGreaterThanOrEqual(9);
+    }
   });
 
   it('maps positions to three dirt patches', () => {

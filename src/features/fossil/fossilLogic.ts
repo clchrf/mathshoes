@@ -42,11 +42,17 @@ export function boneLayout(seed: number, n: number): Array<{ x: number; y: numbe
     const j = Math.floor(rnd() * (i + 1));
     [slots[i], slots[j]] = [slots[j], slots[i]];
   }
-  return slots.slice(0, n).map((k) => ({
-    x: 9 + (k % 6) * 16.4 + (rnd() - 0.5) * 6,
-    y: 14 + Math.floor(k / 6) * 24 + (rnd() - 0.5) * 8,
-    rot: Math.round((rnd() - 0.5) * 140),
-  }));
+  return slots.slice(0, n).map((k) => {
+    let x = 12 + (k % 6) * 15.2 + (rnd() - 0.5) * 5;
+    let y = 18 + Math.floor(k / 6) * 21.3 + (rnd() - 0.5) * 6;
+    // The site is an oval: pull corner bones inside it so none is cut off.
+    const d = Math.hypot((x - 50) / 40, (y - 50) / 36);
+    if (d > 1) {
+      x = 50 + (x - 50) / d;
+      y = 50 + (y - 50) / d;
+    }
+    return { x, y, rot: Math.round((rnd() - 0.5) * 140) };
+  });
 }
 
 /** Which dirt patch (0–2, left to right) covers a bone at x%. */

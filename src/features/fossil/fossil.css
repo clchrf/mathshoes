@@ -101,7 +101,24 @@
 .fossil-reveal__art {
   width: min(100%, 380px);
   height: auto;
-  animation: m-rise calc(var(--dur) * 3) var(--ease) both;
+  animation: m-fade calc(var(--dur) * 2) var(--ease) both;
+}
+/* The dug-up bones fly back onto the slab one by one, in the order they
+   were found. --dur is 0 with motion off: the fossil is simply there. */
+.fossil-piece {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fossil-piece-in calc(var(--dur) * 3) var(--ease-out) both;
+  animation-delay: calc(var(--dur) * var(--i, 0) * 0.7);
+}
+.fossil-piece--last {
+  --i: 16;
+}
+@keyframes fossil-piece-in {
+  from {
+    opacity: 0;
+    transform: translate(var(--fx, 0), var(--fy, 40px)) rotate(var(--fr, 0));
+  }
 }
 
 .fossil-museum {

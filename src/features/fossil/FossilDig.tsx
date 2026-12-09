@@ -6,7 +6,7 @@ import { playChime } from '../../components/speech/sfx';
 import { useSettings } from '../settings/SettingsContext';
 import { Stage, usePersistentState } from '../toolbox/activityKit';
 import { BOX, DINOS, DIRT_PATCHES, boneLayout, boneOptions, boxesFor, describeBones, digHint, dinoFor, museumLit, newBoneCount, patchOf, type DigLevel } from './fossilLogic';
-import { BonePiece, DirtPatch, Fossil, pieceCount } from './fossilArt';
+import { BonePiece, DirtPatch, Fossil } from './fossilArt';
 import './fossil.css';
 
 interface DigState {
@@ -90,7 +90,7 @@ export default function FossilDig() {
 
       {correct ? (
         <figure className="fossil-reveal">
-          <Fossil index={s.dino} className="fossil-reveal__art" />
+          <Fossil index={s.dino} className="fossil-reveal__art" assemble />
           <figcaption>
             <Zh>{`${dinoName}化石`}</Zh>
           </figcaption>
@@ -103,7 +103,7 @@ export default function FossilDig() {
         >
           {layout.slice(0, onGround).map((b, i) => (
             <span key={i} className={`fossil-site__bone ${patchOf(b.x) < brushed ? '' : 'is-buried'}`} style={{ left: `${b.x}%`, top: `${b.y}%` }}>
-              <BonePiece dino={s.dino} piece={i % pieceCount(s.dino)} size={58} rot={Math.round(b.rot / 3)} />
+              <BonePiece dino={s.dino} k={s.bones - 1 - i} size={58} rot={Math.round(b.rot / 3)} />
             </span>
           ))}
           {Array.from({ length: DIRT_PATCHES }, (_, i) => (
@@ -184,7 +184,7 @@ function Boxes({ count, packed, dino }: { count: number; packed: number; dino: n
             const filled = b * BOX + c < packed;
             return (
               <li key={c} className={`fossil-box__cell ${filled ? 'is-filled' : ''}`}>
-                {filled && <BonePiece dino={dino} piece={(b * BOX + c) % pieceCount(dino)} size={42} />}
+                {filled && <BonePiece dino={dino} k={b * BOX + c} size={42} />}
                 <span className="sr-only">{filled ? '骨頭' : '空格'}</span>
               </li>
             );
