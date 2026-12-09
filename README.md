@@ -145,6 +145,12 @@ scripts/               注音缺字檢查、截圖等開發工具
 VITE_BASE=/mathshoes/ npm run build
 ```
 
+### GitHub Pages
+
+網址：<https://clchrf.github.io/mathshoes/>
+
+推到 `main` 時，`.github/workflows/deploy-pages.yml` 會自動：執行 `npm test` → 用 `VITE_BASE=/mathshoes/` 建置 → 把 `index.html` 複製成 `404.html`（GitHub Pages 沒有前端路由的導回，靠它讓 `/mathshoes/town/lift` 這類網址直接打開或重新整理也能用）→ 發布。測試沒過就不會發布。
+
 ## 授權與素材
 
 青蛙吉祥物、圖示與數學圖像都是本專案自行繪製的 SVG。字型為 Noto Sans TC 與 Poppins（SIL Open Font License）。教材內容為原創，未複製教科書或其他網站的內容。
