@@ -1,0 +1,37 @@
+import { ChoiceGroup } from '../../components/accessibility/Controls';
+import { Button } from '../../components/accessibility/Button';
+import type { ChoiceSpec } from '../../curriculum/types';
+
+export interface ChoiceTaskProps {
+  spec: ChoiceSpec;
+  selected: string | null;
+  confirmed: string | null;
+  onSelect: (v: string) => void;
+  onConfirm: () => void;
+  onUndo: () => void;
+  /** lock after a correct answer */
+  locked?: boolean;
+}
+
+/** Select → confirm, with undo. Options keep their authored order. */
+export function ChoiceTask({ spec, selected, confirmed, onSelect, onConfirm, onUndo, locked }: ChoiceTaskProps) {
+  const correct = confirmed !== null && confirmed === spec.answer;
+  const feedbackFor = confirmed !== null && confirmed === selected ? { value: confirmed, correct } : null;
+  return (
+    <div className="choice-task">
+      <ChoiceGroup
+        legend={spec.legend}
+        options={spec.options}
+        selected={selected}
+        onSelect={onSelect}
+        disabled={locked}
+        columns={spec.columns}
+        feedbackFor={feedbackFor}
+      />
+      <div className="choice-task__actions">
+        <Button label="重新選" icon="undo" variant="ghost" onClick={onUndo} disabled={locked || selected === null} />
+        <Button label="確定" icon="check" variant="primary" size="lg" onClick={onConfirm} disabled={locked || selected === null || selected === confirmed} />
+      </div>
+    </div>
+  );
+}

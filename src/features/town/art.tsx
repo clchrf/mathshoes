@@ -1,0 +1,74 @@
+// Flat town art: buildings and shoes. Decorative (aria-hidden); every meaning
+// they carry is also given as text next to them.
+const INK = '#171A16';
+const GREEN = '#91D63B';
+const SOFT = '#EAF5DB';
+const GREY = '#ECEEE9';
+
+export type BuildingKind = 'breakfast' | 'shoes' | 'lot';
+
+/** A small shop. `level` 0–4 lights that many windows (and opens the door from 1). */
+export function Building({ kind, level }: { kind: BuildingKind; level: number }) {
+  const windows = [
+    [22, 44],
+    [44, 44],
+    [76, 44],
+    [98, 44],
+  ];
+  if (kind === 'lot') {
+    return (
+      <svg className="town-building" viewBox="0 0 140 110" aria-hidden="true" focusable="false">
+        <rect x={14} y={58} width={112} height={44} rx={6} fill="#FFFFFF" stroke={INK} strokeWidth={2.5} strokeDasharray="7 6" />
+        <path d="M40 58V30H100V58" fill="none" stroke={INK} strokeWidth={2.5} strokeDasharray="7 6" />
+        <path d="M58 80h24M70 68v24" stroke={INK} strokeWidth={3} strokeLinecap="round" />
+      </svg>
+    );
+  }
+  return (
+    <svg className="town-building" viewBox="0 0 140 110" aria-hidden="true" focusable="false">
+      <rect x={12} y={34} width={116} height={68} rx={6} fill="#FFFFFF" stroke={INK} strokeWidth={2.5} />
+      {kind === 'breakfast' ? (
+        // striped awning
+        <g>
+          <path d="M6 34L18 16H122L134 34Z" fill="#FFFFFF" stroke={INK} strokeWidth={2.5} strokeLinejoin="round" />
+          {[0, 1, 2, 3, 4].map((i) => (
+            <path key={i} d={`M${18 + i * 26} 16L${8 + i * 26.4 + 3} 34H${24 + i * 26.4 + 3}L${31 + i * 26} 16Z`} fill={GREEN} />
+          ))}
+          <path d="M6 34L18 16H122L134 34Z" fill="none" stroke={INK} strokeWidth={2.5} strokeLinejoin="round" />
+        </g>
+      ) : (
+        // pitched roof with a shoe sign
+        <g>
+          <path d="M4 36L70 6L136 36Z" fill={GREEN} stroke={INK} strokeWidth={2.5} strokeLinejoin="round" />
+          <g transform="translate(55 16) scale(0.6)">
+            <ShoeShape />
+          </g>
+        </g>
+      )}
+      {windows.map(([x, y], i) => (
+        <rect key={i} x={x} y={y} width={18} height={16} rx={3} fill={i < level ? GREEN : '#FFFFFF'} stroke={INK} strokeWidth={2} />
+      ))}
+      <rect x={58} y={66} width={24} height={36} rx={3} fill={level > 0 ? SOFT : GREY} stroke={INK} strokeWidth={2.5} />
+      {level > 0 && <circle cx={76} cy={85} r={2} fill={INK} />}
+    </svg>
+  );
+}
+
+function ShoeShape() {
+  return (
+    <>
+      <path d="M5 26V14Q5 7 12 7H19Q22 15 33 17L41 19Q47 21 47 26Z" fill="#FFFFFF" stroke={INK} strokeWidth={2.5} strokeLinejoin="round" />
+      <rect x={3} y={25} width={46} height={6} rx={3} fill={GREEN} stroke={INK} strokeWidth={2.5} />
+      <path d="M19 12l4-2M22 15l4-2" stroke={INK} strokeWidth={2} strokeLinecap="round" />
+    </>
+  );
+}
+
+/** One shoe in side view; `left` points the toe to the left. */
+export function Shoe({ left = false, size = 44, tilt = 0 }: { left?: boolean; size?: number; tilt?: number }) {
+  return (
+    <svg className="shoe" width={size} height={size * 0.7} viewBox="0 0 52 35" aria-hidden="true" focusable="false" style={{ transform: `${left ? 'scaleX(-1) ' : ''}rotate(${tilt}deg)` }}>
+      <ShoeShape />
+    </svg>
+  );
+}

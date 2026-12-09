@@ -1,0 +1,129 @@
+# mathshoes 數鞋
+
+**學數學的一小步**
+
+數鞋是一個免費、開放的台灣繁體中文數學自主學習網站，內容是 0～100 的數感與整數加減法。
+它不追求讓孩子多花時間在網站上，而是幫每個孩子找到適合自己的數學學習方式。
+
+- 沒有分數、排名、計時、生命值或排行榜。
+- 注音、朗讀、大按鈕、簡單畫面都是**學習偏好**，每個人都可以用，也不會影響任何紀錄。
+- 學習紀錄只存在瀏覽器的 `localStorage`，不需要帳號，不蒐集個人資料，沒有第三方追蹤。
+
+開發守則見 [CLAUDE.md](CLAUDE.md)；教學設計見 [PEDAGOGY.md](PEDAGOGY.md)；視覺規範見 [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md)；無障礙狀態見 [ACCESSIBILITY.md](ACCESSIBILITY.md)；文獻依據見 [EVIDENCE.md](EVIDENCE.md)。
+
+## 安裝與執行
+
+需要 Node.js 20 以上。
+
+```bash
+npm install
+npm run dev          # 開發伺服器 http://localhost:5173
+npm run build        # 型別檢查 + 正式版建置到 dist/
+npm run preview      # 預覽 dist/
+```
+
+## 測試
+
+```bash
+npm test                 # Vitest：數學、注音資料與覆蓋、適性探索、推薦、設定、語音、元件
+npm run test:e2e         # Playwright：完整流程、6 種寬度、axe、注音與朗讀、截圖
+npm run zhuyin:check     # 列出網站裡還沒有讀音的漢字
+```
+
+第一次跑 E2E 前要安裝瀏覽器：`npx playwright install chromium`。
+E2E 會在 port 5199 自己開一個開發伺服器，截圖輸出到 `docs/screenshots/`。
+
+## 網站結構
+
+| 路徑 | 內容 |
+| --- | --- |
+| `/` | 首頁：出發去探險、學習偏好、四個入口 |
+| `/explore` | 探險小任務：示範題 + 最多五題適性任務，推薦起點 |
+| `/learn`、`/learn/:id` | 我的學習、課程（六階段流程、五級提示） |
+| `/map` | 能力探索地圖（形狀＋文字，不用顏色區分） |
+| `/lab` | 數學實驗室：自由操作，沒有對錯 |
+| `/play` | 數學遊樂場：五個數學本身就是玩法的遊戲 |
+| `/tools` | 數學工具箱：十格板、數線、積木、直式運算板…… |
+| `/print` | 紙本學習單（列印） |
+| `/settings` | 學習設定（即時預覽、清除紀錄） |
+| `/about` | 關於數鞋 |
+
+課程：圓球數量探索、點數辨識、數量比較、數量守恆實驗室、數字小青蛙、數字組合實驗室、公平分配、十格板與湊十、十進位裝箱、直式加法 28＋15、直式減法 42－17。
+
+## 原始碼
+
+```
+src/
+  app/                 路由、版面、404、設計展示頁 /design
+  components/
+    zhuyin/            <Zh> 粗體右側注音、注音資料（core + extra/*.ts）
+    speech/            唯一的語音管理器、點擊朗讀、SpeechScope
+    accessibility/     Button、Stepper、Segmented、Switch、ChoiceGroup、Icon
+    branding/          FrogMascot（五種表情）、Logo、FrogSays
+    math/              BallGroup、TenFrame、NumberLine、BaseTen、Equation、ColumnMath
+  curriculum/          課程資料、技能地圖、探險題庫、文獻清單
+  engine/              純函式：數學、適性探索、技能紀錄、儲存
+  features/            各頁面與互動元件（widgets）
+  styles/              tokens.css（色彩、字級、使用者變數）與共用樣式
+e2e/                   Playwright 測試
+scripts/               注音缺字檢查、截圖等開發工具
+```
+
+## 新增一堂課
+
+1. 新增 `src/curriculum/lessons/<id>.lesson.ts`，`export default` 一個 `Lesson`（型別在 `src/curriculum/types.ts`；可參考 `balls-explore.lesson.ts`）。檔案會自動被收錄。
+2. 每一步（`instructionSteps`）指定 `phase`、`prompt`、`widget`（互動元件）或 `choice`（選擇題）、`goal`、五級 `hints`。同一個 `stateKey` 可以讓多個步驟共用同一個畫面狀態。
+3. 選項依空間與數字順序排列，不打亂（`左邊｜一樣多｜右邊`、由小到大）。
+4. 在 `evidenceReferences` 填 `EVIDENCE.md` 裡的編號；沒有依據的寫成假設，不可捏造。
+5. 執行 `npm run zhuyin:check` 補上新字讀音，再跑 `npm test`（`validateLesson` 會檢查課程資料）。
+
+## 新增互動元件
+
+在 `src/features/learning/widgets/<Name>Widget.tsx` 匯出 `widgetType` 與 default 元件，就會自動註冊。
+元件的所有狀態都要透過 `setState` 保存（這樣暫停、重新整理後可以回到原畫面），並遵守 `widgets/types.ts`：`hintLevel ≥ 3` 顯示圖像輔助、`≥ 4` 示範一部分；`mode: 'assessment'` 時不可揭露答案或總數。
+
+## 新增動畫說明
+
+在 `src/features/learning/explainers/<id>.explainer.tsx` 用 `export default` 匯出一個 `ExplainerDef`（`id`、`title`、`frames`），檔案會自動註冊。
+再在課程步驟加上 `explainer: '<id>'`，該步驟就會出現「看動畫說明」按鈕。單元測試會檢查 id 是否存在。
+目前已有的動畫說明：
+- `counting`：一個一個數
+- `make-ten`：湊十 8＋5
+- `exchange-ten`：十個一換成一個十
+- `jump-add`：加法往右跳
+
+寫法與動畫積木見 `DESIGN_SYSTEM.md` 的「動態」。
+
+開發用的檢查工具（開發伺服器要先在 port 5174 執行）：
+- `node scripts/check-explainers.mjs`：檢查每段動畫說明在 320px 寬時，有沒有超出畫面或按鈕重疊。
+- `node scripts/check-motion-off.mjs`：檢查動畫關閉時，每個畫面都直接顯示最後結果。
+- `node scripts/shot-explainer.mjs <課程 id> <步驟序號> [寬度]`：截下每一格的畫面。
+
+## 注音與朗讀資料
+
+- 孩子看得到的中文一律用 `<Zh>{'文字'}</Zh>`。
+- 新字讀音加在 `src/components/zhuyin/data/extra/<區域>.ts`：`CHARS`（單字）、`PHRASES`（詞語，用來處理破音字與輕聲，例如「數一數」ㄕㄨˇ、「數學」ㄕㄨˋ、「喇叭」ㄌㄚˇ ˙ㄅㄚ）。
+- `npm test` 的注音覆蓋測試會擋下缺字。
+- 朗讀：在元素加 `data-speak="要念的文字"` 與 `data-speak-kind="ui"`／`"content"`。數字與算式會自動轉成中文念法。不要在 onClick 呼叫 `e.stopPropagation()`。
+
+### 注音校對（上線前必做）
+
+目前所有讀音都由 AI 依教育部《國語辭典》台灣讀音起草，**尚未經過人工校對**。上線前請由熟悉注音的老師逐一檢查：
+
+1. `src/components/zhuyin/data/core.ts`（常用字與破音字詞）
+2. `src/components/zhuyin/data/extra/*.ts`（各區域新增字）
+3. 打開 `/design` 檢查單一、兩個、三個符號，一到四聲、輕聲、破音字、中英混合、數學符號、多行的排版。
+
+## 部署
+
+建置結果是純靜態檔案（`dist/`），可放在任何靜態主機。
+網站使用前端路由，主機需要把找不到的路徑導回 `index.html`。
+部署在子路徑時，用環境變數指定：
+
+```bash
+VITE_BASE=/mathshoes/ npm run build
+```
+
+## 授權與素材
+
+青蛙吉祥物、圖示與數學圖像都是本專案自行繪製的 SVG。字型為 Noto Sans TC 與 Poppins（SIL Open Font License）。教材內容為原創，未複製教科書或其他網站的內容。

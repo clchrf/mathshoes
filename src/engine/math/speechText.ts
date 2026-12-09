@@ -1,0 +1,38 @@
+import { numberToChinese } from './numbers';
+
+const OPERATOR_WORDS: Record<string, string> = {
+  '+': '加',
+  '＋': '加',
+  '-': '減',
+  '−': '減',
+  '－': '減',
+  '=': '等於',
+  '＝': '等於',
+  '×': '乘以',
+  '÷': '除以',
+  '<': '小於',
+  '＜': '小於',
+  '>': '大於',
+  '＞': '大於',
+};
+
+/**
+ * Turn mixed Chinese + math text into text a TTS engine reads correctly in
+ * Taiwan Mandarin: "3＋4＝7" → "三加四等於七", "有 23 顆" → "有二十三顆".
+ * A minus sign is read as 減 only between numbers/spaces (math context).
+ */
+export function toSpeechText(text: string): string {
+  let out = text.replace(/\d+/g, (m) => numberToChinese(parseInt(m, 10)));
+  out = out.replace(/[+＋=＝×÷＜＞<>]/g, (op) => OPERATOR_WORDS[op] ?? op);
+  out = out.replace(/([零一二三四五六七八九十百千\s])[-−－](?=[\s零一二三四五六七八九十百千])/g, (_m, before: string) => `${before}減`);
+  out = out.replace(/[（）()]/g, ' ');
+  return out.replace(/\s+/g, ' ').trim();
+}
+
+/** Read an expression with explicit digit-by-digit option for column math. */
+export function digitsToSpeech(n: number): string {
+  return String(n)
+    .split('')
+    .map((d) => numberToChinese(Number(d)))
+    .join('');
+}

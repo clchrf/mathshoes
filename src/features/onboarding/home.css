@@ -1,0 +1,114 @@
+.home {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-7);
+}
+.hero__lead {
+  font-size: 1.2rem;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+}
+.hero__example {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  align-items: center;
+}
+.hero__trays {
+  display: flex;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.continue-card {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-3) var(--s-5);
+  background: var(--surface);
+  border: var(--bw) solid var(--hairline);
+  border-radius: var(--r-lg);
+  text-decoration: none;
+  max-width: 100%;
+}
+.continue-card:hover {
+  border-color: var(--grid-line);
+}
+.continue-card .icon {
+  flex: none;
+  background: var(--accent);
+  border-radius: 50%;
+  padding: 8px;
+  width: 40px;
+  height: 40px;
+}
+.continue-card__label {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+.continue-card__title {
+  display: block;
+  font-weight: 800;
+  font-size: 1.15rem;
+}
+.tile__icon {
+  display: inline-flex;
+  width: 52px;
+  height: 52px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--accent-soft);
+}
+
+/* Preference chips */
+.pref-chips__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.pref-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--btn-min);
+  padding: var(--s-2) var(--s-4) var(--s-2) var(--s-2);
+  border: 0;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 var(--bw) var(--hairline);
+  font-weight: 800;
+  cursor: pointer;
+}
+.pref-chip:hover {
+  box-shadow: inset 0 0 0 var(--bw) var(--grid-line);
+}
+.pref-chip__check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid var(--grid-line);
+  background: var(--surface);
+  flex: none;
+}
+.pref-chip.is-on {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 2px var(--c-ink);
+}
+.pref-chip.is-on .pref-chip__check {
+  background: var(--accent);
+  border-color: var(--c-ink);
+}
+.pref-chips__note {
+  margin-top: var(--s-3);
+}

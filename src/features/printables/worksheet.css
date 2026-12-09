@@ -1,0 +1,214 @@
+/* 紙本直式學習單 — same place-value layout as the website board. */
+.worksheet-page {
+  --ws-sq: 52px;
+  --ws-rec: 40px;
+  --ws-gap: 6px;
+}
+@media (max-width: 380px) {
+  .worksheet-page {
+    --ws-sq: 44px;
+    --ws-rec: 36px;
+  }
+}
+
+.ws-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+
+.ws-preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+  margin-top: var(--s-4);
+}
+
+/* On screen the sheet looks like paper: white, hairline border. */
+.ws-sheet {
+  width: 100%;
+  max-width: 210mm;
+  margin: 0 auto;
+  padding: var(--s-5) var(--s-4);
+  background: #fff;
+  color: #000;
+  border: var(--bw) solid var(--hairline);
+  border-radius: var(--r-md);
+}
+.ws-sheet__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s-3);
+  margin-bottom: var(--s-5);
+}
+.ws-sheet__title {
+  margin: 0;
+  font-size: 1.4rem;
+}
+.ws-sheet__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  max-width: 100%;
+  gap: var(--s-2);
+  margin: 0;
+  font-weight: 700;
+}
+.ws-line {
+  display: inline-block;
+  width: 7em;
+  max-width: 30vw;
+  border-bottom: 2px solid #000;
+}
+.ws-sheet__foot {
+  margin-top: var(--s-5);
+  font-size: 0.85rem;
+  color: #000;
+}
+
+.ws-problems {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: var(--s-6) var(--s-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ws-problem {
+  display: flex;
+  gap: var(--s-2);
+  align-items: flex-start;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.ws-problem__no {
+  font-family: var(--font-num);
+  font-weight: 700;
+  font-size: 1rem;
+  min-width: 2.2em;
+}
+
+/* sign | tens | ones — tens LEFT, ones RIGHT */
+.ws-grid {
+  display: grid;
+  grid-template-columns: calc(var(--ws-sq) * 0.6) var(--ws-sq) var(--ws-sq);
+  gap: var(--ws-gap);
+  align-items: center;
+  justify-items: center;
+}
+.ws-head {
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+.ws-cell {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--ws-sq);
+  height: var(--ws-sq);
+  font-family: var(--font-num);
+  font-size: calc(var(--ws-sq) * 0.62);
+  font-weight: 800;
+  line-height: 1;
+}
+.ws-cell.is-square {
+  border: 2px solid #000;
+  border-radius: 4px;
+}
+.ws-cell--ans.is-square {
+  border-width: 2.5px;
+}
+.ws-cell--record {
+  width: var(--ws-rec);
+  height: var(--ws-rec);
+  font-size: calc(var(--ws-rec) * 0.55);
+}
+.ws-cell--record.is-square {
+  border: 2px dashed #000;
+}
+.ws-tag {
+  position: absolute;
+  top: -0.9em;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0 2px;
+  background: #fff;
+  font-size: 0.65rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.ws-sign {
+  font-family: var(--font-num);
+  font-size: calc(var(--ws-sq) * 0.55);
+  font-weight: 800;
+}
+.ws-rule {
+  grid-column: 1 / -1;
+  justify-self: stretch;
+  height: 0;
+  border-top: 3px solid #000; /* a border prints even when backgrounds are off */
+}
+
+/* ---------------- Print: A4, black on white, no site chrome ---------------- */
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  .no-print,
+  .site-header,
+  .site-footer,
+  .skip-link,
+  nav,
+  header.site-header,
+  footer.site-footer {
+    display: none !important;
+  }
+  .worksheet-page {
+    --ws-sq: 15mm;
+    --ws-rec: 11mm;
+    --ws-gap: 1.5mm;
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: none !important;
+  }
+  .ws-preview {
+    margin: 0;
+    gap: 0;
+  }
+  .ws-sheet {
+    max-width: none;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .ws-sheet--answers {
+    break-before: page;
+    page-break-before: always;
+  }
+  .ws-problems {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 9mm 4mm;
+  }
+  .ws-sheet__head {
+    margin-bottom: 8mm;
+  }
+  /* zhuyin stays black; nothing grey or coloured wastes ink */
+  .ws-sheet * {
+    color: #000 !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+  }
+}
+.ws-sheet__name > span {
+  flex-shrink: 0;
+}

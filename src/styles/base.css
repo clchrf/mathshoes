@@ -1,0 +1,192 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  /* 18px base (with default browser settings) so zhuyin on body text is
+     about 9px instead of 8px; the user's text-size setting multiplies it. */
+  font-size: calc(112.5% * var(--text-scale));
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--surface-sunken);
+  color: var(--text);
+  font-family: var(--font-zh);
+  font-weight: var(--fw-body);
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: var(--fw-title);
+  line-height: 1.35;
+  margin: 0 0 var(--s-3);
+}
+h1 {
+  font-size: 1.75rem;
+}
+h2 {
+  font-size: 1.375rem;
+}
+h3 {
+  font-size: 1.125rem;
+}
+p {
+  margin: 0 0 var(--s-3);
+  /* comfortable line length for reading (characters + zhuyin per line) */
+  max-width: 40em;
+}
+
+a {
+  color: inherit;
+}
+
+img,
+svg {
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+.num {
+  font-family: var(--font-num);
+  font-weight: var(--fw-math);
+  font-variant-numeric: tabular-nums;
+}
+
+.muted {
+  color: var(--text-muted);
+  font-weight: var(--fw-muted);
+}
+
+.sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+/* Headings get focus from code (new step, new task) so reading starts there.
+   They are not controls, so they don't need a focus frame. */
+[tabindex='-1']:focus {
+  outline: none;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--s-3);
+  top: -100px;
+  z-index: 100;
+  background: var(--c-ink);
+  color: var(--c-white);
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-sm);
+}
+.skip-link:focus {
+  top: var(--s-3);
+}
+
+/* Element currently being read aloud: steady dashed frame, never flashing */
+[data-speaking='true'] {
+  outline: 3px dashed var(--c-ink) !important;
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
+/* Layout */
+.page {
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--s-5) var(--s-4) var(--s-8);
+}
+@media (min-width: 768px) {
+  .page {
+    padding: var(--s-6) var(--s-5) var(--s-8);
+  }
+}
+
+.stack > * + * {
+  margin-top: var(--s-4);
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+  align-items: center;
+}
+.spacer {
+  flex: 1;
+}
+
+.panel {
+  background: var(--surface);
+  border: var(--bw) solid var(--line);
+  border-radius: var(--r-lg);
+  padding: var(--s-5);
+}
+.panel--tight {
+  padding: var(--s-4);
+}
+.panel--accent {
+  background: var(--accent-soft);
+  border-color: var(--accent-strong);
+}
+
+.grid-cards {
+  display: grid;
+  gap: var(--s-4);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin-bottom: var(--s-4);
+}
+
+/* Print */
+.print-only {
+  display: none;
+}
+@media print {
+  .no-print,
+  .site-header,
+  .site-footer,
+  .skip-link {
+    display: none !important;
+  }
+  .print-only {
+    display: block;
+  }
+  body {
+    background: #fff;
+  }
+  .page {
+    padding: 0;
+    max-width: none;
+  }
+}

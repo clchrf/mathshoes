@@ -1,0 +1,215 @@
+/* 數鞋小鎮: a street of flat shops + the scenes. */
+.town-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  margin-bottom: var(--s-5);
+}
+.town-head h1 {
+  margin: 0;
+}
+.town-street {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: var(--s-4);
+  padding-bottom: var(--s-4);
+  border-bottom: 6px solid var(--grid-line); /* the street */
+}
+.town-place {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  height: 100%;
+  padding: var(--s-4);
+  background: var(--surface);
+  border: var(--bw) solid var(--hairline);
+  border-radius: var(--r-lg);
+  color: inherit;
+  text-decoration: none;
+  transition: transform var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+a.town-place:hover {
+  border-color: var(--grid-line);
+  transform: translateY(-2px);
+}
+.town-place--lot {
+  background: transparent;
+  border-style: dashed;
+  border-color: var(--grid-line);
+}
+.town-building {
+  width: 100%;
+  max-width: 180px;
+  height: auto;
+  align-self: center;
+}
+.town-place__title {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+.town-place__desc {
+  color: var(--muted);
+}
+.town-place__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  align-items: center;
+  margin-top: auto;
+}
+.town-place__mood {
+  font-weight: 700;
+}
+
+/* ── scenes ── */
+.town-counter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-4);
+  width: 100%;
+  padding: var(--s-4);
+  border-radius: var(--r-md);
+  background: var(--surface-sunken);
+}
+.town-customer {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  animation: town-walk-in calc(var(--dur) * 3) var(--ease) both;
+}
+.town-bubble {
+  position: relative;
+  padding: var(--s-2) var(--s-4);
+  background: var(--surface);
+  border: var(--bw) solid var(--line-strong);
+  border-radius: var(--r-md);
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+.town-receipt {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  min-width: 12rem;
+  padding: var(--s-3) var(--s-4);
+  background: var(--surface);
+  border: 2px dashed var(--grid-line);
+  border-radius: var(--r-sm);
+  font-weight: 700;
+}
+.town-receipt li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-4);
+}
+.town-receipt__price .num,
+.town-bill .num {
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+.town-receipt__paid {
+  padding-top: var(--s-1);
+  border-top: 2px solid var(--hairline);
+}
+.town-bill {
+  padding: 0 var(--s-2);
+  border: 2px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--accent-soft);
+}
+.town-coin {
+  display: inline-flex;
+  animation: m-pop calc(var(--dur) * 1.6) var(--ease) both;
+}
+.town-hint {
+  margin: 0;
+  max-width: 40rem;
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-md);
+  background: var(--accent-soft);
+  font-weight: 700;
+  animation: m-rise calc(var(--dur) * 1.6) var(--ease);
+}
+@keyframes town-walk-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* shoe cabinet */
+.shoe-cabinet {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border: 3px solid var(--line-strong);
+  border-radius: var(--r-md);
+  background: var(--surface-sunken);
+}
+.shoe-cabinet__shelf {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.shoe-slot {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: clamp(56px, 15vw, 104px);
+  height: 64px;
+  border: 2px solid var(--grid-line);
+  border-radius: 6px;
+  background: var(--surface);
+}
+.shoe-slot__pair {
+  display: inline-flex;
+  padding-bottom: 6px;
+  animation: m-pop calc(var(--dur) * 1.6) var(--ease) both;
+}
+.shoe-slot__pair {
+  gap: 2px;
+}
+.shoe-slot__count {
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  font-weight: 800;
+  font-size: 0.95rem;
+  animation: m-rise calc(var(--dur) * 1.6) var(--ease) both;
+}
+.shoe-floor {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px 8px;
+  min-height: 56px;
+  width: 100%;
+  padding: var(--s-2);
+  border-bottom: 4px solid var(--grid-line); /* the floor */
+}
+.shoe-floor__plus {
+  font-weight: 800;
+  font-size: 1.2rem;
+}
+.shoe {
+  display: block;
+  flex: none;
+}
+@media (max-width: 480px) {
+  .shoe-slot {
+    height: 52px;
+  }
+  .shoe-slot__pair .shoe {
+    width: 25px;
+    height: 18px;
+  }
+}

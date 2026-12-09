@@ -1,0 +1,520 @@
+/*
+ * Site-wide motion. Every duration is based on --dur, which becomes 0 when the
+ * user turns animation off or the device asks for reduced motion (tokens.css),
+ * so nothing here needs its own off-switch.
+ *
+ * Rules (CLAUDE.md §6–7): short, plays once, explains a change. No flashing,
+ * no bouncing in place, no looping, no confetti.
+ */
+
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1); /* small overshoot, settles once */
+}
+
+@keyframes m-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes m-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes m-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes m-grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* A new page fades in. Opacity only: a transform on <main> would detach the
+   fixed lesson navigation bar while it plays. */
+main {
+  animation: m-fade calc(var(--dur) * 1.4) var(--ease-out);
+}
+
+/* A new lesson step: the frog's question rises in. */
+.lesson__prompt {
+  animation: m-rise calc(var(--dur) * 1.6) var(--ease-out);
+}
+
+/* Hints, feedback and the frog's speech bubble arrive gently. */
+.hint-box,
+.feedback-box,
+.frog-says__bubble,
+.confirm-box,
+.explore-task .hint-box {
+  animation: m-rise calc(var(--dur) * 1.6) var(--ease-out);
+}
+
+/* Selected answer: the check mark pops in once. */
+.choice.is-selected .choice__mark,
+.pref-chip.is-on .pref-chip__check svg,
+.lesson-tile__state.is-check svg {
+  animation: m-pop calc(var(--dur) * 1.6) var(--ease-spring);
+}
+.choice {
+  transition:
+    background-color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease),
+    transform var(--dur) var(--ease);
+}
+.choice:active {
+  transform: scale(0.97);
+}
+
+/* Progress fills in smoothly. */
+.lesson__dots li,
+.explore-dots li {
+  transition:
+    background-color calc(var(--dur) * 2) var(--ease),
+    box-shadow calc(var(--dur) * 2) var(--ease);
+}
+.lesson__dots li.is-current {
+  transform-origin: left center;
+  animation: m-grow-x calc(var(--dur) * 2) var(--ease-out);
+}
+
+/* Cards and chips: a small lift on hover (no shadows, per the brand). */
+.tile,
+.pref-chip,
+.recent-list a,
+.continue-card {
+  transition:
+    transform var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease),
+    border-color var(--dur) var(--ease),
+    background-color var(--dur) var(--ease);
+}
+@media (hover: hover) {
+  .tile:hover,
+  .continue-card:hover {
+    transform: translateY(-2px);
+  }
+}
+.tile:active,
+.pref-chip:active,
+.continue-card:active {
+  transform: scale(0.98);
+}
+
+/* Buttons: colour changes ease, and a press nudges them down. */
+.btn {
+  transition:
+    background-color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease),
+    color var(--dur) var(--ease),
+    transform var(--dur) var(--ease);
+}
+
+/* Switch thumb slides with a soft settle. */
+.switch__thumb {
+  transition: left calc(var(--dur) * 1.3) var(--ease-spring);
+}
+
+/* The element being read aloud gets its dashed frame without a jump. */
+[data-speaking='true'] {
+  transition: outline-color var(--dur) var(--ease);
+}
+
+/* Mobile menu opens downward instead of appearing all at once. */
+.site-nav.is-open {
+  animation: m-rise calc(var(--dur) * 1.4) var(--ease-out);
+}
+
+/* Dialogs (pause) fade and rise. */
+dialog[open] {
+  animation: m-rise calc(var(--dur) * 1.6) var(--ease-out);
+}
+dialog[open]::backdrop {
+  animation: m-fade calc(var(--dur) * 1.6) var(--ease-out);
+}
+
+/* Paper never animates. */
+@media print {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Animated explanations (components/motion/Explainer.tsx)             */
+/* ------------------------------------------------------------------ */
+.explainer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 var(--bw) var(--hairline);
+  width: 100%;
+  /* one movement inside a frame */
+  --ex-dur: calc(var(--dur) * 4);
+}
+.explainer__head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+.explainer__title {
+  font-weight: 800;
+  flex: 1;
+}
+.explainer__count {
+  color: var(--text-muted);
+}
+.explainer__stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-3);
+  animation: m-fade calc(var(--dur) * 1.4) var(--ease-out);
+}
+.explainer__picture {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 180px;
+  padding: var(--s-5) var(--s-4);
+  border-radius: var(--r-md);
+  background: var(--c-bg);
+  overflow: hidden;
+}
+.explainer__caption {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  text-align: center;
+  max-width: none;
+}
+.explainer__dots {
+  display: flex;
+  gap: var(--s-2);
+  justify-content: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.explainer__dots li {
+  width: 22px;
+  height: 8px;
+  border-radius: var(--r-pill);
+  background: var(--pill);
+  transition: background-color calc(var(--dur) * 2) var(--ease);
+}
+.explainer__dots li.is-past,
+.explainer__dots li.is-current {
+  background: var(--accent);
+}
+.explainer__dots li.is-current {
+  box-shadow: 0 0 0 2px var(--c-ink);
+}
+.explainer__controls {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: var(--s-2);
+}
+.explainer__controls > :first-child {
+  justify-self: start;
+}
+.explainer__controls > :last-child {
+  justify-self: end;
+}
+.lesson__explainer {
+  display: flex;
+  justify-content: center;
+}
+
+/*
+ * Building blocks for explainer pictures. Each plays ONCE when its frame
+ * appears. Order movements with --step (0, 1, 2 …): each step starts one
+ * --ex-dur after the previous. Delays are multiples of --dur, so with
+ * animation off everything shows its final state at once.
+ *
+ *   .ex-fade  appear
+ *   .ex-pop   appear with a small settle (numbers, check marks)
+ *   .ex-move  slide in from (--dx, --dy) to where it is in the layout
+ *   .ex-draw  SVG path drawn from start to end (set pathLength="1")
+ *   .ex-glow  draw attention once with a dashed ring (no flashing)
+ */
+.ex-fade,
+.ex-pop,
+.ex-move,
+.ex-draw,
+.ex-glow {
+  animation-duration: var(--ex-dur, calc(var(--dur) * 4));
+  animation-delay: calc(var(--ex-dur, calc(var(--dur) * 4)) * var(--step, 0));
+  animation-fill-mode: both;
+  animation-timing-function: var(--ease-out);
+}
+.ex-fade {
+  animation-name: m-fade;
+}
+.ex-pop {
+  animation-name: m-pop;
+  animation-timing-function: var(--ease-spring);
+}
+.ex-move {
+  animation-name: ex-move;
+}
+@keyframes ex-move {
+  from {
+    transform: translate(var(--dx, 0), var(--dy, 0));
+  }
+}
+.ex-draw {
+  stroke-dasharray: 1;
+  animation-name: ex-draw;
+}
+@keyframes ex-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.ex-glow {
+  animation-name: ex-glow;
+  border-radius: var(--r-md);
+}
+@keyframes ex-glow {
+  from {
+    outline: 3px dashed transparent;
+    outline-offset: 10px;
+  }
+  to {
+    outline: 3px dashed var(--c-ink);
+    outline-offset: 4px;
+  }
+}
+.explainer.no-motion .ex-fade,
+.explainer.no-motion .ex-pop,
+.explainer.no-motion .ex-move,
+.explainer.no-motion .ex-draw,
+.explainer.no-motion .ex-glow,
+.explainer.no-motion .explainer__stage {
+  animation: none;
+}
+.explainer.no-motion .ex-glow {
+  outline: 3px dashed var(--c-ink);
+  outline-offset: 4px;
+}
+
+/* counting explainer */
+.exc-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.exc-balls {
+  display: flex;
+  gap: var(--s-3);
+  padding: 40px var(--s-3) var(--s-3); /* room for the numbers above */
+}
+.exc-ball {
+  position: relative;
+  display: inline-flex;
+}
+.exc-num {
+  position: absolute;
+  left: 50%;
+  top: -30px;
+  translate: -50% 0;
+  font-size: 1.1rem;
+}
+.exc-total {
+  font-size: 2.6rem;
+  line-height: 1;
+}
+
+/* make-ten explainer */
+.exm {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-5);
+}
+.exm__frame-wrap,
+.exm__row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 40px;
+}
+.exm__frame {
+  display: grid;
+  grid-template-columns: repeat(5, 48px);
+  grid-template-rows: repeat(2, 48px);
+  border: 3px solid var(--c-ink);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+}
+.exm__cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-right: 2px solid var(--hairline);
+  border-bottom: 2px solid var(--hairline);
+}
+.exm__cell:nth-child(5n) {
+  border-right: 0;
+}
+.exm__cell:nth-child(n + 6) {
+  border-bottom: 0;
+}
+.exm__cell.is-gap {
+  border-radius: 8px;
+}
+.exm__tag {
+  font-size: 1.8rem;
+  line-height: 1;
+}
+.exm__eq {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+/* exchange-ten explainer */
+.exb {
+  display: flex;
+  gap: var(--s-6);
+  align-items: stretch;
+}
+/* label on top, blocks sitting on one baseline, digit underneath */
+.exb__place {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  align-items: end;
+  gap: var(--s-2);
+  min-width: 80px;
+}
+.exb__head.is-hidden,
+.exb__digit.is-hidden {
+  visibility: hidden;
+}
+.exb__head {
+  font-weight: 800;
+}
+.exb__ten {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: calc(10 * 18px + 24px);
+  padding: 4px 10px;
+}
+.exb__stack {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+}
+/* before stacking: the ten cubes lie in a loose pile */
+.exb__stack.is-loose {
+  display: grid;
+  grid-template-columns: repeat(3, 18px);
+  gap: 6px;
+}
+.exb__ones {
+  display: flex;
+  gap: 6px;
+  align-items: flex-end;
+  padding-bottom: 4px; /* matches the ten's frame */
+}
+.exb__digit {
+  font-size: 2.4rem;
+  line-height: 1;
+}
+
+/* jump-add explainer */
+.exn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-3);
+  width: 100%;
+}
+.explainer__picture > .number-line,
+.exn > .number-line {
+  width: 100%;
+}
+
+/* Explainers on phones: keep 上一格 left and 下一格 right on one row, with
+   播放 underneath, and shrink the pictures instead of scrolling sideways. */
+.explainer__controls .zy-run {
+  flex-wrap: nowrap;
+}
+@media (max-width: 520px) {
+  .explainer {
+    padding: var(--s-3) var(--s-2);
+  }
+  .explainer__picture {
+    padding: var(--s-4) var(--s-2);
+  }
+  .explainer__controls {
+    grid-template-columns: 1fr 1fr;
+  }
+  .explainer__controls > :nth-child(2) {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: center;
+  }
+  /* same shape as the lesson's phone navigation: icon above the words */
+  .explainer__controls > :first-child,
+  .explainer__controls > :last-child {
+    justify-self: stretch;
+  }
+  .explainer__controls .btn {
+    min-width: 0;
+    flex-direction: column;
+    gap: 2px;
+    padding: var(--s-1) var(--s-2);
+    font-size: 0.85rem;
+  }
+  .explainer__controls > :last-child.btn {
+    flex-direction: column-reverse;
+  }
+  .explainer__controls > :nth-child(2).btn {
+    flex-direction: row;
+    padding-inline: var(--s-4);
+  }
+  .exm__frame {
+    grid-template-columns: repeat(5, 40px);
+    grid-template-rows: repeat(2, 40px);
+  }
+  .exm__frame-wrap {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .exc-balls {
+    gap: 6px;
+    padding-inline: 6px;
+  }
+  .exc-ball svg,
+  .exm svg {
+    width: 32px;
+    height: 32px;
+  }
+  .exb {
+    gap: var(--s-4);
+  }
+}

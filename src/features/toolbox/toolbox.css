@@ -1,0 +1,430 @@
+/* ------------------------------------------------------------------ */
+/* Shared layout for 實驗室 / 遊樂場 / 工具箱 (activityKit.tsx)          */
+/* ------------------------------------------------------------------ */
+.activity {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+}
+.activity-index__head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+}
+.activity-index__title,
+.activity-head__title {
+  font-size: clamp(1.6rem, 5vw, 2.2rem);
+  font-weight: 900;
+  margin: 0;
+}
+.activity-index__intro,
+.activity-head__purpose {
+  margin: var(--s-2) 0 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.activity-tile {
+  min-height: 100%;
+}
+.activity-tile__desc {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.activity-tile:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.activity-head__bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--s-3);
+  margin-bottom: var(--s-3);
+}
+.activity-frog {
+  flex: none;
+}
+/* Focus mode: decorative frogs go away (text always stays) */
+:root[data-focus='true'] .activity .is-decorative,
+:root[data-focus='true'] .activity .frog-says__frog {
+  display: none;
+}
+
+/* The white card holding the activity */
+.activity-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-5);
+  padding: var(--s-5) var(--s-4);
+  background: var(--surface);
+  border: var(--bw) solid var(--hairline);
+  border-radius: var(--r-lg);
+  min-width: 0;
+}
+@media (max-width: 480px) {
+  .activity-stage {
+    padding: var(--s-4) var(--s-2);
+    gap: var(--s-4);
+  }
+}
+.activity-stage > * {
+  max-width: 100%;
+}
+.activity-stage .math-card {
+  flex-wrap: wrap;
+  gap: var(--s-3);
+}
+.activity-stage .equation {
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.activity-reset {
+  display: flex;
+  justify-content: center;
+}
+.activity-missing {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-4);
+}
+
+/* Shared bits used by tools and games */
+.tool-canvas {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-4);
+  padding: var(--s-4);
+  border-radius: var(--r-md);
+  background: var(--surface-sunken);
+}
+.tool-summary {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+  text-align: center;
+}
+.tool-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--s-5);
+}
+.tool-controls--pair {
+  width: 100%;
+  justify-content: space-around;
+}
+.tool-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-3);
+}
+/* back moves LEFT, forward moves RIGHT */
+.move-buttons {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s-3);
+  width: 100%;
+  flex-wrap: wrap;
+}
+.move-buttons__back,
+.move-buttons__forward {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.move-buttons__forward {
+  margin-left: auto;
+  justify-content: flex-end;
+}
+
+/* ------------------------------------------------------------------ */
+/* 點數卡                                                              */
+/* ------------------------------------------------------------------ */
+.dot-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+  width: min(100%, 360px);
+  padding: var(--s-5);
+  background: var(--surface);
+  border: 2px solid var(--hairline);
+  border-radius: var(--r-lg);
+}
+
+/* ------------------------------------------------------------------ */
+/* 五格板 / 十格板                                                      */
+/* ------------------------------------------------------------------ */
+.frame-tool {
+  grid-template-columns: repeat(5, auto);
+}
+.frame-tool__cell {
+  width: clamp(48px, 15vw, 68px);
+  height: clamp(48px, 15vw, 68px);
+  border-top: 0;
+  border-left: 0;
+}
+.frame-tool__cell .item-svg {
+  width: 78%;
+  height: 78%;
+}
+.frame-tool__cell:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -5px;
+}
+
+/* ------------------------------------------------------------------ */
+/* 數字積木                                                            */
+/* ------------------------------------------------------------------ */
+.rod-picker {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--s-2);
+  width: 100%;
+  max-width: 560px;
+}
+.rod-pick {
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--s-2) 4px;
+  min-width: 0;
+  border-radius: var(--r-md);
+}
+.rod-pick .num {
+  font-size: 1.2rem;
+}
+.rod-pick__bar {
+  display: flex;
+  gap: 1px;
+}
+.rod-pick__bar span {
+  width: 3px;
+  height: 10px;
+  background: var(--accent-strong);
+  border-radius: 1px;
+}
+.rod-rows {
+  position: relative;
+  width: 100%;
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  padding-bottom: var(--s-5);
+}
+.rod-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-3);
+  border: 2px solid var(--hairline);
+  border-radius: var(--r-md);
+}
+.rod-row.is-active {
+  border: 3px solid var(--line-strong);
+}
+.rod-row__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s-2);
+}
+.rod-row__name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-weight: 800;
+}
+.rod-track {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: stretch;
+  background-image: repeating-linear-gradient(to right, var(--hairline) 0 1px, transparent 1px 5%);
+  border-radius: 6px;
+}
+.rod-track__empty {
+  align-self: center;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.rod {
+  position: relative;
+  display: flex;
+  height: 44px;
+  border: 2px solid var(--c-ink);
+  border-radius: 6px;
+  background: var(--accent);
+  overflow: hidden;
+}
+.rod + .rod {
+  margin-left: 0;
+}
+.rod:nth-child(even) {
+  background: var(--surface);
+}
+.rod__unit {
+  flex: 1;
+  border-right: 1.5px solid var(--c-ink);
+}
+.rod__unit:last-of-type {
+  border-right: 0;
+}
+.rod:nth-child(even) .rod__unit {
+  border-right-style: dashed;
+}
+.rod__num {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  font-weight: 900;
+  pointer-events: none;
+}
+.rod__num {
+  text-shadow:
+    0 0 3px var(--surface),
+    0 0 3px var(--surface),
+    0 0 3px var(--surface);
+}
+.rod-scale {
+  position: absolute;
+  left: calc(var(--s-3) + 2px);
+  right: calc(var(--s-3) + 2px);
+  bottom: 0;
+  height: 1.4em;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+.rod-scale span {
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+/* ------------------------------------------------------------------ */
+/* 數線                                                                */
+/* ------------------------------------------------------------------ */
+.tool-line {
+  width: 100%;
+}
+.tool-line--100 .number-line__mark {
+  width: 2px;
+  height: 10px;
+  margin-top: 6px;
+}
+/* ticks start after the arcs svg, frog row and axis (3 elements) */
+.tool-line--100 .number-line__tick:nth-child(5n + 4) .number-line__mark {
+  width: 3px;
+  height: 16px;
+  margin-top: 3px;
+}
+.tool-line--100 .number-line__tick:nth-child(10n + 4) .number-line__mark {
+  width: 4px;
+  height: 22px;
+  margin-top: 0;
+}
+.tool-line--100 .number-line__tick {
+  min-width: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* 數字組合圖                                                          */
+/* ------------------------------------------------------------------ */
+.pw-diagram {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(100%, 320px);
+}
+.pw-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 88px;
+  min-height: 72px;
+  padding: 0 var(--s-3);
+  font-size: 2.2rem;
+  background: var(--surface);
+  border: 3px solid var(--c-ink);
+  border-radius: var(--r-md);
+}
+.pw-box--whole {
+  background: var(--accent);
+}
+.pw-box--ring {
+  border-style: dashed;
+}
+.pw-lines {
+  width: 60%;
+  height: 32px;
+  color: var(--c-ink);
+}
+.pw-parts {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+}
+.pw-equations {
+  flex-direction: column;
+}
+
+/* ------------------------------------------------------------------ */
+/* 位值表                                                              */
+/* ------------------------------------------------------------------ */
+.pv-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: min(100%, 420px);
+  table-layout: fixed;
+  border: 3px solid var(--c-ink);
+  border-radius: var(--r-md);
+  overflow: hidden;
+}
+.pv-table th,
+.pv-table td {
+  text-align: center;
+  padding: var(--s-2);
+  border-left: 2px solid var(--c-ink);
+}
+.pv-table th:first-child,
+.pv-table td:first-child {
+  border-left: 0;
+}
+.pv-table th {
+  font-weight: 800;
+  background: var(--accent-soft);
+  border-bottom: 2px solid var(--c-ink);
+}
+.pv-table td {
+  font-size: 3rem;
+  line-height: 1.2;
+}
+.pv-result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-2);
+}
+.pv-reading {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+.pv-steppers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-4);
+}

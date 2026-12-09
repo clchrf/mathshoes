@@ -1,0 +1,230 @@
+import { useState } from 'react';
+import { Zh } from '../../components/zhuyin/ZhuyinText';
+import { Button } from '../../components/accessibility/Button';
+import { Segmented, Stepper, Switch } from '../../components/accessibility/Controls';
+import { BallGroup } from '../../components/math/BallGroup';
+import { Equation } from '../../components/math/Equation';
+import { useSpeech } from '../../components/speech/SpeechProvider';
+import { useProgress } from '../progress/ProgressContext';
+import { clearExploreRun } from '../assessment/exploreRun';
+import { useSettings } from './SettingsContext';
+import { LIMITS, type MotionMode, type SpeechMode, type ZhuyinMode } from './settingsModel';
+import '../progress/pages.css';
+
+const pct = (v: number) => `${Math.round(v * 100)}%`;
+
+const SUPPORT_TEXT: Record<string, string> = {
+  'zh-TW': '這台裝置有台灣華語的聲音。',
+  'zh-other': '這台裝置有中文聲音，但不是台灣華語，念法可能不太一樣。',
+  default: '這台裝置沒有中文聲音，朗讀可能念不出中文。',
+  unsupported: '這個瀏覽器不能朗讀，其他功能都可以正常使用。',
+  loading: '正在找可以用的聲音……',
+};
+
+/** Live preview: every change above shows here right away. */
+function Preview() {
+  return (
+    <div className="settings-preview" aria-label="預覽">
+      <p className="settings-preview__text">
+        <Zh speak>數一數，池塘裡有幾片荷葉？</Zh>
+      </p>
+      <div className="row">
+        <span className="tray">
+          <BallGroup count={3} size={32} />
+        </span>
+        <Equation text="3＋4＝7" size="md" />
+      </div>
+      <div className="row">
+        <Button label="上一步" icon="arrow-left" />
+        <Button label="下一步" variant="primary" iconAfter="arrow-right" />
+      </div>
+    </div>
+  );
+}
+
+export function SettingsPage() {
+  const { settings: s, update, reset } = useSettings();
+  const { snapshot, say } = useSpeech();
+  const { clearProgress } = useProgress();
+  const [confirmClear, setConfirmClear] = useState(false);
+  const [cleared, setCleared] = useState(false);
+
+  return (
+    <main id="main" className="page stack-lg">
+      <h1>
+        <Zh>學習設定</Zh>
+      </h1>
+      <p className="muted">
+        <Zh speak>這些是每個人都可以用的學習方式。選你覺得舒服的就好，改了以後馬上就會看到。</Zh>
+      </p>
+
+      <div className="settings-layout">
+        <div className="stack-lg">
+          <section className="panel stack" aria-labelledby="set-zhuyin">
+            <h2 id="set-zhuyin">
+              <Zh>注音和文字</Zh>
+            </h2>
+            <Segmented<ZhuyinMode>
+              legend="注音"
+              value={s.zhuyinMode}
+              onChange={(v) => update({ zhuyinMode: v })}
+              options={[
+                { value: 'all', label: '全部都有注音' },
+                { value: 'hard', label: '只有難的字' },
+                { value: 'off', label: '不要注音' },
+              ]}
+            />
+            <Stepper label="注音大小" value={s.zhuyinScale} {...LIMITS.zhuyinScale} format={pct} onChange={(v) => update({ zhuyinScale: v })} decreaseLabel="變小" increaseLabel="變大" />
+            <Stepper
+              label="注音粗細"
+              value={s.zhuyinStroke}
+              {...LIMITS.zhuyinStroke}
+              format={(v) => String(Math.round(v / LIMITS.zhuyinStroke.step) + 1)}
+              onChange={(v) => update({ zhuyinStroke: v })}
+              decreaseLabel="變細"
+              increaseLabel="變粗"
+            />
+            <Stepper label="文字大小" value={s.textScale} {...LIMITS.textScale} format={pct} onChange={(v) => update({ textScale: v })} decreaseLabel="變小" increaseLabel="變大" />
+          </section>
+
+          <section className="panel stack" aria-labelledby="set-speech">
+            <h2 id="set-speech">
+              <Zh>朗讀</Zh>
+            </h2>
+            <p className="muted" role="status">
+              <Zh>{SUPPORT_TEXT[snapshot.support] ?? ''}</Zh>
+            </p>
+            <Segmented<SpeechMode>
+              legend="什麼時候朗讀"
+              value={s.speechMode}
+              onChange={(v) => update({ speechMode: v })}
+              options={[
+                { value: 'all', label: '點什麼都念' },
+                { value: 'content', label: '只念題目和數學' },
+                { value: 'manual', label: '按喇叭才念' },
+                { value: 'off', label: '關閉朗讀' },
+              ]}
+            />
+            <Stepper label="朗讀速度" value={s.speechRate} {...LIMITS.speechRate} format={pct} onChange={(v) => update({ speechRate: v })} decreaseLabel="變慢" increaseLabel="變快" />
+            <Stepper label="朗讀音量" value={s.speechVolume} {...LIMITS.speechVolume} format={pct} onChange={(v) => update({ speechVolume: v })} decreaseLabel="變小聲" increaseLabel="變大聲" />
+            {s.speechMode !== 'off' && snapshot.support !== 'unsupported' && (
+              <div>
+                <Button label="試聽" icon="speaker" speak={false} onClick={() => say('你好，我是小青蛙。三加四等於七。', 'manual')} />
+              </div>
+            )}
+            <Switch label="輕柔的音效" checked={s.soundEffects} onChange={(v) => update({ soundEffects: v })} description="完成時有一聲輕輕的聲音。答錯不會有聲音。" />
+          </section>
+
+          <section className="panel stack" aria-labelledby="set-screen">
+            <h2 id="set-screen">
+              <Zh>畫面和操作</Zh>
+            </h2>
+            <Switch label="讓畫面簡單一點" checked={s.focusMode} onChange={(v) => update({ focusMode: v })} description="上課時把上方的選單收起來。" />
+            <Switch label="更大的按鈕" checked={s.largeButtons} onChange={(v) => update({ largeButtons: v })} />
+            <Switch label="更清楚的邊框" checked={s.highContrast} onChange={(v) => update({ highContrast: v })} description="加粗邊框和文字對比。" />
+            <Segmented<MotionMode>
+              legend="動畫"
+              value={s.motion}
+              onChange={(v) => update({ motion: v })}
+              options={[
+                { value: 'auto', label: '跟著裝置設定' },
+                { value: 'on', label: '有動畫' },
+                { value: 'off', label: '不要動畫' },
+              ]}
+            />
+          </section>
+
+          <section className="panel stack" aria-labelledby="set-learn">
+            <h2 id="set-learn">
+              <Zh>學習方式</Zh>
+            </h2>
+            <Switch label="一步一步學" checked={s.stepByStep} onChange={(v) => update({ stepByStep: v })} description="一次只看一個小步驟。關掉的話，上課前可以先看全部步驟。" />
+            <Segmented<1 | 2 | 3>
+              legend="按「提示」的時候，先看到"
+              value={s.hintStart}
+              onChange={(v) => update({ hintStart: v })}
+              options={[
+                { value: 1, label: '小提醒' },
+                { value: 2, label: '方法提示' },
+                { value: 3, label: '圖像提示' },
+              ]}
+            />
+          </section>
+
+          <section className="panel stack" aria-labelledby="set-rest">
+            <h2 id="set-rest">
+              <Zh>休息提醒</Zh>
+            </h2>
+            <p className="muted">
+              <Zh>玩一段時間後，小青蛙會提醒休息。只是提醒，孩子可以選擇再玩一下。這裡適合由大人一起決定。</Zh>
+            </p>
+            <Switch label="提醒休息" checked={s.breakReminder} onChange={(v) => update({ breakReminder: v })} />
+            {s.breakReminder && (
+              <>
+                <Stepper label="玩多久提醒" value={s.playMinutes} {...LIMITS.playMinutes} format={(v) => `${v} 分鐘`} onChange={(v) => update({ playMinutes: v })} decreaseLabel="少一點" increaseLabel="多一點" />
+                <Stepper label="建議休息多久" value={s.restMinutes} {...LIMITS.restMinutes} format={(v) => `${v} 分鐘`} onChange={(v) => update({ restMinutes: v })} decreaseLabel="少一點" increaseLabel="多一點" />
+              </>
+            )}
+          </section>
+
+          <section className="panel stack" aria-labelledby="set-data">
+            <h2 id="set-data">
+              <Zh>學習紀錄</Zh>
+            </h2>
+            <p className="muted">
+              <Zh>學習紀錄只存在這台裝置的瀏覽器裡，不會傳到網路上。</Zh>
+            </p>
+            <div className="row">
+              <Button label="設定改回預設" icon="replay" onClick={reset} />
+              {!confirmClear ? (
+                <Button
+                  label="清除學習紀錄"
+                  icon="close"
+                  variant="ghost"
+                  onClick={() => {
+                    setConfirmClear(true);
+                    setCleared(false);
+                  }}
+                />
+              ) : null}
+            </div>
+            {confirmClear && (
+              <div className="confirm-box" role="alert">
+                <p>
+                  <Zh>確定要清除嗎？上過的課程、探險結果和能力地圖都會刪掉，不能復原。設定會保留。</Zh>
+                </p>
+                <div className="row">
+                  <Button label="取消" onClick={() => setConfirmClear(false)} />
+                  <Button
+                    label="確定清除"
+                    variant="primary"
+                    onClick={() => {
+                      clearProgress();
+                      clearExploreRun();
+                      setConfirmClear(false);
+                      setCleared(true);
+                    }}
+                  />
+                </div>
+              </div>
+            )}
+            {cleared && (
+              <p role="status">
+                <Zh>學習紀錄已經清除了。</Zh>
+              </p>
+            )}
+          </section>
+        </div>
+
+        <aside className="settings-aside" aria-labelledby="preview-title">
+          <div className="panel stack settings-aside__inner">
+            <h2 id="preview-title">
+              <Zh>預覽</Zh>
+            </h2>
+            <Preview />
+          </div>
+        </aside>
+      </div>
+    </main>
+  );
+}

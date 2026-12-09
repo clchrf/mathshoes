@@ -1,0 +1,219 @@
+import { useId, type ReactNode } from 'react';
+import { Zh } from '../zhuyin/ZhuyinText';
+import { Icon } from './Icon';
+import { useSpeech } from '../speech/SpeechProvider';
+import { Button } from './Button';
+
+/* ------------------------------------------------------------------ */
+/* Stepper: − value +  (decrease always LEFT, increase always RIGHT)   */
+/* Replaces sliders so nobody has to drag.                              */
+/* ------------------------------------------------------------------ */
+export interface StepperProps {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  step?: number;
+  onChange: (v: number) => void;
+  /** How to show/speak the value. */
+  format?: (v: number) => string;
+  decreaseLabel?: string;
+  increaseLabel?: string;
+  size?: 'md' | 'lg';
+}
+
+export function Stepper({ label, value, min, max, step = 1, onChange, format, decreaseLabel = '減少', increaseLabel = '增加', size = 'md' }: StepperProps) {
+  const id = useId();
+  const shown = format ? format(value) : String(value);
+  const round = (v: number) => Math.round(v * 1000) / 1000;
+  return (
+    <div className={`stepper stepper--${size}`} role="group" aria-labelledby={id}>
+      <span id={id} className="stepper__label">
+        <Zh>{label}</Zh>
+      </span>
+      <div className="stepper__controls">
+        <Button
+          label={decreaseLabel}
+          icon="minus"
+          iconOnly
+          variant="secondary"
+          disabled={value <= min}
+          onClick={() => onChange(round(Math.max(min, value - step)))}
+          speak={`${decreaseLabel}${label}`}
+        />
+        <output className="stepper__value num" aria-live="polite" data-speak={`${label} ${shown}`} data-speak-kind="ui">
+          {shown}
+        </output>
+        <Button
+          label={increaseLabel}
+          icon="plus"
+          iconOnly
+          variant="secondary"
+          disabled={value >= max}
+          onClick={() => onChange(round(Math.min(max, value + step)))}
+          speak={`${increaseLabel}${label}`}
+        />
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Segmented: a radio group drawn as big buttons (arrow keys work).     */
+/* ------------------------------------------------------------------ */
+export interface SegmentedOption<T extends string | number> {
+  value: T;
+  label: string;
+  description?: string;
+}
+
+export function Segmented<T extends string | number>({
+  legend,
+  options,
+  value,
+  onChange,
+  name,
+  hideLegend,
+}: {
+  legend: string;
+  options: SegmentedOption<T>[];
+  value: T;
+  onChange: (v: T) => void;
+  name?: string;
+  hideLegend?: boolean;
+}) {
+  const autoName = useId();
+  return (
+    <fieldset className="segmented">
+      <legend className={hideLegend ? 'sr-only' : 'segmented__legend'}>
+        <Zh>{legend}</Zh>
+      </legend>
+      <div className="segmented__options">
+        {options.map((o) => (
+          <label key={String(o.value)} className="segmented__option" data-speak={o.label} data-speak-kind="ui">
+            <input
+              type="radio"
+              className="sr-only"
+              name={name ?? autoName}
+              value={String(o.value)}
+              checked={o.value === value}
+              onChange={() => onChange(o.value)}
+            />
+            <span className="segmented__box">
+              {o.value === value && <Icon name="check" size={20} />}
+              <Zh>{o.label}</Zh>
+            </span>
+            {o.description && (
+              <span className="segmented__desc muted">
+                <Zh>{o.description}</Zh>
+              </span>
+            )}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Switch: native checkbox with visible 開/關 text (not color only).    */
+/* ------------------------------------------------------------------ */
+export function Switch({ label, checked, onChange, description }: { label: string; checked: boolean; onChange: (v: boolean) => void; description?: string }) {
+  return (
+    <label className="switch" data-speak={`${label}，${checked ? '關' : '開'}`} data-speak-kind="ui">
+      <input type="checkbox" role="switch" className="sr-only" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <span className="switch__text">
+        <Zh>{label}</Zh>
+        {description && (
+          <span className="switch__desc muted">
+            <Zh>{description}</Zh>
+          </span>
+        )}
+      </span>
+      <span className="switch__track" aria-hidden="true">
+        <span className="switch__thumb" />
+        <span className="switch__state">{checked ? '開' : '關'}</span>
+      </span>
+    </label>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* SpeakButton: explicit 🔊 button. Works in every mode except "off".  */
+/* Hidden when speech is fully off, so it is never a dead button.      */
+/* ------------------------------------------------------------------ */
+export function SpeakButton({ text, label = '聽一次', iconOnly = false, size = 'md' }: { text: string; label?: string; iconOnly?: boolean; size?: 'md' | 'lg' }) {
+  const { say, mode, snapshot } = useSpeech();
+  if (mode === 'off' || snapshot.support === 'unsupported') return null;
+  return (
+    <Button
+      label={label}
+      icon="speaker"
+      iconOnly={iconOnly}
+      size={size}
+      variant="secondary"
+      speak={false}
+      onClick={(e) => say(text, 'manual', e.currentTarget)}
+    />
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Choice: select first, then confirm (prevents accidental submits).   */
+/* Options keep the order given — never shuffled — so spatial meaning  */
+/* (左邊｜一樣多｜右邊, small → large) is preserved.                     */
+/* ------------------------------------------------------------------ */
+export interface ChoiceOption {
+  value: string;
+  label: string;
+  /** spoken text when tapped (defaults to label) */
+  speak?: string;
+  /** render label in number font */
+  numeric?: boolean;
+  visual?: ReactNode;
+}
+
+export function ChoiceGroup({
+  legend,
+  options,
+  selected,
+  onSelect,
+  disabled,
+  columns,
+  feedbackFor,
+}: {
+  legend: string;
+  options: ChoiceOption[];
+  selected: string | null;
+  onSelect: (v: string) => void;
+  disabled?: boolean;
+  columns?: number;
+  /** mark a confirmed option with a text badge (not color only) */
+  feedbackFor?: { value: string; correct: boolean } | null;
+}) {
+  const name = useId();
+  return (
+    <fieldset className="choices" disabled={disabled}>
+      <legend className="sr-only">{legend}</legend>
+      <div className="choices__grid" style={columns ? { gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` } : undefined}>
+        {options.map((o) => {
+          const isSel = selected === o.value;
+          const fb = feedbackFor && feedbackFor.value === o.value ? feedbackFor : null;
+          return (
+            <label key={o.value} className={`choice ${isSel ? 'is-selected' : ''}`} data-speak={o.speak ?? o.label} data-speak-kind="content">
+              <input type="radio" className="sr-only" name={name} value={o.value} checked={isSel} onChange={() => onSelect(o.value)} />
+              {o.visual}
+              <span className={o.numeric ? 'choice__label num' : 'choice__label'}>{o.numeric ? o.label : <Zh>{o.label}</Zh>}</span>
+              {isSel && (
+                <span className="choice__mark">
+                  <Icon name="check" size={18} />
+                  <Zh>{fb ? (fb.correct ? '答對了' : '再想想') : '已選'}</Zh>
+                </span>
+              )}
+            </label>
+          );
+        })}
+      </div>
+    </fieldset>
+  );
+}

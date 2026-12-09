@@ -1,0 +1,168 @@
+import { describe, expect, it } from 'vitest';
+import { numberToChinese, placeValue, fromPlaceValue, compareQuantities, isEven } from './numbers';
+import { decompositions, makeTenPlan, fairShare, packTens, columnAddition, columnSubtraction, moveOnLine, complementTo } from './operations';
+import { toSpeechText } from './speechText';
+
+describe('numberToChinese (Taiwan Mandarin)', () => {
+  it.each([
+    [0, '零'],
+    [7, '七'],
+    [10, '十'],
+    [13, '十三'],
+    [20, '二十'],
+    [43, '四十三'],
+    [99, '九十九'],
+    [100, '一百'],
+    [101, '一百零一'],
+    [110, '一百一十'],
+    [1005, '一千零五'],
+  ])('%i → %s', (n, s) => expect(numberToChinese(n)).toBe(s));
+  it('rejects non-integers', () => expect(() => numberToChinese(1.5)).toThrow());
+});
+
+describe('place value', () => {
+  it('splits and rebuilds', () => {
+    expect(placeValue(23)).toEqual({ hundreds: 0, tens: 2, ones: 3 });
+    expect(placeValue(32)).toEqual({ hundreds: 0, tens: 3, ones: 2 });
+    expect(placeValue(0)).toEqual({ hundreds: 0, tens: 0, ones: 0 });
+    expect(placeValue(100)).toEqual({ hundreds: 1, tens: 0, ones: 0 });
+    for (let n = 0; n <= 999; n++) {
+      const p = placeValue(n);
+      expect(fromPlaceValue(p.tens, p.ones, p.hundreds)).toBe(n);
+    }
+  });
+  it('23 and 32 differ only in digit positions', () => {
+    expect(placeValue(23).tens).toBe(placeValue(32).ones);
+  });
+});
+
+describe('comparison keeps fixed spatial meaning', () => {
+  it('left / same / right', () => {
+    expect(compareQuantities(6, 7)).toBe('right');
+    expect(compareQuantities(5, 5)).toBe('same');
+    expect(compareQuantities(8, 6)).toBe('left');
+    expect(compareQuantities(0, 0)).toBe('same');
+  });
+});
+
+describe('composition', () => {
+  it('every split of 7 sums to 7', () => {
+    const d = decompositions(7);
+    expect(d).toHaveLength(8);
+    expect(d[0]).toEqual([0, 7]);
+    expect(d[3]).toEqual([3, 4]);
+    d.forEach(([a, b]) => expect(a + b).toBe(7));
+  });
+  it('zero has one split', () => expect(decompositions(0)).toEqual([[0, 0]]));
+  it('complements to ten', () => {
+    expect(complementTo(10, 7)).toBe(3);
+    expect(complementTo(10, 10)).toBe(0);
+    expect(() => complementTo(10, 11)).toThrow();
+  });
+});
+
+describe('make ten', () => {
+  it('8 + 5 → 8 + 2 + 3 → 10 + 3 → 13', () => {
+    const p = makeTenPlan(8, 5);
+    expect(p.fill).toBe(2);
+    expect(p.rest).toBe(3);
+    expect(p.sum).toBe(13);
+    expect(p.lines).toEqual(['8＋5', '8＋2＋3', '10＋3', '13']);
+  });
+  it('works for every valid pair', () => {
+    for (let a = 1; a <= 9; a++)
+      for (let b = 1; b <= 9; b++) {
+        if (a + b <= 10) {
+          expect(() => makeTenPlan(a, b)).toThrow();
+          continue;
+        }
+        const p = makeTenPlan(a, b);
+        expect(a + p.fill).toBe(10);
+        expect(10 + p.rest).toBe(a + b);
+      }
+  });
+});
+
+describe('fair share, odd/even, packing', () => {
+  it('shares with remainder', () => {
+    expect(fairShare(7, 2)).toEqual({ each: 3, remainder: 1 });
+    expect(fairShare(9, 3)).toEqual({ each: 3, remainder: 0 });
+    expect(fairShare(0, 2)).toEqual({ each: 0, remainder: 0 });
+  });
+  it('even numbers share into two equal groups', () => {
+    for (let n = 0; n <= 20; n++) expect(fairShare(n, 2).remainder === 0).toBe(isEven(n));
+  });
+  it('packing ten preserves the number', () => {
+    for (let n = 0; n <= 100; n++) {
+      const p = packTens(n);
+      expect(p.tens * 10 + p.ones).toBe(n);
+      expect(p.ones).toBeLessThan(10);
+    }
+  });
+});
+
+describe('column addition', () => {
+  it('28 + 15 = 43 with one carry into the tens', () => {
+    const r = columnAddition(28, 15);
+    expect(r.result).toBe(43);
+    expect(r.columns[0]).toMatchObject({ place: 'ones', a: 8, b: 5, total: 13, digit: 3, carryOut: 1 });
+    expect(r.columns[1]).toMatchObject({ place: 'tens', a: 2, b: 1, carryIn: 1, total: 4, digit: 4, carryOut: 0 });
+    expect(r.hasCarry).toBe(true);
+  });
+  it('no carry', () => expect(columnAddition(23, 14).hasCarry).toBe(false));
+  it('99 + 1 carries twice', () => {
+    const r = columnAddition(99, 1);
+    expect(r.result).toBe(100);
+    expect(r.columns.map((c) => c.carryOut)).toEqual([1, 1]);
+  });
+  it('digits rebuild the result for all two-digit pairs', () => {
+    for (let a = 0; a <= 99; a += 7)
+      for (let b = 0; b <= 99; b += 3) {
+        const r = columnAddition(a, b);
+        const last = r.columns[r.columns.length - 1];
+        const digits = r.columns.reduce((acc, c, i) => acc + c.digit * 10 ** i, 0) + last.carryOut * 10 ** r.columns.length;
+        expect(digits).toBe(a + b);
+      }
+  });
+});
+
+describe('column subtraction', () => {
+  it('42 − 17 = 25 with one borrow', () => {
+    const r = columnSubtraction(42, 17);
+    expect(r.result).toBe(25);
+    expect(r.columns[0]).toMatchObject({ place: 'ones', top: 2, bottom: 7, borrowed: 1, workingTop: 12, digit: 5 });
+    expect(r.columns[1]).toMatchObject({ place: 'tens', top: 4, bottom: 1, lent: 1, workingTop: 3, digit: 2 });
+  });
+  it('100 − 1 borrows across a zero', () => {
+    const r = columnSubtraction(100, 1);
+    expect(r.result).toBe(99);
+    expect(r.columns.map((c) => c.digit)).toEqual([9, 9, 0]);
+  });
+  it('no negative results in v1', () => expect(() => columnSubtraction(3, 5)).toThrow());
+  it('digits rebuild the result', () => {
+    for (let a = 0; a <= 99; a += 5)
+      for (let b = 0; b <= a; b += 4) {
+        const r = columnSubtraction(a, b);
+        expect(r.columns.reduce((acc, c, i) => acc + c.digit * 10 ** i, 0)).toBe(a - b);
+      }
+  });
+});
+
+describe('number line', () => {
+  it('moves and stays in range', () => {
+    expect(moveOnLine(4, 3, 0, 10)).toBe(7);
+    expect(moveOnLine(1, -3, 0, 10)).toBe(0);
+    expect(moveOnLine(9, 5, 0, 10)).toBe(10);
+  });
+});
+
+describe('speech text', () => {
+  it.each([
+    ['3＋4＝7', '三加四等於七'],
+    ['8 + 5 = 13', '八 加 五 等於 十三'],
+    ['42－17＝25', '四十二減十七等於二十五'],
+    ['有 23 顆', '有 二十三 顆'],
+    ['7', '七'],
+    ['0', '零'],
+  ])('%s → %s', (input, out) => expect(toSpeechText(input)).toBe(out));
+});

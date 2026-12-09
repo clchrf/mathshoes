@@ -1,0 +1,88 @@
+export type ZhuyinMode = 'all' | 'hard' | 'off';
+/** all = every meaningful click; content = lesson/math only; manual = only 🔊 buttons; off = silent */
+export type SpeechMode = 'all' | 'content' | 'manual' | 'off';
+export type MotionMode = 'auto' | 'on' | 'off';
+
+export interface Settings {
+  zhuyinMode: ZhuyinMode;
+  /** zhuyin size relative to hanzi (0.3–0.8; default 0.35) */
+  zhuyinScale: number;
+  /** extra stroke in em (0–0.08) */
+  zhuyinStroke: number;
+  /** text size multiplier (1–1.5) */
+  textScale: number;
+  speechMode: SpeechMode;
+  speechRate: number;
+  speechVolume: number;
+  soundEffects: boolean;
+  motion: MotionMode;
+  focusMode: boolean;
+  largeButtons: boolean;
+  highContrast: boolean;
+  /** show lessons one small step at a time (vs. showing more at once) */
+  stepByStep: boolean;
+  /** first hint level shown when pressing 提示 (1 = gentle reminder … 3 = picture help) */
+  hintStart: 1 | 2 | 3;
+  /** remind to rest after a stretch of play (reminds only; never locks) */
+  breakReminder: boolean;
+  /** minutes of active play before the reminder (10–60) */
+  playMinutes: number;
+  /** suggested rest in minutes (5–20) */
+  restMinutes: number;
+}
+
+export const DEFAULT_SETTINGS: Settings = {
+  zhuyinMode: 'all',
+  zhuyinScale: 0.35,
+  zhuyinStroke: 0.03,
+  textScale: 1,
+  speechMode: 'manual',
+  speechRate: 0.9,
+  speechVolume: 1,
+  soundEffects: true,
+  motion: 'auto',
+  focusMode: false,
+  largeButtons: false,
+  highContrast: false,
+  stepByStep: true,
+  hintStart: 1,
+  breakReminder: true,
+  playMinutes: 30,
+  restMinutes: 10,
+};
+
+export const LIMITS = {
+  zhuyinScale: { min: 0.3, max: 0.8, step: 0.05 },
+  zhuyinStroke: { min: 0, max: 0.08, step: 0.015 },
+  textScale: { min: 1, max: 1.5, step: 0.125 },
+  speechRate: { min: 0.6, max: 1.3, step: 0.1 },
+  speechVolume: { min: 0.2, max: 1, step: 0.2 },
+  playMinutes: { min: 10, max: 60, step: 5 },
+  restMinutes: { min: 5, max: 20, step: 5 },
+} as const;
+
+/** Merge stored settings with defaults, dropping unknown/invalid values. */
+export function sanitizeSettings(raw: unknown): Settings {
+  const s = { ...DEFAULT_SETTINGS };
+  if (!raw || typeof raw !== 'object') return s;
+  const r = raw as Record<string, unknown>;
+  const pick = <K extends keyof Settings>(k: K, ok: (v: unknown) => boolean) => {
+    if (ok(r[k])) (s as Record<string, unknown>)[k] = r[k];
+  };
+  const inRange = (k: keyof typeof LIMITS) => (v: unknown) => typeof v === 'number' && v >= LIMITS[k].min - 1e-9 && v <= LIMITS[k].max + 1e-9;
+  pick('zhuyinMode', (v) => v === 'all' || v === 'hard' || v === 'off');
+  pick('zhuyinScale', inRange('zhuyinScale'));
+  pick('zhuyinStroke', inRange('zhuyinStroke'));
+  pick('textScale', inRange('textScale'));
+  pick('speechMode', (v) => v === 'all' || v === 'content' || v === 'manual' || v === 'off');
+  pick('speechRate', inRange('speechRate'));
+  pick('speechVolume', inRange('speechVolume'));
+  pick('motion', (v) => v === 'auto' || v === 'on' || v === 'off');
+  pick('hintStart', (v) => v === 1 || v === 2 || v === 3);
+  pick('playMinutes', inRange('playMinutes'));
+  pick('restMinutes', inRange('restMinutes'));
+  for (const k of ['soundEffects', 'focusMode', 'largeButtons', 'highContrast', 'stepByStep', 'breakReminder'] as const) {
+    pick(k, (v) => typeof v === 'boolean');
+  }
+  return s;
+}

@@ -1,0 +1,105 @@
+/*
+ * Taiwan-textbook style zhuyin: vertical bopomofo to the RIGHT of each hanzi.
+ * Each hanzi + its zhuyin is one unbreakable unit (.zy-unit).
+ * Tone mark placement follows W3C clreq §5.5.3.3 (see DESIGN_SYSTEM.md):
+ *   tones 2/3/4 sit outside the UPPER RIGHT of the LAST symbol, with about
+ *   half of the mark above that symbol's top edge (1, 2 or 3 symbols alike);
+ *   first tone has no mark but reserves the same column width (§5.5.3.2);
+ *   neutral tone dot (˙) comes before the syllable = above the first symbol.
+ */
+.zy-run {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  /* generous, even line spacing: every unit has the same height (below) */
+  row-gap: 0.35em;
+  vertical-align: middle;
+  max-width: 100%;
+}
+.zy-center .zy-run,
+.zy-run.zy-center {
+  justify-content: center;
+}
+
+.zy-unit {
+  display: inline-flex;
+  align-items: center;
+  /* Every unit is as tall as the tallest column (3 symbols), so lines keep
+     the same spacing whatever the syllables are. */
+  min-height: calc(var(--zy-scale) * 3.3em);
+  /* The gap BETWEEN pairs is clearly wider than the gap inside a pair
+     (hanzi → its zhuyin), so each zhuyin reads as belonging to its hanzi. */
+  margin-inline-end: 0.22em;
+}
+.zy-han {
+  display: inline-block;
+  line-height: 1.25;
+}
+
+.zy-col {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  /* Relative to the hanzi (default 35%: three stacked symbols ≈ one hanzi
+     tall). --zy-min can set a floor in px; none by default, so the
+     proportion stays the same for every text size. */
+  font-size: max(calc(var(--zy-scale) * 1em), var(--zy-min, 0px));
+  font-family: var(--font-zh);
+  /* Same weight and colour as the hanzi it belongs to (grey text → grey
+     zhuyin, titles → heavier zhuyin). A small stroke makes up for the
+     smaller size so it looks as dark as the hanzi, not darker. */
+  font-weight: inherit;
+  line-height: 1;
+  color: inherit;
+  -webkit-text-stroke: var(--zy-stroke) currentColor;
+  paint-order: stroke fill;
+  margin-inline-start: 0.1em;
+  /* room for tone marks on the right */
+  padding-inline-end: 0.5em;
+}
+.zy-col > .zy-sym {
+  display: block;
+  width: 1.05em;
+  height: 1.08em;
+  text-align: center;
+  line-height: 1.08em;
+}
+.zy-light {
+  display: block;
+  height: 0.5em;
+  line-height: 0.5em;
+  width: 1.05em;
+  text-align: center;
+  font-size: 1em;
+}
+.zy-tone {
+  position: absolute;
+  right: 0;
+  width: 0.5em;
+  height: 0.6em;
+  line-height: 0.6em;
+  text-align: center;
+}
+.zy-col[data-n='1'] .zy-tone {
+  top: -0.3em;
+}
+.zy-col[data-n='2'] .zy-tone {
+  top: calc(1.08em - 0.3em);
+}
+.zy-col[data-n='3'] .zy-tone {
+  top: calc(2.16em - 0.3em);
+}
+
+.zy-punct {
+  display: inline-block;
+}
+.zy-plain {
+  display: inline-block;
+  margin-inline-end: 0.2em;
+}
+.zy-plain.num {
+  /* numbers inside a sentence match the sentence (big math stays in <Equation>) */
+  font-size: 1em;
+  font-weight: inherit;
+}

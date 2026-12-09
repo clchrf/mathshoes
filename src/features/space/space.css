@@ -1,0 +1,279 @@
+/* 太空任務: a dark scene panel; controls stay the shared light ones. */
+.space-game .town-hint {
+  margin: 0;
+  max-width: 40rem;
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-md);
+  background: var(--accent-soft);
+  font-weight: 700;
+}
+.space-scene {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: clamp(24px, 8vw, 72px);
+  padding: var(--s-5) var(--s-4) var(--s-4);
+  border-radius: var(--r-lg);
+  background-color: var(--c-ink);
+  /* a few still stars (no twinkling) */
+  background-image: radial-gradient(circle, #fff 1.4px, transparent 1.6px), radial-gradient(circle, #fff 1px, transparent 1.2px);
+  background-size: 110px 90px, 70px 130px;
+  background-position: 12px 18px, 40px 60px;
+  color: #fff;
+  overflow: hidden;
+}
+.space-scene--fuel {
+  min-height: 300px;
+}
+
+/* rocket */
+.space-rocket {
+  width: 92px;
+  height: auto;
+  flex: none;
+  transition: transform calc(var(--dur) * 7) cubic-bezier(0.5, 0, 0.9, 0.4), opacity calc(var(--dur) * 7) ease-in;
+}
+.space-rocket.is-launched {
+  transform: translateY(-110%);
+  opacity: 0;
+}
+.space-rocket.no-motion.is-launched {
+  /* without motion the rocket simply shows its flame and stays visible */
+  transform: none;
+  opacity: 1;
+}
+.space-rocket--small {
+  width: 40px;
+}
+
+/* fuel tank = vertical ten frame */
+.space-tank-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-2);
+}
+.space-tank {
+  display: grid;
+  grid-template-columns: repeat(2, 44px);
+  grid-auto-rows: 44px;
+  padding: 6px;
+  gap: 0;
+  background: #fff;
+  border: 3px solid #fff;
+  border-radius: 10px;
+}
+.space-tank__cell {
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--grid-line);
+  margin: -1px;
+}
+.space-fuel {
+  width: 34px;
+  height: 34px;
+}
+.space-tank__cell.is-new .space-fuel {
+  animation: m-pop calc(var(--dur) * 1.6) var(--ease) both;
+}
+.space-tank__label {
+  font-weight: 800;
+}
+.space-spill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-weight: 800;
+}
+.space-spill__balls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 110px;
+}
+.space-spill .space-fuel {
+  width: 26px;
+  height: 26px;
+}
+
+/* vertical number line 0–100 */
+.space-scene--flight {
+  justify-content: flex-start;
+  padding-left: clamp(var(--s-3), 4vw, var(--s-6));
+}
+.space-line {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  height: 420px;
+  margin: 16px 0 12px;
+}
+.space-line__axis {
+  position: absolute;
+  left: 44px;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: #fff;
+}
+.space-line__tick {
+  position: absolute;
+  left: 38px;
+  width: 15px;
+  height: 2px;
+  background: #fff;
+  transform: translateY(50%);
+}
+.space-line__tick:not(.is-major) {
+  left: 41px;
+  width: 9px;
+  opacity: 0.7;
+}
+.space-line__num {
+  position: absolute;
+  right: 22px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.space-line__jump {
+  position: absolute;
+  width: 4px;
+  border-radius: 2px;
+  background: var(--accent);
+  transition: height calc(var(--dur) * 5) var(--ease);
+}
+.space-line__rocket,
+.space-line__planet {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  transform: translateY(50%);
+}
+.space-line__rocket {
+  left: 120px;
+  transition: bottom calc(var(--dur) * 6) var(--ease);
+}
+.space-line__rocket .space-rocket {
+  transform: translateY(-34%);
+}
+.space-line__planet {
+  /* a full-width row: dashed guide from the axis, then the planet on the right */
+  left: 46px;
+  right: 0;
+}
+.space-line__rocket {
+  z-index: 1;
+}
+.space-planet {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  border: 3px solid #fff;
+  box-shadow: inset -7px -5px 0 rgb(23 26 22 / 0.18);
+}
+.space-line__planet.is-reached .space-planet {
+  background: var(--accent);
+}
+.space-line__guide {
+  flex: 1 1 auto;
+  border-top: 2px dashed rgb(255 255 255 / 0.55);
+}
+.space-line__tag {
+  padding: 2px 10px;
+  border-radius: var(--r-pill);
+  background: #fff;
+  color: var(--text);
+  font-weight: 800;
+  white-space: nowrap;
+}
+.space-line__tag--rocket {
+  background: var(--accent);
+}
+.space-line.no-motion .space-line__rocket,
+.space-line.no-motion .space-line__jump {
+  transition: none;
+}
+.space-expression {
+  margin: 0;
+  font-size: clamp(1.6rem, 6vw, 2.2rem);
+  font-weight: 800;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* select / confirm row: 重新選 left, 發射 right */
+.space-go {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  max-width: 40rem;
+}
+
+/* planets visited */
+.space-log {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-2);
+}
+.space-log__title {
+  margin: 0;
+  font-size: 1rem;
+}
+.space-log__list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-2) var(--s-3);
+}
+.space-log__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.space-log__dot {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px dashed var(--grid-line);
+  font-weight: 900;
+}
+.space-log__item.is-on .space-log__dot {
+  border: 2px solid var(--line-strong);
+  background: var(--accent);
+}
+
+@media (max-width: 480px) {
+  .space-line {
+    height: 360px;
+  }
+  .space-line__rocket {
+    left: 92px;
+  }
+  .space-tank {
+    grid-template-columns: repeat(2, 38px);
+    grid-auto-rows: 38px;
+  }
+  .space-fuel {
+    width: 30px;
+    height: 30px;
+  }
+}
+@media (forced-colors: active) {
+  .space-scene {
+    background-image: none;
+  }
+}

@@ -1,0 +1,58 @@
+import type { Skill, Stage } from '../types';
+
+export const STAGES: Stage[] = [
+  { id: 'A', title: '認識數量', description: '看見數量，一個對一個，把數字和數量連起來。' },
+  { id: 'B', title: '數量關係', description: '比較多和少，知道數量不會因為排法改變。' },
+  { id: 'C', title: '組成與拆解', description: '把數字拆開、合起來，用五和十當作好幫手。' },
+  { id: 'D', title: '加減法概念', description: '加入、拿走、合起來，了解等號的意思。' },
+  { id: 'E', title: '十進位與位值', description: '十個一是一個十，認識個位和十位。' },
+  { id: 'F', title: '直式運算', description: '用直式算加法和減法，理解進位和退位。' },
+];
+
+export const SKILLS: Skill[] = [
+  // A 認識數量
+  { id: 'A1', stage: 'A', name: '一眼看出少量', description: '不用一個一個數，也能看出三、四、五個。', prerequisites: [] },
+  { id: 'A2', stage: 'A', name: '一個對一個', description: '每個東西只數一次。', prerequisites: [] },
+  { id: 'A3', stage: 'A', name: '數數的順序', description: '一、二、三……照順序數。', prerequisites: [] },
+  { id: 'A4', stage: 'A', name: '最後數到的就是全部', description: '數到最後一個，就是一共有幾個。', prerequisites: ['A2', 'A3'] },
+  { id: 'A5', stage: 'A', name: '零的意思', description: '一個也沒有，就是零。', prerequisites: ['A4'] },
+  { id: 'A6', stage: 'A', name: '數字和數量', description: '把數字和數量連在一起。', prerequisites: ['A4'] },
+  // B 數量關係
+  { id: 'B1', stage: 'B', name: '比較多和少', description: '看出哪一邊比較多。', prerequisites: ['A4'] },
+  { id: 'B2', stage: 'B', name: '一樣多', description: '知道兩邊什麼時候一樣多。', prerequisites: ['A2'] },
+  { id: 'B3', stage: 'B', name: '數量不會變', description: '排法變了，數量還是一樣。', prerequisites: ['B2'] },
+  { id: 'B4', stage: 'B', name: '數字的順序', description: '知道哪個數字在前面、在後面。', prerequisites: ['A3'] },
+  { id: 'B5', stage: 'B', name: '數線上的位置', description: '在數線上找到數字的位置。', prerequisites: ['B4'] },
+  { id: 'B6', stage: 'B', name: '數字之間的距離', description: '知道兩個數字相差幾步。', prerequisites: ['B5'] },
+  // C 組成與拆解
+  { id: 'C1', stage: 'C', name: '五以內的組合', description: '五可以拆成二和三。', prerequisites: ['A4'] },
+  { id: 'C2', stage: 'C', name: '十以內的組合', description: '七可以拆成三和四。', prerequisites: ['C1'] },
+  { id: 'C3', stage: 'C', name: '用五當好幫手', description: '七是五和二。', prerequisites: ['A1', 'C1'] },
+  { id: 'C4', stage: 'C', name: '用十當好幫手', description: '十格板裝滿就是十。', prerequisites: ['C3'] },
+  { id: 'C5', stage: 'C', name: '補數', description: '七再加三就是十。', prerequisites: ['C2', 'C4'] },
+  { id: 'C6', stage: 'C', name: '湊十', description: '先湊成十，再加剩下的。', prerequisites: ['C5'] },
+  // D 加減法概念
+  { id: 'D1', stage: 'D', name: '加入', description: '原來有一些，又來了一些。', prerequisites: ['A4'] },
+  { id: 'D2', stage: 'D', name: '合起來', description: '兩堆合在一起。', prerequisites: ['A4'] },
+  { id: 'D3', stage: 'D', name: '拿走', description: '原來有一些，拿走一些。', prerequisites: ['A4'] },
+  { id: 'D4', stage: 'D', name: '相差多少', description: '比一比，多了幾個。', prerequisites: ['B1'] },
+  { id: 'D5', stage: 'D', name: '部分和整體', description: '兩個部分合起來是整體。', prerequisites: ['C2'] },
+  { id: 'D6', stage: 'D', name: '加減互相還原', description: '三加四是七，七減四是三。', prerequisites: ['D5'] },
+  { id: 'D7', stage: 'D', name: '等號的意思', description: '等號兩邊一樣多。', prerequisites: ['B2'] },
+  // E 十進位與位值
+  { id: 'E1', stage: 'E', name: '十個一換一個十', description: '十顆可以裝成一箱。', prerequisites: ['C4'] },
+  { id: 'E2', stage: 'E', name: '一個十拆成十個一', description: '一箱可以拆成十顆。', prerequisites: ['E1'] },
+  { id: 'E3', stage: 'E', name: '個位和十位', description: '右邊是個位，左邊是十位。', prerequisites: ['E1'] },
+  { id: 'E4', stage: 'E', name: '兩位數的組成', description: '二十三是兩個十和三個一。', prerequisites: ['E3'] },
+  { id: 'E5', stage: 'E', name: '數字位置的意思', description: '二十三和三十二不一樣。', prerequisites: ['E4'] },
+  { id: 'E6', stage: 'E', name: '估一估、比一比', description: '比較兩位數的大小。', prerequisites: ['E4', 'B1'] },
+  // F 直式運算
+  { id: 'F1', stage: 'F', name: '不進位加法', description: '直式加法，不用進位。', prerequisites: ['E4', 'D2'] },
+  { id: 'F2', stage: 'F', name: '進位加法', description: '十個一換成一個十，寫在十位。', prerequisites: ['F1', 'E1', 'C6'] },
+  { id: 'F3', stage: 'F', name: '不退位減法', description: '直式減法，不用退位。', prerequisites: ['E4', 'D3'] },
+  { id: 'F4', stage: 'F', name: '退位減法', description: '一個十拆成十個一，再減。', prerequisites: ['F3', 'E2'] },
+  { id: 'F5', stage: 'F', name: '直式的位置', description: '個位對個位，十位對十位。', prerequisites: ['E3'] },
+  { id: 'F6', stage: 'F', name: '生活和算式', description: '把生活問題寫成算式。', prerequisites: ['D1', 'D3'] },
+];
+
+export const SKILL_BY_ID: Record<string, Skill> = Object.fromEntries(SKILLS.map((s) => [s.id, s]));

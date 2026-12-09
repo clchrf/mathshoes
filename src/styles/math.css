@@ -1,0 +1,306 @@
+/* ---------- Math objects ---------- */
+.ball-group {
+  margin: 0 auto;
+  justify-content: center;
+}
+.item-btn {
+  display: inline-flex;
+  padding: 4px;
+  border: var(--bw) solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  min-width: var(--btn-min);
+  min-height: var(--btn-min);
+  align-items: center;
+  justify-content: center;
+}
+.item-btn:hover {
+  border-color: var(--line);
+}
+.item-btn.is-counted {
+  border-color: var(--grid-line);
+}
+.item-static {
+  display: inline-flex;
+}
+.dice-face {
+  padding: var(--s-2);
+  border: 2px solid var(--hairline);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+
+.equation {
+  display: inline-block;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.equation--sm {
+  font-size: 1.1rem;
+}
+.equation--md {
+  font-size: 1.5rem;
+}
+.equation--lg {
+  font-size: 2rem;
+}
+.equation--xl {
+  font-size: clamp(2rem, 8vw, 3rem);
+}
+
+/* Ten-frame */
+.ten-frame {
+  display: inline-grid;
+  border: 3px solid var(--grid-line);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  overflow: hidden;
+}
+.ten-frame__cell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-right: 2px solid var(--grid-line);
+  border-bottom: 2px solid var(--grid-line);
+  background: var(--surface);
+  padding: 0;
+}
+.ten-frame--10 .ten-frame__cell:nth-child(5n) {
+  border-right: 0;
+}
+.ten-frame--10 .ten-frame__cell:nth-child(n + 6) {
+  border-bottom: 0;
+}
+.ten-frame--5 .ten-frame__cell {
+  border-bottom: 0;
+}
+.ten-frame--5 .ten-frame__cell:last-child {
+  border-right: 0;
+}
+button.ten-frame__cell {
+  cursor: pointer;
+}
+button.ten-frame__cell:hover {
+  background: var(--accent-soft);
+}
+.ten-frame__cell.is-hinted {
+  background-image: repeating-linear-gradient(45deg, transparent 0 6px, var(--accent-soft) 6px 12px);
+}
+
+/* Number line: small LEFT → large RIGHT */
+.number-line {
+  width: 100%;
+  padding: 0 var(--s-4);
+}
+.number-line__track {
+  position: relative;
+  height: 150px;
+  margin: 0 12px;
+}
+.number-line__arcs {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 36px; /* arcs end at 90px, on the line, where the frog's feet are */
+  width: 100%;
+  height: 54px;
+  overflow: visible;
+}
+.number-line__arc {
+  stroke: var(--c-ink);
+  stroke-width: 2.5px;
+  stroke-linecap: round;
+}
+.number-line__arc.is-back {
+  stroke-dasharray: 6 5;
+}
+/* The newest forward arc draws itself in, in step with the frog's hop. */
+.number-line__arc.is-new:not(.is-back) {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: nl-draw var(--hop-dur) var(--ease) forwards;
+}
+.number-line__arc.is-new.is-back {
+  animation: nl-fade var(--hop-dur) var(--ease);
+}
+@keyframes nl-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes nl-fade {
+  from {
+    opacity: 0;
+  }
+}
+.number-line__jump-size {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  padding: 0 6px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  font-size: 0.85rem;
+  line-height: 1.4;
+  white-space: nowrap;
+  animation: nl-fade var(--hop-dur) var(--ease);
+}
+.number-line__jump-size.is-back {
+  box-shadow: inset 0 0 0 1.5px var(--c-ink);
+}
+.number-line__frog-row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 46px;
+  height: 44px;
+  z-index: 2;
+  pointer-events: none;
+}
+.number-line {
+  /* one hop: the frog slides and the arc draws over the same time */
+  --hop-dur: calc(var(--dur) * 3);
+}
+.number-line__frog {
+  position: absolute;
+  bottom: 0;
+  transform: translateX(-50%);
+  transition: left var(--hop-dur) var(--ease);
+}
+.number-line__hop {
+  display: block;
+}
+/* Up and back down once per jump — no bouncing in place. */
+.number-line__hop.is-hopping {
+  animation: nl-hop var(--hop-dur) ease-in-out;
+}
+@keyframes nl-hop {
+  0% {
+    transform: translateY(0) scale(1, 1);
+  }
+  15% {
+    transform: translateY(0) scale(1.06, 0.92);
+  }
+  50% {
+    transform: translateY(-30px) scale(0.96, 1.04);
+  }
+  85% {
+    transform: translateY(0) scale(1.06, 0.94);
+  }
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+}
+.number-line.no-motion .number-line__frog,
+.number-line.no-motion .number-line__hop,
+.number-line.no-motion .number-line__arc,
+.number-line.no-motion .number-line__jump-size {
+  transition: none;
+  animation: none;
+}
+.number-line__axis {
+  position: absolute;
+  left: -12px;
+  right: -12px;
+  top: 92px;
+  height: 4px;
+  background: var(--c-ink);
+  border-radius: 2px;
+}
+.number-line__tick {
+  position: absolute;
+  top: 82px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+button.number-line__tick {
+  cursor: pointer;
+  min-height: var(--btn-min);
+  min-width: 28px;
+  border-radius: var(--r-sm);
+}
+button.number-line__tick:hover .number-line__mark {
+  background: var(--accent-strong);
+}
+.number-line__mark {
+  width: 4px;
+  height: 22px;
+  background: var(--c-ink);
+  border-radius: 2px;
+}
+.number-line__label {
+  font-size: 1rem;
+  min-height: 1.4em;
+}
+.number-line__tick.is-target .number-line__label {
+  background: var(--accent);
+  border: 2px solid var(--c-ink);
+  border-radius: var(--r-pill);
+  padding: 0 6px;
+}
+.number-line__tick.is-target .number-line__mark {
+  visibility: hidden; /* the lily pad marks the spot */
+}
+/* Lily pad: sits just above the line, so the frog lands ON it (the frog row
+   is drawn on top), instead of the pad covering the frog's face. */
+.number-line__target-flag {
+  position: absolute;
+  top: 3px; /* floats on the line, centred on it */
+  width: 38px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  border: 2px solid var(--accent-strong);
+  z-index: 1;
+}
+@media (max-width: 560px) {
+  .number-line__label {
+    font-size: 0.8rem;
+  }
+}
+
+/* Base-ten */
+.base-ten {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--s-5);
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.base-ten__tens {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.base-ten__ones {
+  display: grid;
+  gap: 4px;
+}
+.ten-rod {
+  display: inline-grid;
+  justify-items: center;
+  gap: 0;
+  padding: 3px;
+  border: 2px solid var(--c-ink);
+  border-radius: 6px;
+  background: var(--accent-soft);
+}
+.ten-rod__cell {
+  display: block;
+  background: var(--accent);
+  border: 1.5px solid var(--c-ink);
+  border-radius: 2px;
+}
+.unit-cube {
+  display: inline-block;
+  background: var(--accent);
+  border: 2px solid var(--c-ink);
+  border-radius: 3px;
+}

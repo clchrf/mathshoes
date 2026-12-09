@@ -1,0 +1,104 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useSettings } from '../../features/settings/SettingsContext';
+import type { SpeechMode } from '../../features/settings/settingsModel';
+import { getSpeechManager, type SpeechSnapshot } from './speechManager';
+
+/** ui = button/nav labels; content = lesson text & math objects; manual = explicit 🔊 button */
+export type SpeakKind = 'ui' | 'content' | 'manual';
+
+export function shouldSpeak(mode: SpeechMode, kind: SpeakKind): boolean {
+  if (mode === 'off') return false;
+  if (kind === 'manual') return true;
+  if (mode === 'all') return true;
+  if (mode === 'content') return kind === 'content';
+  return false; // manual mode: only explicit buttons
+}
+
+interface SpeechContextValue {
+  /** Request speech; obeys the user's speech mode. Returns true if speaking. */
+  say: (text: string, kind?: SpeakKind, el?: Element | null) => boolean;
+  stop: () => void;
+  pause: () => void;
+  resume: () => void;
+  replay: () => void;
+  snapshot: SpeechSnapshot;
+  mode: SpeechMode;
+}
+
+const SpeechContext = createContext<SpeechContextValue | null>(null);
+
+export function SpeechProvider({ children }: { children: ReactNode }) {
+  const { settings } = useSettings();
+  const manager = getSpeechManager();
+  const [snapshot, setSnapshot] = useState<SpeechSnapshot>(manager.getSnapshot());
+
+  useEffect(() => manager.subscribe(setSnapshot), [manager]);
+  useEffect(() => {
+    manager.rate = settings.speechRate;
+    manager.volume = settings.speechVolume;
+    if (settings.speechMode === 'off') manager.stop();
+  }, [manager, settings.speechRate, settings.speechVolume, settings.speechMode]);
+
+  const say = useCallback(
+    (text: string, kind: SpeakKind = 'content', el: Element | null = null) => {
+      if (!shouldSpeak(settings.speechMode, kind)) return false;
+      return manager.speak(text, el);
+    },
+    [manager, settings.speechMode],
+  );
+
+  // Delegated click-to-speak: any element with data-speak="…" speaks on click
+  // (or Enter/Space on buttons, which fire click). Never on hover.
+  useEffect(() => {
+    // A click on a <label> also fires a click on its <input>: speak once.
+    let last: { el: Element; at: number } | null = null;
+    const onClick = (e: MouseEvent) => {
+      const target = e.target as Element | null;
+      const el = target?.closest?.('[data-speak]');
+      if (!el) return;
+      if ((el as HTMLButtonElement).disabled) return;
+      const now = Date.now();
+      if (last && last.el === el && now - last.at < 400) return;
+      last = { el, at: now };
+      const text = el.getAttribute('data-speak');
+      const kind = (el.getAttribute('data-speak-kind') as SpeakKind) || 'content';
+      if (text) say(text, kind, el);
+    };
+    document.addEventListener('click', onClick);
+    return () => document.removeEventListener('click', onClick);
+  }, [say]);
+
+  // stable callbacks: components may list them as effect dependencies
+  const controls = useMemo(
+    () => ({
+      stop: () => manager.stop(),
+      pause: () => manager.pause(),
+      resume: () => manager.resume(),
+      replay: () => manager.replay(),
+    }),
+    [manager],
+  );
+  const value = useMemo<SpeechContextValue>(
+    () => ({ say, ...controls, snapshot, mode: settings.speechMode }),
+    [say, controls, snapshot, settings.speechMode],
+  );
+  return <SpeechContext.Provider value={value}>{children}</SpeechContext.Provider>;
+}
+
+export function useSpeech(): SpeechContextValue {
+  const ctx = useContext(SpeechContext);
+  if (!ctx) throw new Error('useSpeech must be used inside SpeechProvider');
+  return ctx;
+}
+
+/**
+ * Speech scope: inside an exploration task ("assessment"), math objects must
+ * not read totals aloud before the child answers. Widgets read this flag.
+ */
+const SpeechScopeContext = createContext<{ assessment: boolean }>({ assessment: false });
+export function SpeechScope({ assessment, children }: { assessment: boolean; children: ReactNode }) {
+  return <SpeechScopeContext.Provider value={{ assessment }}>{children}</SpeechScopeContext.Provider>;
+}
+export function useSpeechScope() {
+  return useContext(SpeechScopeContext);
+}

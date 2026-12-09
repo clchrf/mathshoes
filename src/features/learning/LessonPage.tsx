@@ -1,0 +1,328 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { LESSONS, LESSON_BY_ID } from '../../curriculum/lessons';
+import { PHASE_LABELS, type Hint, type Lesson, type LessonStep } from '../../curriculum/types';
+import { useProgress, EMPTY_LESSON, type WidgetState } from '../progress/ProgressContext';
+import { useSettings } from '../settings/SettingsContext';
+import { useSpeech } from '../../components/speech/SpeechProvider';
+import { playChime } from '../../components/speech/sfx';
+import { Zh } from '../../components/zhuyin/ZhuyinText';
+import { Button, LinkButton } from '../../components/accessibility/Button';
+import { SpeakButton } from '../../components/accessibility/Controls';
+import { FrogSays } from '../../components/branding/Brand';
+import { FrogMascot } from '../../components/branding/FrogMascot';
+import { getWidget } from './widgets/registry';
+import { getExplainer } from './explainers/registry';
+import { ExplainerPlayer } from '../../components/motion/Explainer';
+import { hasGoal, isGoalMet, readChoice, stateKeyFor } from './lessonEngine';
+import { ChoiceTask } from './ChoiceTask';
+import { ZhuyinToggle } from '../settings/ZhuyinToggle';
+
+const HINT_TITLES: Record<number, string> = {
+  1: '提醒觀察',
+  2: '提示策略',
+  3: '圖像輔助',
+  4: '示範一部分',
+  5: '完整說明',
+};
+
+function hintFor(step: LessonStep, lesson: Lesson, level: number): Hint | null {
+  if (level < 1) return null;
+  const pool = step.hints?.length ? step.hints : lesson.hints;
+  const candidates = pool.filter((h) => h.level <= level).sort((a, b) => b.level - a.level);
+  return candidates[0] ?? null;
+}
+
+export function LessonPage() {
+  const { lessonId = '' } = useParams();
+  const lesson = LESSON_BY_ID[lessonId];
+  if (!lesson) {
+    return (
+      <main id="main" className="page">
+        <FrogSays mood="thinking">找不到這個課程。</FrogSays>
+        <LinkButton to="/learn" label="回到我的學習" icon="arrow-left" />
+      </main>
+    );
+  }
+  return <LessonRunner key={lesson.id} lesson={lesson} />;
+}
+
+function LessonRunner({ lesson }: { lesson: Lesson }) {
+  const navigate = useNavigate();
+  const { progress, updateLesson, recordSkills, resetLesson, addRecent } = useProgress();
+  const { settings } = useSettings();
+  const { stop } = useSpeech();
+  const lp = progress.lessons[lesson.id] ?? EMPTY_LESSON;
+  const steps = lesson.instructionSteps;
+  const index = Math.min(Math.max(0, lp.stepIndex), steps.length - 1);
+  const step = steps[index];
+  const key = stateKeyFor(step);
+  const widgetState = lp.widgetState[key];
+  const choiceKey = `choice:${step.id}`;
+  const choiceState = lp.widgetState[choiceKey];
+  const merged = useMemo(() => ({ ...widgetState, ...choiceState }), [widgetState, choiceState]);
+  const met = isGoalMet(step, merged);
+  const hintLevel = lp.hintLevels[step.id] ?? 0;
+  const done = lp.doneSteps.includes(step.id);
+  const [askSkip, setAskSkip] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [feedback, setFeedback] = useState<{ text: string; mood: 'happy' | 'thinking' } | null>(null);
+  const [explainerOpen, setExplainerOpen] = useState(false);
+  const explainer = step.explainer ? getExplainer(step.explainer) : undefined;
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    addRecent({ kind: 'lesson', id: lesson.id, title: lesson.title, path: `/learn/${lesson.id}` });
+  }, [lesson.id, lesson.title, addRecent]);
+
+  // New step: reset transient UI and move focus to the task text.
+  useEffect(() => {
+    setAskSkip(false);
+    setFeedback(null);
+    setExplainerOpen(false);
+    headingRef.current?.focus();
+  }, [index, lp.completed]);
+
+  const setWidgetState = useCallback(
+    (next: WidgetState) => updateLesson(lesson.id, (p) => ({ ...p, widgetState: { ...p.widgetState, [key]: next } })),
+    [updateLesson, lesson.id, key],
+  );
+  const setChoice = useCallback(
+    (next: WidgetState) => updateLesson(lesson.id, (p) => ({ ...p, widgetState: { ...p.widgetState, [choiceKey]: next } })),
+    [updateLesson, lesson.id, choiceKey],
+  );
+
+  // Goal reached → record once, celebrate quietly.
+  useEffect(() => {
+    if (!hasGoal(step) || !met || done) return;
+    updateLesson(lesson.id, (p) => ({ ...p, doneSteps: [...new Set([...p.doneSteps, step.id])] }));
+    if (step.skillIds?.length) recordSkills(step.skillIds, hintLevel > 0 ? 'supported' : 'independent');
+    setFeedback({ text: step.doneFeedback ?? step.choice?.correctFeedback ?? '完成了！', mood: 'happy' });
+    playChime(settings.soundEffects);
+  }, [met, done, step, hintLevel, lesson.id, recordSkills, updateLesson, settings.soundEffects]);
+
+  const goTo = (i: number) => {
+    stop();
+    updateLesson(lesson.id, (p) => ({ ...p, stepIndex: i }));
+  };
+
+  const next = (force = false) => {
+    if (!force && hasGoal(step) && step.required && !met) {
+      setAskSkip(true);
+      return;
+    }
+    if (force && hasGoal(step) && !met && step.skillIds?.length) recordSkills(step.skillIds, 'skipped');
+    if (index === steps.length - 1) {
+      stop();
+      updateLesson(lesson.id, (p) => ({ ...p, completed: true }));
+    } else goTo(index + 1);
+  };
+
+  const showHint = () => {
+    const nextLevel = hintLevel === 0 ? settings.hintStart : Math.min(5, hintLevel + 1);
+    updateLesson(lesson.id, (p) => ({ ...p, hintLevels: { ...p.hintLevels, [step.id]: nextLevel } }));
+    setAskSkip(false);
+    setFeedback(null);
+  };
+
+  const openPause = () => {
+    stop();
+    setPaused(true);
+    dialogRef.current?.showModal?.();
+  };
+  const closePause = () => {
+    dialogRef.current?.close?.();
+    setPaused(false);
+  };
+
+  const confirmChoice = () => {
+    const c = readChoice(choiceState);
+    if (!step.choice || c.selected === null) return;
+    setChoice({ __choiceSelected: c.selected, __choiceConfirmed: c.selected });
+    if (c.selected !== step.choice.answer) {
+      if (step.skillIds?.length) recordSkills(step.skillIds, 'incorrect');
+      setFeedback({ text: step.choice.retryFeedback, mood: 'thinking' });
+    }
+  };
+
+  if (lp.completed) {
+    const nextLesson = LESSONS.find((l) => l.order > lesson.order && !progress.lessons[l.id]?.completed);
+    return (
+      <main id="main" className="page lesson-complete">
+        <h1 ref={headingRef} tabIndex={-1}>
+          <Zh>{`${lesson.title}：完成了！`}</Zh>
+        </h1>
+        <FrogSays mood="happy" size={120} pose="jump">
+          {'你完成了這個學習活動。我們一起探索了：'}
+        </FrogSays>
+        <ul className="objective-list">
+          {lesson.learningObjectives.map((o) => (
+            <li key={o}>
+              <Zh speak>{o}</Zh>
+            </li>
+          ))}
+        </ul>
+        <div className="row">
+          {nextLesson && <LinkButton to={`/learn/${nextLesson.id}`} label={`下一個：${nextLesson.title}`} variant="primary" iconAfter="arrow-right" size="lg" />}
+          {lesson.printable && <LinkButton to={lesson.printable.to} label={lesson.printable.label} icon="print" />}
+          <LinkButton to="/learn" label="回到我的學習" icon="home" />
+          <Button label="從頭再做一次" icon="replay" variant="ghost" onClick={() => resetLesson(lesson.id)} />
+        </div>
+      </main>
+    );
+  }
+
+  const Widget = step.widget ? getWidget(step.widget.type) : undefined;
+  const hint = hintFor(step, lesson, hintLevel);
+  const c = readChoice(choiceState);
+  const speechText = step.speech ?? step.prompt;
+
+  return (
+    <main id="main" className="lesson" data-phase={step.phase}>
+      <div className="lesson__bar">
+        <LinkButton to="/learn" label="返回" icon="arrow-left" variant="ghost" className="lesson__back" />
+        <h1 className="lesson__title">
+          <Zh>{lesson.title}</Zh>
+        </h1>
+        <div className="lesson__tools">
+          <ZhuyinToggle />
+          <SpeakButton text={speechText} label="聽題目" />
+          <Button label="暫停" icon="pause" onClick={openPause} />
+        </div>
+      </div>
+
+      <div className="lesson__progress" aria-label={`第${index + 1}步，共${steps.length}步`}>
+        <span className="lesson__count num" aria-hidden="true">
+          {index + 1}／{steps.length}
+        </span>
+        <ol className="lesson__dots" aria-hidden="true">
+          {steps.map((s, i) => (
+            <li key={s.id} className={i < index ? 'is-past' : i === index ? 'is-current' : ''} />
+          ))}
+        </ol>
+        <span className="lesson__phase">
+          <Zh>{PHASE_LABELS[step.phase]}</Zh>
+        </span>
+      </div>
+
+      {!settings.stepByStep && (
+        <nav className="lesson__overview" aria-label="全部步驟">
+          <ol>
+            {steps.map((s, i) => (
+              <li key={s.id}>
+                <button type="button" className={`overview-step ${i === index ? 'is-current' : ''}`} aria-current={i === index ? 'step' : undefined} onClick={() => goTo(i)} data-speak={s.prompt} data-speak-kind="content">
+                  <span className="num">{i + 1}</span>
+                  <Zh>{PHASE_LABELS[s.phase]}</Zh>
+                  {lp.doneSteps.includes(s.id) && <span className="overview-step__done"><Zh>完成</Zh></span>}
+                </button>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )}
+
+      <section className="lesson__task" aria-labelledby="task-heading">
+        {/* key: a new step replays the prompt's entrance */}
+        <div className="lesson__prompt" key={step.id}>
+          <FrogMascot size={64} mood={hint ? 'hint' : met && hasGoal(step) ? 'happy' : 'default'} className="lesson__frog" />
+          <h2 id="task-heading" ref={headingRef} tabIndex={-1} className="lesson__prompt-text">
+            <Zh speak={speechText}>{step.prompt}</Zh>
+          </h2>
+        </div>
+
+        {explainer && (
+          <div className="lesson__explainer">
+            {explainerOpen ? (
+              <ExplainerPlayer def={explainer} onClose={() => setExplainerOpen(false)} />
+            ) : (
+              <Button label="看動畫說明" icon="play" variant="secondary" onClick={() => setExplainerOpen(true)} />
+            )}
+          </div>
+        )}
+
+        <div className="lesson__feedback" aria-live="polite">
+          {hint && (
+            <div className="hint-box">
+              <span className="hint-box__level">
+                <Zh>{`提示 ${hint.level}：${HINT_TITLES[hint.level]}`}</Zh>
+              </span>
+              <Zh speak>{hint.text}</Zh>
+            </div>
+          )}
+          {feedback && (
+            <div className={`feedback-box feedback-box--${feedback.mood}`}>
+              <FrogMascot size={40} mood={feedback.mood} />
+              <Zh speak>{feedback.text}</Zh>
+            </div>
+          )}
+          {askSkip && (
+            <div className="feedback-box feedback-box--thinking">
+              <Zh speak>這一步還沒完成。要先看提示，還是先跳過？</Zh>
+              <div className="row">
+                <Button label="看提示" icon="hint" onClick={showHint} />
+                <Button label="先跳過" icon="skip" variant="ghost" onClick={() => next(true)} />
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className="lesson__stage">
+          {step.widget && Widget && (
+            <Widget props={step.widget.props ?? {}} state={widgetState} setState={setWidgetState} hintLevel={hintLevel} mode="lesson" />
+          )}
+          {step.widget && !Widget && (
+            <p className="muted">
+              <Zh>這個活動還在準備中。</Zh>
+            </p>
+          )}
+          {step.choice && (
+            <ChoiceTask
+              spec={step.choice}
+              selected={c.selected}
+              confirmed={c.confirmed}
+              locked={met}
+              onSelect={(v) => setChoice({ __choiceSelected: v, __choiceConfirmed: c.confirmed })}
+              onConfirm={confirmChoice}
+              onUndo={() => {
+                setChoice({ __choiceSelected: null, __choiceConfirmed: null });
+                setFeedback(null);
+              }}
+            />
+          )}
+        </div>
+      </section>
+
+      <nav className="lesson__nav" aria-label="步驟">
+        <Button label="上一步" icon="arrow-left" onClick={() => goTo(index - 1)} disabled={index === 0} size="lg" />
+        <Button label="提示" icon="hint" onClick={showHint} disabled={hintLevel >= 5} size="lg" variant="ghost" />
+        <Button label={index === steps.length - 1 ? '完成' : '下一步'} iconAfter="arrow-right" variant="primary" onClick={() => next()} size="lg" />
+      </nav>
+
+      <dialog ref={dialogRef} className="pause-dialog" onClose={() => setPaused(false)} aria-labelledby="pause-title">
+        {paused && (
+          <div className="stack">
+            <FrogMascot size={110} mood="default" pose="stand" />
+            <h2 id="pause-title">
+              <Zh>休息一下</Zh>
+            </h2>
+            <p>
+              <Zh speak>你的學習已經保存好了。準備好了，就回來繼續。</Zh>
+            </p>
+            <div className="row">
+              <Button label="繼續學習" icon="play" variant="primary" size="lg" onClick={closePause} autoFocus />
+              <Button
+                label="回到我的學習"
+                icon="home"
+                onClick={() => {
+                  closePause();
+                  navigate('/learn');
+                }}
+              />
+            </div>
+          </div>
+        )}
+      </dialog>
+    </main>
+  );
+}

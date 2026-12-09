@@ -1,0 +1,136 @@
+// Shared building blocks for the three free-play areas (實驗室、遊樂場、工具箱):
+// persisted per-item state, the index tile grid and the item page header.
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
+import { Zh } from '../../components/zhuyin/ZhuyinText';
+import { LinkButton, Button } from '../../components/accessibility/Button';
+import { FrogMascot } from '../../components/branding/FrogMascot';
+import { loadJSON, saveJSON } from '../../engine/persistence/storage';
+import { useProgress, type RecentItem } from '../progress/ProgressContext';
+import './toolbox.css';
+
+/**
+ * useState that is saved to localStorage under `key`, so a refresh restores
+ * the exact screen. Stored objects are merged over `initial` so new fields
+ * added later always have a value.
+ */
+export function usePersistentState<T>(key: string, initial: T | (() => T)) {
+  const [value, setValue] = useState<T>(() => {
+    const fallback = typeof initial === 'function' ? (initial as () => T)() : initial;
+    const loaded = loadJSON<T>(key, fallback);
+    if (fallback && typeof fallback === 'object' && !Array.isArray(fallback) && loaded && typeof loaded === 'object') {
+      return { ...fallback, ...loaded };
+    }
+    return loaded;
+  });
+  useEffect(() => {
+    saveJSON(key, value);
+  }, [key, value]);
+  return [value, setValue] as const;
+}
+
+/** Record "recently opened" once per item visit. */
+export function useRecordRecent(kind: RecentItem['kind'], id: string | undefined, title: string | undefined, path: string) {
+  const { addRecent } = useProgress();
+  const last = useRef<string | null>(null);
+  useEffect(() => {
+    if (!id || !title || last.current === id) return;
+    last.current = id;
+    addRecent({ kind, id, title, path });
+  }, [kind, id, title, path, addRecent]);
+}
+
+export interface IndexEntry {
+  id: string;
+  title: string;
+  description: string;
+  path: string;
+  tag?: string;
+}
+
+/** Index page: heading, a calm intro and a grid of tiles. */
+export function ActivityIndex({ title, intro, entries, listLabel }: { title: string; intro: string; entries: IndexEntry[]; listLabel: string }) {
+  return (
+    <>
+      <header className="activity-index__head">
+        <FrogMascot size={64} className="activity-frog is-decorative" />
+        <div>
+          <h1 className="activity-index__title">
+            <Zh>{title}</Zh>
+          </h1>
+          <p className="activity-index__intro">
+            <Zh speak>{intro}</Zh>
+          </p>
+        </div>
+      </header>
+      <ul className="grid-cards list-plain" aria-label={listLabel}>
+        {entries.map((e) => (
+          <li key={e.id}>
+            <Link className="tile activity-tile" to={e.path} data-speak={`${e.title}。${e.description}`} data-speak-kind="ui">
+              <span className="tile__title">
+                <Zh>{e.title}</Zh>
+              </span>
+              <span className="activity-tile__desc">
+                <Zh>{e.description}</Zh>
+              </span>
+              {e.tag && (
+                <span className="tile__meta">
+                  <span className="tag">
+                    <Zh>{e.tag}</Zh>
+                  </span>
+                </span>
+              )}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+/** Item page header: back link, title, one-sentence purpose. */
+export function ActivityHeader({ backTo, backLabel, title, purpose, onReset }: { backTo: string; backLabel: string; title: string; purpose: string; onReset?: () => void }) {
+  return (
+    <header className="activity-head">
+      <div className="activity-head__bar">
+        <LinkButton to={backTo} label={backLabel} icon="arrow-left" variant="quiet" />
+        {onReset && <Button label="重新開始" icon="replay" variant="secondary" onClick={onReset} />}
+      </div>
+      <h1 className="activity-head__title">
+        <Zh>{title}</Zh>
+      </h1>
+      <p className="activity-head__purpose">
+        <Zh speak>{purpose}</Zh>
+      </p>
+    </header>
+  );
+}
+
+export function ItemNotFound({ backTo, backLabel }: { backTo: string; backLabel: string }) {
+  return (
+    <div className="panel activity-missing">
+      <p>
+        <Zh speak>找不到這個項目。</Zh>
+      </p>
+      <LinkButton to={backTo} label={backLabel} icon="arrow-left" variant="primary" />
+    </div>
+  );
+}
+
+/** A labelled white card for the main activity area. */
+export function Stage({ children, label, className }: { children: ReactNode; label?: string; className?: string }) {
+  return (
+    <section className={['activity-stage', className].filter(Boolean).join(' ')} aria-label={label}>
+      {children}
+    </section>
+  );
+}
+
+/** "重新開始" placed at the end of a tool/game. */
+export function ResetRow({ onReset, label = '重新開始' }: { onReset: () => void; label?: string }) {
+  return (
+    <div className="activity-reset">
+      <Button label={label} icon="replay" variant="secondary" onClick={onReset} />
+    </div>
+  );
+}

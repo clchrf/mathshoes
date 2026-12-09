@@ -1,0 +1,122 @@
+import { useEffect, useRef, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { Logo, BRAND } from '../components/branding/Brand';
+import { Zh } from '../components/zhuyin/ZhuyinText';
+import { Icon, type IconName } from '../components/accessibility/Icon';
+import { useSettings } from '../features/settings/SettingsContext';
+import { ZhuyinToggle } from '../features/settings/ZhuyinToggle';
+import { SpeechQuickToggle } from '../features/settings/SpeechQuickToggle';
+import { BreakReminder } from '../features/wellbeing/BreakReminder';
+
+export const NAV_ITEMS: Array<{ to: string; label: string; icon: IconName }> = [
+  { to: '/learn', label: '我的學習', icon: 'map' },
+  { to: '/town', label: '數鞋小鎮', icon: 'home' },
+  { to: '/lab', label: '數學實驗室', icon: 'lab' },
+  { to: '/play', label: '數學遊樂場', icon: 'play-area' },
+  { to: '/tools', label: '數學工具箱', icon: 'tools' },
+  { to: '/settings', label: '學習設定', icon: 'settings' },
+];
+
+export function Layout() {
+  const { settings } = useSettings();
+  const location = useLocation();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+
+  // Esc closes the menu (focus back on 選單); a click outside the header closes it too.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setMenuOpen(false);
+      toggleRef.current?.focus();
+    };
+    const onPointer = (e: PointerEvent) => {
+      if (!headerRef.current?.contains(e.target as Node)) setMenuOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onPointer);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', onPointer);
+    };
+  }, [menuOpen]);
+  const inLesson = /^\/learn\/[^/]+/.test(location.pathname);
+  const compact = inLesson && settings.focusMode;
+
+  // Close the mobile menu on navigation; stop speech that belongs to the old page.
+  useEffect(() => {
+    setMenuOpen(false);
+    window.scrollTo?.(0, 0);
+  }, [location.pathname]);
+
+  return (
+    <div className="app">
+      <a className="skip-link" href="#main">
+        跳到主要內容
+      </a>
+      <header className="site-header" ref={headerRef}>
+        <div className="site-header__inner">
+          <Link to="/" className="site-header__logo" aria-label={`${BRAND.name} ${BRAND.nameZh} 首頁`} data-speak="回到首頁" data-speak-kind="ui">
+            <Logo size={44} />
+          </Link>
+          {!compact && (
+            <>
+              <button
+                ref={toggleRef}
+                type="button"
+                className="btn btn--secondary btn--md menu-toggle"
+                aria-expanded={menuOpen}
+                aria-controls="site-nav"
+                onClick={() => setMenuOpen((o) => !o)}
+                data-speak="選單"
+                data-speak-kind="ui"
+              >
+                <Icon name={menuOpen ? 'close' : 'menu'} />
+                <Zh>選單</Zh>
+              </button>
+              <nav id="site-nav" className={`site-nav ${menuOpen ? 'is-open' : ''}`} aria-label="主要選單">
+                <ul>
+                  {NAV_ITEMS.map((item) => (
+                    <li key={item.to}>
+                      <NavLink to={item.to} className="site-nav__link" data-speak={item.label} data-speak-kind="ui">
+                        <Icon name={item.icon} />
+                        <Zh>{item.label}</Zh>
+                      </NavLink>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            </>
+          )}
+          <div className="site-header__quick">
+            {/* Lessons have their own 注音 toggle in the lesson bar. */}
+            {!inLesson && <ZhuyinToggle />}
+            <SpeechQuickToggle />
+          </div>
+        </div>
+      </header>
+      <BreakReminder />
+      <Outlet />
+      {!inLesson && (
+        <footer className="site-footer">
+          <div className="site-footer__inner">
+            <span className="site-footer__brand">
+              <span className="num">mathshoes</span> <Zh noZhuyin>{BRAND.nameZh}</Zh>
+            </span>
+            <span className="muted">
+              <Zh>{BRAND.tagline}</Zh>
+            </span>
+            <Link to="/about" data-speak="關於數鞋" data-speak-kind="ui">
+              <Zh>關於數鞋</Zh>
+            </Link>
+            <span className="muted">
+              <Zh>學習紀錄只存在這台裝置，不需要帳號。</Zh>
+            </span>
+          </div>
+        </footer>
+      )}
+    </div>
+  );
+}

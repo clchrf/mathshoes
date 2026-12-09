@@ -1,0 +1,23 @@
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import '@fontsource/noto-sans-tc/500.css';
+import '@fontsource/noto-sans-tc/600.css';
+import '@fontsource/noto-sans-tc/700.css';
+import '@fontsource/noto-sans-tc/800.css';
+import '@fontsource/noto-sans-tc/900.css';
+import '@fontsource/poppins/700.css';
+import '@fontsource/poppins/800.css';
+import './styles/tokens.css';
+import './styles/base.css';
+import './styles/zhuyin.css';
+import './styles/components.css';
+import './styles/math.css';
+import './styles/lesson.css';
+import './styles/motion.css';
+import { App } from './app/App';
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+);

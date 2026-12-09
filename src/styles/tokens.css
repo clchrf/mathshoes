@@ -1,0 +1,98 @@
+/* mathshoes design tokens — see DESIGN_SYSTEM.md */
+:root {
+  /* Brand palette */
+  --c-white: #ffffff;
+  --c-bg: #f5f6f3;
+  --c-ink: #171a16;
+  --c-frog: #91d63b;
+  --c-frog-light: #eaf5db;
+  --c-border: #d5d8d2;
+  --c-muted: #62665f;
+  --c-frog-dark: #41682b;
+
+  /* Semantic roles */
+  --surface: var(--c-white);
+  --surface-sunken: var(--c-bg);
+  --text: var(--c-ink);
+  --text-muted: var(--c-muted);
+  --line: var(--c-border);
+  --line-strong: var(--c-ink);
+  --accent: var(--c-frog);
+  --accent-soft: var(--c-frog-light);
+  --accent-ink: var(--c-ink); /* text on --accent */
+  --accent-strong: var(--c-frog-dark); /* accent used as text/lines on white (contrast 6.4:1) */
+  --focus: var(--c-ink);
+  /* soft UI (reference style): grey pills, hairline borders */
+  --pill: #eceeea;
+  --pill-hover: #e2e5df;
+  --hairline: #e1e3de;
+  --grid-line: #878c82; /* 3.4:1 on white: ten-frame cells must be visible (WCAG 1.4.11) */
+
+  /* Typography */
+  --font-zh: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  --font-num: 'Poppins', 'Noto Sans TC', system-ui, sans-serif;
+  --fw-brand: 900;
+  --fw-title: 800;
+  --fw-body: 600;
+  --fw-muted: 500;
+  --fw-math: 800;
+
+  /* User-adjustable (written by SettingsProvider) */
+  --text-scale: 1;
+  --zy-scale: 0.35;
+  --zy-stroke: 0.03em;
+  --zy-weight: 900;
+  --btn-min: 48px;
+
+  /* Spacing (4px base) */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+
+  /* Radii */
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 24px;
+  --r-pill: 999px;
+
+  /* Lines */
+  --bw: 1.5px;
+  --bw-strong: 3px;
+
+  /* Motion */
+  --dur: 180ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  --content-max: 1120px;
+}
+
+/* Larger touch targets */
+:root[data-large-buttons='true'] {
+  --btn-min: 64px;
+}
+
+/* High contrast: stronger lines, darker muted text */
+:root[data-contrast='high'] {
+  --text-muted: #2c2f2a;
+  --line: #171a16;
+  --hairline: #171a16;
+  --grid-line: #171a16;
+  --pill: #ffffff;
+  --accent-soft: #ffffff;
+  --bw: 3px;
+}
+
+/* Reduced motion: system preference OR user setting */
+:root[data-motion='off'] {
+  --dur: 0ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='on']) {
+    --dur: 0ms;
+  }
+}

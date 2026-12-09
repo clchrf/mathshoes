@@ -1,0 +1,527 @@
+/* Composition widgets: partwhole, fairshare, maketen, baseten.
+   Reference style: white rounded cards with hairline borders, flat green
+   balls in white pill trays, big black expressions in a .math-card.
+   Everything must fit 320px wide without horizontal scrolling. */
+
+.cp-widget {
+  min-width: 0;
+  max-width: 100%;
+}
+.cp-widget .btn {
+  white-space: normal;
+  text-align: center;
+}
+.cp-center {
+  text-align: center;
+  margin: 0;
+}
+.cp-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-4);
+  justify-content: center;
+  align-items: flex-end;
+  width: 100%;
+}
+
+/* ---------- trays & balls ---------- */
+.cp-tray {
+  flex-wrap: wrap;
+  max-width: 100%;
+  min-width: 0;
+  gap: var(--s-1);
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-lg);
+}
+.cp-tray__empty {
+  color: var(--text-muted);
+  font-weight: 700;
+}
+.cp-tray--covered {
+  background: repeating-linear-gradient(45deg, var(--pill) 0 8px, var(--surface) 8px 16px);
+  border-style: dashed;
+  border-color: var(--grid-line);
+  font-size: 2rem;
+  font-weight: var(--fw-math);
+}
+.cp-ball {
+  display: inline-flex;
+}
+.cp-arrive {
+  animation: cp-arrive calc(var(--dur) * 2) var(--ease);
+}
+@keyframes cp-arrive {
+  from {
+    transform: scale(0.6);
+    opacity: 0.3;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cp-arrive {
+    animation: none;
+  }
+}
+:root[data-motion='off'] .cp-arrive {
+  animation: none;
+}
+
+/* ---------- part–whole ---------- */
+.cp-eq-card {
+  min-height: 96px;
+}
+.cp-sides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-3);
+  width: 100%;
+}
+.cp-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+}
+.cp-side .cp-tray {
+  width: 100%;
+  min-height: 96px;
+}
+.cp-side .btn {
+  width: 100%;
+  padding-left: var(--s-2);
+  padding-right: var(--s-2);
+}
+.cp-side__count {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: var(--fw-math);
+  line-height: 1;
+}
+
+.cp-diagram {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 320px;
+  padding: var(--s-3);
+  background: var(--surface);
+  border: var(--bw) solid var(--hairline);
+  border-radius: var(--r-lg);
+}
+.cp-diagram__whole,
+.cp-diagram__part {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 88px;
+  padding: var(--s-1) var(--s-3) var(--s-2);
+  border: 2px solid var(--c-ink);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  font-size: 1.75rem;
+  font-weight: var(--fw-math);
+  line-height: 1.1;
+}
+.cp-diagram__whole {
+  background: var(--accent-soft);
+  min-width: 120px;
+}
+.cp-diagram__part {
+  border-style: dashed;
+}
+.cp-diagram__tag {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+.cp-diagram__lines {
+  width: 60%;
+  height: 24px;
+  color: var(--c-ink);
+}
+.cp-diagram__parts {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  gap: var(--s-3);
+}
+
+.cp-found {
+  width: 100%;
+  padding: var(--s-3);
+  background: var(--surface);
+  border: var(--bw) solid var(--hairline);
+  border-radius: var(--r-lg);
+}
+.cp-found__title {
+  margin: 0 0 var(--s-2);
+  font-size: 1.05rem;
+}
+.cp-found__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: var(--s-2);
+}
+.cp-found__item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: 44px;
+  padding: var(--s-1) var(--s-2);
+  border: 2px solid var(--hairline);
+  border-radius: var(--r-pill);
+}
+.cp-found__item.is-current {
+  border-color: var(--c-ink);
+  background: var(--accent-soft);
+}
+.cp-found__item.is-missing {
+  border-style: dashed;
+  border-color: var(--grid-line);
+  color: var(--text-muted);
+}
+.cp-found__now {
+  font-size: 0.8rem;
+  font-weight: 800;
+  padding: 0 6px;
+  border: 2px solid var(--c-ink);
+  border-radius: var(--r-pill);
+}
+
+/* ---------- fair share ---------- */
+.cp-pile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-2);
+  width: 100%;
+}
+.cp-pile__label {
+  font-weight: 800;
+}
+.cp-pile__tray {
+  min-height: 64px;
+  min-width: 160px;
+}
+.cp-frogs {
+  display: grid;
+  gap: var(--s-2);
+  width: 100%;
+}
+.cp-frogs--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.cp-frogs--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.cp-frog {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+  padding: var(--s-2);
+  background: var(--surface);
+  border: var(--bw) solid var(--hairline);
+  border-radius: var(--r-lg);
+}
+.cp-frog__name {
+  font-weight: 800;
+  text-align: center;
+}
+.cp-plate {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: flex-start;
+  gap: var(--s-1);
+  width: 100%;
+  min-height: 72px;
+  padding: var(--s-2);
+  border: 2px solid var(--hairline);
+  border-radius: var(--r-lg);
+  background: var(--surface-sunken);
+}
+/* hint ≥ 3: one item per row so the two heights can be compared directly */
+.cp-plate.is-aligned {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-start;
+}
+.cp-frog .btn {
+  font-size: 0.95rem;
+  padding-left: var(--s-2);
+  padding-right: var(--s-2);
+}
+.cp-status {
+  text-align: center;
+}
+.cp-summary {
+  margin: var(--s-2) 0 0;
+  padding: var(--s-3) var(--s-4);
+  background: var(--surface);
+  border: var(--bw) solid var(--hairline);
+  border-radius: var(--r-lg);
+  font-weight: 800;
+}
+
+/* ---------- make ten ---------- */
+.cp-frames {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-4);
+  width: 100%;
+}
+.cp-frame {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-1);
+  margin: 0;
+  padding: var(--s-2);
+  border-radius: var(--r-lg);
+  border: 2px solid transparent;
+  max-width: 100%;
+}
+.cp-frame.is-ten {
+  border-color: var(--c-ink);
+  background: var(--accent-soft);
+}
+.cp-frame__name {
+  font-weight: 800;
+}
+.cp-frame__caption {
+  margin: 0;
+  min-height: 1.4em;
+  font-size: 1.6rem;
+  font-weight: var(--fw-math);
+}
+.cp-badge {
+  margin: 0;
+  padding: 0 var(--s-3);
+  border: 2px solid var(--c-ink);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  font-weight: 800;
+}
+.cp-move-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-3);
+}
+.cp-lines {
+  flex-direction: column;
+  gap: var(--s-3);
+}
+.cp-lines__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-2);
+  width: 100%;
+}
+.cp-lines__item {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+.cp-lines__text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.cp-lines__explain {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+.cp-lines__blank {
+  display: block;
+  width: min(180px, 80%);
+  height: 2.2rem;
+  border: 2px dashed var(--grid-line);
+  border-radius: var(--r-sm);
+}
+.cp-lines__note {
+  margin: 0;
+  text-align: center;
+}
+
+/* ---------- base ten ---------- */
+.cp-target {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  padding: var(--s-2) var(--s-4);
+  border: 2px solid var(--c-ink);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+.cp-target__done {
+  padding: 0 var(--s-2);
+  border-radius: var(--r-pill);
+  background: var(--accent);
+}
+.cp-bt-number {
+  flex-direction: column;
+  gap: var(--s-1);
+}
+.cp-bt-number__value {
+  font-size: clamp(2.5rem, 12vw, 3.5rem);
+  font-weight: var(--fw-math);
+  line-height: 1;
+}
+.cp-bt-number__words {
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+.cp-bt-areas {
+  /* tens LEFT, ones RIGHT — at every width */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s-2);
+  width: 100%;
+}
+.cp-bt-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+  padding: var(--s-2);
+  background: var(--surface);
+  border: var(--bw) solid var(--hairline);
+  border-radius: var(--r-lg);
+}
+.cp-bt-area__title {
+  margin: 0;
+  font-size: 1rem;
+  text-align: center;
+}
+.cp-bt-tens {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-end;
+  gap: var(--s-1);
+  min-height: 64px;
+}
+.cp-bt-tens svg {
+  max-width: 100%;
+}
+.cp-bt-ones {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2px;
+  width: 100%;
+  max-width: 220px;
+  min-height: 64px;
+  align-content: start;
+}
+.cp-bt-ones > .cp-tray__empty {
+  grid-column: 1 / -1;
+  text-align: center;
+}
+.cp-bt-one {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid transparent;
+  border-radius: 8px;
+}
+.cp-bt-one svg {
+  width: 100%;
+  height: auto;
+  max-width: 34px;
+}
+/* hint ≥ 3: frame the first ten loose ones (dashed outline, not colour only) */
+.cp-bt-one.is-group {
+  border: 2px dashed var(--c-ink);
+  background: var(--accent-soft);
+}
+.cp-hint-note {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-align: center;
+}
+.cp-bt-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-2);
+  width: 100%;
+  max-width: 480px;
+}
+.cp-pv-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  min-width: 200px;
+  background: var(--surface);
+  border: 2px solid var(--c-ink);
+  border-radius: var(--r-md);
+  overflow: hidden;
+  text-align: center;
+}
+.cp-pv-table th,
+.cp-pv-table td {
+  padding: var(--s-2) var(--s-5);
+}
+.cp-pv-table th {
+  border-bottom: 2px solid var(--c-ink);
+  font-weight: 800;
+}
+.cp-pv-table th + th,
+.cp-pv-table td + td {
+  border-left: 2px solid var(--c-ink);
+}
+.cp-pv-table td {
+  font-size: 2.25rem;
+  font-weight: var(--fw-math);
+}
+.cp-pv-table td.is-over {
+  text-decoration: underline wavy;
+  text-underline-offset: 6px;
+}
+
+/* labelled −/+ rows (decrease LEFT, increase RIGHT); tens row left, ones row right */
+.cp-adjust-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-2);
+  width: 100%;
+}
+.cp-adjust {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-1);
+}
+.cp-adjust .btn {
+  padding-left: var(--s-1);
+  padding-right: var(--s-1);
+  font-size: 0.95rem;
+}
+@media (max-width: 420px) {
+  .cp-adjust-grid {
+    grid-template-columns: 1fr;
+  }
+}

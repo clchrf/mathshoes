@@ -1,0 +1,235 @@
+/* 數學遊樂場 — calm game layouts (no animation beyond the frog's slide) */
+.game-goal {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+  text-align: center;
+}
+.game-goal .tag {
+  font-size: 1.1rem;
+  padding: 4px 14px;
+}
+.game-line {
+  width: 100%;
+}
+.game-answer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-4);
+  width: 100%;
+  padding-top: var(--s-4);
+  border-top: 2px solid var(--hairline);
+}
+
+/* 蘋果裝箱 / 公平分配 shared */
+.pack-area {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-4);
+  width: 100%;
+}
+.pack-area__side {
+  flex: 1 1 240px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  min-width: 0;
+}
+.pack-area__title {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+.pack-boxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  align-items: center;
+  min-height: 72px;
+  padding: var(--s-3);
+  border-radius: var(--r-md);
+  background: var(--surface-sunken);
+}
+.pack-loose,
+.share-pile__tray {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  border-radius: var(--r-lg);
+  width: 100%;
+}
+
+/* 小小商店 */
+.shop-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-1);
+  padding: var(--s-4) var(--s-6);
+  background: var(--surface);
+  border: 2px solid var(--hairline);
+  border-radius: var(--r-lg);
+}
+.shop-item__name {
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+.shop-item__price {
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+.shop-item__price .num {
+  font-size: 2.6rem;
+}
+.coin-tray {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-3);
+  width: 100%;
+}
+.coin-tray__side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-3);
+  min-height: 120px;
+  border-radius: var(--r-md);
+  background: var(--surface-sunken);
+  min-width: 0;
+}
+.coin-tray__title {
+  font-weight: 800;
+}
+.coin-tray__coins {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+@media (max-width: 420px) {
+  .coin-tray__coins .coin--10 {
+    width: 40px;
+    height: 40px;
+  }
+  .coin-tray__coins .coin--1 {
+    width: 30px;
+    height: 30px;
+  }
+}
+
+/* 公平分配 */
+.share-pile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  width: 100%;
+}
+.share-frogs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: var(--s-3);
+  width: 100%;
+}
+.share-frog {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-3);
+  border: 2px solid var(--hairline);
+  border-radius: var(--r-lg);
+}
+.share-frog__name {
+  font-weight: 800;
+}
+.share-frog__count {
+  font-weight: 800;
+  font-size: 1.1rem;
+}
+.share-frog__count .num {
+  font-size: 1.8rem;
+}
+.share-frog__plate {
+  display: flex;
+  justify-content: center;
+  min-height: 40px;
+  width: 100%;
+}
+.share-frog__buttons {
+  display: flex;
+  gap: var(--s-3);
+}
+
+/* 數字拼圖 */
+.num-cards {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--s-2);
+  width: 100%;
+  max-width: 560px;
+}
+.num-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: calc(var(--btn-min) + 36px);
+  padding: var(--s-2) 2px;
+  background: var(--surface);
+  border: 2px solid var(--hairline);
+  border-radius: var(--r-md);
+  color: var(--text);
+  cursor: pointer;
+  font: inherit;
+}
+.num-card:hover:not(:disabled) {
+  border-color: var(--grid-line);
+}
+.num-card__n {
+  font-size: 2rem;
+  line-height: 1.1;
+}
+.num-card.is-selected {
+  border: 3px solid var(--c-ink);
+  background: var(--accent);
+}
+.num-card.is-used {
+  border-style: dashed;
+  background: var(--surface-sunken);
+  color: var(--text-muted);
+  cursor: default;
+}
+.num-card__mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+.frame-help {
+  flex-direction: column;
+}
+.frame-help__extra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  font-weight: 800;
+}
+.found-pairs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  width: 100%;
+}
+.found-pairs__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: var(--s-2);
+}
+.found-pairs__item {
+  padding: var(--s-3);
+}

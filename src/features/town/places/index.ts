@@ -1,0 +1,37 @@
+// Places in 數鞋小鎮, as data. Order = order on the town street.
+import type { ComponentType } from 'react';
+import type { BuildingKind } from '../art';
+import BreakfastShop from './BreakfastShop';
+import ShoeCabinet from './ShoeCabinet';
+
+export interface PlaceDef {
+  id: string;
+  title: string;
+  /** one-sentence math purpose */
+  purpose: string;
+  tag: string;
+  building: BuildingKind;
+  Component: ComponentType;
+}
+
+export const PLACES: PlaceDef[] = [
+  {
+    id: 'breakfast',
+    title: '早餐店',
+    purpose: '當早餐店的小店員：收錢、算兩樣東西一共多少錢、幫客人找錢。',
+    tag: '錢、加減',
+    building: 'breakfast',
+    Component: BreakfastShop,
+  },
+  {
+    id: 'shoes',
+    title: '鞋櫃整理',
+    purpose: '把鞋子一雙一雙放進鞋櫃，兩隻兩隻數，看看有沒有一隻沒有伴。',
+    tag: '兩個兩個數、單雙數',
+    building: 'shoes',
+    Component: ShoeCabinet,
+  },
+];
+
+/** Shown on the street as an empty lot; not playable yet. */
+export const COMING_SOON = ['公車站', '電梯', '生日派對', '超市'];

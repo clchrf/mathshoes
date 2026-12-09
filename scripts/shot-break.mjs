@@ -1,0 +1,23 @@
+// Dev: fast-forward the clock to see the play-time reminder and rest window.
+import { chromium } from '@playwright/test';
+const b = await chromium.launch();
+const p = await b.newPage({ viewport: { width: 900, height: 900 }, deviceScaleFactor: 1.5 });
+const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+await p.clock.install();
+await p.goto('http://localhost:5174/play/frogjump'); await p.evaluate(() => localStorage.clear()); await p.reload();
+const playFor = async (min) => { for (let i = 0; i < min * 4; i++) { await p.mouse.click(5, 300); await p.clock.runFor(15_000); } };
+await playFor(26);
+console.log('soon note:', await p.locator('.break-note').textContent().catch(() => 'none'));
+await p.screenshot({ path: 'docs/screenshots/break-soon.png' });
+await playFor(5);
+console.log('break note:', await p.locator('.break-note').textContent().catch(() => 'none'));
+await p.locator('main a[href="/play"]').first().click(); await p.clock.runFor(1000);
+console.log('dialog open:', await p.locator('.break-dialog[open]').count());
+await p.locator('.break-dialog').screenshot({ path: 'docs/screenshots/break-dialog.png' });
+await p.locator('.break-dialog [data-speak="我去休息了"]').click(); await p.clock.runFor(4 * 60_000 + 15_000);
+await p.locator('.break-dialog').screenshot({ path: 'docs/screenshots/break-resting.png' });
+await p.clock.runFor(6 * 60_000 + 15_000);
+console.log('rested title:', await p.locator('#break-title').textContent());
+await p.locator('.break-dialog [data-speak="回來玩"]').click(); await p.clock.runFor(1000);
+console.log('closed:', (await p.locator('.break-dialog[open]').count()) === 0, 'errors', JSON.stringify(errs));
+await b.close();
