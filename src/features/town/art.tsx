@@ -4,8 +4,9 @@ const INK = '#171A16';
 const GREEN = '#91D63B';
 const SOFT = '#EAF5DB';
 const GREY = '#ECEEE9';
+const EGG = '#FFF1A8';
 
-export type BuildingKind = 'breakfast' | 'shoes' | 'lot';
+export type BuildingKind = 'breakfast' | 'shoes' | 'market' | 'lot';
 
 /** A small shop. `level` 0–4 lights that many windows (and opens the door from 1). */
 export function Building({ kind, level }: { kind: BuildingKind; level: number }) {
@@ -35,6 +36,15 @@ export function Building({ kind, level }: { kind: BuildingKind; level: number })
             <path key={i} d={`M${18 + i * 26} 16L${8 + i * 26.4 + 3} 34H${24 + i * 26.4 + 3}L${31 + i * 26} 16Z`} fill={GREEN} />
           ))}
           <path d="M6 34L18 16H122L134 34Z" fill="none" stroke={INK} strokeWidth={2.5} strokeLinejoin="round" />
+        </g>
+      ) : kind === 'market' ? (
+        // flat roof with an egg-box sign (2×5: ten)
+        <g>
+          <rect x={6} y={16} width={128} height={18} rx={4} fill={GREEN} stroke={INK} strokeWidth={2.5} />
+          <rect x={46} y={2} width={48} height={22} rx={4} fill="#FFFFFF" stroke={INK} strokeWidth={2} />
+          {[0, 1, 2, 3, 4].map((c) =>
+            [0, 1].map((r) => <ellipse key={`${c}-${r}`} cx={53 + c * 8.5} cy={8 + r * 9} rx={3} ry={3.6} fill={EGG} stroke={INK} strokeWidth={1.2} />),
+          )}
         </g>
       ) : (
         // pitched roof with a shoe sign
@@ -69,6 +79,27 @@ export function Shoe({ left = false, size = 44, tilt = 0 }: { left?: boolean; si
   return (
     <svg className="shoe" width={size} height={size * 0.7} viewBox="0 0 52 35" aria-hidden="true" focusable="false" style={{ transform: `${left ? 'scaleX(-1) ' : ''}rotate(${tilt}deg)` }}>
       <ShoeShape />
+    </svg>
+  );
+}
+
+/** A box of 10 eggs: two rows of five, like a ten-frame. */
+export function EggBox() {
+  return (
+    <svg className="egg-box" viewBox="0 0 92 44" aria-hidden="true" focusable="false">
+      <rect x={1.5} y={1.5} width={89} height={41} rx={8} fill={SOFT} stroke={INK} strokeWidth={2.5} />
+      {[0, 1, 2, 3, 4].map((c) =>
+        [0, 1].map((r) => <ellipse key={`${c}-${r}`} cx={11 + c * 17.5} cy={13 + r * 18} rx={6.5} ry={7.5} fill={EGG} stroke={INK} strokeWidth={1.8} />),
+      )}
+    </svg>
+  );
+}
+
+/** One loose egg. */
+export function LooseEgg() {
+  return (
+    <svg className="egg" viewBox="0 0 20 24" aria-hidden="true" focusable="false">
+      <ellipse cx={10} cy={12.5} rx={8} ry={10} fill={EGG} stroke={INK} strokeWidth={2} />
     </svg>
   );
 }

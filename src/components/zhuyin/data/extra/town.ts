@@ -2,6 +2,16 @@
 // readings (教育部《國語辭典》). To be proofread by a person.
 
 export const CHARS: Record<string, string> = {
+  // 超市
+  葡: 'ㄆㄨˊ',
+  萄: 'ㄊㄠˊ',
+  番: 'ㄈㄢ',
+  茄: 'ㄑㄧㄝˊ',
+  玉: 'ㄩˋ',
+  米: 'ㄇㄧˇ',
+  貴: 'ㄍㄨㄟˋ',
+  宜: 'ㄧˊ',
+  便: 'ㄅㄧㄢˋ',
   鎮: 'ㄓㄣˋ',
   餐: 'ㄘㄢ',
   客: 'ㄎㄜˋ',
@@ -30,6 +40,11 @@ export const CHARS: Record<string, string> = {
 };
 
 export const PHRASES: Record<string, string> = {
+  // 超市
+  葡萄: 'ㄆㄨˊ ˙ㄊㄠ',
+  番茄: 'ㄈㄢ ㄑㄧㄝˊ',
+  玉米: 'ㄩˋ ㄇㄧˇ',
+  便宜: 'ㄆㄧㄢˊ ㄧˊ',
   蘿蔔: 'ㄌㄨㄛˊ ˙ㄅㄛ',
   熱鬧: 'ㄖㄜˋ ˙ㄋㄠ',
   // 數 as a verb (count): ㄕㄨˇ

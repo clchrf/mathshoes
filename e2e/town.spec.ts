@@ -60,7 +60,9 @@ test('space mission: the fly-to-planet answer is not given before launching', as
   await page.locator('main label:has-text("飛到星球")').click();
   const { start, target } = (await page.evaluate(() => JSON.parse(localStorage.getItem('mathshoes:v1:play:space')!))).flight;
   // the prompt names both ends but never the distance between them
-  await expect(page.locator('.frog-says').last()).not.toContainText(`${Math.abs(target - start)} `);
+  // (the start and target numbers themselves are taken out first: 30 → 60 has distance 30 too)
+  const said = ((await page.locator('.frog-says').last().textContent()) ?? '').split(String(start)).join('').split(String(target)).join('');
+  expect(said).not.toContain(`${Math.abs(target - start)} `);
   const big = page.locator('.stepper').filter({ hasText: '大引擎' });
   const dir = target > start ? '往上' : '往下';
   for (let i = 0; i < Math.abs(target - start) / 10; i++) await big.getByRole('button', { name: dir }).click();
@@ -78,4 +80,49 @@ test('header: the menu is a hamburger at every width and Esc closes it', async (
   await page.keyboard.press('Escape');
   await expect(page.locator('#site-nav')).toBeHidden();
   await expect(page.locator('.menu-toggle')).toBeFocused();
+});
+
+test('supermarket: boxes of ten and loose eggs; the total is told only after 交給客人', async ({ page }) => {
+  await fresh(page);
+  await page.goto('/town/market');
+  const want = (await page.evaluate(() => JSON.parse(localStorage.getItem('mathshoes:v1:town:market')!))).want as number;
+  const boxes = Math.floor(want / 10);
+  // one box too few first: nothing is judged until the child hands it over
+  for (let i = 0; i < boxes - 1; i++) await page.getByRole('button', { name: '放一盒' }).click();
+  for (let i = 0; i < want % 10; i++) await page.getByRole('button', { name: '放一顆' }).click();
+  // nothing says the total before handing over: not the picture's label, its speech, nor the status line
+  await expect(page.locator('.market-basket')).not.toHaveAttribute('aria-label', new RegExp(`(^|[^0-9])${want}([^0-9]|$)`));
+  await expect(page.locator('.market-basket')).not.toHaveAttribute('data-speak', new RegExp(`(^|[^0-9])${want}([^0-9]|$)`));
+  await expect(page.locator('main .widget__status')).not.toContainText(new RegExp(`(^|[^0-9])${want}([^0-9]|$)`));
+  // the basket survives a reload
+  await page.reload();
+  await expect(page.locator('.stepper').filter({ hasText: '盒子' })).toContainText(String(boxes - 1));
+  await page.locator('main button[data-speak="交給客人"]').click();
+  await expect(page.locator('.frog-says').last()).toContainText(`還不到 ${want} 顆`);
+  await page.getByRole('button', { name: '放一盒' }).click();
+  await page.locator('main button[data-speak="交給客人"]').click();
+  await expect(page.locator('.frog-says').last()).toContainText(`剛好 ${want} 顆`);
+  await page.goto('/town');
+  await expect(page.locator('.town-place').filter({ hasText: '超市' })).toContainText('開門了');
+});
+
+test('supermarket: which is cheaper — 左邊｜一樣｜右邊, select then confirm, tens first', async ({ page }) => {
+  await fresh(page);
+  await page.goto('/town/market');
+  await page.locator('main label:has-text("比價錢")').click();
+  const st = await page.evaluate(() => JSON.parse(localStorage.getItem('mathshoes:v1:town:market')!));
+  const values = await page.getByRole('radio').evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value).filter((v) => ['left', 'same', 'right'].includes(v)));
+  expect(values).toEqual(['left', 'same', 'right']);
+  const p = st.pair.left.price as number;
+  const q = st.pair.right.price as number;
+  const ans = p === q ? '一樣貴' : p < q ? '左邊' : '右邊';
+  const wrong = ans === '左邊' ? '右邊' : '左邊';
+  // a wrong choice gets a nudge (no answer), then 重新選
+  await page.locator(`main label.choice:has-text("${wrong}")`).click();
+  await page.locator('main button[data-speak="確定"]').click();
+  await expect(page.locator('.frog-says').last()).toContainText('再看一次');
+  await page.locator('main button[data-speak="重新選"]').click();
+  await page.locator(`main label.choice:has-text("${ans}")`).click();
+  await page.locator('main button[data-speak="確定"]').click();
+  await expect(page.locator('.frog-says').last()).toContainText(p === q ? '一樣貴' : '比較便宜');
 });

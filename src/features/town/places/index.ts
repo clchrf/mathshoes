@@ -3,6 +3,7 @@ import type { ComponentType } from 'react';
 import type { BuildingKind } from '../art';
 import BreakfastShop from './BreakfastShop';
 import ShoeCabinet from './ShoeCabinet';
+import Supermarket from './Supermarket';
 
 export interface PlaceDef {
   id: string;
@@ -31,7 +32,15 @@ export const PLACES: PlaceDef[] = [
     building: 'shoes',
     Component: ShoeCabinet,
   },
+  {
+    id: 'market',
+    title: '超市',
+    purpose: '雞蛋一盒 10 顆：用一盒一盒和一顆一顆拿出客人要的數量；比比看哪一樣比較便宜。',
+    tag: '十和一、比大小',
+    building: 'market',
+    Component: Supermarket,
+  },
 ];
 
 /** Shown on the street as an empty lot; not playable yet. */
-export const COMING_SOON = ['公車站', '電梯', '生日派對', '超市'];
+export const COMING_SOON = ['公車站', '電梯', '生日派對'];

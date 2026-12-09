@@ -213,3 +213,87 @@ a.town-place:hover {
     height: 18px;
   }
 }
+
+/* 超市 */
+.market-note {
+  margin: 0;
+  color: var(--text-muted);
+}
+.market-basket {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s-3);
+  width: 100%;
+  padding: var(--s-3);
+  background: var(--surface);
+  border: var(--bw) solid var(--hairline);
+  border-radius: var(--r-lg);
+}
+.market-basket__side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  min-width: 0;
+}
+.market-basket__items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  min-height: 48px;
+}
+.egg-box {
+  width: 92px;
+  max-width: 100%;
+  height: auto;
+}
+.egg {
+  width: 20px;
+  height: 24px;
+}
+.market-tags {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s-3);
+  width: 100%;
+}
+.market-tag {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-1);
+  padding: var(--s-4) var(--s-2);
+  background: var(--surface);
+  border: var(--bw) solid var(--hairline);
+  border-radius: var(--r-lg);
+}
+.market-tag__side {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+.market-tag__price {
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+
+/* 十位｜個位 picture help */
+.market-pv {
+  margin: var(--s-2) auto 0;
+  border-collapse: collapse;
+}
+.market-pv th,
+.market-pv td {
+  min-width: 64px;
+  padding: var(--s-1) var(--s-3);
+  border: 2px solid var(--c-ink);
+  text-align: center;
+}
+.market-pv td {
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+.market-pv-pair {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-4);
+}
