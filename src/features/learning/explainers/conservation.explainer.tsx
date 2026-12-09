@@ -3,7 +3,8 @@ import { PairLine, SvgBall, SvgNum, step } from './parts';
 
 // Number conservation: spreading a row out does not change how many.
 const N = 5;
-const xs = (spread: boolean) => Array.from({ length: N }, (_, i) => (spread ? 20 + 80 * i : 60 + 60 * i));
+const xs = (spread: boolean) => Array.from({ length: N }, (_, i) => (spread ? 20 + 75 * i : 80 + 50 * i));
+// Each row's count is written at the right end of that row (x 372).
 const TOP_Y = 50;
 const BOT_Y = 160;
 
@@ -12,7 +13,7 @@ function Scene({ spread, moving = false, lines = false, drawLines = false, count
   const bottom = xs(spread);
   const near = xs(false);
   return (
-    <svg className="ex-svg" viewBox="0 0 360 210" role="img" aria-label={spread ? '上面一排五顆，下面一排五顆拉開了' : '上面一排五顆，下面一排五顆'}>
+    <svg className="ex-svg" viewBox="0 0 400 210" role="img" aria-label={spread ? '上面一排五顆，下面一排五顆拉開了' : '上面一排五顆，下面一排五顆'}>
       {lines && top.map((x, i) => <PairLine key={i} x1={x} y1={TOP_Y + 16} x2={bottom[i]} y2={BOT_Y - 16} n={drawLines ? i * 0.5 : -1} />)}
       {top.map((x, i) => (
         <SvgBall key={i} cx={x} cy={TOP_Y} r={16} />
@@ -25,10 +26,10 @@ function Scene({ spread, moving = false, lines = false, drawLines = false, count
       ))}
       {counts && (
         <>
-          <SvgNum x={345} y={TOP_Y} n={0} size={26}>
+          <SvgNum x={372} y={TOP_Y} n={0} size={26}>
             {N}
           </SvgNum>
-          <SvgNum x={345} y={BOT_Y - 42} n={0.5} size={26}>
+          <SvgNum x={372} y={BOT_Y} n={0.5} size={26}>
             {N}
           </SvgNum>
         </>

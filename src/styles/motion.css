@@ -279,6 +279,7 @@ dialog[open]::backdrop {
 }
 .ex-draw {
   stroke-dasharray: 1;
+  stroke-linecap: round; /* closes the seam where a closed shape starts and ends */
   animation-name: ex-draw;
 }
 @keyframes ex-draw {
@@ -659,4 +660,19 @@ dialog[open]::backdrop {
   .exp__plate {
     width: 112px;
   }
+}
+
+/* SVG scenes in explainers (pair-up, conservation, see-groups): scale with the
+   card but never grow past a comfortable size. */
+.ex-svg {
+  display: block;
+  width: 100%;
+  max-width: 440px;
+  height: auto;
+  overflow: visible;
+}
+/* ex-pop scales from the element's own centre, also inside SVG */
+svg .ex-pop {
+  transform-box: fill-box;
+  transform-origin: center;
 }

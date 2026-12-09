@@ -4,7 +4,7 @@ import { chromium } from '@playwright/test';
 const [lesson = 'balls-explore', stepIdx = '0', width = '960'] = process.argv.slice(2);
 const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: +width, height: 1000 }, deviceScaleFactor: 1.5 });
 const errs = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
-await p.goto(`http://localhost:5174/learn/${lesson}`); await p.waitForTimeout(500);
+await p.goto(`http://[::1]:5174/learn/${lesson}`); await p.waitForTimeout(500);
 for (let i = 0; i < +stepIdx; i++) { await p.locator('[data-speak="下一步"]').last().click(); await p.waitForTimeout(250); const skip = p.locator('[data-speak="先跳過"]'); if (await skip.count()) { await skip.click(); await p.waitForTimeout(250); } }
 await p.locator('[data-speak="看動畫說明"]').click(); await p.waitForTimeout(400);
 const ex = p.locator('.explainer'); const n = await ex.locator('.explainer__dots li').count();

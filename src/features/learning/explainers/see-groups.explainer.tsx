@@ -5,8 +5,10 @@ import { SvgNum, step } from './parts';
 // Seeing a long row as groups: 7 = a group of 5 and 2 more (same as the
 // dot-card lesson's 7 in a row, so it never answers a later question).
 const N = 7;
-const X = (i: number) => 30 + i * 40;
+const X = (i: number) => 38 + i * 44;
 const Y = 90;
+// Group frames hug the dots (12px radius + 4px) so neighbouring frames keep a
+// clear gap (44 − 32 − stroke ≈ 9px) instead of touching.
 
 function Scene({ five = false, rest = false }: { five?: boolean; rest?: boolean }) {
   return (
@@ -16,7 +18,7 @@ function Scene({ five = false, rest = false }: { five?: boolean; rest?: boolean 
       ))}
       {five && (
         <>
-          <rect className="ex-draw" style={step(0)} x={X(0) - 22} y={Y - 24} width={X(4) - X(0) + 44} height={48} rx={24} pathLength={1} fill="none" stroke="#171A16" strokeWidth={3} />
+          <rect className="ex-draw" style={step(0)} x={X(0) - 16} y={Y - 22} width={X(4) - X(0) + 32} height={44} rx={22} pathLength={1} fill="none" stroke="#171A16" strokeWidth={3} />
           <SvgNum x={(X(0) + X(4)) / 2} y={Y - 50} n={0.8}>
             5
           </SvgNum>
@@ -24,7 +26,7 @@ function Scene({ five = false, rest = false }: { five?: boolean; rest?: boolean 
       )}
       {rest && (
         <>
-          <rect className="ex-draw" style={step(0)} x={X(5) - 22} y={Y - 24} width={X(6) - X(5) + 44} height={48} rx={24} pathLength={1} fill="none" stroke="#171A16" strokeWidth={3} strokeDasharray="8 6" />
+          <rect className="ex-draw" style={step(0)} x={X(5) - 16} y={Y - 22} width={X(6) - X(5) + 32} height={44} rx={22} pathLength={1} fill="none" stroke="#171A16" strokeWidth={3} strokeDasharray="8 6" />
           <SvgNum x={(X(5) + X(6)) / 2} y={Y - 50} n={0.8}>
             2
           </SvgNum>

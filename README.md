@@ -113,6 +113,7 @@ scripts/               注音缺字檢查、截圖等開發工具
 - `node scripts/check-explainers.mjs`：檢查每段動畫說明在 320px 寬時，有沒有超出畫面或按鈕重疊。
 - `node scripts/check-motion-off.mjs`：檢查動畫關閉時，每個畫面都直接顯示最後結果。
 - `node scripts/shot-explainer.mjs <課程 id> <步驟序號> [寬度]`：截下每一格的畫面。
+- `node scripts/shot-all-explainers.mjs [寬度] [課程 id 片段]`：直接開到每一段動畫說明所在的步驟，截下所有格（動畫關閉，所以每格都是最後的樣子），存到 `docs/screenshots/explainers/`；寬度小於 600 時存到 `docs/screenshots/m320/`。
 
 ## 注音與朗讀資料
 
