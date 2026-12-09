@@ -22,7 +22,10 @@ const OPERATOR_WORDS: Record<string, string> = {
  * A minus sign is read as 減 only between numbers/spaces (math context).
  */
 export function toSpeechText(text: string): string {
-  let out = text.replace(/\d+/g, (m) => numberToChinese(parseInt(m, 10)));
+  // A lone 2 counting things is 兩 in Taiwan Mandarin: "2 根" → 兩根, "2 個十" → 兩個十.
+  // Ordinals keep 二: "第 2 個" → 第二個.
+  let out = text.replace(/(^|[^\d第\s]|[^\d第]\s|^\s)2(?!\d)(\s*)(?=[個顆根隻張箱片下排次雙枝條塊格步])/g, (_m, before: string) => `${before}兩`);
+  out = out.replace(/\d+/g, (m) => numberToChinese(parseInt(m, 10)));
   out = out.replace(/[+＋=＝×÷＜＞<>]/g, (op) => OPERATOR_WORDS[op] ?? op);
   out = out.replace(/([零一二三四五六七八九十百千\s])[-−－](?=[\s零一二三四五六七八九十百千])/g, (_m, before: string) => `${before}減`);
   out = out.replace(/[（）()]/g, ' ');

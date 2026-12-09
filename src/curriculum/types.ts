@@ -45,6 +45,7 @@ export type Representation =
   | 'equation'
   | 'column'
   | 'hundred-chart'
+  | 'hands'
   | 'speech';
 
 /**

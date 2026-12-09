@@ -1,0 +1,41 @@
+/* 兩隻手 widget: the hands and the same number on a ten-frame, side by side
+   (stacked on narrow screens). */
+.hands-board {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-4);
+  width: 100%;
+  padding: var(--s-3);
+  background: var(--surface);
+  border: var(--bw) solid var(--hairline);
+  border-radius: var(--r-lg);
+}
+.hands {
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+}
+.hands-board--pair .hands {
+  flex: 1 1 240px;
+}
+.hands-board__frame {
+  flex: none;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.hands-words {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-3);
+}
+.hands-words .widget__status {
+  margin: 0;
+}
+.hands-hint {
+  margin: 0;
+  text-align: center;
+}

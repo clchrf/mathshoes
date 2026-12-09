@@ -19,7 +19,7 @@ const lesson: Lesson = {
   ],
   skillIds: ['A1', 'C3', 'C4'],
   prerequisiteSkills: ['A4'],
-  representations: ['dot-card', 'ten-frame', 'balls', 'equation', 'objects'],
+  representations: ['dot-card', 'ten-frame', 'hands', 'balls', 'equation', 'objects'],
   instructionSteps: [
     {
       id: 'see-three',
@@ -96,6 +96,46 @@ const lesson: Lesson = {
       prompt: '骰子排法也一樣：一邊是五，一邊是二。看看下面的算式。',
       widget: { type: 'dots', props: { count: 7, arrangement: 'dice', showParts: true, showEquation: 'full' } },
       goal: { kind: 'none' },
+    },
+    {
+      id: 'hands-seven',
+      phase: 'understand',
+      prompt: '用兩隻手也看得到 7。不用動自己的手：用「舉起一整隻手」和「舉起一根」，讓畫裡的手舉起 7 根手指。旁邊的十格板也會跟著變。',
+      widget: { type: 'hands', props: { start: 0, hintTo: 7 }, stateKey: 'hands7' },
+      goal: { kind: 'state', key: 'count', equals: 7 },
+      required: true,
+      doneFeedback: '7 是一整隻手和 2 根手指。十格板也一樣：上面一排 5 個，下面 2 個。7＝5＋2。',
+      skillIds: ['C3'],
+      hints: [
+        { level: 1, text: '一整隻手有幾根手指？' },
+        { level: 2, text: '先按「舉起一整隻手」，再多舉起兩根。' },
+        { level: 3, text: '看十格板：上面一排裝滿，就是一整隻手。' },
+        { level: 4, text: '按「示範一次」，看手指怎麼舉起來。' },
+        { level: 5, text: '按「舉起一整隻手」是 5 根；再按兩次「舉起一根」：6、7。7＝5＋2。' },
+      ],
+    },
+    {
+      id: 'hands-six',
+      phase: 'understand',
+      prompt: '不用一根一根數：畫裡的手舉起了幾根手指？',
+      widget: { type: 'hands', props: { start: 6, controls: false, showWords: false, showFrame: false } },
+      choice: {
+        legend: '舉起了幾根手指？',
+        options: [
+          { value: '5', label: '5', numeric: true },
+          { value: '6', label: '6', numeric: true },
+          { value: '7', label: '7', numeric: true },
+        ],
+        answer: '6',
+        correctFeedback: '對了！一整隻手是 5，再一根是 6。',
+        retryFeedback: '先看左邊那隻手：每一根都舉起來了嗎？再看右邊。',
+      },
+      skillIds: ['A1', 'C3'],
+      hints: [
+        { level: 1, text: '左邊那隻手，舉起了幾根？' },
+        { level: 2, text: '一整隻手是 5，再看右手舉起幾根。' },
+        { level: 5, text: '左手全部舉起來，是 5；右手舉起一根。5 再多 1 是 6。' },
+      ],
     },
     {
       id: 'frame-eight',
