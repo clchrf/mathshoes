@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   appleHintAt,
+  bestJump,
+  demoJump,
+  jumpHintAt,
+  jumpPlan,
   canJump,
   checkPacking,
   coinTotal,
@@ -168,5 +172,28 @@ describe('蘋果裝箱 hints', () => {
     expect(appleHintAt(15, 3)).not.toContain('20');
     expect(appleHintAt(40, 4)).not.toContain('填好');
     for (let l = 1; l <= 4; l++) expect(appleHintAt(40, l)).not.toMatch(/4 個十|40/);
+  });
+});
+
+describe('青蛙跳格子 hints', () => {
+  it('plans big jumps first and never passes the lily pad', () => {
+    expect(jumpPlan(3, 10)).toEqual([5, 2]);
+    expect(jumpPlan(0, 13)).toEqual([5, 5, 2, 1]);
+    expect(jumpPlan(12, 10)).toEqual([-1, -1]);
+    expect(bestJump(9, 10)).toBe(1);
+    expect(bestJump(10, 10)).toBe(0);
+    // the demonstration never makes the last jump for the child
+    expect(demoJump(3, 10)).toBe(5);
+    expect(demoJump(8, 10)).toBe(0);
+    expect(demoJump(11, 10)).toBe(0);
+    expect(jumpHintAt(8, 10, 4)).toContain('要跳幾');
+    // near the lily pad, level 2 does not suggest jumping 5
+    expect(jumpHintAt(7, 10, 2)).toContain('跳過荷葉');
+  });
+  it('levels 1–4 do not give the distance; level 5 gives a plan', () => {
+    for (let l = 1; l <= 4; l++) expect(jumpHintAt(3, 10, l)).not.toMatch(/7/);
+    expect(jumpHintAt(3, 10, 5)).toBe('從 3 到 10，還差 7 格：可以跳 5、再跳 2。');
+    expect(jumpHintAt(12, 10, 2)).toContain('往回');
+    expect(new Set([1, 2, 3, 4, 5].map((l) => jumpHintAt(3, 10, l))).size).toBe(5);
   });
 });

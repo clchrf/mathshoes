@@ -51,6 +51,57 @@ export function jumpExpression(start: number, jumps: number[]): string {
   return `${start}${body}＝${positionAfter(start, jumps)}`;
 }
 
+/** The biggest single jump towards the lily pad that does not pass it (−1 when past it). */
+export function bestJump(position: number, target: number): number {
+  if (position > target) return -1;
+  return [...JUMP_STEPS].filter((d) => d > 0 && position + d <= target).sort((a, b) => b - a)[0] ?? 0;
+}
+
+/** Level-4 demonstration: one jump, but never the one that lands on the lily pad (that last jump is the child's). 0 = none. */
+export function demoJump(position: number, target: number): number {
+  const d = bestJump(position, target);
+  return position + d === target ? 0 : d;
+}
+
+/** A plan with the fewest jumps: big jumps first. 3→10: [5, 2]. */
+export function jumpPlan(position: number, target: number): number[] {
+  const plan: number[] = [];
+  let p = position;
+  while (p !== target && plan.length < 40) {
+    const d = bestJump(p, target);
+    if (d === 0) break;
+    plan.push(d);
+    p += d;
+  }
+  return plan;
+}
+
+/**
+ * 青蛙跳格子 five-level hints. There is no wrong route — the hints are about
+ * strategy: 1 look, 2 big jumps first, 3 how far is it, 4 the frog shows ONE
+ * jump (the game does it), 5 a whole plan.
+ */
+export function jumpHintAt(position: number, target: number, level: number): string {
+  const gap = target - position;
+  switch (Math.max(1, Math.min(5, level))) {
+    case 1:
+      return gap < 0 ? '小青蛙跳過荷葉了。要往哪一邊跳？' : '看數線：小青蛙在哪裡？荷葉在哪裡？';
+    case 2:
+      if (gap < 0) return '往回跳 1，一次退一格。';
+      return gap >= 5 ? '可以先跳 5，一次走遠一點；快到荷葉時，再跳 2 或 1。' : '荷葉很近了：跳 5 會跳過荷葉，試試跳 2 或跳 1。';
+    case 3:
+      return gap < 0 ? '從小青蛙往左一格一格數，數到荷葉。' : '從小青蛙往右一格一格數，數到荷葉：還差幾格？';
+    case 4:
+      return demoJump(position, target) === 0 && gap !== 0 ? '再跳一下就到了：要跳幾？' : '小青蛙可以先示範一跳（看數線上的弧線），接下來換你。';
+    default: {
+      if (gap === 0) return `剛好在 ${target}！`;
+      const plan = jumpPlan(position, target);
+      const words = plan.map((d) => (d < 0 ? `往回跳 ${-d}` : `跳 ${d}`)).join('、再');
+      return `從 ${position} 到 ${target}，${gap > 0 ? `還差 ${gap} 格` : `多了 ${-gap} 格`}：可以${words}。`;
+    }
+  }
+}
+
 /** New round: start 0–8, target 3–12 further on, never past the end. */
 export function newJumpRound(rand: Rand = Math.random): JumpRound {
   const start = randInt(rand, 0, 8);

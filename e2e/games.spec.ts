@@ -32,3 +32,21 @@ test('蘋果裝箱: after packing, "how many boxes" is not written on screen; hi
   await expect(page.locator('.frog-says').last()).toContainText('34 是 3 個十和 4 個一');
   await expect(page.locator('.pack-area__title').first()).toContainText('3');
 });
+
+test('青蛙跳格子: hints go level by level; level 4 makes one jump, then it is the child’s turn', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('e2e-init')) return;
+    sessionStorage.setItem('e2e-init', '1');
+    localStorage.clear();
+    localStorage.setItem('mathshoes:v1:play:frogjump', JSON.stringify({ start: 3, target: 10, jumps: [] }));
+  });
+  await page.goto('/play/frogjump');
+  const hint = page.locator('main button[data-speak="提示"]');
+  await hint.click();
+  await expect(page.locator('.game-hint')).toContainText('小青蛙在哪裡');
+  for (let i = 0; i < 3; i++) await hint.click();
+  await expect(page.locator('.math-card')).toContainText('3＋5＝8'); // one demonstrated jump
+  await page.locator('main button[data-speak="往前跳 2 格"]').click();
+  await expect(page.locator('.frog-says').last()).toContainText('剛好跳到 10');
+  await expect(hint).toHaveCount(0);
+});
