@@ -1,0 +1,27 @@
+// 數 as a verb (ㄕㄨˇ, to count) in contexts the site uses; on its own 數 is
+// read as the noun ㄕㄨˋ (a number). Found by scanning every site string for
+// 數 read as ㄕㄨˋ next to a counting verb. Taiwan MOE《國語辭典》readings.
+// STATUS: drafted with AI assistance — must be proofread by a person before
+// public release.
+
+export const CHARS: Record<string, string> = {};
+
+export const PHRASES: Record<string, string> = {
+  一顆一顆數: 'ㄧ ㄎㄜ ㄧ ㄎㄜ ㄕㄨˇ',
+  一根一根數: 'ㄧ ㄍㄣ ㄧ ㄍㄣ ㄕㄨˇ',
+  一排一排數: 'ㄧ ㄆㄞˊ ㄧ ㄆㄞˊ ㄕㄨˇ',
+  也可以數: 'ㄧㄝˇ ㄎㄜˇ ㄧˇ ㄕㄨˇ',
+  也可以數一數: 'ㄧㄝˇ ㄎㄜˇ ㄧˇ ㄕㄨˇ ㄧ ㄕㄨˇ',
+  數一個數: 'ㄕㄨˇ ㄧ ㄍㄜˋ ㄕㄨˋ',
+  你就數一個: 'ㄋㄧˇ ㄐㄧㄡˋ ㄕㄨˇ ㄧ ㄍㄜˋ',
+  一起數: 'ㄧ ㄑㄧˇ ㄕㄨˇ',
+  數了: 'ㄕㄨˇ ˙ㄌㄜ',
+  重複數: 'ㄔㄨㄥˊ ㄈㄨˋ ㄕㄨˇ',
+  先數: 'ㄒㄧㄢ ㄕㄨˇ',
+  照順序數: 'ㄓㄠˋ ㄕㄨㄣˋ ㄒㄩˋ ㄕㄨˇ',
+  用耳朵數: 'ㄩㄥˋ ㄦˇ ˙ㄉㄨㄛ ㄕㄨˇ',
+  用耳朵數數看: 'ㄩㄥˋ ㄦˇ ˙ㄉㄨㄛ ㄕㄨˇ ㄕㄨˇ ㄎㄢˋ',
+  數有幾: 'ㄕㄨˇ ㄧㄡˇ ㄐㄧˇ',
+  往回數: 'ㄨㄤˇ ㄏㄨㄟˊ ㄕㄨˇ',
+  再數數看: 'ㄗㄞˋ ㄕㄨˇ ㄕㄨˇ ㄎㄢˋ',
+};
