@@ -5,7 +5,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 const root = new URL('../src/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
-const SKIP = [/references[\/]references\.ts$/, /zhuyin[\/]data[\/]/, /\.test\.tsx?$/];
+const SKIP = [/references[\\/]references\.ts$/, /zhuyin[\\/]data[\\/]/, /\.test\.tsx?$/];
 const files = [];
 (function walk(dir) {
   for (const f of readdirSync(dir)) {
