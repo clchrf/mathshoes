@@ -208,6 +208,7 @@ export function SettingsPage() {
               <Zh>學習方式</Zh>
             </h2>
             <Switch label="一步一步學" checked={s.stepByStep} onChange={(v) => update({ stepByStep: v })} description="一次只看一個小步驟。關掉的話，上課前可以先看全部步驟。" />
+            <Switch label="一小段一小段學" checked={s.shortPieces} onChange={(v) => update({ shortPieces: v })} description="每做完 3 件事停一下，說說剛剛發現了什麼，再選要「再一小段」「換一個」還是「休息一下」。" />
             <Segmented<1 | 2 | 3>
               legend="按「提示」的時候，先看到"
               value={s.hintStart}

@@ -17,6 +17,8 @@ import { ExplainerPlayer } from '../../components/motion/Explainer';
 import { hasGoal, isGoalMet, readChoice, stateKeyFor } from './lessonEngine';
 import { ChoiceTask } from './ChoiceTask';
 import { ZhuyinToggle } from '../settings/ZhuyinToggle';
+import { chunkFinding, chunkOf, endsChunk, pieceStarts } from '../../engine/learning/chunks';
+import { ChunkEnd, ChunkStart } from './ChunkParts';
 
 const HINT_TITLES: Record<number, string> = {
   1: '提醒觀察',
@@ -54,6 +56,7 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
   const { stop } = useSpeech();
   const lp = progress.lessons[lesson.id] ?? EMPTY_LESSON;
   const steps = lesson.instructionSteps;
+  const starts = useMemo(() => pieceStarts(steps.length, lesson.pieces), [steps.length, lesson.pieces]);
   const index = Math.min(Math.max(0, lp.stepIndex), steps.length - 1);
   const step = steps[index];
   const key = stateKeyFor(step);
@@ -68,6 +71,13 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
   const [paused, setPaused] = useState(false);
   const [feedback, setFeedback] = useState<{ text: string; mood: 'happy' | 'thinking' } | null>(null);
   const [explainerOpen, setExplainerOpen] = useState(false);
+  // 一小段一小段: after the last step of a piece, a clear stop with a choice.
+  // Saved with the lesson (reload / leave and come back shows the same stop).
+  const pieceEnd = settings.shortPieces && !!lp.atPieceEnd;
+  const pieceHeadingRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (pieceEnd) pieceHeadingRef.current?.focus();
+  }, [pieceEnd]);
   // An explainer marked explainerAfter is a summary: only after the goal is met.
   const explainer = step.explainer && (!step.explainerAfter || met || done) ? getExplainer(step.explainer) : undefined;
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -105,7 +115,7 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
 
   const goTo = (i: number) => {
     stop();
-    updateLesson(lesson.id, (p) => ({ ...p, stepIndex: i }));
+    updateLesson(lesson.id, (p) => ({ ...p, stepIndex: i, atPieceEnd: false }));
   };
 
   const next = (force = false) => {
@@ -117,6 +127,10 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
     if (index === steps.length - 1) {
       stop();
       updateLesson(lesson.id, (p) => ({ ...p, completed: true }));
+    } else if (settings.shortPieces && endsChunk(index, steps.length, starts)) {
+      stop();
+      setAskSkip(false);
+      updateLesson(lesson.id, (p) => ({ ...p, stepIndex: index + 1, atPieceEnd: true }));
     } else goTo(index + 1);
   };
 
@@ -175,6 +189,10 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
   }
 
   const Widget = step.widget ? getWidget(step.widget.type) : undefined;
+  // At a piece end, stepIndex already points at the next step: the finished piece is the one before it.
+  const piece = chunkOf(pieceEnd ? Math.max(0, index - 1) : index, steps.length, starts);
+  const pieceSteps = steps.slice(piece.start, piece.start + piece.length);
+  const pieceFinding = chunkFinding(pieceSteps.map((st) => ({ done: lp.doneSteps.includes(st.id), finding: st.finding, feedback: st.doneFeedback ?? st.choice?.correctFeedback })));
   const hint = hintFor(step, lesson, hintLevel);
   const c = readChoice(choiceState);
   const speechText = step.speech ?? step.prompt;
@@ -197,7 +215,8 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
         <span className="lesson__count num" aria-hidden="true">
           {index + 1}／{steps.length}
         </span>
-        <ol className="lesson__dots" aria-hidden="true">
+        {/* with short pieces, the piece marks below show where we are; the long bar would be a third progress display */}
+        <ol className="lesson__dots" aria-hidden="true" hidden={settings.shortPieces && piece.chunks > 1}>
           {steps.map((s, i) => (
             <li key={s.id} className={i < index ? 'is-past' : i === index ? 'is-current' : ''} />
           ))}
@@ -206,6 +225,7 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
           <Zh>{PHASE_LABELS[step.phase]}</Zh>
         </span>
       </div>
+      {settings.shortPieces && !pieceEnd && piece.chunks > 1 && <ChunkStart length={piece.length} within={piece.within} />}
 
       {!settings.stepByStep && (
         <nav className="lesson__overview" aria-label="全部步驟">
@@ -223,6 +243,17 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
         </nav>
       )}
 
+      {pieceEnd ? (
+        <ChunkEnd
+          headingRef={pieceHeadingRef}
+          finding={pieceFinding}
+          isLastBeforeEnd={piece.chunk === piece.chunks - 2}
+          onMore={() => updateLesson(lesson.id, (p) => ({ ...p, atPieceEnd: false }))}
+          onBack={() => goTo(index - 1)}
+          onRest={openPause}
+        />
+      ) : (
+      <>
       <section className="lesson__task" aria-labelledby="task-heading">
         {/* key: a new step replays the prompt's entrance */}
         <div className="lesson__prompt" key={step.id}>
@@ -300,6 +331,8 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
         <Button label="提示" icon="hint" onClick={showHint} disabled={hintLevel >= 5} size="lg" variant="ghost" />
         <Button label={index === steps.length - 1 ? '完成' : '下一步'} iconAfter="arrow-right" variant="primary" onClick={() => next()} size="lg" />
       </nav>
+      </>
+      )}
 
       <dialog ref={dialogRef} className="pause-dialog" onClose={() => setPaused(false)} aria-labelledby="pause-title">
         {paused && (

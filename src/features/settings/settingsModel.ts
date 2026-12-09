@@ -39,6 +39,8 @@ export interface Settings {
   tapGuard: boolean;
   /** how soon counts as "too soon", in ms (300–1500) */
   tapGuardMs: number;
+  /** 一小段一小段學: lessons in pieces of 3 steps with a clear end and a choice (default on) */
+  shortPieces: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -63,6 +65,7 @@ export const DEFAULT_SETTINGS: Settings = {
   scanSeconds: 3,
   tapGuard: false,
   tapGuardMs: 600,
+  shortPieces: true,
 };
 
 export const LIMITS = {
@@ -100,7 +103,7 @@ export function sanitizeSettings(raw: unknown): Settings {
   pick('scanMode', (v) => v === 'off' || v === 'keys' || v === 'auto');
   pick('scanSeconds', inRange('scanSeconds'));
   pick('tapGuardMs', inRange('tapGuardMs'));
-  for (const k of ['soundEffects', 'focusMode', 'largeButtons', 'highContrast', 'stepByStep', 'breakReminder', 'tapGuard'] as const) {
+  for (const k of ['soundEffects', 'focusMode', 'largeButtons', 'highContrast', 'stepByStep', 'breakReminder', 'tapGuard', 'shortPieces'] as const) {
     pick(k, (v) => typeof v === 'boolean');
   }
   return s;

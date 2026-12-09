@@ -12,6 +12,8 @@ const W = (stage: string, extra: Record<string, unknown> = {}) => ({
 const lesson: Lesson = {
   id: 'column-add',
   order: 100,
+  // 一小段: keep each step of the method together (e.g. exchange + carry)
+  pieces: [0, 2, 5, 7],
   title: '直式加法：28＋15',
   description: '用積木、圖像、位值表和直式一起看：個位滿十，換成一個十，記在十位上面。',
   zhuyin: { 數數看: 'ㄕㄨˇ ㄕㄨˇ ㄎㄢˋ', 數字: 'ㄕㄨˋ ㄗˋ', 進位格: 'ㄐㄧㄣˋ ㄨㄟˋ ㄍㄜˊ' },

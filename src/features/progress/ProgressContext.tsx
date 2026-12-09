@@ -9,6 +9,8 @@ export interface LessonProgress {
   completed: boolean;
   /** steps whose goal was met */
   doneSteps: string[];
+  /** showing the end of a short piece (一小段); stepIndex is already the next step */
+  atPieceEnd?: boolean;
   /** widget state by stateKey or step id — restores the exact screen after a pause/reload */
   widgetState: Record<string, WidgetState>;
   /** current hint level by step id */

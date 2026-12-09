@@ -267,3 +267,69 @@
   flex-direction: column;
   gap: var(--s-4);
 }
+
+/* 一小段、一小段: the start marks and the end-of-piece panel */
+.chunk-start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
+}
+.chunk-start__marks {
+  display: flex;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chunk-start__marks li {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px dashed var(--grid-line);
+  background: var(--surface);
+  font-size: 0.85rem;
+}
+.chunk-start__marks li.is-past {
+  border: 2px solid var(--accent-strong);
+  background: var(--accent);
+}
+.chunk-start__marks li.is-current {
+  border: 3px solid var(--c-ink);
+  background: var(--accent-soft);
+}
+.chunk-start__text {
+  font-weight: 700;
+}
+.chunk-end {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-4);
+  max-width: 640px;
+  margin: var(--s-6) auto;
+  padding: var(--s-6) var(--s-4);
+  background: var(--surface);
+  border: var(--bw) solid var(--hairline);
+  border-radius: var(--r-lg);
+  text-align: center;
+}
+.chunk-end h2 {
+  margin: 0;
+}
+.chunk-end__finding {
+  margin: 0;
+  font-size: 1.15rem;
+}
+.chunk-end__choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-3);
+}
+.lesson__dots[hidden] {
+  display: none;
+}

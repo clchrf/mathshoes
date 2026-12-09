@@ -122,6 +122,8 @@ export interface LessonStep {
    * otherwise tell the child what this step asks them to predict or discover.
    */
   explainerAfter?: boolean;
+  /** the math found in this step, said at the end of a short piece (一小段); defaults to the feedback */
+  finding?: string;
 }
 
 export interface Lesson {
@@ -153,4 +155,6 @@ export interface Lesson {
   printable?: { label: string; to: string };
   /** rough order on the map (not a gate) */
   order: number;
+  /** where each short piece (一小段) starts, as step indexes, so a method is never cut in the middle */
+  pieces?: number[];
 }

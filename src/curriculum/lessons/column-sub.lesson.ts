@@ -12,6 +12,8 @@ const W = (stage: string, extra: Record<string, unknown> = {}) => ({
 const lesson: Lesson = {
   id: 'column-sub',
   order: 110,
+  // 一小段: keep each step of the method together (e.g. exchange + carry)
+  pieces: [0, 2, 6, 8],
   title: '直式減法：42－17',
   description: '個位不夠減，就從十位拆一個十，變成十個一。用積木、位值表和直式一起看。',
   zhuyin: { 數數看: 'ㄕㄨˇ ㄕㄨˇ ㄎㄢˋ', 數字: 'ㄕㄨˋ ㄗˋ', 退位格: 'ㄊㄨㄟˋ ㄨㄟˋ ㄍㄜˊ' },
