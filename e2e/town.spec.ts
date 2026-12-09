@@ -181,3 +181,41 @@ test('bus stop: 先想再看 keeps the windows closed after a wrong answer; leve
   await page.locator('main label:has-text("看著數")').click();
   await expect(page.locator('.town-bubble')).toContainText('車上有 8 位，這一站上來 5 位');
 });
+
+function partyAt(page: import('@playwright/test').Page, state: Record<string, unknown>) {
+  return page.addInitScript((state) => {
+    if (sessionStorage.getItem('e2e-init')) return;
+    sessionStorage.setItem('e2e-init', '1');
+    localStorage.clear();
+    localStorage.setItem('mathshoes:v1:town:party', JSON.stringify(state));
+  }, state);
+}
+const PARTY = { options: null, rounds: 0, selected: null, confirmed: null, done: false, hint: 0, balloons: { friends: 4, per: 2 }, share: { friends: 3, candies: 14 } };
+
+test('party: deal one round at a time until a round cannot go all the way round; then answer', async ({ page }) => {
+  await partyAt(page, { ...PARTY, level: 'share' });
+  await page.goto('/town/party');
+  await expect(page.getByRole('radio')).toHaveCount(2); // only the 分糖果／發氣球 choice while dealing
+  const deal = page.locator('main button[data-speak="發一圈（每人一顆）"]');
+  for (let i = 0; i < 4; i++) await deal.click();
+  await expect(deal).toBeDisabled();
+  await expect(page.getByText('不夠再發一圈了')).toBeVisible();
+  await page.locator('main label.choice:has-text("4")').click();
+  await page.locator('main button[data-speak="確定"]').click();
+  await expect(page.locator('.frog-says').last()).toContainText('還剩下 2 顆');
+  await page.goto('/town');
+  await expect(page.locator('.town-place').filter({ hasText: '生日派對' })).toContainText('開門了');
+});
+
+test('party: balloons by twos; level-3 help counts along but leaves the last number to the child', async ({ page }) => {
+  await partyAt(page, { ...PARTY, level: 'balloons' });
+  await page.goto('/town/party');
+  const hint = page.locator('main button[data-speak="提示"]');
+  for (let i = 0; i < 3; i++) await hint.click();
+  await expect(page.locator('.party-count')).toHaveText(['2', '4']);
+  await hint.click();
+  await expect(page.locator('.party-count')).toHaveText(['2', '4', '6']); // never the last friend's 8
+  await page.locator('main label.choice:has-text("8")').click();
+  await page.locator('main button[data-speak="確定"]').click();
+  await expect(page.locator('.frog-says').last()).toContainText('一共 8 個氣球');
+});

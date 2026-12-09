@@ -5,6 +5,7 @@ import BreakfastShop from './BreakfastShop';
 import ShoeCabinet from './ShoeCabinet';
 import Supermarket from './Supermarket';
 import BusStop from './BusStop';
+import Party from './Party';
 
 export interface PlaceDef {
   id: string;
@@ -49,7 +50,15 @@ export const PLACES: PlaceDef[] = [
     building: 'bus',
     Component: BusStop,
   },
+  {
+    id: 'party',
+    title: '生日派對',
+    purpose: '幫忙把糖果一圈一圈平均分給朋友，看看會不會剩下；兩個兩個數氣球。',
+    tag: '公平分配、兩個兩個數',
+    building: 'party',
+    Component: Party,
+  },
 ];
 
 /** Shown on the street as an empty lot; not playable yet. */
-export const COMING_SOON = ['電梯', '生日派對'];
+export const COMING_SOON = ['電梯'];

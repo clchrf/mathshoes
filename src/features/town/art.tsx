@@ -6,7 +6,7 @@ const SOFT = '#EAF5DB';
 const GREY = '#ECEEE9';
 const EGG = '#FFF1A8';
 
-export type BuildingKind = 'breakfast' | 'shoes' | 'market' | 'bus' | 'lot';
+export type BuildingKind = 'breakfast' | 'shoes' | 'market' | 'bus' | 'party' | 'lot';
 
 /** Four small lamps on the shelter roof: `level` of them are lit (bus stop). */
 function lampsLit(level: number) {
@@ -55,6 +55,15 @@ export function Building({ kind, level }: { kind: BuildingKind; level: number })
             <path key={i} d={`M${18 + i * 26} 16L${8 + i * 26.4 + 3} 34H${24 + i * 26.4 + 3}L${31 + i * 26} 16Z`} fill={GREEN} />
           ))}
           <path d="M6 34L18 16H122L134 34Z" fill="none" stroke={INK} strokeWidth={2.5} strokeLinejoin="round" />
+        </g>
+      ) : kind === 'party' ? (
+        // a house with a line of little flags
+        <g>
+          <path d="M4 36L70 6L136 36Z" fill="#FFFFFF" stroke={INK} strokeWidth={2.5} strokeLinejoin="round" />
+          <path d="M24 26Q70 40 116 26" fill="none" stroke={INK} strokeWidth={1.5} />
+          {[0, 1, 2, 3, 4].map((i) => (
+            <path key={i} d={`M${32 + i * 19} ${29 + (i === 2 ? 4 : i === 1 || i === 3 ? 3 : 1)}l5 9l5 -9z`} fill={i % 2 ? '#FFFFFF' : GREEN} stroke={INK} strokeWidth={1.5} strokeLinejoin="round" />
+          ))}
         </g>
       ) : kind === 'market' ? (
         // flat roof with an egg-box sign (2×5: ten)
@@ -119,6 +128,26 @@ export function LooseEgg() {
   return (
     <svg className="egg" viewBox="0 0 20 24" aria-hidden="true" focusable="false">
       <ellipse cx={10} cy={12.5} rx={8} ry={10} fill={EGG} stroke={INK} strokeWidth={2} />
+    </svg>
+  );
+}
+
+/** One candy (party). */
+export function Candy() {
+  return (
+    <svg className="candy" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+      <circle cx={10} cy={10} r={8} fill={EGG} stroke={INK} strokeWidth={2} />
+      <path d="M6 10h8" stroke={INK} strokeWidth={1.5} strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/** One balloon on a string (party). */
+export function Balloon() {
+  return (
+    <svg className="balloon" viewBox="0 0 22 40" aria-hidden="true" focusable="false">
+      <ellipse cx={11} cy={11} rx={9} ry={10.5} fill={GREEN} stroke={INK} strokeWidth={2} />
+      <path d="M11 22q-3 6 0 9t0 8" fill="none" stroke={INK} strokeWidth={1.5} />
     </svg>
   );
 }
