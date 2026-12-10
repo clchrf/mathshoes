@@ -57,6 +57,36 @@ export function bestJump(position: number, target: number): number {
   return [...JUMP_STEPS].filter((d) => d > 0 && position + d <= target).sort((a, b) => b - a)[0] ?? 0;
 }
 
+/**
+ * 小小商店 five-level hints. 1–3 never give both coin counts; 4 puts in the
+ * ten-元 coins (the one-元 coins stay the child's — or, for a whole-ten price,
+ * only the first ten-元 coin); 5 explains it all.
+ */
+export function shopHintAt(price: number, level: number): string {
+  const p = packTens(price);
+  switch (Math.max(1, Math.min(5, level))) {
+    case 1:
+      return '看價錢：十位的數字是幾？個位的數字是幾？';
+    case 2:
+      return '十位的數字是要放幾個十元；個位的數字是要放幾個一元。';
+    case 3:
+      if (p.tens === 0) return '價錢比 10 元少，不用十元：一元一個一個放，數到價錢就停。';
+      return '先放十元，一個一個數：10、20……快超過價錢就停，再放一元。';
+    case 4:
+      if (p.tens === 0) return '小青蛙先放一個一元：1。接下來換你，一個一個數。';
+      return p.ones > 0 || p.tens <= 1 ? '小青蛙幫你放好十元了。一元要放幾個？換你。' : '小青蛙先放一個十元：10。接下來呢？';
+    default:
+      return `${price} 元是 ${p.tens} 個十元和 ${p.ones} 個一元。`;
+  }
+}
+
+/** Level-4 demonstration for the shop: the ten-元 coins to put in (never the whole price). */
+export function shopDemoTens(price: number): number {
+  const p = packTens(price);
+  if (p.ones > 0) return p.tens;
+  return Math.min(1, p.tens - 1);
+}
+
 /** Level-4 demonstration: one jump, but never the one that lands on the lily pad (that last jump is the child's). 0 = none. */
 export function demoJump(position: number, target: number): number {
   const d = bestJump(position, target);

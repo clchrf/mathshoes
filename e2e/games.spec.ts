@@ -50,3 +50,22 @@ test('青蛙跳格子: hints go level by level; level 4 makes one jump, then it 
   await expect(page.locator('.frog-says').last()).toContainText('剛好跳到 10');
   await expect(hint).toHaveCount(0);
 });
+
+test('小小商店: level 4 puts in the ten-元 coins only; the one-元 coins are the child’s', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('e2e-init')) return;
+    sessionStorage.setItem('e2e-init', '1');
+    localStorage.clear();
+    localStorage.setItem('mathshoes:v1:play:shop', JSON.stringify({ item: 2, tens: 0, ones: 0 }));
+  });
+  await page.goto('/play/shop');
+  const hint = page.locator('main button[data-speak="提示"]');
+  for (let i = 0; i < 4; i++) await hint.click();
+  await expect(page.locator('.coin--10')).toHaveCount(2);
+  await expect(page.locator('.coin--1')).toHaveCount(0);
+  await expect(page.locator('.game-hint')).toContainText('換你');
+  const one = page.locator('main button[data-speak^="放一個一元"]');
+  for (let i = 0; i < 7; i++) await one.click();
+  await expect(page.locator('.frog-says').last()).toContainText('剛好 27 元');
+  await expect(hint).toHaveCount(0);
+});

@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   appleHintAt,
   bestJump,
+  shopDemoTens,
+  shopHintAt,
   demoJump,
   jumpHintAt,
   jumpPlan,
@@ -195,5 +197,18 @@ describe('青蛙跳格子 hints', () => {
     expect(jumpHintAt(3, 10, 5)).toBe('從 3 到 10，還差 7 格：可以跳 5、再跳 2。');
     expect(jumpHintAt(12, 10, 2)).toContain('往回');
     expect(new Set([1, 2, 3, 4, 5].map((l) => jumpHintAt(3, 10, l))).size).toBe(5);
+  });
+});
+
+describe('小小商店 hints', () => {
+  it('levels 1–4 do not give both coin counts; the demo never pays the whole price', () => {
+    for (let l = 1; l <= 4; l++) expect(shopHintAt(27, l)).not.toMatch(/2 個十元|7 個一元/);
+    expect(shopHintAt(27, 5)).toBe('27 元是 2 個十元和 7 個一元。');
+    expect(shopDemoTens(27)).toBe(2);
+    expect(shopDemoTens(30)).toBe(1);
+    expect(shopDemoTens(10)).toBe(0);
+    expect(shopDemoTens(8)).toBe(0);
+    expect(shopHintAt(8, 3)).not.toContain('先放十元');
+    expect(shopHintAt(8, 4)).not.toContain('放好十元');
   });
 });
