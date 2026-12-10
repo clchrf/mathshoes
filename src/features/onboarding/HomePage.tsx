@@ -33,7 +33,7 @@ export function HomePage() {
             <Zh>學數學的一小步</Zh>
           </h1>
           <p className="hero__lead">
-            <Zh speak>數學不只有一種學法。用看的、用聽的、用自己的速度，一起來探索。</Zh>
+            <Zh speak>用看的、用聽的，照自己的速度學。</Zh>
           </p>
           <div className="hero__actions">
             {exploring ? (
@@ -80,7 +80,7 @@ export function HomePage() {
             歡迎
           </h2>
           <FrogSays mood="default" size={116} pose="wave">
-            {'嗨！我是小青蛙。我們準備了五個小任務，來找到適合你的學習起點。也可以先選一選你喜歡的學習方式。'}
+            {'嗨！我是小青蛙。先做五個小任務，也可以先選你喜歡的學法。'}
           </FrogSays>
         </section>
       )}

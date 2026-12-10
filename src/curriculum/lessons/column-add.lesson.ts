@@ -32,8 +32,8 @@ const lesson: Lesson = {
     {
       id: 'place',
       phase: 'observe',
-      prompt: '我們要算 28＋15。先看 28：它是幾個十和幾個一？',
-      speech: '我們要算二十八加十五。先看二十八：它是幾個十和幾個一？選好以後，按確定。',
+      prompt: '算 28＋15。28 是幾個十和幾個一？',
+      speech: '算二十八加十五。二十八是幾個十和幾個一？選好以後，按確定。',
       widget: W('place'),
       choice: {
         legend: '28 是幾個十和幾個一？',
@@ -57,8 +57,8 @@ const lesson: Lesson = {
     {
       id: 'align',
       phase: 'operate',
-      prompt: '直式要個位對個位、十位對十位。15 的 1 要放在哪一欄？',
-      speech: '直式要個位對個位、十位對十位。十五的一，要放在哪一欄？選好以後，按確定。',
+      prompt: '15 的 1 要放在哪一欄？',
+      speech: '十五的一，要放在哪一欄？選好以後，按確定。',
       widget: W('align'),
       goal: { kind: 'flag', key: 'placeJudged' },
       required: true,
@@ -75,8 +75,8 @@ const lesson: Lesson = {
     {
       id: 'ones',
       phase: 'discover',
-      prompt: '先看個位：八個一加五個一，合起來有幾個一？',
-      speech: '先看個位：八個一加五個一，合起來有幾個一？選好以後，按確定。',
+      prompt: '個位：八個一加五個一，有幾個一？',
+      speech: '個位：八個一加五個一，有幾個一？選好以後，按確定。',
       widget: W('ones'),
       choice: {
         legend: '八個一加五個一，有幾個一？',
@@ -119,8 +119,8 @@ const lesson: Lesson = {
     {
       id: 'carry',
       phase: 'understand',
-      prompt: '在直式上記下來：個位的答案格寫幾？換來的一個十，寫在十位上面的進位格。',
-      speech: '在直式上記下來：個位的答案格寫幾？換來的一個十，寫在十位上面的小格子，叫做進位格。',
+      prompt: '個位答案格寫幾？換來的十，寫在進位格。',
+      speech: '個位答案格寫幾？換來的十，寫在十位上面的進位格。',
       widget: W('record'),
       goal: { kind: 'flag', key: 'carryOk' },
       required: true,
@@ -137,8 +137,8 @@ const lesson: Lesson = {
     {
       id: 'tens',
       phase: 'understand',
-      prompt: '再算十位：兩個十，加一個十，再加進位的一個十，一共幾個十？寫在十位的答案格。',
-      speech: '再算十位：兩個十，加一個十，再加進位的一個十，一共幾個十？寫在十位的答案格。',
+      prompt: '十位：兩個十加一個十，再加進位的十，幾個十？',
+      speech: '十位：兩個十加一個十，再加進位的十，幾個十？',
       widget: W('tens'),
       goal: { kind: 'flag', key: 'answerOk' },
       required: true,
@@ -179,8 +179,8 @@ const lesson: Lesson = {
     {
       id: 'practice',
       phase: 'practice',
-      prompt: '換你試試看：用直式算 36＋27。可以換成積木或位值表幫忙。',
-      speech: '換你試試看：用直式算三十六加二十七。可以換成積木或位值表幫忙。',
+      prompt: '換你算 36＋27。',
+      speech: '換你算三十六加二十七。',
       widget: { type: 'column', stateKey: 'col-add-36-27', props: { a: 36, b: 27, op: '+', stage: 'practice' } },
       goal: { kind: 'flag', key: 'answerOk' },
       required: true,
@@ -197,8 +197,8 @@ const lesson: Lesson = {
     {
       id: 'shop',
       phase: 'apply',
-      prompt: '去文具店：一本筆記本 24 元，一盒彩色筆 59 元。一共要付多少元？用直式算算看。',
-      speech: '去文具店：一本筆記本二十四元，一盒彩色筆五十九元。一共要付多少元？用直式算算看。',
+      prompt: '筆記本 24 元，彩色筆 59 元。一共幾元？',
+      speech: '筆記本二十四元，彩色筆五十九元。一共幾元？',
       widget: { type: 'column', stateKey: 'col-add-24-59', props: { a: 24, b: 59, op: '+', stage: 'practice' } },
       goal: { kind: 'flag', key: 'answerOk' },
       required: true,
@@ -215,7 +215,7 @@ const lesson: Lesson = {
     {
       id: 'paper',
       phase: 'apply',
-      prompt: '想在紙上練習嗎？可以印出大方格直式學習單，排法和這裡一樣。寫的時候，也可以繼續用積木或直式運算板幫忙。',
+      prompt: '想在紙上練習嗎？可以印出直式學習單。',
       goal: { kind: 'none' },
     },
   ],

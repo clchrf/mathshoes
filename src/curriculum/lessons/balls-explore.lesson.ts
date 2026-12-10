@@ -17,7 +17,7 @@ const lesson: Lesson = {
       id: 'tap',
       explainer: 'counting',
       phase: 'observe',
-      prompt: '這裡有一些圓球。一顆一顆點點看，每一顆只點一次。',
+      prompt: '一顆一顆點點看，每顆點一次。',
       widget: { type: 'balls', props: { initial: 4, tapToCount: true, showNumeral: 'after-count' } },
       goal: { kind: 'flag', key: 'allCounted' },
       required: true,
@@ -34,14 +34,14 @@ const lesson: Lesson = {
     {
       id: 'change',
       phase: 'operate',
-      prompt: '按「放進一顆」或「拿走一顆」，看看數字怎麼變。',
+      prompt: '按「放進一顆」「拿走一顆」，看數字。',
       widget: { type: 'balls', props: { initial: 3, controls: true, max: 10 } },
       goal: { kind: 'none' },
     },
     {
       id: 'zero',
       phase: 'discover',
-      prompt: '把圓球一顆一顆拿走。全部拿走以後，數字會變成多少？',
+      prompt: '把圓球全部拿走。數字變成多少？',
       widget: { type: 'balls', props: { initial: 3, controls: true, max: 10 } },
       goal: { kind: 'state', key: 'count', equals: 0 },
       required: true,
@@ -56,7 +56,7 @@ const lesson: Lesson = {
     {
       id: 'arrange',
       phase: 'understand',
-      prompt: '換換看不同的排法。圓球的數量有沒有改變？',
+      prompt: '換排法。圓球有變多或變少嗎？',
       widget: { type: 'balls', props: { initial: 5, arrangements: ['line', 'dice', 'frame', 'scatter'] } },
       goal: { kind: 'flag', key: 'changed' },
       doneFeedback: '不管怎麼排，都是五顆。排法變了，數量沒有變。',
@@ -108,7 +108,7 @@ const lesson: Lesson = {
     {
       id: 'listen-four',
       phase: 'practice',
-      prompt: '用耳朵數數看。按「聽一聽」，數一數「咚」了幾下。可以聽好幾次。',
+      prompt: '按「聽一聽」，數「咚」幾下。',
       widget: { type: 'beats', props: { mode: 'listen', count: 4 }, stateKey: 'beats4' },
       choice: {
         legend: '「咚」了幾下？',
@@ -133,7 +133,7 @@ const lesson: Lesson = {
     {
       id: 'tap-six',
       phase: 'practice',
-      prompt: '換你敲。按「咚」，敲出 6 下，和前面放的六顆圓球一樣多。敲好了，按「我敲好了」。',
+      prompt: '換你敲。按「咚」敲 6 下，再按「我敲好了」。',
       widget: { type: 'beats', props: { mode: 'tap', max: 10, confirm: true }, stateKey: 'tap6' },
       goal: { kind: 'state', key: 'confirmed', equals: 6 },
       required: true,
@@ -150,7 +150,7 @@ const lesson: Lesson = {
     {
       id: 'apples',
       phase: 'apply',
-      prompt: '換成蘋果也一樣。這裡有幾顆蘋果？',
+      prompt: '這裡有幾顆蘋果？',
       widget: { type: 'picture', props: { show: 'balls', kind: 'apple', count: 5, arrangement: 'scatter', seed: 4, markable: true } },
       choice: {
         legend: '這裡有幾顆蘋果？',
@@ -174,7 +174,7 @@ const lesson: Lesson = {
     {
       id: 'shoes',
       phase: 'apply',
-      prompt: '到門口數一數，家裡有幾雙鞋子？也可以數一數桌上的筆。',
+      prompt: '數一數，家裡有幾雙鞋子？',
       goal: { kind: 'none' },
     },
   ],

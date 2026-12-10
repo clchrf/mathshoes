@@ -26,7 +26,7 @@ const lesson: Lesson = {
     {
       id: 'look',
       phase: 'observe',
-      prompt: '這是百數表，1 到 100 排成十排，每一排有 10 個數。小青蛙在 23。小青蛙正下面的那一格是多少？',
+      prompt: '小青蛙在 23。正下面那一格是多少？',
       widget: { type: 'hundredchart', props: { start: 23, showPosition: false } },
       goal: { kind: 'choice' },
       choice: {
@@ -48,7 +48,7 @@ const lesson: Lesson = {
     {
       id: 'try',
       phase: 'operate',
-      prompt: '按「往前 1」和「往前 10」，讓小青蛙走走看。往前 10 的時候，小青蛙去了哪裡？',
+      prompt: '按「往前 1」「往前 10」走走看。',
       widget: { type: 'hundredchart', props: { start: 23 }, stateKey: 'hc-try' },
       goal: { kind: 'flag', key: 'usedTen' },
       required: true,
@@ -62,7 +62,7 @@ const lesson: Lesson = {
     {
       id: 'down-is-ten',
       phase: 'discover',
-      prompt: '按兩次「往前 10」，看看小青蛙經過哪些數字。往下一排，數字會怎麼變？',
+      prompt: '按兩次「往前 10」。數字怎麼變？',
       widget: { type: 'hundredchart', props: { start: 23 }, stateKey: 'hc-down' },
       goal: { kind: 'choice' },
       choice: {
@@ -85,8 +85,8 @@ const lesson: Lesson = {
     {
       id: 'add',
       phase: 'understand',
-      prompt: '來算 28＋15。小青蛙從 28 出發。15 是 1 個十和 5 個一：先往前 10，再往前 1 走 5 次。走到了，按「我走到了」。',
-      speech: '來算二十八加十五。小青蛙從二十八出發。十五是一個十和五個一：先往前十，再往前一走五次。走到了，按我走到了。',
+      prompt: '算 28＋15。先往前 10，再往前 1 走 5 次。走到了，按「我走到了」。',
+      speech: '算二十八加十五。先往前十，再往前一走五次。走到了，按我走到了。',
       widget: { type: 'hundredchart', props: { start: 28, hintTo: 43, confirm: true }, stateKey: 'hc-add' },
       goal: { kind: 'state', key: 'answer', equals: 43 },
       required: true,
@@ -103,8 +103,8 @@ const lesson: Lesson = {
     {
       id: 'sub',
       phase: 'understand',
-      prompt: '減法往回走。來算 42－17：從 42 出發，17 是 1 個十和 7 個一，先往回 10，再往回 1 走 7 次。走到了，按「我走到了」。',
-      speech: '減法往回走。來算四十二減十七：從四十二出發，十七是一個十和七個一，先往回十，再往回一走七次。走到了，按我走到了。',
+      prompt: '往回走，算 42－17。先往回 10，再往回 1 走 7 次。走到了，按「我走到了」。',
+      speech: '往回走，算四十二減十七。先往回十，再往回一走七次。走到了，按我走到了。',
       widget: { type: 'hundredchart', props: { start: 42, hintTo: 25, confirm: true }, stateKey: 'hc-sub' },
       goal: { kind: 'state', key: 'answer', equals: 25 },
       required: true,
@@ -121,8 +121,8 @@ const lesson: Lesson = {
     {
       id: 'practice-add',
       phase: 'practice',
-      prompt: '換你試試看：用百數表算 36＋23，讓小青蛙走到答案，再按「我走到了」。',
-      speech: '換你試試看：用百數表算三十六加二十三，讓小青蛙走到答案，再按「我走到了」。',
+      prompt: '換你算 36＋23。走到答案，按「我走到了」。',
+      speech: '換你算三十六加二十三。走到答案，按「我走到了」。',
       widget: { type: 'hundredchart', props: { start: 36, hintTo: 59, confirm: true }, stateKey: 'hc-p1' },
       goal: { kind: 'state', key: 'answer', equals: 59 },
       required: true,
@@ -139,8 +139,8 @@ const lesson: Lesson = {
     {
       id: 'practice-sub',
       phase: 'practice',
-      prompt: '再試一題：63－30。30 是幾個十？讓小青蛙往回走到答案，再按「我走到了」。',
-      speech: '再試一題：六十三減三十。三十是幾個十？讓小青蛙往回走到答案，再按「我走到了」。',
+      prompt: '再算 63－30。往回走到答案，按「我走到了」。',
+      speech: '再算六十三減三十。往回走到答案，按「我走到了」。',
       widget: { type: 'hundredchart', props: { start: 63, hintTo: 33, confirm: true }, stateKey: 'hc-p2' },
       goal: { kind: 'state', key: 'answer', equals: 33 },
       required: true,
@@ -157,7 +157,7 @@ const lesson: Lesson = {
     {
       id: 'stickers',
       phase: 'apply',
-      prompt: '你有 47 張貼紙，又拿到 20 張。現在一共有幾張？可以讓小青蛙走走看。',
+      prompt: '47 張貼紙，又拿到 20 張。一共幾張？',
       widget: { type: 'hundredchart', props: { start: 47 }, stateKey: 'hc-stickers' },
       goal: { kind: 'choice' },
       choice: {
@@ -177,7 +177,7 @@ const lesson: Lesson = {
     {
       id: 'paper',
       phase: 'apply',
-      prompt: '在紙上寫三排數字：1 到 10、11 到 20、21 到 30，上下對齊。看看每一排的第一個數 1、11、21，有什麼規律？',
+      prompt: '寫三排：1 到 10、11 到 20、21 到 30。每排第一個數，有什麼規律？',
       goal: { kind: 'none' },
     },
   ],

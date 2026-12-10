@@ -81,6 +81,7 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
   // An explainer marked explainerAfter is a summary: only after the goal is met.
   const explainer = step.explainer && (!step.explainerAfter || met || done) ? getExplainer(step.explainer) : undefined;
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const feedbackRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -94,6 +95,12 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
     setExplainerOpen(false);
     headingRef.current?.focus();
   }, [index, lp.completed]);
+
+  // New feedback / hint / skip question below the stage: only if it is off-screen, bring it into view (instant, no motion).
+  const hintText = hintFor(step, lesson, hintLevel)?.text;
+  useEffect(() => {
+    if (feedback || askSkip || hintText) feedbackRef.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [feedback, askSkip, hintText]);
 
   const setWidgetState = useCallback(
     (next: WidgetState) => updateLesson(lesson.id, (p) => ({ ...p, widgetState: { ...p.widgetState, [key]: next } })),
@@ -279,32 +286,6 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
           </div>
         )}
 
-        <div className="lesson__feedback" aria-live="polite">
-          {hint && (
-            <div className="hint-box">
-              <span className="hint-box__level">
-                <Zh>{`提示 ${hint.level}：${HINT_TITLES[hint.level]}`}</Zh>
-              </span>
-              <Zh speak>{hint.text}</Zh>
-            </div>
-          )}
-          {feedback && (
-            <div className={`feedback-box feedback-box--${feedback.mood}`}>
-              <FrogMascot size={40} mood={feedback.mood} />
-              <Zh speak>{feedback.text}</Zh>
-            </div>
-          )}
-          {askSkip && (
-            <div className="feedback-box feedback-box--thinking">
-              <Zh speak>這一步還沒完成。要先看提示，還是先跳過？</Zh>
-              <div className="row">
-                <Button label="看提示" icon="hint" onClick={showHint} />
-                <Button label="先跳過" icon="skip" variant="ghost" onClick={() => next(true)} />
-              </div>
-            </div>
-          )}
-        </div>
-
         <div className="lesson__stage">
           {/* key: a new step always starts a fresh widget (timers, sounds and local UI never carry over) */}
           {step.widget && Widget && (
@@ -330,12 +311,39 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
             />
           )}
         </div>
+
+        {/* Below the stage on purpose: hints and feedback appearing must never push the choices the child is pointing at. */}
+        <div className="lesson__feedback" aria-live="polite" ref={feedbackRef}>
+          {hint && (
+            <div className="hint-box">
+              <span className="hint-box__level">
+                <Zh>{`提示 ${hint.level}：${HINT_TITLES[hint.level]}`}</Zh>
+              </span>
+              <Zh speak>{hint.text}</Zh>
+            </div>
+          )}
+          {feedback && (
+            <div className={`feedback-box feedback-box--${feedback.mood}`}>
+              <FrogMascot size={40} mood={feedback.mood} />
+              <Zh speak>{feedback.text}</Zh>
+            </div>
+          )}
+          {askSkip && (
+            <div className="feedback-box feedback-box--thinking">
+              <Zh speak>這一步還沒完成。要先看提示，還是先跳過？</Zh>
+              <div className="row">
+                <Button label="看提示" icon="hint" onClick={showHint} />
+                <Button label="先跳過" icon="skip" variant="ghost" onClick={() => next(true)} />
+              </div>
+            </div>
+          )}
+        </div>
       </section>
 
       <nav className="lesson__nav" aria-label="步驟">
         <Button label="上一步" icon="arrow-left" onClick={() => goTo(index - 1)} disabled={index === 0} size="lg" />
         <Button label="提示" icon="hint" onClick={showHint} disabled={hintLevel >= 5} size="lg" variant="ghost" />
-        <Button label={index === steps.length - 1 ? '完成' : '下一步'} iconAfter="arrow-right" variant="primary" onClick={() => next()} size="lg" />
+        <Button label={index === steps.length - 1 ? '完成' : '下一步'} iconAfter="arrow-right" variant={hasGoal(step) && !met && !done ? 'secondary' : 'primary'} onClick={() => next()} size="lg" />
       </nav>
       </>
       )}

@@ -21,7 +21,7 @@ const lesson: Lesson = {
     {
       id: 'look',
       phase: 'observe',
-      prompt: '這裡有十二顆蘋果，還沒有裝箱。看看上面的數字和下面的位值表。',
+      prompt: '十二顆蘋果還沒裝箱。看看數字和位值表。',
       widget: { type: 'baseten', props: { tens: 0, ones: 12 }, stateKey: 'bt12' },
       goal: { kind: 'none' },
     },
@@ -29,7 +29,7 @@ const lesson: Lesson = {
       id: 'pack',
       explainer: 'exchange-ten',
       phase: 'operate',
-      prompt: '十顆蘋果可以裝成一箱。按「裝成一箱」試試看。',
+      prompt: '按「裝成一箱」。',
       widget: { type: 'baseten', props: { tens: 0, ones: 12 }, stateKey: 'bt12' },
       goal: { kind: 'flag', key: 'packed' },
       required: true,
@@ -46,7 +46,7 @@ const lesson: Lesson = {
     {
       id: 'unpack',
       phase: 'operate',
-      prompt: '再按「拆開一箱」，把箱子打開。',
+      prompt: '按「拆開一箱」。',
       widget: { type: 'baseten', props: { tens: 0, ones: 12 }, stateKey: 'bt12' },
       goal: { kind: 'flag', key: 'unpacked' },
       required: true,
@@ -61,7 +61,7 @@ const lesson: Lesson = {
     {
       id: 'same',
       phase: 'discover',
-      prompt: '裝箱、拆箱以後，蘋果一共有幾顆？有沒有改變？可以多按幾次試試看。',
+      prompt: '裝箱、拆箱，蘋果還是幾顆？',
       widget: { type: 'baseten', props: { tens: 0, ones: 12 }, stateKey: 'bt12' },
       choice: {
         legend: '裝箱、拆箱以後，蘋果的數量有沒有改變？',
@@ -84,7 +84,7 @@ const lesson: Lesson = {
     {
       id: 'build-23',
       phase: 'understand',
-      prompt: '桌上有 23 顆散裝的蘋果。把能裝的都裝成一箱一箱。',
+      prompt: '把 23 顆蘋果，能裝的都裝成箱。',
       widget: { type: 'baseten', props: { tens: 0, ones: 23, targetNumber: 23 }, stateKey: 'bt23' },
       goal: { kind: 'state', key: 'tensOnes', equals: '2,3' },
       required: true,
@@ -101,7 +101,7 @@ const lesson: Lesson = {
     {
       id: 'tens-digit',
       phase: 'understand',
-      prompt: '看看位值表。23 十位上的 2，代表什麼？',
+      prompt: '23 十位的 2，代表什麼？',
       widget: { type: 'baseten', props: { tens: 0, ones: 23, targetNumber: 23 }, stateKey: 'bt23' },
       choice: {
         legend: '十位上的 2 代表什麼？',
@@ -123,7 +123,7 @@ const lesson: Lesson = {
     {
       id: 'make-32',
       phase: 'understand',
-      prompt: '現在有 23。把它變成 32：可以放進或拿走一箱，也可以放進或拿走一顆。',
+      prompt: '把 23 變成 32。',
       widget: { type: 'baseten', props: { tens: 2, ones: 3, targetNumber: 32, controls: true } },
       goal: { kind: 'state', key: 'tensOnes', equals: '3,2' },
       required: true,
@@ -139,7 +139,7 @@ const lesson: Lesson = {
     {
       id: 'compare',
       phase: 'understand',
-      prompt: '左邊是 23 顆蘋果，右邊是 32 顆蘋果。哪一邊比較多？',
+      prompt: '左邊 23 顆，右邊 32 顆。哪一邊比較多？',
       widget: { type: 'picture', props: { show: 'equation', text: '23　　32' } },
       choice: {
         legend: '哪一邊的蘋果比較多？',
@@ -202,7 +202,7 @@ const lesson: Lesson = {
     {
       id: 'eggs',
       phase: 'apply',
-      prompt: '雞蛋一盒裝十顆。這裡有 4 盒雞蛋，還有 7 顆沒有裝盒的。一共有幾顆雞蛋？',
+      prompt: '一盒十顆。4 盒加 7 顆，一共幾顆蛋？',
       choice: {
         legend: '一共有幾顆雞蛋？',
         options: [
@@ -224,7 +224,7 @@ const lesson: Lesson = {
     {
       id: 'home',
       phase: 'apply',
-      prompt: '在家裡找一找十個一包的東西，例如一盒十顆的雞蛋、一包十枝的筆。說說看，有幾個十和幾個一？',
+      prompt: '找找看：家裡哪些東西是十個一包？',
       goal: { kind: 'none' },
     },
   ],

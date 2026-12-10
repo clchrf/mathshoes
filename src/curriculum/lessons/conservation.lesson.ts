@@ -53,7 +53,7 @@ const lesson: Lesson = {
     {
       id: 'change',
       phase: 'operate',
-      prompt: '用按鈕改變下面這一排：靠近一點、拉開一點、變大、變小，或換一種排法。',
+      prompt: '用按鈕改變下面這一排。',
       widget: { type: 'conservation', props: { predict: false }, stateKey: 'lab' },
       goal: { kind: 'flag', key: 'changed' },
       doneFeedback: '下面這一排變了樣子。下一步，我們來猜一猜。',
@@ -66,7 +66,7 @@ const lesson: Lesson = {
     {
       id: 'predict',
       phase: 'discover',
-      prompt: '下面這一排變了樣子。先猜一猜哪一排比較多，按「確定」，再按「一個對一個檢查」。',
+      prompt: '下面變了樣子。先猜哪一排多，再按「一個對一個檢查」。',
       widget: { type: 'conservation', props: { predict: true }, stateKey: 'lab' },
       goal: { kind: 'flag', key: 'explained' },
       required: true,
@@ -85,7 +85,7 @@ const lesson: Lesson = {
       explainer: 'conservation',
       explainerAfter: true,
       phase: 'understand',
-      prompt: '這一次，下面的圓球圍成一圈，又變大了。先猜一猜，再檢查看看。',
+      prompt: '下面圍成一圈。先猜，再檢查。',
       widget: { type: 'conservation', props: { controls: false, predict: true, bottomStyle: { arrangement: 'circle', spacing: 3, size: 3 } } },
       goal: { kind: 'flag', key: 'explained' },
       required: true,
@@ -101,7 +101,7 @@ const lesson: Lesson = {
     {
       id: 'practice-spread',
       phase: 'practice',
-      prompt: '下面的圓球又大、又離很遠。哪一排的圓球比較多？',
+      prompt: '下面又大又遠。哪一排比較多？',
       widget: { type: 'conservation', props: { controls: false, predict: false, bottomStyle: { spacing: 4, size: 3 } } },
       choice: whichRow('same', '對了！下面只是比較長，上面和下面一樣多。', '再看一次。可以一顆一顆對著看，或兩排都數一數。'),
       skillIds: ['B3'],
@@ -144,7 +144,7 @@ const lesson: Lesson = {
     {
       id: 'shoes',
       phase: 'apply',
-      prompt: '門口有五雙鞋子。把鞋子一雙一雙分開，放到離很遠的地方。鞋子的數量會怎麼樣？',
+      prompt: '五雙鞋子分開放很遠。數量變了嗎？',
       choice: {
         legend: '鞋子的數量會怎麼樣？',
         options: [
@@ -166,7 +166,7 @@ const lesson: Lesson = {
     {
       id: 'home',
       phase: 'apply',
-      prompt: '在家裡試試看：拿五個瓶蓋或鈕扣，排成一排，再拉開、再圍成一圈。每一次都數一數，有沒有變？',
+      prompt: '試試看：五個瓶蓋排一排，再拉開、圍一圈。數量有變嗎？',
       goal: { kind: 'none' },
     },
   ],

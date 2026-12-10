@@ -44,7 +44,7 @@ function TownMap() {
           <Zh>數鞋小鎮</Zh>
         </h1>
         <FrogSays mood="default" size={104} pose="wave">
-          {anyHelp ? '歡迎回來！今天想去哪裡幫忙？' : '歡迎來到數鞋小鎮！鎮上的人需要你幫忙，用數學解決生活裡的小事。你幫忙越多，小鎮就越熱鬧。'}
+          {anyHelp ? '歡迎回來！今天想去哪裡幫忙？' : '歡迎來到數鞋小鎮！鎮上的人需要你用數學幫忙。'}
         </FrogSays>
       </header>
 

@@ -45,7 +45,7 @@ const lesson: Lesson = {
     {
       id: 'see-five',
       phase: 'observe',
-      prompt: '這張呢？四個角各有一個點，中間也有一個點。一共有幾個點？',
+      prompt: '四個角和中間各一個點。一共幾個？',
       widget: { type: 'dots', props: { count: 5, arrangement: 'dice' } },
       choice: {
         legend: '點數卡上有幾個點？',
@@ -64,7 +64,7 @@ const lesson: Lesson = {
     {
       id: 'try-patterns',
       phase: 'operate',
-      prompt: '換換看不同的排法。哪一種排法，最容易一眼看出有幾個？也可以按「蓋起來」，再按「打開再看」。',
+      prompt: '換排法。哪一種最容易一眼看出來？',
       widget: { type: 'dots', props: { count: 6, controls: true, arrangement: 'scatter', arrangements: ['scatter', 'dice', 'frame', 'pairs', 'line'] } },
       goal: { kind: 'flag', key: 'changed' },
       doneFeedback: '點的數量一樣，排法不一樣。整齊的排法，比較容易一眼看出來。',
@@ -77,7 +77,7 @@ const lesson: Lesson = {
     {
       id: 'group-seven',
       phase: 'discover',
-      prompt: '這七個點排成一排，很難一眼看出來。按「分組看看」，把五個點圈成一組。',
+      prompt: '七個點很難一眼看出。按「分組看看」。',
       widget: { type: 'dots', props: { count: 7, arrangement: 'line', showEquation: 'none' } },
       goal: { kind: 'flag', key: 'grouped' },
       required: true,
@@ -93,14 +93,14 @@ const lesson: Lesson = {
       id: 'five-and-two',
       explainer: 'see-groups',
       phase: 'understand',
-      prompt: '骰子排法也一樣：一邊是五，一邊是二。看看下面的算式。',
+      prompt: '骰子也一樣：五和二。看看算式。',
       widget: { type: 'dots', props: { count: 7, arrangement: 'dice', showParts: true, showEquation: 'full' } },
       goal: { kind: 'none' },
     },
     {
       id: 'hands-seven',
       phase: 'understand',
-      prompt: '用兩隻手也看得到 7。不用動自己的手：用「舉起一整隻手」和「舉起一根」，讓畫裡的手舉起 7 根手指。旁邊的十格板也會跟著變。',
+      prompt: '用按鈕讓畫裡的手舉起 7 根手指。',
       widget: { type: 'hands', props: { start: 0, hintTo: 7 }, stateKey: 'hands7' },
       goal: { kind: 'state', key: 'count', equals: 7 },
       required: true,
@@ -140,7 +140,7 @@ const lesson: Lesson = {
     {
       id: 'frame-eight',
       phase: 'understand',
-      prompt: '這是十格板。上面一排裝滿了，是五。一共有幾個？',
+      prompt: '十格板上排滿是五。一共幾個？',
       widget: { type: 'dots', props: { count: 8, arrangement: 'frame' } },
       choice: {
         legend: '十格板上一共有幾個？',
@@ -161,7 +161,7 @@ const lesson: Lesson = {
     {
       id: 'frame-nine',
       phase: 'practice',
-      prompt: '十格板裝滿是十。這個十格板只有一格是空格。一共有幾個？',
+      prompt: '滿是十，這裡空一格。一共幾個？',
       widget: { type: 'dots', props: { count: 9, arrangement: 'frame' } },
       choice: {
         legend: '十格板上一共有幾個？',
@@ -220,7 +220,7 @@ const lesson: Lesson = {
     {
       id: 'apples',
       phase: 'apply',
-      prompt: '盤子上的蘋果也排成點數卡的樣子。一共有幾顆蘋果？',
+      prompt: '一共有幾顆蘋果？',
       widget: { type: 'dots', props: { count: 7, arrangement: 'dice', kind: 'apple' } },
       choice: {
         legend: '一共有幾顆蘋果？',
@@ -239,7 +239,7 @@ const lesson: Lesson = {
     {
       id: 'daily',
       phase: 'apply',
-      prompt: '找一找：骰子、雞蛋盒、鈕扣……生活中哪裡有整整齊齊、一眼就能看出有幾個的東西？',
+      prompt: '找找看：哪些東西一眼就能看出有幾個？',
       goal: { kind: 'none' },
     },
   ],

@@ -21,15 +21,15 @@ const lesson: Lesson = {
     {
       id: 'look',
       phase: 'observe',
-      prompt: '七顆圓球分在兩個盤子裡。看看上面的算式和下面的組合圖，數字和圓球對得上嗎？',
-      speech: '七顆圓球分在兩個盤子裡。看看算式和組合圖，數字和圓球對得上嗎？',
+      prompt: '七顆圓球在兩個盤子。數字和圓球對得上嗎？',
+      speech: '七顆圓球在兩個盤子。數字和圓球對得上嗎？',
       widget: { type: 'partwhole', props: { total: 7, initialLeft: 3, showFound: false }, stateKey: 'pw-look' },
       goal: { kind: 'none' },
     },
     {
       id: 'move',
       phase: 'operate',
-      prompt: '按「移到左邊」或「移到右邊」，一次移一顆圓球。看看算式怎麼變。',
+      prompt: '移動圓球，看算式怎麼變。',
       widget: { type: 'partwhole', props: { total: 7, initialLeft: 3 }, stateKey: 'pw7' },
       goal: { kind: 'flag', key: 'moved' },
       doneFeedback: '圓球移動了，算式也跟著變了。',
@@ -42,7 +42,7 @@ const lesson: Lesson = {
     {
       id: 'all-splits',
       phase: 'discover',
-      prompt: '七顆圓球，可以怎麼分到兩個盤子？把每一種分法都找出來。',
+      prompt: '找出七顆圓球所有的分法。',
       widget: { type: 'partwhole', props: { total: 7, initialLeft: 3 }, stateKey: 'pw7' },
       goal: { kind: 'flag', key: 'allFound' },
       required: true,
@@ -59,7 +59,7 @@ const lesson: Lesson = {
     {
       id: 'same-total',
       phase: 'discover',
-      prompt: '圓球移來移去，全部的圓球有沒有變多或變少？',
+      prompt: '圓球移來移去，全部有變嗎？',
       widget: { type: 'partwhole', props: { total: 7, initialLeft: 3 }, stateKey: 'pw7' },
       choice: {
         legend: '全部的圓球有沒有改變？',
@@ -123,8 +123,8 @@ const lesson: Lesson = {
     {
       id: 'missing-part',
       phase: 'practice',
-      prompt: '一共有七顆圓球。左邊有五顆，右邊的盤子蓋起來了。右邊有幾顆？',
-      speech: '一共有七顆圓球。左邊有五顆，右邊的盤子蓋起來了。右邊有幾顆？選好以後，按確定。',
+      prompt: '一共七顆，左邊五顆。右邊有幾顆？',
+      speech: '一共七顆，左邊五顆。右邊有幾顆？選好以後，按確定。',
       widget: { type: 'partwhole', props: { total: 7, initialLeft: 5, hideRight: true } },
       choice: {
         legend: '右邊有幾顆？',
@@ -148,7 +148,7 @@ const lesson: Lesson = {
     {
       id: 'hands-part',
       phase: 'practice',
-      prompt: '畫裡的手舉起了 9 根手指。左手是一整隻手。9 可以分成 5 和幾？',
+      prompt: '舉起 9 根手指。9 可以分成 5 和幾？',
       widget: { type: 'hands', props: { start: 9, controls: false, showWords: false, showFrame: false } },
       choice: {
         legend: '9 可以分成 5 和幾？',
@@ -173,7 +173,7 @@ const lesson: Lesson = {
     {
       id: 'six-equal',
       phase: 'practice',
-      prompt: '換成六顆圓球。把它們分成一樣多的兩份。',
+      prompt: '把六顆圓球分成一樣多的兩份。',
       widget: { type: 'partwhole', props: { total: 6, initialLeft: 1 } },
       goal: { kind: 'state', key: 'split', equals: '3+3' },
       required: true,
@@ -189,7 +189,7 @@ const lesson: Lesson = {
     {
       id: 'pencils',
       phase: 'apply',
-      prompt: '文具店有 8 枝鉛筆，放在兩個筆筒裡。一個筆筒有 3 枝，另一個筆筒有幾枝？',
+      prompt: '8 枝鉛筆在兩個筆筒。一個 3 枝，另一個幾枝？',
       widget: { type: 'picture', props: { show: 'equation', text: '8 = 3 + ?' } },
       choice: {
         legend: '另一個筆筒有幾枝鉛筆？',
@@ -212,7 +212,7 @@ const lesson: Lesson = {
     {
       id: 'shoes',
       phase: 'apply',
-      prompt: '到門口看看鞋子。把鞋子分成大人的和小孩的，數一數，說說看「一共 = 大人的 + 小孩的」。',
+      prompt: '試試看：把鞋子分成大人的和小孩的，數一數。',
       goal: { kind: 'none' },
     },
   ],

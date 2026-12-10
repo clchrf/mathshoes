@@ -64,7 +64,7 @@ export function MyLearningPage() {
         </section>
       ) : (
         <FrogSays mood="default" size={64}>
-          {'想從哪裡開始都可以。不知道選哪個的話，可以先去探險，我們一起找一個適合的起點。'}
+          {'從哪裡開始都可以。不知道選哪個，就先去探險。'}
         </FrogSays>
       )}
 
@@ -90,7 +90,7 @@ export function MyLearningPage() {
         ) : (
           <div className="row">
             <p className="muted">
-              <Zh>還沒有推薦。完成探險小任務後，這裡會出現適合的課程。</Zh>
+              <Zh>完成探險後，這裡會有推薦。</Zh>
             </p>
             <LinkButton to="/explore" label="去探險" icon="map" />
           </div>

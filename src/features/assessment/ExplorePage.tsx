@@ -180,17 +180,17 @@ export function ExplorePage() {
             <Zh>一起去探險吧！</Zh>
           </h1>
           <p className="explore-intro__lead">
-            <Zh speak>我們準備了五個小任務，來找到適合你的學習起點。</Zh>
+            <Zh speak>五個小任務，找到你的起點。</Zh>
           </p>
           <ul className="explore-intro__notes list-plain">
             <li>
-              <Zh speak>沒有計時，慢慢來就好。</Zh>
+              <Zh speak>沒有計時，慢慢來。</Zh>
             </li>
             <li>
-              <Zh speak>不知道也沒關係，可以按「我不確定」。</Zh>
+              <Zh speak>不知道，就按「我不確定」。</Zh>
             </li>
             <li>
-              <Zh speak>這不是考試，不會有分數。</Zh>
+              <Zh speak>不是考試，沒有分數。</Zh>
             </li>
           </ul>
           <div className="explore-intro__actions">

@@ -20,7 +20,7 @@ const lesson: Lesson = {
     {
       id: 'look',
       phase: 'observe',
-      prompt: '這裡有六片餅乾和兩隻青蛙。怎麼分，兩隻青蛙才會一樣多？先看一看。',
+      prompt: '六片餅乾，兩隻青蛙。怎麼分才一樣多？',
       widget: { type: 'fairshare', props: { items: 6, groups: 2, eachButton: false }, stateKey: 'fs6' },
       goal: { kind: 'none' },
     },
@@ -28,7 +28,7 @@ const lesson: Lesson = {
       id: 'give',
       explainer: 'share-turns',
       phase: 'operate',
-      prompt: '按「給左邊的青蛙」或「給右邊的青蛙」，一次給一片，把六片餅乾分完，讓兩隻青蛙一樣多。',
+      prompt: '一次給一片，把餅乾分完，讓兩隻一樣多。',
       widget: { type: 'fairshare', props: { items: 6, groups: 2, eachButton: false }, stateKey: 'fs6' },
       goal: { kind: 'flag', key: 'fairDone' },
       required: true,
@@ -45,7 +45,7 @@ const lesson: Lesson = {
     {
       id: 'seven',
       phase: 'discover',
-      prompt: '換成七片餅乾。可以按「兩隻各給一片」。分到不能再分的時候，看看發生什麼事。',
+      prompt: '換七片餅乾。按「兩隻各給一片」，分到不能分。',
       widget: { type: 'fairshare', props: { items: 7, groups: 2 }, stateKey: 'fs7' },
       goal: { kind: 'flag', key: 'fairDone' },
       required: true,
@@ -84,8 +84,8 @@ const lesson: Lesson = {
     {
       id: 'even-odd',
       phase: 'understand',
-      prompt: '六片可以剛剛好分完，七片會剩下一片。下面哪一個數，分給兩隻青蛙會剛剛好，不會剩下？',
-      speech: '六片可以剛剛好分完，七片會剩下一片。哪一個數分給兩隻青蛙會剛剛好，不會剩下？可以用上面的按鈕試試看。',
+      prompt: '哪一個數分給兩隻青蛙，剛剛好不會剩？',
+      speech: '哪一個數分給兩隻青蛙，剛剛好不會剩？可以用上面的按鈕試試看。',
       widget: { type: 'fairshare', props: { items: 5, groups: 2, controls: true } },
       choice: {
         legend: '哪一個數分給兩隻青蛙會剛剛好？',
@@ -109,7 +109,7 @@ const lesson: Lesson = {
     {
       id: 'three-frogs',
       phase: 'practice',
-      prompt: '三隻青蛙要分九片餅乾。分一分，讓三隻青蛙一樣多。',
+      prompt: '九片餅乾分給三隻青蛙，一樣多。',
       widget: { type: 'fairshare', props: { items: 9, groups: 3 } },
       goal: { kind: 'flag', key: 'fairDone' },
       required: true,
@@ -126,7 +126,7 @@ const lesson: Lesson = {
     {
       id: 'ten-three',
       phase: 'practice',
-      prompt: '十片餅乾平均分給三隻青蛙，會剩下幾片？可以分分看。',
+      prompt: '十片分給三隻青蛙，剩幾片？',
       widget: { type: 'fairshare', props: { items: 10, groups: 3, showStatus: false } },
       choice: {
         legend: '會剩下幾片？',
@@ -149,7 +149,7 @@ const lesson: Lesson = {
     {
       id: 'candy',
       phase: 'apply',
-      prompt: '媽媽買了 8 顆糖果，要平均分給哥哥和妹妹。每個人可以拿到幾顆？',
+      prompt: '8 顆糖果平均分給兩個人。每人幾顆？',
       widget: { type: 'picture', props: { show: 'balls', kind: 'counter', count: 8, arrangement: 'scatter', seed: 6, markable: true } },
       choice: {
         legend: '每個人可以拿到幾顆糖果？',
@@ -173,7 +173,7 @@ const lesson: Lesson = {
     {
       id: 'socks',
       phase: 'apply',
-      prompt: '襪子要兩隻配成一雙。這裡有 5 隻襪子，可以剛剛好配成一雙一雙嗎？',
+      prompt: '5 隻襪子，可以剛好配成雙嗎？',
       widget: { type: 'picture', props: { show: 'balls', kind: 'counter', count: 5, arrangement: 'line' } },
       choice: {
         legend: '五隻襪子可以剛剛好配成一雙一雙嗎？',
@@ -195,7 +195,7 @@ const lesson: Lesson = {
     {
       id: 'home',
       phase: 'apply',
-      prompt: '在家裡拿一些小東西，例如積木或鈕扣，分給兩個人，一人一個輪流分。數一數，最後會不會剩下？',
+      prompt: '試試看：拿一些小東西，輪流分給兩個人。有剩嗎？',
       goal: { kind: 'none' },
     },
   ],
