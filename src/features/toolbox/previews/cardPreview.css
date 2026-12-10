@@ -1,0 +1,272 @@
+/*
+ * Tile preview pictures (see CardPreview.tsx). The picture sits full-bleed at
+ * the top of the tile on a flat soft backdrop (one tone per item, set in
+ * previews/index.ts), like a window into the activity. Pictures only: no
+ * words or numerals, and no character; the maths itself is what moves.
+ *
+ * What makes it catch a child's eye: a big picture, one clear thing moving at
+ * a time, motion with weight (see "Craft" below), and one soft ring around the
+ * result when the maths comes out.
+ *
+ * Animation vocabulary for the art. Timing is in --dur units, so with motion
+ * off (--dur: 0) every element is at its final state at once.
+ *   .a        base: set --t (start, in --dur units) and --len (length)
+ *   .a-pop    appear, overshoot and settle (dots, set dressing)
+ *   .a-fade   appear
+ *   .a-out    disappear (dirt brushed away)
+ *   .a-land   drop in from above and squash on landing (balls into a ten-frame)
+ *   .a-arc    fly in an arc from (--dx, --dy), turning from --r and shrinking from
+ *             --s0, squash on landing; --o0: 1 if it is already visible before it moves
+ *   .a-hit    a quick knock: squash and settle (a drum)
+ *   .a-press  a button pressed once
+ *   .a-launch crouch, then rise from (--dy) (a rocket)
+ *   .a-fly    move in from (--dx, --dy), optionally turning from --r; hidden until it starts
+ *   .a-slide  move in from (--dx, --dy); visible the whole time
+ *   .a-carry  like .a-slide, also turning from --r
+ *   .a-draw   a line drawn from start to end (set pathLength="1")
+ *   .a-ring   one soft ring grows and fades once around the result
+ */
+.activity-tile--preview {
+  overflow: hidden;
+}
+.card-preview {
+  margin: calc(-1 * var(--s-5)) calc(-1 * var(--s-5)) var(--s-3);
+  background: var(--accent-soft);
+  border-bottom: var(--bw) solid var(--hairline);
+}
+.card-preview > svg {
+  transition: transform calc(var(--dur) * 3) var(--ease-out);
+  display: block;
+  width: 100%;
+  height: auto;
+  /* each play starts with a short soft fade, so a replay is not a hard cut */
+  animation: cp-enter calc(var(--dur) * 2) ease-out both;
+}
+@keyframes cp-enter {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Like the personal site's tool cards: the picture grows a little when pointed at. */
+@media (hover: hover) {
+  .activity-tile--preview:hover .card-preview > svg {
+    transform: scale(1.04);
+  }
+}
+
+/* Before the tile is seen, hold the first frame. */
+.card-preview.is-waiting .a {
+  animation-play-state: paused;
+}
+
+.card-preview .a {
+  animation-duration: calc(var(--dur) * var(--len, 2));
+  animation-delay: calc(var(--dur) * var(--t, 0));
+  animation-fill-mode: both;
+  animation-timing-function: var(--ease-out);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.card-preview .a-pop {
+  animation-name: cp-pop;
+  animation-timing-function: ease-out;
+}
+.card-preview .a-land {
+  animation-name: cp-land;
+  transform-origin: 50% 100%;
+}
+.card-preview .a-launch {
+  animation-name: cp-launch;
+  transform-origin: 50% 100%;
+}
+.card-preview .a-arc {
+  animation-name: cp-arc;
+}
+.card-preview .a-hit {
+  animation-name: cp-hit;
+  transform-origin: 50% 100%;
+}
+.card-preview .a-press {
+  animation-name: cp-press;
+}
+.card-preview .a-fade {
+  animation-name: m-fade;
+}
+.card-preview .a-out {
+  animation-name: cp-out;
+}
+.card-preview .a-fly {
+  animation-name: cp-fly;
+  animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1);
+}
+.card-preview .a-slide {
+  animation-name: ex-move;
+  animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1);
+}
+.card-preview .a-carry {
+  animation-name: cp-carry;
+  animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1);
+}
+.card-preview .a-draw {
+  stroke-dasharray: 1;
+  stroke-linecap: round;
+  animation-name: ex-draw;
+}
+.card-preview .a-ring {
+  animation-name: cp-ring;
+  animation-timing-function: ease-out;
+}
+/* Craft: every motion has weight. Things overshoot and settle (pop), fall and
+   squash on landing (land), crouch before they lift off (launch), and fly in
+   an arc instead of a straight line (arc). Each one plays once per round. */
+@keyframes cp-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.22);
+  }
+  78% {
+    transform: scale(0.93);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes cp-land {
+  0% {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.92, 1.1);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5);
+  }
+  12% {
+    opacity: 1;
+  }
+  52% {
+    transform: translateY(0) scale(1.2, 0.78);
+    animation-timing-function: ease-out;
+  }
+  76% {
+    transform: scale(0.94, 1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes cp-launch {
+  0% {
+    transform: translateY(var(--dy, 0));
+    animation-timing-function: ease-out;
+  }
+  14% {
+    transform: translateY(calc(var(--dy, 0px) + 4px)) scale(1.05, 0.94);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.35, 1);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes cp-hit {
+  0% {
+    transform: none;
+  }
+  30% {
+    transform: scale(1.1, 0.88);
+    animation-timing-function: ease-out;
+  }
+  62% {
+    transform: scale(0.97, 1.04);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes cp-press {
+  0% {
+    transform: none;
+  }
+  35% {
+    transform: scale(0.84);
+    animation-timing-function: ease-out;
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes cp-arc {
+  0% {
+    opacity: var(--o0, 0); /* --o0: 1 when the thing is already visible before it moves */
+    transform: translate(var(--dx, 0), var(--dy, 0)) rotate(var(--r, 0deg)) scale(var(--s0, 1));
+    animation-timing-function: ease-out;
+  }
+  2% {
+    opacity: 1;
+  }
+  45% {
+    transform: translate(calc(var(--dx, 0px) * 0.5), calc(var(--dy, 0px) * 0.5 - var(--ah, 26px))) rotate(calc(var(--r, 0deg) * 0.5)) scale(var(--s0, 1));
+    animation-timing-function: ease-in;
+  }
+  80% {
+    transform: scale(1.18, 0.8);
+    animation-timing-function: ease-out;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes cp-carry {
+  from {
+    transform: translate(var(--dx, 0), var(--dy, 0)) rotate(var(--r, 0deg));
+  }
+}
+@keyframes cp-out {
+  to {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+@keyframes cp-ring {
+  0% {
+    opacity: 0; /* still hidden while it waits for its turn */
+    transform: scale(0.9);
+  }
+  8% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.4);
+  }
+}
+@keyframes cp-fly {
+  0% {
+    opacity: 0;
+    transform: translate(var(--dx, 0), var(--dy, 0)) rotate(var(--r, 0deg));
+  }
+  1% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Motion off (also focus mode): straight to the last frame. */
+.card-preview.no-motion .a,
+.card-preview.no-motion > svg {
+  animation: none;
+}
+.card-preview.no-motion .a-out {
+  opacity: 0;
+}
+.card-preview.no-motion .a-ring {
+  display: none;
+}
+
