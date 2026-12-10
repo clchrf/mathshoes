@@ -127,7 +127,7 @@ export default function BeatsWidget({ props, state, setState, hintLevel }: Widge
         <div className="nl-controls" role="group" aria-label="敲一敲">
           <div className="nl-controls__row">
             <Button label="少一下" icon="minus" size="lg" disabled={s.taps <= 0} onClick={() => tap(-1)} />
-            <Button label="咚" icon="plus" size="xl" variant="primary" disabled={s.taps >= max} speak={false} onClick={() => tap(1)} />
+            <Button label="咚" icon="plus" size="xl" variant="primary" disabled={s.taps >= max} speak={false} data-tap-repeat="" onClick={() => tap(1)} />
           </div>
           <div className="nl-controls__row nl-controls__row--center">
             <Button label="聽我敲的" icon="speaker" variant="ghost" disabled={s.taps === 0} aria-disabled={playing || undefined} speak={false} onClick={() => !playing && play(s.taps)} />

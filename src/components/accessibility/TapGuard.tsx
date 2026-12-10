@@ -16,6 +16,8 @@ const PRESSABLE = 'button, a[href], input, label, select, summary, [role="button
  * counting taps like 咚 or 往前 1 stay fast, and moving between buttons is not
  * slowed down). A bounce onto the NEIGHBOURING button is therefore not caught.
  * Tested with simulated clicks only — not with real users.
+ * Buttons marked data-tap-repeat (the 咚 button: pressing it many times IS the
+ * activity) are never guarded.
  */
 
 /** The thing a press is "on": a label stands for the control it points at. */
@@ -41,6 +43,8 @@ export function TapGuard() {
       if (e.detail === 0) return;
       const t = e.target as Element | null;
       if (!t?.closest?.(PRESSABLE)) return;
+      // counting-by-tapping buttons are exempt: every press is meant
+      if (t.closest('[data-tap-repeat]')) return;
       const target = pressTarget(t);
       // A click on a <label> is followed by the browser's own click on its input:
       // that is the same press, so let it through.

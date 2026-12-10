@@ -32,6 +32,16 @@ test('tap guard: only the SAME button is guarded — a different button right af
   await expect(page.locator('.hands [data-up="true"]')).toHaveCount(6);
 });
 
+test('tap guard: the 咚 button is exempt — pressing it quickly many times counts every press', async ({ page }) => {
+  await withSettings(page, { tapGuard: true, tapGuardMs: 1500 });
+  await page.goto('/tools/beats');
+  await page.locator('label').filter({ hasText: '自己敲' }).click();
+  const dong = page.locator('main button[data-tap-repeat]');
+  await expect(dong).toHaveCount(1);
+  for (let i = 0; i < 4; i++) await dong.click();
+  await expect(page.locator('main').getByText('敲了 4 下').first()).toBeVisible();
+});
+
 test('tap guard: off by default, every press counts', async ({ page }) => {
   await withSettings(page, {});
   await page.goto('/tools/hands');

@@ -185,7 +185,7 @@ export function SettingsPage() {
               label="不小心按兩下，只算一下"
               checked={s.tapGuard}
               onChange={(v) => update({ tapGuard: v })}
-              description="按了一個按鈕以後，很快又按同一個按鈕的那一下不算；按別的按鈕照樣算。手比較容易抖、容易連按時可以打開。要一直連按同一個按鈕（例如敲「咚」）時，可以把時間調短。"
+              description="按了一個按鈕以後，很快又按同一個按鈕的那一下不算；按別的按鈕照樣算。手比較容易抖、容易連按時可以打開。「咚」按鈕不受影響；要一直連按其他同一個按鈕時，可以把時間調短。"
             />
             {s.tapGuard && (
               <Stepper
