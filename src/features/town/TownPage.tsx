@@ -3,6 +3,7 @@ import { Zh } from '../../components/zhuyin/ZhuyinText';
 import { FrogSays } from '../../components/branding/Brand';
 import { ActivityHeader, ItemNotFound, useRecordRecent } from '../toolbox/activityKit';
 import { Building } from './art';
+import { useTownPreview } from './townPreviews';
 import { COMING_SOON, PLACES } from './places';
 import { LIGHT_LABELS, lightLevel } from './townLogic';
 import { useTown } from './townProgress';
@@ -34,6 +35,29 @@ export function TownPage() {
   );
 }
 
+function PlaceTile({ place: p, level }: { place: (typeof PLACES)[number]; level: number }) {
+  const { tileProps, preview } = useTownPreview(p.building, level);
+  return (
+    <Link className="town-place town-place--preview" to={`/town/${p.id}`} data-speak={`${p.title}。${p.purpose}。${LIGHT_LABELS[level]}`} data-speak-kind="ui" {...tileProps}>
+      {preview}
+      <span className="town-place__title">
+        <Zh>{p.title}</Zh>
+      </span>
+      <span className="town-place__desc">
+        <Zh>{p.purpose}</Zh>
+      </span>
+      <span className="town-place__meta">
+        <span className="tag">
+          <Zh>{p.tag}</Zh>
+        </span>
+        <span className="town-place__mood">
+          <Zh>{LIGHT_LABELS[level]}</Zh>
+        </span>
+      </span>
+    </Link>
+  );
+}
+
 function TownMap() {
   const { helps } = useTown();
   const anyHelp = Object.values(helps).some((n) => n > 0);
@@ -53,23 +77,7 @@ function TownMap() {
           const level = lightLevel(helps[p.id] ?? 0);
           return (
             <li key={p.id}>
-              <Link className="town-place" to={`/town/${p.id}`} data-speak={`${p.title}。${p.purpose}。${LIGHT_LABELS[level]}`} data-speak-kind="ui">
-                <Building kind={p.building} level={level} />
-                <span className="town-place__title">
-                  <Zh>{p.title}</Zh>
-                </span>
-                <span className="town-place__desc">
-                  <Zh>{p.purpose}</Zh>
-                </span>
-                <span className="town-place__meta">
-                  <span className="tag">
-                    <Zh>{p.tag}</Zh>
-                  </span>
-                  <span className="town-place__mood">
-                    <Zh>{LIGHT_LABELS[level]}</Zh>
-                  </span>
-                </span>
-              </Link>
+              <PlaceTile place={p} level={level} />
             </li>
           );
         })}

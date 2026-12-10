@@ -6,6 +6,19 @@ const SOFT = '#EAF5DB';
 const GREY = '#ECEEE9';
 const EGG = '#FFF1A8';
 
+/** Where to draw a building inside a bigger picture (tile preview); omitted = standalone. */
+export interface BuildingAt {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+function svgProps(at?: BuildingAt) {
+  return at
+    ? { x: at.x, y: at.y, width: at.w, height: at.h, viewBox: '0 0 140 110' }
+    : { className: 'town-building', viewBox: '0 0 140 110', 'aria-hidden': true as const, focusable: false as const };
+}
+
 export type BuildingKind = 'breakfast' | 'shoes' | 'market' | 'bus' | 'party' | 'lift' | 'lot';
 
 /** Four small lamps on the shelter roof: `level` of them are lit (bus stop). */
@@ -14,7 +27,7 @@ function lampsLit(level: number) {
 }
 
 /** A small shop. `level` 0–4 lights that many windows (and opens the door from 1). */
-export function Building({ kind, level }: { kind: BuildingKind; level: number }) {
+export function Building({ kind, level, at }: { kind: BuildingKind; level: number; at?: BuildingAt }) {
   const windows = [
     [22, 44],
     [44, 44],
@@ -24,7 +37,7 @@ export function Building({ kind, level }: { kind: BuildingKind; level: number })
   if (kind === 'bus') {
     // a bus stop: shelter roof, a pole with a round sign, and the bench
     return (
-      <svg className="town-building" viewBox="0 0 140 110" aria-hidden="true" focusable="false">
+      <svg {...svgProps(at)}>
         <rect x={14} y={28} width={86} height={10} rx={4} fill={GREEN} stroke={INK} strokeWidth={2.5} />
         <path d="M22 38V102M92 38V102" stroke={INK} strokeWidth={3} strokeLinecap="round" />
         <rect x={30} y={78} width={54} height={8} rx={3} fill={level > 0 ? SOFT : '#FFFFFF'} stroke={INK} strokeWidth={2} />
@@ -38,7 +51,7 @@ export function Building({ kind, level }: { kind: BuildingKind; level: number })
   if (kind === 'lift') {
     // a tall building: `level` lit windows, lift doors and a ▲▼ panel
     return (
-      <svg className="town-building" viewBox="0 0 140 110" aria-hidden="true" focusable="false">
+      <svg {...svgProps(at)}>
         <rect x={36} y={6} width={68} height={96} rx={5} fill="#FFFFFF" stroke={INK} strokeWidth={2.5} />
         {[0, 1, 2, 3].map((i) => (
           <rect key={i} x={i % 2 ? 76 : 46} y={i < 2 ? 16 : 38} width={18} height={14} rx={2} fill={i < level ? GREEN : GREY} stroke={INK} strokeWidth={2} />
@@ -51,7 +64,7 @@ export function Building({ kind, level }: { kind: BuildingKind; level: number })
   }
   if (kind === 'lot') {
     return (
-      <svg className="town-building" viewBox="0 0 140 110" aria-hidden="true" focusable="false">
+      <svg {...svgProps(at)}>
         <rect x={14} y={58} width={112} height={44} rx={6} fill="#FFFFFF" stroke={INK} strokeWidth={2.5} strokeDasharray="7 6" />
         <path d="M40 58V30H100V58" fill="none" stroke={INK} strokeWidth={2.5} strokeDasharray="7 6" />
         <path d="M58 80h24M70 68v24" stroke={INK} strokeWidth={3} strokeLinecap="round" />
@@ -59,7 +72,7 @@ export function Building({ kind, level }: { kind: BuildingKind; level: number })
     );
   }
   return (
-    <svg className="town-building" viewBox="0 0 140 110" aria-hidden="true" focusable="false">
+    <svg {...svgProps(at)}>
       <rect x={12} y={34} width={116} height={68} rx={6} fill="#FFFFFF" stroke={INK} strokeWidth={2.5} />
       {kind === 'breakfast' ? (
         // striped awning
@@ -106,7 +119,7 @@ export function Building({ kind, level }: { kind: BuildingKind; level: number })
   );
 }
 
-function ShoeShape() {
+export function ShoeShape() {
   return (
     <>
       <path d="M5 26V14Q5 7 12 7H19Q22 15 33 17L41 19Q47 21 47 26Z" fill="#FFFFFF" stroke={INK} strokeWidth={2.5} strokeLinejoin="round" />
