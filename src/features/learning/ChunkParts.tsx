@@ -38,6 +38,7 @@ export function ChunkEnd({
   onRest,
   isLastBeforeEnd,
   headingRef,
+  changeTo,
 }: {
   finding: string | null;
   onMore: () => void;
@@ -45,6 +46,8 @@ export function ChunkEnd({
   onRest: () => void;
   isLastBeforeEnd: boolean;
   headingRef?: Ref<HTMLHeadingElement>;
+  /** where 換一個 goes: the activity's place (or 今天的冒險) */
+  changeTo: string;
 }) {
   return (
     <>
@@ -63,7 +66,7 @@ export function ChunkEnd({
         </p>
         <div className="chunk-end__choices">
           <Button label="休息一下" icon="pause" size="lg" onClick={onRest} />
-          <LinkButton to="/learn" label="換一個" icon="swap" size="lg" />
+          <LinkButton to={changeTo} label="換一個" icon="swap" size="lg" />
         </div>
       </section>
       {/* 再一小段 goes forward, so it sits where 下一步 always is: bottom right */}

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { LESSONS, LESSON_BY_ID } from '../../curriculum/lessons';
+import { LESSON_BY_ID } from '../../curriculum/lessons';
 import { PHASE_LABELS, type Hint, type Lesson, type LessonStep } from '../../curriculum/types';
 import { useProgress, EMPTY_LESSON, type WidgetState } from '../progress/ProgressContext';
 import { useSettings } from '../settings/SettingsContext';
@@ -19,6 +19,9 @@ import { ChoiceTask } from './ChoiceTask';
 import { ZhuyinToggle } from '../settings/ZhuyinToggle';
 import { chunkFinding, chunkOf, endsChunk, pieceStarts } from '../../engine/learning/chunks';
 import { ChunkEnd, ChunkStart } from './ChunkParts';
+import { activityFor } from '../../world/activities';
+import { exitFor, useFromToday } from '../world/worldNav';
+import '../world/world.css';
 
 const HINT_TITLES: Record<number, string> = {
   1: '提醒觀察',
@@ -41,8 +44,9 @@ export function LessonPage() {
   if (!lesson) {
     return (
       <main id="main" className="page">
-        <FrogSays mood="thinking">找不到這個課程。</FrogSays>
-        <LinkButton to="/learn" label="回到我的學習" icon="arrow-left" />
+        <h1 className="sr-only">找不到這個活動</h1>
+        <FrogSays mood="thinking">找不到這個活動。</FrogSays>
+        <LinkButton to="/" label="回到首頁" icon="home" />
       </main>
     );
   }
@@ -51,7 +55,13 @@ export function LessonPage() {
 
 function LessonRunner({ lesson }: { lesson: Lesson }) {
   const navigate = useNavigate();
-  const { progress, updateLesson, recordSkills, resetLesson, addRecent } = useProgress();
+  const { progress, updateLesson, recordSkills, resetLesson, addRecent, logActivity } = useProgress();
+  // the world: back goes to this lesson's place, or to 今天的冒險 when it started there
+  const activity = activityFor('lesson', lesson.id);
+  const exit = exitFor(activity, useFromToday());
+  const logPiece = () => {
+    if (activity) logActivity(activity.id);
+  };
   const { settings } = useSettings();
   const { stop } = useSpeech();
   const lp = progress.lessons[lesson.id] ?? EMPTY_LESSON;
@@ -126,10 +136,12 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
     if (force && hasGoal(step) && !met && step.skillIds?.length) recordSkills(step.skillIds, 'skipped');
     if (index === steps.length - 1) {
       stop();
+      logPiece();
       updateLesson(lesson.id, (p) => ({ ...p, completed: true }));
     } else if (settings.shortPieces && endsChunk(index, steps.length, starts)) {
       stop();
       setAskSkip(false);
+      logPiece();
       updateLesson(lesson.id, (p) => ({ ...p, stepIndex: index + 1, atPieceEnd: true }));
     } else goTo(index + 1);
   };
@@ -162,7 +174,6 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
   };
 
   if (lp.completed) {
-    const nextLesson = LESSONS.find((l) => l.order > lesson.order && !progress.lessons[l.id]?.completed);
     return (
       <main id="main" className="page lesson-complete">
         <h1 ref={headingRef} tabIndex={-1}>
@@ -179,9 +190,8 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
           ))}
         </ul>
         <div className="row">
-          {nextLesson && <LinkButton to={`/learn/${nextLesson.id}`} label={`下一個：${nextLesson.title}`} variant="primary" iconAfter="arrow-right" size="lg" />}
+          <LinkButton to={exit.to} label={exit.label} icon="arrow-left" variant="primary" size="lg" />
           {lesson.printable && <LinkButton to={lesson.printable.to} label={lesson.printable.label} icon="print" />}
-          <LinkButton to="/learn" label="回到我的學習" icon="home" />
           <Button label="從頭再做一次" icon="replay" variant="ghost" onClick={() => resetLesson(lesson.id)} />
         </div>
       </main>
@@ -202,7 +212,7 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
   return (
     <main id="main" className="lesson" data-phase={step.phase}>
       <div className="lesson__bar" data-scan-group="tools">
-        <LinkButton to="/learn" label="返回" icon="arrow-left" variant="ghost" className="lesson__back" />
+        <LinkButton to={exit.to} label={exit.label} icon="arrow-left" variant="ghost" className="lesson__back" />
         <h1 className="lesson__title">
           <Zh>{lesson.title}</Zh>
         </h1>
@@ -257,6 +267,7 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
           onMore={() => updateLesson(lesson.id, (p) => ({ ...p, atPieceEnd: false }))}
           onBack={() => goTo(index - 1)}
           onRest={openPause}
+          changeTo={exit.to}
         />
       ) : (
       <>
@@ -353,11 +364,11 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
             <div className="row">
               <Button label="繼續學習" icon="play" variant="primary" size="lg" onClick={closePause} autoFocus />
               <Button
-                label="回到我的學習"
-                icon="home"
+                label={exit.label}
+                icon="arrow-left"
                 onClick={() => {
                   closePause();
-                  navigate('/learn');
+                  navigate(exit.to);
                 }}
               />
             </div>

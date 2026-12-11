@@ -9,6 +9,8 @@
 - 注音、朗讀、大按鈕、簡單畫面都是**學習偏好**，每個人都可以用，也不會影響任何紀錄。
 - 學習紀錄只存在瀏覽器的 `localStorage`，不需要帳號，不蒐集個人資料，沒有第三方追蹤。
 
+**v2 改版**：孩子的畫面是一個小世界（步道、夜空、倉庫、花園、小鎮、小鞋店），每個地方由一位朋友主持；大人的東西集中在「家長角落」。研究整理與改版計畫見 [docs/design/BLUEPRINT.md](docs/design/BLUEPRINT.md)；程式架構見 [docs/design/ARCHITECTURE_V2.md](docs/design/ARCHITECTURE_V2.md)；美術方向見 [docs/design/ART_DIRECTION.md](docs/design/ART_DIRECTION.md)；角色設定見 [docs/design/CHARACTERS.md](docs/design/CHARACTERS.md)；角色庫與素材在 `/studio`（`node scripts/export-assets.mjs` 可匯出 SVG 檔）。
+
 開發守則見 [CLAUDE.md](CLAUDE.md)；教學設計見 [PEDAGOGY.md](PEDAGOGY.md)；視覺規範見 [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md)；無障礙狀態見 [ACCESSIBILITY.md](ACCESSIBILITY.md)；文獻依據見 [EVIDENCE.md](EVIDENCE.md)。
 
 ## 安裝與執行
@@ -31,23 +33,27 @@ npm run zhuyin:check     # 列出網站裡還沒有讀音的漢字
 ```
 
 第一次跑 E2E 前要安裝瀏覽器：`npx playwright install chromium`。
-E2E 會在 port 5199 自己開一個開發伺服器，截圖輸出到 `docs/screenshots/`。
+E2E 會在 port 5287 自己開一個開發伺服器，截圖輸出到 `docs/screenshots/`。
+自動測試時朗讀與音效一律靜音（`navigator.webdriver` 時音量 0，並加上 `--mute-audio`），功能照常執行、測試照常檢查。
 
 ## 網站結構
 
+孩子看得到的：
+
 | 路徑 | 內容 |
 | --- | --- |
-| `/` | 首頁：出發去探險、學習偏好、四個入口 |
-| `/explore` | 探險小任務：示範題 + 最多五題適性任務，推薦起點 |
-| `/learn`、`/learn/:id` | 我的學習、課程（六階段流程、五級提示） |
-| `/map` | 能力探索地圖（形狀＋文字，不用顏色區分） |
-| `/town`、`/town/:id` | 數鞋小鎮：早餐店、鞋櫃整理、超市、公車站、生日派對、電梯（生活情境的數學） |
-| `/lab` | 數學實驗室：自由操作，沒有對錯 |
-| `/play` | 數學遊樂場：五個數學本身就是玩法的遊戲 |
-| `/tools` | 數學工具箱：十格板、數線、百數表、兩隻手、聽聲音數數、積木、直式運算板…… |
-| `/print` | 紙本學習單（列印） |
-| `/settings` | 學習設定（即時預覽、清除紀錄） |
-| `/about` | 關於數鞋 |
+| `/` | 首頁：小青蛙打招呼、一個「出發」，和六個地方（寬螢幕是地圖，手機是清單） |
+| `/explore` | 第一次來：和小青蛙走一段步道，找到今天的起點（沒有分數） |
+| `/today` | 今天的冒險：先暖身 → 新的一步 → 你來選 → 今天的發現；每天上限預設 15 分鐘，到了只提醒、不上鎖 |
+| `/place/:id` | 一個地方：path 數鞋步道、night 螢火蟲夜空、warehouse 熊熊倉庫、garden 規律花園、town 小鎮、shop 小鞋店 |
+| `/go/:activityId` | v2 遊戲（GameShell）：走步道、跳到荷葉、一眼看、鞋子接龍、聽數字裝箱、接著種花、你怎麼想 |
+| `/learn/:id` | 課程（六階段流程、五級提示） |
+| `/town/:id` | 小鎮情境：早餐店、鞋櫃、超市、公車站、生日派對、電梯 |
+| `/play/:id` | 經典小遊戲：青蛙跳格子、蘋果裝箱、湊十、小商店 |
+| `/theater/:episodeId` | 小劇場第一季（六集）：看故事、中途停下來想一想，兩種想法都會試試看 |
+| `/studio` | 角色庫與設計素材展示 |
+
+大人的（`/grownups`，進入前有一個小小的大人確認，不是安全機制）：總覽、孩子在學什麼、這週一起玩、今晚的故事、列印、工具箱、設定、關於數鞋。舊網址（`/settings`、`/tools`、`/print`、`/map`、`/about`、`/learn`、`/lab`、`/play`、`/town`、`/design`）會自動轉到新位置。
 
 課程：圓球數量探索、點數辨識、數量比較、數量守恆實驗室、數字小青蛙、數字組合實驗室、公平分配、十格板與湊十、十進位裝箱、百數表小青蛙、直式加法 28＋15、直式減法 42－17。
 
@@ -62,7 +68,8 @@ E2E 會在 port 5199 自己開一個開發伺服器，截圖輸出到 `docs/scre
 
 ```
 src/
-  app/                 路由、版面、404、設計展示頁 /design
+  app/                 路由、版面、404、舊網址轉址
+  world/               世界資料：地方（places.ts）、活動目錄（activities.ts）、每日路線（journey.ts）
   components/
     zhuyin/            <Zh> 粗體右側注音、注音資料（core + extra/*.ts）
     speech/            唯一的語音管理器、點擊朗讀、SpeechScope
@@ -72,6 +79,10 @@ src/
   curriculum/          課程資料、技能地圖、探險題庫、文獻清單
   engine/              純函式：數學、適性探索、技能紀錄、儲存
   features/            各頁面與互動元件（widgets）
+    games/<id>/        v2 遊戲：<Name>.game.tsx 匯出 GameDef，自動註冊（見 ARCHITECTURE_V2）
+    world/             首頁世界、地方頁、今天的冒險、GameShell
+    grownups/          家長角落
+    theater/           小劇場（episodes/ep-*.episode.tsx）
   styles/              tokens.css（色彩、字級、使用者變數）與共用樣式
 e2e/                   Playwright 測試
 scripts/               注音缺字檢查、截圖等開發工具

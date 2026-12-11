@@ -1,7 +1,8 @@
 // Data model for all teaching material. Lessons are DATA; widgets are code.
 // See README.md → "如何新增教材".
 
-export type StageId = 'A' | 'B' | 'C' | 'D' | 'E' | 'F';
+/** A–F: number strands; G 規律與排序 and H 空間 were added in v2 (BLUEPRINT §7). */
+export type StageId = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H';
 
 export interface Stage {
   id: StageId;

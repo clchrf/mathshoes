@@ -15,7 +15,7 @@ export function Coin({ value, size }: { value: 10 | 1; size?: number }) {
     <svg className={`coin coin--${value}`} width={d} height={d} viewBox="0 0 40 40" aria-hidden="true" focusable="false">
       <circle cx={20} cy={20} r={18} fill={value === 10 ? '#EAF5DB' : '#FFFFFF'} stroke="#171A16" strokeWidth={2.5} />
       {value === 10 && <circle cx={20} cy={20} r={14} fill="none" stroke="#171A16" strokeWidth={1.5} />}
-      <text x={20} y={value === 10 ? 25 : 26} textAnchor="middle" fontFamily="Poppins, sans-serif" fontWeight={800} fontSize={value === 10 ? 13 : 16} fill="#171A16">
+      <text x={20} y={value === 10 ? 25 : 26} textAnchor="middle" fontFamily="var(--font-num)" fontWeight={800} fontSize={value === 10 ? 13 : 16} fill="#171A16">
         {value}
       </text>
     </svg>

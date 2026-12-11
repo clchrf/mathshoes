@@ -43,12 +43,13 @@ test('one key to move, one key to choose: a lesson answer can be chosen and conf
   await expect(page.locator('[data-scan-current]')).toHaveCount(1);
 });
 
-test('scanning a whole step and the next: the light starts on the task, never on 返回, and follows real focus', async ({ page }) => {
+test('scanning a whole step and the next: the light starts on the task, never on the way back, and follows real focus', async ({ page }) => {
   await openAt(page, { scanMode: 'keys' });
   await page.goto('/learn/balls-explore');
+  await page.locator('main h1').first().waitFor();
   await page.keyboard.press(' ');
   // the first lit item is part of the task, not the tool bar
-  await expect(page.locator('[data-scan-current]')).not.toHaveAttribute('data-speak', '返回');
+  await expect(page.locator('[data-scan-current]')).not.toHaveAttribute('data-speak', /^回到/);
   await scanTo(page, (el) => el.tag === 'INPUT' && el.value === '7');
   await page.keyboard.press('Enter');
   await scanTo(page, (el) => el.speak === '確定');
@@ -61,7 +62,7 @@ test('scanning a whole step and the next: the light starts on the task, never on
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/learn\/balls-explore/);
   await expect(page.locator('[data-scan-current]')).toHaveCount(1);
-  await expect(page.locator('[data-scan-current]')).not.toHaveAttribute('data-speak', '返回');
+  await expect(page.locator('[data-scan-current]')).not.toHaveAttribute('data-speak', /^回到/);
 });
 
 test('after answering, locked choices are not lit', async ({ page }) => {
@@ -122,7 +123,7 @@ async function scanToAuto(page: Page) {
 
 // Outside lessons too, the light starts on the task — not on 回到…, 重新開始 or a
 // mode switch that would start the activity over.
-for (const route of ['/town/party', '/town/lift', '/town/bus', '/play/fossil', '/play/space', '/play/fairshare']) {
+for (const route of ['/town/party', '/town/lift', '/town/bus', '/play/fairshare', '/play/maketen']) {
   test(`one key: the first lit item on ${route} is part of the task, not a tool or a mode switch`, async ({ page }) => {
     await page.addInitScript(() => {
       if (sessionStorage.getItem('e2e-init')) return;

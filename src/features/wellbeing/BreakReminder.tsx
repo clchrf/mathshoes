@@ -6,7 +6,7 @@ import { FrogMascot } from '../../components/branding/FrogMascot';
 import { useSpeech } from '../../components/speech/SpeechProvider';
 import { useSettings } from '../settings/SettingsContext';
 import { loadJSON, saveJSON } from '../../engine/persistence/storage';
-import { INITIAL_TIMER, advance, finishRest, keepPlaying, minutes, phase, restProgress, startRest, type TimerConfig, type TimerPhase, type TimerState } from './playTimer';
+import { INITIAL_TIMER, advance, keepPlaying, minutes, phase, sanitizeTimer, sayBye, type TimerConfig, type TimerPhase, type TimerState } from './playTimer';
 import './wellbeing.css';
 
 const KEY = 'play-timer';
@@ -16,28 +16,34 @@ const IDLE_MS = 2 * 60_000;
 /** after time is up, wait for a page change, but at most this long */
 const GRACE_MS = 3 * 60_000;
 
-/** Things to do away from the screen; the last one carries number sense home. */
-const REST_IDEAS = ['喝一口水。', '看看窗外遠遠的地方。', '站起來，伸伸懶腰。', '找一找家裡的數字：時鐘、門牌、遙控器、日曆。'];
+/** Small things to do away from the screen; they carry number sense home (BLUEPRINT §4.3). */
+const HOME_IDEAS = ['數一數門口有幾雙鞋。', '找一找家裡的數字：時鐘、門牌、遙控器、日曆。', '喝一口水，站起來伸伸懶腰。'];
+
+/** The grown-ups corner is for adults: it neither counts as play nor shows the reminder. */
+const isGrownupsPath = (path: string) => path === '/grownups' || path.startsWith('/grownups/');
 
 /**
- * Site-wide play-time reminder (設定 › 休息提醒). It REMINDS, never locks:
- * the child can always choose 「我還想再玩一下」. Time is up → a note asks to
- * finish the current question; the rest window opens at the next page change
- * (or after a short grace), so it never cuts into a task.
+ * Site-wide daily reminder (設定 › 時間). After the day's suggested minutes of
+ * active play the frog says 「今天先到這裡，明天見」. It REMINDS, never locks:
+ * 「我還想再玩一下」 always works. Time is up → a note asks to finish the
+ * current question; the goodbye opens at the next page change (or after a
+ * short grace), so it never cuts into a task.
  */
 export function BreakReminder() {
   const { settings } = useSettings();
   const { say } = useSpeech();
   const location = useLocation();
-  const cfg: TimerConfig = { playMs: minutes(settings.playMinutes), restMs: minutes(settings.restMinutes) };
-  const [timer, setTimer] = useState<TimerState>(() => loadJSON(KEY, INITIAL_TIMER));
+  const cfg: TimerConfig = { dailyMs: minutes(settings.dailyMinutes) };
+  const [timer, setTimer] = useState<TimerState>(() => sanitizeTimer(loadJSON(KEY, INITIAL_TIMER)));
   const [now, setNow] = useState(() => Date.now());
   const [open, setOpen] = useState(false);
   const [soonDismissed, setSoonDismissed] = useState(false);
-  const breakSince = useRef<number | null>(null);
-  const lastInput = useRef(Date.now());
+  const doneSince = useRef<number | null>(null);
+  const lastInput = useRef(now);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const firstPath = useRef(location.pathname);
+  const grownups = isGrownupsPath(location.pathname);
+  const enabled = settings.breakReminder && !grownups;
 
   const commit = useCallback((next: TimerState) => {
     setTimer(next);
@@ -46,14 +52,14 @@ export function BreakReminder() {
 
   // Count active play: page visible and the child did something recently.
   useEffect(() => {
-    if (!settings.breakReminder) return;
+    if (!enabled) return;
     const mark = () => (lastInput.current = Date.now());
     const tick = () => {
       const t = Date.now();
       const active = document.visibilityState === 'visible' && t - lastInput.current < IDLE_MS;
       setNow(t);
       setTimer((s) => {
-        const next = advance(s, t, active, { playMs: minutes(settings.playMinutes), restMs: minutes(settings.restMinutes) });
+        const next = advance(s, t, active);
         saveJSON(KEY, next);
         return next;
       });
@@ -69,62 +75,59 @@ export function BreakReminder() {
       document.removeEventListener('keydown', mark, true);
       document.removeEventListener('visibilitychange', tick);
     };
-  }, [settings.breakReminder, settings.playMinutes, settings.restMinutes]);
+  }, [enabled]);
 
-  const p: TimerPhase = settings.breakReminder ? phase(timer, now, cfg) : 'play';
+  const p: TimerPhase = enabled ? phase(timer, now, cfg) : 'play';
 
-  // Time is up: open the rest window at the next page change, or after the grace period.
+  // Time is up: open the goodbye at the next page change, or after the grace period.
   useEffect(() => {
-    if (p !== 'break') {
-      breakSince.current = null;
+    if (p !== 'done') {
+      doneSince.current = null;
       return;
     }
-    if (breakSince.current === null) {
-      breakSince.current = now;
+    if (doneSince.current === null) {
+      doneSince.current = now;
       firstPath.current = location.pathname;
     }
-    if (!open && (location.pathname !== firstPath.current || now - breakSince.current >= GRACE_MS)) setOpen(true);
+    if (!open && (location.pathname !== firstPath.current || now - doneSince.current >= GRACE_MS)) setOpen(true);
   }, [p, now, location.pathname, open]);
 
   // Open/close the native dialog (focus is trapped and returned by the browser).
+  const showing = (open && p === 'done') || p === 'bye';
   useEffect(() => {
     const d = dialogRef.current;
     if (!d) return;
-    const shouldShow = open || p === 'resting' || p === 'rested';
-    if (shouldShow && !d.open) {
+    if (showing && !d.open) {
       d.showModal?.();
-      say(p === 'rested' ? '休息好了！歡迎回來。' : '休息一下吧。', 'content');
-    } else if (!shouldShow && d.open) d.close();
-  }, [open, p, say]);
+      say(p === 'bye' ? '明天見！' : '今天先到這裡，明天見。', 'content');
+    } else if (!showing && d.open) d.close();
+  }, [showing, p, say]);
 
-  useEffect(() => {
+  // Back to 'play' (a new day, or after keep playing): the next "soon" note shows again.
+  const [prevPhase, setPrevPhase] = useState(p);
+  if (p !== prevPhase) {
+    setPrevPhase(p);
     if (p === 'play') setSoonDismissed(false);
-  }, [p]);
+  }
 
-  if (!settings.breakReminder) return null;
+  if (!enabled) return null;
 
-  const rest = () => commit(startRest(timer, Date.now()));
   const more = () => {
     setOpen(false);
     commit(keepPlaying(timer, Date.now()));
   };
-  const back = () => {
-    setOpen(false);
-    commit(finishRest(Date.now()));
-  };
-  const progress = restProgress(timer, now, cfg);
-  const restedMin = Math.floor(progress * settings.restMinutes);
+  const bye = () => commit(sayBye(timer, Date.now()));
 
   return (
     <>
-      {(p === 'soon' && !soonDismissed) || (p === 'break' && !open) ? (
+      {(p === 'soon' && !soonDismissed) || (p === 'done' && !open) ? (
         <div className="break-note" role="status">
           <FrogMascot size={40} mood="default" />
-          <Zh speak>{p === 'soon' ? '再玩一下就要休息囉。' : '時間到了！做完手上這一題，就休息一下吧。'}</Zh>
+          <Zh speak>{p === 'soon' ? '再玩一下，今天就先到這裡囉。' : '時間到了！做完手上這一題，今天就先到這裡。'}</Zh>
           {p === 'soon' ? (
             <Button label="知道了" variant="ghost" onClick={() => setSoonDismissed(true)} />
           ) : (
-            <Button label="現在休息" icon="pause" variant="secondary" onClick={() => setOpen(true)} />
+            <Button label="今天先到這裡" icon="pause" variant="secondary" onClick={() => setOpen(true)} />
           )}
         </div>
       ) : null}
@@ -134,48 +137,35 @@ export function BreakReminder() {
         className="break-dialog"
         aria-labelledby="break-title"
         onCancel={(e) => {
-          // Esc = 「我還想再玩一下」 while asking; while resting it also just ends the rest.
+          // Esc = 「我還想再玩一下」: the reminder never locks.
           e.preventDefault();
-          if (p === 'rested') back();
-          else more();
+          more();
         }}
       >
-        {p === 'rested' ? (
+        {p === 'bye' ? (
           <div className="stack break-dialog__body">
-            <FrogMascot size={130} mood="happy" pose="jump" />
+            <FrogMascot size={130} mood="happy" pose="wave" />
             <h2 id="break-title">
-              <Zh>休息好了！歡迎回來</Zh>
-            </h2>
-            <Button label="回來玩" iconAfter="arrow-right" variant="primary" size="lg" onClick={back} />
-          </div>
-        ) : p === 'resting' ? (
-          <div className="stack break-dialog__body">
-            <FrogMascot size={120} mood="default" pose="stand" />
-            <h2 id="break-title">
-              <Zh>休息中</Zh>
+              <Zh>明天見！</Zh>
             </h2>
             <p>
-              <Zh speak>{`離開螢幕，休息 ${settings.restMinutes} 分鐘。休息好了，這裡會告訴你。`}</Zh>
+              <Zh speak>螢幕可以休息了。明天再一起玩數學。</Zh>
             </p>
-            <div className="break-progress" role="progressbar" aria-label="休息了多久" aria-valuemin={0} aria-valuemax={settings.restMinutes} aria-valuenow={restedMin} aria-valuetext={`休息了 ${restedMin} 分鐘`}>
-              <span style={{ width: `${Math.round(progress * 100)}%` }} />
-            </div>
-            <RestIdeas />
             <Button label="我還想再玩一下" variant="ghost" onClick={more} />
           </div>
         ) : (
           <div className="stack break-dialog__body">
             <FrogMascot size={120} mood="default" pose="wave" />
             <h2 id="break-title">
-              <Zh>休息一下吧</Zh>
+              <Zh>今天先到這裡，明天見</Zh>
             </h2>
             <p>
-              <Zh speak>{`你已經玩了 ${settings.playMinutes} 分鐘。讓眼睛和身體休息 ${settings.restMinutes} 分鐘，再回來玩。`}</Zh>
+              <Zh speak>今天玩得很認真！讓眼睛和身體休息一下，明天再一起玩。</Zh>
             </p>
-            <RestIdeas />
+            <HomeIdeas />
             <div className="break-dialog__actions">
               <Button label="我還想再玩一下" variant="ghost" onClick={more} />
-              <Button label="我去休息了" icon="pause" variant="primary" size="lg" onClick={rest} />
+              <Button label="明天見" iconAfter="arrow-right" variant="primary" size="lg" onClick={bye} />
             </div>
           </div>
         )}
@@ -184,14 +174,14 @@ export function BreakReminder() {
   );
 }
 
-function RestIdeas() {
+function HomeIdeas() {
   return (
     <div className="break-ideas">
       <h3>
-        <Zh>休息的時候，可以：</Zh>
+        <Zh>離開螢幕以後，可以：</Zh>
       </h3>
       <ul>
-        {REST_IDEAS.map((t) => (
+        {HOME_IDEAS.map((t) => (
           <li key={t}>
             <Zh speak>{t}</Zh>
           </li>

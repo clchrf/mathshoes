@@ -1,41 +1,114 @@
-/* mathshoes design tokens — see DESIGN_SYSTEM.md */
+/*
+ * mathshoes design tokens v2 — see DESIGN_SYSTEM.md (docs) and
+ * docs/design/ART_DIRECTION.md. Every colour mirrors src/design/palette.ts:
+ * change it there first, then here.
+ *
+ * Contrast notes are against white unless stated (WCAG 2.2: text ≥ 4.5:1,
+ * UI parts and graphics that must be seen ≥ 3:1).
+ *
+ * Names are a public API: other files use them. Never rename or remove one;
+ * add a new name instead.
+ */
 :root {
-  /* Brand palette */
-  --c-white: #ffffff;
-  --c-bg: #f5f6f3;
-  --c-ink: #171a16;
-  --c-frog: #91d63b;
-  --c-frog-light: #eaf5db;
-  --c-border: #d5d8d2;
-  --c-muted: #62665f;
-  --c-frog-dark: #41682b;
+  /* ---------- Palette (palette.ts) ---------- */
+  /* NEUTRAL: paper, ink, lines — low saturation, slightly cool */
+  --c-canvas: #f3f6f4; /* page background */
+  --c-surface: #ffffff; /* cards, play areas */
+  --c-sunken: #e9eeeb; /* wells, trays, secondary buttons */
+  --c-line: #dde3e0; /* hairlines between surfaces (decorative only) */
+  --c-grid: #86908b; /* lines that must be seen: 3.3:1 (3.0:1 on canvas) */
+  --c-ink: #1d2522; /* text, outlines: 15.7:1 (14.4:1 on canvas) */
+  --c-ink2: #56625d; /* secondary text: 6.4:1 (5.9:1 canvas, 5.4:1 sunken) */
+  --c-shadow: #e2e8e5; /* flat ground shadow under characters (no blur) */
 
-  /* Semantic roles */
-  --surface: var(--c-white);
-  --surface-sunken: var(--c-bg);
+  /* FROG: the frog and "go / primary action" */
+  --c-frog: #91d63b; /* ink text on it: 8.9:1 */
+  --c-frog-rim: #5c9a2c; /* green that must be seen on white: 3.4:1 */
+  --c-frog-deep: #3f7a1c; /* green as text or thin lines: 5.2:1 (4.6:1 on frog-soft) */
+  --c-frog-soft: #e7f4d6; /* selected / calm green wash (ink on it 13.7:1) */
+  --c-frog-belly: #fff1a8;
+
+  /* MATH: one hue per place value (and always a shape too) */
+  --math-one: #ffc23d; /* a unit (round) */
+  --math-one-rim: #b57f00; /* 3.5:1 */
+  --math-one-soft: #fff2cf;
+  --math-ten: #3d9be9; /* a ten (bar) */
+  --math-ten-rim: #1e6db0; /* 5.4:1 */
+  --math-ten-soft: #dceefc;
+  --math-hundred: #ff7e5f; /* a hundred (square) */
+  --math-hundred-rim: #c24d30; /* 4.8:1 */
+  --math-hundred-soft: #ffe3da;
+
+  /* SCENE: mood washes, backgrounds only — never on math objects */
+  --scene-pond: #ddefea;
+  --scene-pond-deep: #b9ddd4;
+  --scene-grass: #e3efd3;
+  --scene-sky: #eaf3f8;
+  --scene-dusk: #2b3a4a; /* the only dark scene (night sky) */
+  --scene-wood: #e8d7be;
+  --scene-path: #efe6d6;
+
+  /* ---------- v1 names (kept: other files use them) ---------- */
+  --c-white: #ffffff; /* pure white, e.g. text on ink */
+  --c-bg: var(--c-canvas);
+  --c-frog-light: var(--c-frog-soft);
+  --c-frog-dark: var(--c-frog-deep);
+  --c-muted: var(--c-ink2);
+  --c-border: #c9d1cd; /* between line and grid: outlines of controls */
+
+  /* ---------- Semantic roles ---------- */
+  --surface: var(--c-surface);
+  --surface-sunken: var(--c-canvas); /* page background (v1 name) */
+  --surface-well: var(--c-sunken); /* trays, wells, inputs inside a card */
   --text: var(--c-ink);
-  --text-muted: var(--c-muted);
-  --line: var(--c-border);
+  --text-muted: var(--c-ink2);
+  --muted: var(--text-muted); /* alias */
+  --line: var(--c-border); /* outlines of controls (choices, ghost buttons) */
+  --hairline: var(--c-line); /* card edges, dividers */
   --line-strong: var(--c-ink);
-  --accent: var(--c-frog);
-  --accent-soft: var(--c-frog-light);
-  --accent-ink: var(--c-ink); /* text on --accent */
-  --accent-strong: var(--c-frog-dark); /* accent used as text/lines on white (contrast 6.4:1) */
+  --grid-line: var(--c-grid); /* ten-frame cells etc. must be visible (WCAG 1.4.11) */
+  --accent: var(--c-frog); /* primary action fill; text on it is --accent-ink */
+  --accent-hover: #a3df55; /* ink on it 9.9:1 */
+  --accent-soft: var(--c-frog-soft);
+  --accent-ink: var(--c-ink);
+  --accent-strong: var(--c-frog-deep); /* green text/lines: use on white, canvas or accent-soft only */
+  --accent-rim: var(--c-frog-rim);
   --focus: var(--c-ink);
-  /* soft UI (reference style): grey pills, hairline borders */
-  --pill: #eceeea;
-  --pill-hover: #e2e5df;
-  --hairline: #e1e3de;
-  --grid-line: #878c82; /* 3.4:1 on white: ten-frame cells must be visible (WCAG 1.4.11) */
+  --focus-halo: var(--c-white); /* gap between focus ring and the control */
+  /* soft UI: grey capsules, hairline borders */
+  --pill: var(--c-sunken);
+  --pill-hover: var(--c-line);
 
-  /* Typography */
+  /* ---------- Typography ---------- */
+  /* Small UI and body text. */
   --font-zh: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
-  --font-num: 'Poppins', 'Noto Sans TC', system-ui, sans-serif;
+  /* Child-facing large text: page titles, host lines, place names, big buttons.
+     jf open 粉圓 (Huninn) has ONE weight (400). The display recipe in base.css
+     turns off fake bold and adds --display-stroke instead, while the zhuyin
+     beside it (always Noto) keeps its heavy weight. */
+  --font-display: 'Huninn', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+  /* Numerals: Nunito (rounded terminals, like the shoes and stepping stones). */
+  --font-num: 'Nunito', 'Noto Sans TC', system-ui, sans-serif;
   --fw-brand: 900;
   --fw-title: 800;
   --fw-body: 600;
   --fw-muted: 500;
   --fw-math: 800;
+
+  /* Type scale (rem: 1rem = 18px × the user's text size) */
+  --fs-hero: clamp(1.9rem, 1.35rem + 2.6vw, 2.9rem); /* the one big line on a page */
+  --fs-title: clamp(1.55rem, 1.3rem + 1.1vw, 2rem); /* h1 */
+  --fs-host: 1.3rem; /* what the host character says */
+  --fs-h2: 1.375rem;
+  --fs-h3: 1.125rem;
+  --fs-body: 1rem;
+  --fs-small: 0.875rem;
+  --fs-num-lg: 2rem; /* numbers on answer cards */
+  --fs-num-xl: 3rem; /* the one big number */
+  --lh-body: 1.7; /* room for zhuyin */
+  --lh-display: 1.4;
+  /* hairline stroke that gives the one-weight display face a medium weight */
+  --display-stroke: 0.02em;
 
   /* User-adjustable (written by SettingsProvider) */
   --text-scale: 1;
@@ -53,16 +126,31 @@
   --s-6: 32px;
   --s-7: 48px;
   --s-8: 64px;
+  /* long-form aliases (some files use these) */
+  --space-1: var(--s-1);
+  --space-2: var(--s-2);
+  --space-3: var(--s-3);
+  --space-4: var(--s-4);
+  --space-5: var(--s-5);
+  --space-6: var(--s-6);
+  --space-7: var(--s-7);
+  --space-8: var(--s-8);
 
   /* Radii */
   --r-sm: 10px;
   --r-md: 16px;
   --r-lg: 24px;
+  --r-xl: 32px;
   --r-pill: 999px;
 
   /* Lines */
-  --bw: 1.5px;
+  --bw: 1px; /* hairline borders */
+  --bw-ui: 2px; /* outlines of controls */
   --bw-strong: 3px;
+
+  /* Elevation: flat by default. Only things that float above the page
+     (a dropdown menu) get this one soft shadow. */
+  --shadow-float: 0 8px 24px rgb(29 37 34 / 0.1);
 
   /* Motion */
   --dur: 180ms;
@@ -76,15 +164,18 @@
   --btn-min: 64px;
 }
 
-/* High contrast: stronger lines, darker muted text */
+/* High contrast: ink lines, near-ink muted text, white fills */
 :root[data-contrast='high'] {
-  --text-muted: #2c2f2a;
-  --line: #171a16;
-  --hairline: #171a16;
-  --grid-line: #171a16;
+  --text-muted: #2b3430; /* 12.8:1 */
+  --c-border: var(--c-ink);
+  --line: var(--c-ink);
+  --hairline: var(--c-ink);
+  --grid-line: var(--c-ink);
   --pill: #ffffff;
+  --pill-hover: var(--c-canvas);
   --accent-soft: #ffffff;
   --bw: 3px;
+  --bw-ui: 3px;
 }
 
 /* Reduced motion: system preference OR user setting */
@@ -95,4 +186,15 @@
   :root:not([data-motion='on']) {
     --dur: 0ms;
   }
+}
+
+/* A dark area (the night sky). Put data-tone="dark" on its container so text,
+   lines and the focus ring flip to light. */
+[data-tone='dark'] {
+  --text: var(--c-canvas); /* 10.7:1 on scene-dusk */
+  --text-muted: #c9d3ce; /* 7.6:1 on scene-dusk */
+  --focus: var(--c-white);
+  --focus-halo: var(--scene-dusk);
+  --hairline: rgb(255 255 255 / 0.18);
+  color: var(--text);
 }

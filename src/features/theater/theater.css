@@ -1,0 +1,346 @@
+/* 小劇場 — a quiet little screen. One picture, one line, the child's controls.
+   Phone: one column. Wide screens: the picture on the left, the words and the
+   想想看 card on the right, the controls under both. */
+.theater-page {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: var(--s-4, 16px) var(--s-4, 16px) var(--s-7, 48px);
+  display: grid;
+  gap: var(--s-4, 16px);
+}
+.theater-page__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--s-3, 12px);
+}
+.theater-page__titles {
+  display: grid;
+  gap: 2px;
+}
+.theater-page__eyebrow {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-muted, #56625d);
+}
+.theater-page__title {
+  margin: 0;
+  font-size: clamp(1.6rem, 4.5vw, 2.1rem);
+  font-weight: var(--fw-title, 800);
+  line-height: 1.25;
+}
+
+.theater-player {
+  container: theater / inline-size;
+  /* inline-size containment ignores content width: always fill the parent */
+  width: 100%;
+  display: grid;
+  gap: var(--s-4, 16px);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'screen' 'talk' 'dots' 'controls';
+  outline: none;
+}
+@media (min-width: 960px) {
+  .theater-player {
+    grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
+    grid-template-areas: 'screen talk' 'dots dots' 'controls controls';
+    align-items: start;
+    column-gap: var(--s-5, 24px);
+  }
+}
+
+.theater-screen {
+  grid-area: screen;
+  border-radius: 28px;
+  overflow: hidden;
+  background: var(--surface, #fff);
+  border: var(--bw, 1.5px) solid var(--line, #dde3e0);
+  line-height: 0;
+}
+.theater-stage {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+}
+/* a new frame fades in once, only when motion is allowed */
+.theater-frame {
+  animation: theater-in calc(var(--dur, 180ms) * 2) var(--ease, ease-out) both;
+}
+.theater-player.no-motion .theater-frame {
+  animation: none;
+}
+@keyframes theater-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .theater-frame {
+    animation: none;
+  }
+}
+
+.theater-talk {
+  grid-area: talk;
+  display: grid;
+  gap: var(--s-4, 16px);
+  align-content: start;
+  min-width: 0;
+}
+.theater-caption {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-3, 12px);
+  padding: var(--s-3, 12px) var(--s-4, 16px) var(--s-3, 12px) var(--s-3, 12px);
+  background: var(--surface, #fff);
+  border: var(--bw, 1.5px) solid var(--line, #dde3e0);
+  border-radius: 22px;
+}
+.theater-caption__head {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--surface-sunken, #f3f6f4);
+}
+.theater-caption__text {
+  margin: 0;
+  display: grid;
+  gap: 2px;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.theater-caption__who {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-muted, #56625d);
+}
+
+.theater-pause {
+  display: grid;
+  gap: var(--s-3, 12px);
+  padding: var(--s-4, 16px);
+  border-radius: 22px;
+  background: var(--accent-soft, #e7f4d6);
+  border: var(--bw, 1.5px) solid var(--accent-strong, #3f7a1c);
+}
+.theater-pause__title {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2, 8px);
+  font-size: 1.15rem;
+  font-weight: var(--fw-title, 800);
+}
+.theater-pause__badge {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--surface, #fff);
+  color: var(--accent-strong, #3f7a1c);
+}
+.theater-pause .choices__grid {
+  gap: var(--s-2, 8px);
+}
+.theater-pause .choice {
+  min-height: 112px;
+}
+.theater-option__art {
+  display: block;
+  width: 72px;
+  height: auto;
+  margin: 0 auto;
+}
+.theater-pause__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--s-3, 12px);
+}
+/* 確定 stays on the right, even when the pair wraps on a narrow screen */
+.theater-pause__actions > :last-child {
+  margin-left: auto;
+}
+
+.theater-home {
+  display: grid;
+  gap: var(--s-2, 8px);
+  padding: var(--s-4, 16px);
+  border-radius: 22px;
+  background: var(--surface, #fff);
+  border: 2px dashed var(--text-muted, #56625d);
+}
+.theater-home__title {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--s-2, 8px);
+  font-size: 1.1rem;
+  font-weight: var(--fw-title, 800);
+}
+.theater-home__text {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+.theater-home__mantra {
+  margin: 0;
+  color: var(--text-muted, #56625d);
+  font-weight: 700;
+}
+
+/* frame dots: past filled, current a bar, 想想看 frames are diamonds (shape, not colour) */
+.theater-dots {
+  grid-area: dots;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.theater-dots li {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--grid-line, #86908b);
+}
+.theater-dots li.is-pause {
+  border-radius: 2px;
+  transform: rotate(45deg) scale(0.9);
+}
+.theater-dots li.is-past {
+  background: var(--grid-line, #86908b);
+}
+.theater-dots li.is-current {
+  background: var(--text, #1d2522);
+  border-color: var(--text, #1d2522);
+  transform: scale(1.3);
+}
+.theater-dots li.is-current.is-pause {
+  transform: rotate(45deg) scale(1.2);
+}
+
+/* previous bottom-left, 重看 in the middle, next bottom-right (CLAUDE.md §5) */
+.theater-controls {
+  grid-area: controls;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--s-3, 12px);
+}
+.theater-controls > :first-child {
+  justify-self: start;
+}
+.theater-controls > :last-child {
+  justify-self: end;
+}
+@container theater (max-width: 440px) {
+  .theater-controls {
+    grid-template-columns: 1fr 1fr;
+  }
+  .theater-controls > :nth-child(2) {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: center;
+  }
+}
+
+.theater-controls .btn,
+.theater-pause__actions .btn {
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+/* labels never break one character per line */
+.theater-controls .zy-run,
+.theater-pause__actions .zy-run {
+  flex-wrap: nowrap;
+}
+@container theater (max-width: 440px) {
+  .theater-controls {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  /* narrow screens: the arrow sits above the label, as on the lesson pages */
+  .theater-controls > .btn:first-child,
+  .theater-controls > .btn:last-child {
+    min-width: 0;
+    width: 100%;
+    flex-direction: column;
+    gap: 2px;
+    padding: var(--s-2, 8px) var(--s-2, 8px);
+  }
+  .theater-controls > .btn:last-child {
+    flex-direction: column-reverse;
+  }
+  /* the longer 回到小鞋店 gets the whole first row; 上一格 and 重看 sit below it, left and centre */
+  .theater-controls > .btn.theater-exit {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    flex-direction: row;
+  }
+  .theater-controls:has(.theater-exit) > .btn:nth-child(2) {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: stretch;
+    min-width: 0;
+    width: 100%;
+    flex-direction: column;
+    gap: 2px;
+    padding: var(--s-2, 8px);
+  }
+}
+@media (max-width: 560px) {
+  .theater-caption__text {
+    font-size: 1.12rem;
+  }
+  .theater-caption {
+    gap: var(--s-2, 8px);
+  }
+  .theater-caption__head {
+    width: 52px;
+    height: 52px;
+  }
+}
+
+/* Narrow player: the speaker's face and 再聽一次 share the top row, the words get the full width below. */
+@container theater (max-width: 440px) {
+  .theater-caption {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: 'head . speak' 'text text text';
+    row-gap: var(--s-2, 8px);
+  }
+  .theater-caption__head {
+    grid-area: head;
+    width: 52px;
+    height: 52px;
+  }
+  .theater-caption__text {
+    grid-area: text;
+    font-size: 1.12rem;
+  }
+  .theater-caption > :last-child {
+    grid-area: speak;
+  }
+}
+
+/* Very narrow containers (e.g. the studio preview): smaller control labels so 上一格 fits its pill. */
+@container theater (max-width: 280px) {
+  .theater-controls .btn {
+    font-size: 0.95rem;
+    padding: var(--s-1, 4px) var(--s-1, 4px);
+  }
+}

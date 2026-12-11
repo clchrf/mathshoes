@@ -17,8 +17,8 @@ function Providers({ children, path }: { children: ReactNode; path: string }) {
         <ProgressProvider>
           <MemoryRouter initialEntries={[path]}>
             <Routes>
-              <Route path="/tools" element={children} />
-              <Route path="/tools/:toolId" element={children} />
+              <Route path="/grownups/tools" element={children} />
+              <Route path="/grownups/tools/:toolId" element={children} />
             </Routes>
           </MemoryRouter>
         </ProgressProvider>
@@ -44,18 +44,20 @@ describe('toolbox', () => {
 
   it('renders the index with a tile per tool', () => {
     render(
-      <Providers path="/tools">
+      <Providers path="/grownups/tools">
         <ToolboxPage />
       </Providers>,
     );
     expect(screen.getByRole('heading', { level: 1 })).toBeTruthy();
-    expect(screen.getAllByRole('link').length).toBeGreaterThanOrEqual(MY_TOOLS.length);
+    const links = screen.getAllByRole('link');
+    expect(links.length).toBeGreaterThanOrEqual(MY_TOOLS.length);
+    for (const id of MY_TOOLS) expect(links.some((a) => a.getAttribute('href') === `/grownups/tools/${id}`), id).toBe(true);
   });
 
   for (const id of MY_TOOLS) {
     it(`renders the ${id} tool and every enabled button can be pressed`, () => {
       render(
-        <Providers path={`/tools/${id}`}>
+        <Providers path={`/grownups/tools/${id}`}>
           <ToolboxPage />
         </Providers>,
       );
@@ -69,14 +71,14 @@ describe('toolbox', () => {
 
   it('restores a tool from localStorage after a remount', () => {
     const { unmount } = render(
-      <Providers path="/tools/placevalue">
+      <Providers path="/grownups/tools/placevalue">
         <ToolboxPage />
       </Providers>,
     );
     fireEvent.click(screen.getByRole('button', { name: '個位多一' }));
     unmount();
     render(
-      <Providers path="/tools/placevalue">
+      <Providers path="/grownups/tools/placevalue">
         <ToolboxPage />
       </Providers>,
     );
@@ -85,7 +87,7 @@ describe('toolbox', () => {
 
   it('shows a calm note for an unknown tool', () => {
     render(
-      <Providers path="/tools/nope">
+      <Providers path="/grownups/tools/nope">
         <ToolboxPage />
       </Providers>,
     );

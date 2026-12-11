@@ -1,11 +1,12 @@
 // Gentle sound effects (WebAudio, no files). Only a soft "done" chime —
 // there is deliberately NO error sound. Silent while speech is playing.
 import { getSpeechManager } from './speechManager';
+import { isAutomated } from './automation';
 
 let ctx: AudioContext | null = null;
 
 export function playChime(enabled: boolean) {
-  if (!enabled) return;
+  if (!enabled || isAutomated()) return;
   if (getSpeechManager().getSnapshot().status === 'speaking') return;
   try {
     const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
@@ -66,7 +67,8 @@ export function playBeat(enabled: boolean): boolean {
     osc.frequency.setValueAtTime(392, now);
     osc.frequency.exponentialRampToValueAtTime(262, now + 0.18);
     gain.gain.setValueAtTime(0, now);
-    gain.gain.linearRampToValueAtTime(0.09, now + 0.01);
+    // silent (gain 0) under automation; the oscillator still runs so tests can count beats
+    gain.gain.linearRampToValueAtTime(isAutomated() ? 0 : 0.09, now + 0.01);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
     osc.connect(gain).connect(ctx.destination);
     osc.start(now);

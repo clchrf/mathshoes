@@ -29,7 +29,7 @@ export function ChoiceTask({ spec, selected, confirmed, onSelect, onConfirm, onU
         feedbackFor={feedbackFor}
       />
       <div className="choice-task__actions">
-        <Button label="重新選" icon="undo" variant="ghost" onClick={onUndo} disabled={locked || selected === null} />
+        <Button label="重新選" icon="reselect" variant="ghost" onClick={onUndo} disabled={locked || selected === null} />
         <Button label="確定" icon="check" variant="primary" size="lg" onClick={onConfirm} disabled={locked || selected === null || selected === confirmed} />
       </div>
     </div>

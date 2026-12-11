@@ -256,6 +256,19 @@
 - 對應功能：數字路徑必須是**線性**排列。
 - 查閱程度：只讀摘要。
 
+**#35 Math at Home Adds Up to Achievement in School**（及其後的評論與回應）
+- 作者：Talia Berkowitz、Marjorie W. Schaeffer、Erin A. Maloney、Lori Peterson、Courtney Gregor、Susan C. Levine、Sian L. Beilock
+- 年份：2015；Science, 350(6257), 196–198
+- 連結：https://pubmed.ncbi.nlm.nih.gov/26450209/
+- 研究對象：美國一年級學生 587 人與其家長
+- 研究方法：隨機分組；實驗組親子使用平板上的數學故事題 app（Bedtime Math），對照組使用閱讀 app
+- 主要結果（作者報告）：使用頻率較高的家庭，孩子學年末的數學進步較多；對平常比較擔心數學的家長，孩子的效果最明顯
+- 評論：Frank, M. C.（2016）. Comment on "Math at home adds up to achievement in school". Science, 351(6278), 1161（https://ui.adsabs.harvard.edu/abs/2016Sci...351.1161F）。重新分析資料後認為，介入本身對數學表現**沒有顯著的主效果**，研究並未提供介入有效的強證據。
+- 作者回應：Berkowitz 等（2016）, Science, 351(6278), 1161（https://ui.adsabs.harvard.edu/abs/2016Sci...351.1161B）。主張差異在於交互作用的解讀方式，仍維持原結論。
+- 研究限制：主要效果依賴使用頻率與家長數學焦慮的交互作用；使用頻率不是隨機分派的；app 與本網站的故事不同
+- 對應功能：家長角落的「數學小故事」。證據強度定為**中等、有爭議**，不是「強」；本網站自己的故事未經驗證，頁面上已註明。
+- 查閱程度：讀摘要與評論、回應的摘要；未讀全文。
+
 ### D. 實務指引
 
 **#14 IES WWC Practice Guide 26：Assisting Students Struggling with Mathematics: Intervention in the Elementary Grades**

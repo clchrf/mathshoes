@@ -1,0 +1,60 @@
+/* The child's top bar: home on the left, a small 大人 door on the right. */
+.kid-bar {
+  background: var(--surface);
+}
+.kid-bar__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--s-2) var(--s-4);
+}
+.kid-bar__brand {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  min-height: var(--btn-min);
+  align-content: center;
+  padding-top: 10px;
+}
+.kid-bar__word {
+  font-family: var(--font-num);
+  font-weight: 800;
+  font-size: 1.45rem;
+  letter-spacing: -0.03em;
+}
+.kid-bar__zh {
+  font-weight: 900;
+  font-size: 0.95rem;
+  letter-spacing: 0.2em;
+  color: var(--text-muted);
+}
+.kid-bar__home,
+.kid-bar__grownups {
+  gap: var(--s-2);
+}
+.kid-bar__grownups {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+}
+.kid-bar .zy-run {
+  flex-wrap: nowrap;
+}
+.kid-bar__zh,
+.kid-bar__home,
+.kid-bar__grownups {
+  white-space: nowrap;
+}
+@media (max-width: 359px) {
+  .kid-bar__inner {
+    padding-inline: var(--s-3);
+  }
+  .kid-bar__word {
+    font-size: 1.2rem;
+  }
+  .kid-bar__zh {
+    letter-spacing: 0.05em;
+  }
+}

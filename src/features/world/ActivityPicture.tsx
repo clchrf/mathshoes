@@ -1,0 +1,148 @@
+// A small picture for each activity, built from the shared math objects
+// (shoes, dots, ten-frames, tens, coins, fireflies), so a child who cannot
+// read tells the doors apart by what they will do there. Decorative: the
+// name next to it is the accessible name, and no picture shows a total that
+// a question will ask about. Unknown ids fall back to the place badge.
+import type { ReactNode } from 'react';
+import { BaseTenNumber, Coin, DotGroup, FireflyGroup, SteamerBasket, TenFrame, UnitDot } from '../../components/manipulatives';
+import { NumberPath } from '../../components/shoes/NumberPath';
+import { ShoeStairs } from '../../components/shoes/ShoeStairs';
+import { ShoeTrain } from '../../components/shoes/ShoeTrain';
+import { PlaceBadge } from '../../components/scenes/PlaceBadge';
+import type { Activity } from '../../world/activities';
+
+const U = 22; // one unit in a tile picture
+
+function Row({ children, gap = 6 }: { children: ReactNode; gap?: number }) {
+  return (
+    <span className="activity-picture__row" style={{ gap }}>
+      {children}
+    </span>
+  );
+}
+
+/** A B A B … with the shared unit look (solid / ring): a pattern, not a count. */
+function Pattern({ n = 6 }: { n?: number }) {
+  return (
+    <Row gap={4}>
+      {Array.from({ length: n }, (_, i) => (
+        <UnitDot key={i} size={U} variant={i % 2 ? 'ring' : 'solid'} />
+      ))}
+    </Row>
+  );
+}
+
+const PICTURES: Partial<Record<string, () => ReactNode>> = {
+  // 數鞋步道
+  'shoe-path': () => <NumberPath from={0} to={5} stepPx={34} frogAt={2} visited={[1, 2]} title="" />,
+  'lily-pad': () => <NumberPath from={0} to={6} stepPx={30} jumps={[{ from: 0, to: 4 }]} title="" />,
+  'number-line-frog': () => <NumberPath from={0} to={6} stepPx={30} frogAt={3} jumps={[{ from: 1, to: 3 }]} title="" />,
+  'frog-jump': () => <NumberPath from={0} to={7} stepPx={26} jumps={[{ from: 0, to: 5 }, { from: 5, to: 7 }]} title="" />,
+  'hundred-chart': () => <NumberPath layout="hundred" from={1} to={30} stepPx={18} current={13} title="" />,
+  // 螢火蟲夜空
+  'firefly-glance': () => <FireflyGroup lit={7} total={10} unit={U} night />,
+  'dot-cards': () => (
+    <Row gap={14}>
+      <DotGroup a={5} layout="dice" unit={U - 4} />
+      <DotGroup a={6} layout="dice" unit={U - 4} />
+    </Row>
+  ),
+  compare: () => (
+    <span className="activity-picture__col">
+      <DotGroup a={4} layout="line" unit={U - 2} />
+      <DotGroup a={6} layout="line" unit={U - 2} />
+    </span>
+  ),
+  // 熊熊倉庫
+  'shoe-trains': () => (
+    <span className="activity-picture__col">
+      <ShoeTrain sizes={[5]} stepPx={24} />
+      <ShoeTrain sizes={[3, 2]} stepPx={24} />
+    </span>
+  ),
+  'part-whole': () => <TenFrame a={4} b={3} unit={U} />,
+  'make-ten': () => <TenFrame a={7} b={3} unit={U} />,
+  'pack-tens': () => <BaseTenNumber value={24} unit={U - 6} />,
+  'base-ten': () => <BaseTenNumber value={30} unit={U - 6} />,
+  'apple-box': () => <SteamerBasket count={10} unit={U} />,
+  'make-ten-cards': () => <ShoeTrain sizes={[7, 3]} stepPx={20} />,
+  'column-add': () => (
+    <Row gap={10}>
+      <BaseTenNumber value={23} unit={U - 8} />
+      <BaseTenNumber value={14} unit={U - 8} />
+    </Row>
+  ),
+  'column-sub': () => <BaseTenNumber tens={3} ones={12} unit={U - 8} />,
+  // 規律花園
+  'garden-patterns': () => <Pattern />,
+  'balls-explore': () => <DotGroup a={5} layout="scatter" seed={3} unit={U} counted={[0, 1]} />,
+  conservation: () => (
+    <span className="activity-picture__col">
+      <DotGroup a={5} layout="line" unit={U - 4} />
+      <DotGroup a={5} layout="scatter" seed={5} unit={U - 4} />
+    </span>
+  ),
+  // 小鎮
+  'how-think': () => <TenFrame double a={8} b={7} unit={U - 6} />,
+  'town-bus': () => <TenFrame double a={12} unit={U - 6} />,
+  'town-shoes': () => <ShoeStairs sizes={[2, 2, 2]} stepPx={26} showNumbers={false} />,
+  'town-party': () => (
+    <Row gap={12}>
+      <DotGroup a={2} layout="line" unit={U - 4} />
+      <DotGroup a={2} layout="line" unit={U - 4} />
+      <DotGroup a={2} layout="line" unit={U - 4} />
+    </Row>
+  ),
+  'town-market': () => <SteamerBasket count={10} unit={U} />,
+  'town-breakfast': () => (
+    <Row gap={8}>
+      <Coin value={10} size={52} />
+      <Coin value={5} size={44} />
+      <Coin value={1} size={36} />
+    </Row>
+  ),
+  'town-elevator': () => <ShoeStairs sizes={[1, 2, 3, 4]} stepPx={22} showNumbers={false} />,
+  'town-shop': () => (
+    <Row gap={8}>
+      <Coin value={10} size={52} />
+      <Coin value={10} size={52} />
+      <Coin value={1} size={36} />
+    </Row>
+  ),
+  'fair-share': () => (
+    <Row gap={12}>
+      <DotGroup a={3} layout="line" unit={U - 4} />
+      <DotGroup a={3} layout="line" unit={U - 4} />
+    </Row>
+  ),
+  // 小鞋店 · 小劇場
+  'ep-steps': () => <ShoeStairs sizes={[1, 2, 3]} stepPx={26} showNumbers={false} />,
+  'ep-pattern': () => <Pattern n={5} />,
+  'ep-sort': () => (
+    <Row gap={16}>
+      <DotGroup a={3} layout="dice" unit={U - 2} />
+      <DotGroup a={0} b={3} layout="dice" unit={U - 2} />
+    </Row>
+  ),
+  'ep-pairs': () => (
+    <span className="activity-picture__col">
+      <DotGroup a={4} layout="line" unit={U - 2} />
+      <DotGroup a={0} b={4} layout="line" unit={U - 2} />
+    </span>
+  ),
+  'ep-where': () => (
+    <span className="activity-picture__col">
+      <UnitDot size={U} />
+      <ShoeTrain sizes={[3]} stepPx={26} />
+    </span>
+  ),
+};
+
+export function ActivityPicture({ activity, className }: { activity: Activity; className?: string }) {
+  const draw: (() => ReactNode) | undefined = PICTURES[activity.id];
+  return (
+    <span className={['activity-picture', className].filter(Boolean).join(' ')} aria-hidden="true" data-picture={draw ? activity.id : 'badge'}>
+      {draw ? draw() : <PlaceBadge place={activity.placeId} size={96} />}
+    </span>
+  );
+}

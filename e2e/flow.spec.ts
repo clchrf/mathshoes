@@ -1,58 +1,58 @@
 import { expect, test } from '@playwright/test';
 import { btn, fresh, pick } from './helpers';
+import { grownupsOk } from './world.helpers';
 
-test('home → five exploration missions → results → recommended lesson', async ({ page }) => {
+test('first visit: home → a walk with the frog (five stones) → 找到你今天的起點了 → home', async ({ page }) => {
   await fresh(page);
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1, name: '學數學的一小步' })).toBeVisible();
-  await page.getByRole('link', { name: '出發去探險' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: '數鞋：學數學的一小步' })).toBeAttached();
+  // nothing recorded yet: 出發 is the walk with the frog
+  await expect(page.getByRole('link', { name: '出發' })).toHaveAttribute('href', '/explore');
+  await page.getByRole('link', { name: '出發' }).click();
 
-  await expect(page.getByRole('heading', { level: 1, name: '一起去探險吧！' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: '和小青蛙走一段步道' })).toBeVisible();
   await btn(page, '出發').click();
 
-  // Demo task: select, then confirm. Not counted.
-  await expect(page.getByText('練習題（不算在五個任務裡）')).toBeVisible();
+  // Demo: select, then confirm. Not counted.
+  await expect(page.getByText('先練習一下')).toBeVisible();
   await pick(page);
   await btn(page, '確定').click();
 
-  // Five counted tasks: pick the first option each time, confirm, and move on.
+  // Five stones: pick the first option each time, confirm, step forward.
   for (let i = 1; i <= 5; i++) {
-    await expect(page.getByText(`第 ${i} 個任務，共 5 個`)).toBeVisible();
-    // 確定 is disabled until something is selected.
+    await expect(page.getByText(`走到第 ${i} 步`)).toBeVisible();
     await expect(btn(page, '確定')).toBeDisabled();
     await pick(page);
     await btn(page, '確定').click();
-    // A wrong first answer asks to look again — answer once more if still open.
+    // A first answer that needs another look: answer once more if still open.
     if (await btn(page, '確定').isVisible()) {
       await pick(page);
       await btn(page, '確定').click();
     }
-    const next = i === 5 ? '看看探險結果' : '下一個任務';
-    await btn(page, next).click();
+    await btn(page, i === 5 ? '走到終點' : '往前走').click();
   }
 
-  await expect(page.getByRole('heading', { level: 1, name: '探險完成！' })).toBeVisible();
-  await expect(page.getByText('我們找到一個適合你開始探索的地方囉！')).toBeVisible();
-  // No scores anywhere on the results page.
+  await expect(page.getByRole('heading', { level: 1, name: '找到你今天的起點了！' })).toBeVisible();
+  // No scores, no results to read.
   await expect(page.locator('main')).not.toContainText('分數');
-
-  // Open the first recommended lesson and take one step.
-  await page.locator('main .grid-cards a').first().click();
-  await expect(page).toHaveURL(/\/learn\//);
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.locator('main')).not.toContainText('答對');
+  await page.getByRole('link', { name: '回到首頁' }).click();
+  await expect(page).toHaveURL(/\/$/);
+  // the walk is done: 出發 now goes to today's adventure
+  await expect(page.getByRole('link', { name: '出發' })).toHaveAttribute('href', '/today');
 });
 
-test('exploration can be paused and resumed', async ({ page }) => {
+test('the walk can be paused and resumed from home', async ({ page }) => {
   await fresh(page);
   await page.goto('/explore');
   await btn(page, '出發').click();
   await pick(page);
   await btn(page, '確定').click();
-  await expect(page.getByText('第 1 個任務，共 5 個')).toBeVisible();
+  await expect(page.getByText('走到第 1 步')).toBeVisible();
   await page.getByRole('link', { name: '先休息一下' }).click();
-  await expect(page.getByRole('link', { name: '繼續探險' })).toBeVisible();
-  await page.getByRole('link', { name: '繼續探險' }).click();
-  await expect(page.getByText('第 1 個任務，共 5 個')).toBeVisible();
+  await expect(page.getByText('我們的步道還沒走完，繼續走吧！')).toBeVisible();
+  await page.getByRole('link', { name: '出發' }).click();
+  await expect(page.getByText('走到第 1 步')).toBeVisible();
 });
 
 test('skip records "not enough data", never a wrong answer', async ({ page }) => {
@@ -84,7 +84,8 @@ test('comparison answers are always 左邊｜一樣多｜右邊 with 一樣多 i
 
 test('settings change the page immediately and records can be cleared', async ({ page }) => {
   await fresh(page);
-  await page.goto('/settings');
+  await grownupsOk(page);
+  await page.goto('/grownups/settings');
   const html = page.locator('html');
   await page.getByRole('switch', { name: '更大的按鈕' }).check({ force: true });
   await expect(html).toHaveAttribute('data-large-buttons', 'true');

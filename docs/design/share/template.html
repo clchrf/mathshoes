@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>數鞋改版方向</title>
+<meta name="claude:search" content="A design direction book for a Taiwanese children's math-learning website: research findings, design principles, a cast of illustrated characters, a color system and a roadmap. Light, friendly pages with flat vector characters, a staircase of number shoes and tables of evidence. Similar to a brand book or product design brief.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700;900&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday-warm: a brand book two founders read together, calm and exact
+   IDEA the printed design bible a studio hands a client, chapters as bands
+   PICTURE the ten number shoes as a staircase on the number path, frog at the start
+   COLOUR misty canvas, ink, frog green leads; yellow, blue, coral only as math meaning
+   TYPE Huninn (rounded, Taiwanese) display + Noto Sans TC text + Nunito numerals
+   LAYOUT title across the top, picture full width beneath; bands of two columns, stack under 600px */
+:root{color-scheme:light dark;--bg:light-dark(#F3F6F4,#151B19);--paper:light-dark(#FFFFFF,#1E2623);--ink:light-dark(#1D2522,#E9EFEC);--ink2:light-dark(#56625D,#A9B6B0);--line:light-dark(#DDE3E0,#2E3935);--frog:#91D63B;--frogInk:light-dark(#3F7A1C,#B7E57C);--frogSoft:light-dark(#E7F4D6,#25331B);--one:#FFC23D;--ten:#3D9BE9;--hund:#FF7E5F}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Huninn,"Noto Sans TC",sans-serif;font-weight:400;line-height:1.15;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,6vw,58px)}
+h2{font-size:clamp(26px,3.4vw,36px)}
+h3{font-size:20px}
+p{margin:0}
+.num{font-family:Nunito,system-ui,sans-serif;font-weight:800}
+.band{padding:clamp(32px,5vw,72px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.lead{font-size:clamp(17px,1.6vw,20px);color:var(--ink2);max-width:46em;margin-top:14px}
+.nav{display:flex;gap:6px;overflow-x:auto;padding:12px max(5vw,16px);background:var(--paper);border-bottom:1px solid var(--line)}
+.nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;padding:8px 14px;border-radius:999px;background:var(--bg)}
+.hero{background:var(--paper)}
+.stage{margin-top:28px;background:var(--bg);border-radius:28px;padding:clamp(16px,3vw,40px)}
+.hero-art{position:relative}
+.hero-art>svg{display:block;width:min(100%,calc(min(60vh,600px) * var(--ar,0.76)));height:auto}
+.hero-frog{position:absolute;top:0;right:2%;width:clamp(84px,26%,280px)}
+.hero-frog svg{display:block;width:100%;height:auto}
+.cap{font-size:14px;color:var(--ink2);margin-top:12px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:28px}
+.card{background:var(--paper);border-radius:24px;padding:22px 24px}
+.card h3{margin-bottom:8px}
+table{width:100%;border-collapse:collapse;background:var(--paper);border-radius:20px;overflow:hidden;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:12px 14px;border-bottom:1px solid var(--line)}
+th{font-weight:700;color:var(--ink2);font-size:13px}
+tr:last-child td{border-bottom:0}
+.scroll{overflow-x:auto;margin-top:24px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;white-space:nowrap}
+.t-strong{background:var(--frogSoft);color:var(--frogInk)}
+.t-mid{background:light-dark(#FFF2CF,#3A3018);color:light-dark(#7A5600,#FFD877)}
+.t-weak{background:light-dark(#E9EEEB,#2A3330);color:var(--ink2)}
+.cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;margin-top:28px}
+.who{background:var(--paper);border-radius:24px;padding:18px 18px 20px;display:grid;gap:8px;align-content:start}
+.who .pic{height:170px;display:grid;place-items:end center;background:var(--bg);border-radius:18px;padding:10px}
+.who .pic svg{max-height:150px;width:auto;max-width:100%}
+.who .mantra{font-family:Huninn,"Noto Sans TC",sans-serif;font-size:19px;color:var(--frogInk)}
+.who dl{margin:0;display:grid;gap:2px;font-size:14px}
+.who dt{color:var(--ink2);font-size:12px;margin-top:6px}
+.who dd{margin:0}
+.moods{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.moods figure{margin:0;display:grid;justify-items:center;gap:4px;background:var(--paper);border-radius:18px;padding:12px 10px 8px;width:104px}
+.moods figcaption{font-size:12px;color:var(--ink2)}
+.sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:24px}
+.sw div{background:var(--paper);border-radius:20px;padding:14px}
+.sw i{display:block;height:56px;border-radius:12px;margin-bottom:10px}
+.sw small{display:block;color:var(--ink2);font-size:13px}
+.day{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:24px}
+.day div{background:var(--paper);border-radius:20px;padding:16px}
+.day .num{font-size:28px;color:var(--frogInk);display:block}
+.honest{border-left:4px solid var(--frog)}
+ol.decide{margin:20px 0 0;padding-left:1.4em;display:grid;gap:10px;max-width:52em}
+.foot{color:var(--ink2);font-size:14px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}.day{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:8px 6px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:8px;border:0;padding:3px 10px}.stack td::before{content:attr(data-l);color:var(--ink2);font-size:12px}}
+@media(prefers-reduced-motion:no-preference){.hero-frog{animation:hop .7s cubic-bezier(.3,1.4,.5,1) .4s both}@keyframes hop{from{opacity:0;transform:translateY(24px)}}}
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="章節"><a href="#idea">核心想法</a><a href="#research">研究</a><a href="#honest">誠實修正</a><a href="#cast">角色</a><a href="#color">色彩</a><a href="#day">孩子的一天</a><a href="#games">玩法</a><a href="#now">做好了</a><a href="#road">路線圖</a><a href="#decide">已決定</a></nav>
+
+<header class="band hero" id="idea"><div class="wrap">
+<h1>學數學的一小步，真的就是一步。</h1>
+<p class="lead">數鞋改版的核心想法：<strong>鞋子的號碼，就是它有幾步長。</strong>三號鞋三步長，十號鞋十步長。品牌名從此有了數學上的意思，而且直接接上研究證據最強的玩法：線性數字桌遊。</p>
+<div class="stage" aria-label="一號鞋到十號鞋排成階梯，越大的數字越長">
+<div class="hero-art" style="--ar:<!--AR-->"><!--STAIR--><div class="hero-frog"><!--FROG--></div></div>
+</div>
+<p class="cap">一號鞋到十號鞋，靠左對齊；右上角是穿著自己的數鞋的小青蛙。數字越大、鞋子越長，五個一組的黃點讓 7 永遠看起來是「五和二」。這些都是網站裡真的在用的向量圖，直接由程式畫出來。</p>
+</div></header>
+
+<section class="band" id="research"><div class="wrap">
+<h2>研究說了什麼</h2>
+<p class="lead">兩份研究報告的重點，以及它們對數鞋的意思。證據強度照報告原本的判斷。</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>發現</th><th>證據</th><th>強度</th><th>數鞋怎麼做</th></tr></thead>
+<tbody><!--RESEARCH--></tbody>
+</table></div>
+</div></section>
+
+<section class="band" id="honest" style="background:var(--paper)"><div class="wrap">
+<h2>兩個要誠實修正的說法</h2>
+<div class="two">
+<div class="card honest" style="background:var(--bg)"><h3>不說「鍛鍊大腦」</h3><p>直接教數學內容，比泛泛訓練認知能力有效：Building Blocks 加上執行功能鷹架並沒有更好。「右腦開發」「全腦開發」「學習風格」都是沒有證據的迷思。數鞋不做大腦體操，而是把數學本身做得好玩。對外說「培養數感」。</p></div>
+<div class="card honest" style="background:var(--bg)"><h3>不是「把題目藏在遊戲裡」</h3><p>答對才能打怪，叫「巧克力包花椰菜」，孩子投入的是遊戲不是數學。有證據的做法是讓<strong>數學操作本身就是遊戲機制</strong>：把三號鞋和二號鞋接起來，剛好走到荷葉上。孩子覺得在玩，每個動作卻都是加法。孩子會感覺到自己在思考，我們要讓思考本身變好玩。</p></div>
+</div>
+</div></section>
+
+<section class="band" id="cast"><div class="wrap">
+<h2>池塘邊的小鞋店，和五個朋友</h2>
+<p class="lead">保留小青蛙，新增四位台灣原生動物夥伴。每個角色身上都長著一個數學結構，帶著一句想法口訣。不同個性的孩子都能找到像自己的朋友，但每個孩子都會遇到所有角色、用到所有想法。</p>
+<div class="cast"><!--CAST--></div>
+<h3 style="margin-top:36px">所有角色共用七種表情</h3>
+<p class="lead" style="font-size:16px">新增「卡住」和「深呼吸」：角色先示範卡住是正常的，深呼吸再換個方法（Peg + Cat 的研究目標就是解題時的堅持與自我調節）。不會有生氣、難過、失望的表情。</p>
+<div class="moods"><!--MOODS--></div>
+</div></section>
+
+<section class="band" id="color" style="background:var(--paper)"><div class="wrap">
+<h2>一個顏色只有一個意思</h2>
+<p class="lead">現在全站都是同一個綠，青蛙、按鈕、圓球搶同一個注意力。新的色彩系統讓顏色承載數學：看到黃色就是「一」，看到藍色長條就是「十」。意思也不只靠顏色：一是圓、十是長條、百是方塊。</p>
+<div class="sw"><!--SWATCH--></div>
+</div></section>
+
+<section class="band" id="day"><div class="wrap">
+<h2>孩子的一天：10 到 15 分鐘，有開始也有結尾</h2>
+<p class="lead">3 到 5 歲多半還不識字，所以首頁只有三樣東西：會說話的小青蛙、一個大大的「出發」、五個用圖畫表示的地點。每天一段「今天的冒險」：</p>
+<div class="day">
+<div><span class="num">1</span><h3>暖身</h3><p>熟悉的玩法，容易成功，順便複習。</p></div>
+<div><span class="num">2</span><h3>主題</h3><p>學習軌跡上的下一小步，一個地點、一個主持角色。</p></div>
+<div><span class="num">3</span><h3>自己選</h3><p>兩個地點二選一，孩子自己決定。</p></div>
+<div><span class="num">4</span><h3>結尾</h3><p>說出今天發現了什麼，帶一個任務回家：「數數門口有幾雙鞋」。</p></div>
+</div>
+<p class="cap">沒有連續登入、沒有貼紙轉蛋、沒有計時。好的一天是孩子玩了 15 分鐘，然後去數家裡的鞋子。</p>
+</div></section>
+
+<section class="band" id="games" style="background:var(--paper)"><div class="wrap">
+<h2>十一種核心玩法，依證據強度排序</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>玩法</th><th>主持</th><th>數學目的</th><th>怎麼玩</th><th>證據</th></tr></thead>
+<tbody><!--GAMES--></tbody>
+</table></div>
+</div></section>
+
+<section class="band" id="now"><div class="wrap">
+<h2>現在的網站：第一版改版做好了</h2>
+<p class="lead">2026 年 12 月 11 日：照上面的決定做完第一版，全部自動測試通過。</p>
+<div class="two">
+<div class="card"><h3>孩子看到的</h3><p>首頁只有小青蛙、一句話和「出發」。六個地方各有一位朋友主持。「今天的冒險」走四站：先暖身、新的一步、你來選、今天的發現。七個新遊戲：走步道、跳到荷葉、一眼看、鞋子接龍、聽數字裝箱、接著種花、你怎麼想。小劇場第一季六集，停下來想一想時，兩種想法都會試，沒有「答錯」的時刻。</p></div>
+<div class="card"><h3>大人看到的</h3><p>家長角落：孩子在學什麼（八條路線，用形狀分三種狀態，不打分數）、這週一起玩、今晚的數學故事、可列印的數鞋步道桌遊、數鞋卡和十格板、工具箱、設定（每天預設 15 分鐘）。進去前有一個小小的大人確認。</p></div>
+</div>
+<div class="two" style="margin-top:20px">
+<div class="card"><h3>保留下來的底層</h3><p>粗體右側注音、點擊朗讀、一個按鍵也能玩、誤觸保護、五級提示、評量不洩漏答案、紀錄只存在本機。舊網址都會自動轉到新位置。</p></div>
+<div class="card"><h3>檢查過的</h3><p>772 個單元測試、156 個瀏覽器測試（6 種螢幕寬度、只用鍵盤玩完每個遊戲、axe 無障礙檢查）、940 個漢字都有注音。自動檢查通過不等於真的好用，還要真的孩子來玩。</p></div>
+</div>
+</div></section>
+
+<section class="band" id="road" style="background:var(--paper)"><div class="wrap">
+<h2>路線圖</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>階段</th><th>內容</th><th>完成標準</th></tr></thead>
+<tbody><!--ROAD--></tbody>
+</table></div>
+</div></section>
+
+<section class="band" id="decide"><div class="wrap">
+<h2>已經決定的事</h2>
+<p class="lead">2026 年 12 月 10 日：兩位創辦人同意照建議進行。</p>
+<ol class="decide">
+<li><strong>年齡重心</strong>：主力 4–6 歲；3 歲和 7–8 歲用同一個世界、不同難度照顧到。</li>
+<li><strong>名字</strong>：夥伴叫點點、包包、排排、查查；青蛙暫時叫「小青蛙」，正式名字留給畫牠的人取。</li>
+<li><strong>青蛙穿鞋</strong>：全身出場時穿著自己的數鞋；小地方只用頭。</li>
+<li><strong>太空、恐龍退場</strong>：湊十和十個一箱搬到熊熊倉庫和螢火蟲夜空。</li>
+<li><strong>字型</strong>：孩子看的大字用台灣開源圓體「粉圓」，數字用 Nunito。</li>
+<li><strong>每天時間</strong>：預設 15 分鐘，家長可以調；時間到只會溫和提醒，不會鎖住。</li>
+<li><strong>親子故事的證據要說清楚</strong>：Bedtime Math 的研究（Science 2015）後來有學者重新分析，認為介入本身沒有顯著效果。家長角落照實寫出來，我們自己的故事也標明還沒驗證。</li>
+<li><strong>還需要人來做</strong>：幫小青蛙取名字、找幼教或數學教育學者當顧問、上線前讓 10–20 位孩子試玩、人工校對注音（特別是破音字）和所有故事文字。</li>
+</ol>
+<p class="foot" style="margin-top:32px">完整內容在專案的 docs/design/BLUEPRINT.md、ART_DIRECTION.md、CHARACTERS.md。角色與素材在開發伺服器的 /studio。所有新設計的效果在實測之前都是假設。</p>
+</div></section>
+</body>
+</html>

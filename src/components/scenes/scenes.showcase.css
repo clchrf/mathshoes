@@ -1,0 +1,68 @@
+/* Studio-only layout for the scenes showcase. */
+.scenes-block {
+  display: grid;
+  gap: 16px;
+}
+.scenes-badges {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+  gap: 16px;
+}
+.scenes-badge {
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+.scenes-badge figcaption {
+  font-weight: 700;
+}
+.scenes-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.scenes-row--gray {
+  filter: grayscale(1);
+}
+.scenes-backdrop-row {
+  display: grid;
+  gap: 8px;
+}
+.scenes-backdrop-name {
+  margin: 0;
+  font-weight: 700;
+}
+.scenes-frames {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+}
+.scenes-frame {
+  overflow: hidden;
+  border-radius: 12px;
+  outline: 1px solid #dde3e0;
+}
+.scenes-map {
+  position: relative;
+  width: 640px;
+  max-width: 100%;
+}
+.scenes-map .world-map {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.scenes-map__label {
+  position: absolute;
+  transform: translate(-50%, 0);
+  width: max-content;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+}

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { Zh } from '../../components/zhuyin/ZhuyinText';
 import { Button, LinkButton } from '../../components/accessibility/Button';
 import { ChoiceGroup, SpeakButton } from '../../components/accessibility/Controls';
@@ -15,6 +15,9 @@ import { DEMO_QUESTION, EXPLORE_BANK, type ExploreQuestion, type ExploreVisual }
 import { MAX_TASKS, nextLevel, pickQuestion, recommend } from '../../engine/assessment/explore';
 import type { ObservationResult } from '../../engine/assessment/skillStatus';
 import { LESSON_BY_ID } from '../../curriculum/lessons';
+import { NumberPath } from '../../components/shoes/NumberPath';
+import { HostLine } from '../world/HostLine';
+import '../world/world.css';
 import { useProgress } from '../progress/ProgressContext';
 import { clearExploreRun, loadExploreRun, NEW_RUN, saveExploreRun, type ExploreRun } from './exploreRun';
 import './explore.css';
@@ -78,6 +81,22 @@ function Visual({ v, counted, onTap }: { v: ExploreVisual; counted: number[]; on
   }
 }
 
+/**
+ * The walk itself: the frog stands on the stone it has reached and steps
+ * forward after each answer, whatever the answer was. A place on the path,
+ * never a score.
+ */
+function Trail({ step }: { step: number }) {
+  const visited = Array.from({ length: step }, (_, i) => i + 1);
+  return (
+    <div className="explore-trail" role="img" aria-label={step === 0 ? '步道的起點' : `步道，走到第${step}步`}>
+      <span aria-hidden="true">
+        <NumberPath from={0} to={MAX_TASKS} stepPx={56} frogAt={step} visited={visited} title="" />
+      </span>
+    </div>
+  );
+}
+
 export function ExplorePage() {
   const navigate = useNavigate();
   const { recordSkills, setAssessment, addRecent } = useProgress();
@@ -106,7 +125,7 @@ export function ExplorePage() {
   const taskNo = run.answers.length + 1;
 
   const start = () => {
-    addRecent({ kind: 'explore', id: 'explore', title: '探險小任務', path: '/explore' });
+    addRecent({ kind: 'explore', id: 'explore', title: '和小青蛙走步道', path: '/explore' });
     setAssessment({ status: 'in-progress', answers: [], recommendedLessonIds: [], updatedAt: Date.now() });
     setRun({ ...NEW_RUN, phase: 'demo', current: DEMO_QUESTION.id });
   };
@@ -114,7 +133,7 @@ export function ExplorePage() {
   const skipAll = () => {
     clearExploreRun();
     setAssessment({ status: 'skipped', answers: [], recommendedLessonIds: [], updatedAt: Date.now() });
-    navigate('/learn');
+    navigate('/');
   };
 
   const goToQuestion = (base: ExploreRun, level: number) => {
@@ -170,31 +189,18 @@ export function ExplorePage() {
 
   const restart = () => setRun({ ...NEW_RUN, phase: 'intro' });
 
-  // ---------- Intro ----------
+  // ---------- Intro: a walk with the frog (BLUEPRINT §4.1), not a test ----------
   if (run.phase === 'intro') {
     return (
       <main id="main" className="page explore">
-        <section className="panel stack explore-intro" aria-labelledby="explore-title">
-          <FrogMascot size={150} mood="default" pose="wave" />
-          <h1 id="explore-title" ref={headingRef} tabIndex={-1}>
-            <Zh>一起去探險吧！</Zh>
+        <section className="explore-intro" aria-labelledby="explore-title">
+          <h1 id="explore-title" ref={headingRef} tabIndex={-1} className="explore-intro__title">
+            <Zh>和小青蛙走一段步道</Zh>
           </h1>
-          <p className="explore-intro__lead">
-            <Zh speak>我們準備了五個小任務，來找到適合你的學習起點。</Zh>
-          </p>
-          <ul className="explore-intro__notes list-plain">
-            <li>
-              <Zh speak>沒有計時，慢慢來就好。</Zh>
-            </li>
-            <li>
-              <Zh speak>不知道也沒關係，可以按「我不確定」。</Zh>
-            </li>
-            <li>
-              <Zh speak>這不是考試，不會有分數。</Zh>
-            </li>
-          </ul>
+          <Trail step={0} />
+          <HostLine host="frog" text="我們一起走一段步道。每走一步，我會問你一件小事。不知道也沒關係！" pose="wave" shoes size={150} layout="stack" className="explore-intro__frog" />
           <div className="explore-intro__actions">
-            <Button label="我想直接開始學習" size="lg" onClick={skipAll} />
+            <Button label="下次再走" variant="quiet" size="lg" onClick={skipAll} />
             <Button label="出發" variant="primary" size="xl" iconAfter="arrow-right" onClick={start} />
           </div>
         </section>
@@ -202,45 +208,18 @@ export function ExplorePage() {
     );
   }
 
-  // ---------- Results ----------
+  // ---------- The end of the walk: back home, no results to read ----------
   if (run.phase === 'done') {
-    const rec = recommend(run.answers);
-    const lessons = rec.lessonIds.map((id) => LESSON_BY_ID[id]).filter(Boolean);
     return (
       <main id="main" className="page explore">
-        <section className="panel stack explore-done" aria-labelledby="done-title">
-          <FrogMascot size={150} mood="happy" pose="jump" />
-          <h1 id="done-title" ref={headingRef} tabIndex={-1}>
-            <Zh>探險完成！</Zh>
+        <section className="explore-done" aria-labelledby="done-title">
+          <h1 id="done-title" ref={headingRef} tabIndex={-1} className="explore-intro__title">
+            <Zh>找到你今天的起點了！</Zh>
           </h1>
-          <p className="explore-intro__lead">
-            <Zh speak>我們找到一個適合你開始探索的地方囉！</Zh>
-          </p>
-          <p className="muted">
-            <Zh speak>{rec.note}</Zh>
-          </p>
-        </section>
-        <section className="stack" aria-labelledby="rec-title">
-          <h2 id="rec-title">
-            <Zh>可以從這裡開始</Zh>
-          </h2>
-          <ul className="grid-cards list-plain">
-            {lessons.map((l) => (
-              <li key={l.id}>
-                <Link to={`/learn/${l.id}`} className="tile" data-speak={l.title} data-speak-kind="ui">
-                  <span className="tile__title">
-                    <Zh>{l.title}</Zh>
-                  </span>
-                  <span className="muted">
-                    <Zh>{l.description}</Zh>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <Trail step={MAX_TASKS} />
+          <HostLine host="frog" text="謝謝你陪我走完步道！我們回家，從這裡出發吧。" mood="happy" pose="jump" shoes size={150} layout="stack" className="explore-intro__frog" />
           <div className="explore-intro__actions">
-            <Button label="再探險一次" icon="replay" onClick={restart} />
-            <LinkButton to="/learn" label="我想自己選課程" variant="primary" iconAfter="arrow-right" />
+            <LinkButton to="/" label="回到首頁" icon="home" variant="primary" size="xl" />
           </div>
         </section>
       </main>
@@ -263,20 +242,10 @@ export function ExplorePage() {
     <SpeechScope assessment={!isDemo}>
       <main id="main" className="page explore">
         <div className="explore-bar">
+          <Trail step={isDemo ? 0 : run.answers.length} />
           <p className="explore-bar__count">
-            {isDemo ? (
-              <Zh>練習題（不算在五個任務裡）</Zh>
-            ) : (
-              <Zh>{`第 ${taskNo} 個任務，共 ${MAX_TASKS} 個`}</Zh>
-            )}
+            <Zh>{isDemo ? '先練習一下' : `走到第 ${taskNo} 步`}</Zh>
           </p>
-          {!isDemo && (
-            <ol className="explore-dots list-plain" aria-hidden="true">
-              {Array.from({ length: MAX_TASKS }, (_, i) => (
-                <li key={i} className={i < run.answers.length ? 'is-done' : i === run.answers.length ? 'is-current' : ''} />
-              ))}
-            </ol>
-          )}
           <LinkButton to="/" label="先休息一下" icon="pause" variant="ghost" />
         </div>
 
@@ -321,7 +290,7 @@ export function ExplorePage() {
                   {!isDemo && !run.hintShown && run.misses === 0 && <Button label="提示" icon="hint" onClick={() => setRun({ ...run, hintShown: true })} />}
                 </div>
                 <div className="explore-actions__right">
-                  <Button label="重新選" icon="undo" variant="ghost" onClick={() => setRun({ ...run, selected: null })} disabled={run.selected === null} />
+                  <Button label="重新選" icon="reselect" variant="ghost" onClick={() => setRun({ ...run, selected: null })} disabled={run.selected === null} />
                   <Button label="確定" icon="check" variant="primary" size="lg" onClick={confirm} disabled={run.selected === null} />
                 </div>
               </div>
@@ -329,13 +298,13 @@ export function ExplorePage() {
           ) : (
             <div className="stack" aria-live="polite">
               <FrogSays mood={run.settled === 'done' ? 'happy' : 'default'} size={64}>
-                {run.settled === 'done' ? '完成了！謝謝你。' : '謝謝你！這題我們之後在課程裡再一起看。'}
+                {run.settled === 'done' ? '你想好了！我們往前走。' : '謝謝你！這個我們之後再一起看。'}
               </FrogSays>
               <div className="explore-actions">
                 <span />
                 <div className="explore-actions__right">
                   <Button
-                    label={run.answers.length >= MAX_TASKS ? '看看探險結果' : '下一個任務'}
+                    label={run.answers.length >= MAX_TASKS ? '走到終點' : '往前走'}
                     variant="primary"
                     size="lg"
                     iconAfter="arrow-right"

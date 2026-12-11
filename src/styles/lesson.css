@@ -115,16 +115,27 @@
   align-items: center;
   gap: var(--s-3);
 }
+/* The host's question: display face. It receives focus from code (so
+   reading starts here) but is not a control, so it gets no focus frame. */
 .lesson__prompt-text {
-  font-size: 1.35rem;
+  font-size: var(--fs-host);
   margin: 0;
-  font-weight: 800;
+  font-weight: var(--fw-title);
 }
-.lesson__prompt-text:focus {
+.lesson__prompt-text:focus,
+.lesson__prompt-text:focus-visible {
   outline: none;
 }
-.lesson__prompt-text:focus-visible {
-  outline: 3px solid var(--focus);
+/* The host keeps its size (a flex child would otherwise shrink to a dot). */
+.lesson__frog {
+  flex: none;
+  align-self: flex-start;
+}
+@media (max-width: 520px) {
+  .lesson__frog {
+    width: 44px;
+    height: auto;
+  }
 }
 :root[data-focus='true'] .lesson__frog {
   display: none;

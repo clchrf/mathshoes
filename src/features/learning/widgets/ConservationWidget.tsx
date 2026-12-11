@@ -262,7 +262,7 @@ export default function ConservationWidget({ props, state, setState, hintLevel, 
             disabled={s.predicted !== null}
           />
           <div className="choice-task__actions">
-            <Button label="重新選" icon="undo" variant="ghost" onClick={() => commit({ selected: null, predicted: null })} disabled={s.selected === null} />
+            <Button label="重新選" icon="reselect" variant="ghost" onClick={() => commit({ selected: null, predicted: null })} disabled={s.selected === null} />
             <Button label="確定" icon="check" variant="primary" onClick={() => commit({ predicted: s.selected })} disabled={s.selected === null || s.predicted !== null} />
           </div>
         </div>

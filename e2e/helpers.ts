@@ -57,3 +57,12 @@ export const btn = (page: Page, text: string) => page.locator(`main button[data-
 
 /** Choose the n-th answer option the way a child would: by clicking its visible label. */
 export const pick = (page: Page, n = 0) => page.getByRole('radio').nth(n).check({ force: true });
+
+/**
+ * Skip the 大人確認 check before /grownups/* (it is remembered per browser
+ * session). Use in any test that opens a grown-ups page; e2e/grownups.spec.ts
+ * tests the check itself.
+ */
+export async function passGrownupsGate(page: Page) {
+  await page.addInitScript(() => sessionStorage.setItem('mathshoes:v1:grownups-ok', '1'));
+}

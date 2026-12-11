@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { btn } from './helpers';
+import { grownupsOk } from './world.helpers';
 
 function openAt(page: Page, index: number) {
   return page.addInitScript((index) => {
@@ -79,7 +80,8 @@ test('with sound effects off the beats can still be counted by sight', async ({ 
     localStorage.clear();
     localStorage.setItem('mathshoes:v1:settings', JSON.stringify({ soundEffects: false }));
   });
-  await page.goto('/tools/beats');
+  await grownupsOk(page);
+  await page.goto('/grownups/tools/beats');
   await expect(page.getByText('音效關掉了')).toBeVisible();
   await expect(page.locator('.widget-beats .switch')).toHaveCount(0);
   await page.locator('main').getByRole('button', { name: '聽一聽' }).click();

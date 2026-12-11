@@ -1,0 +1,299 @@
+/* 今天的冒險: a short route of stones and one card for the stop we look at. */
+.today {
+  padding-bottom: var(--s-8);
+}
+.today__inner {
+  width: 100%;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: var(--s-5) var(--s-4) 0;
+  display: grid;
+  gap: var(--s-5);
+}
+.today__title {
+  margin: 0;
+  font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.25rem);
+  line-height: 1.35;
+}
+
+/* ---------- the route: four stepping stones over water, left → right
+   (colours come from palette.ts through --route-* on the list) ---------- */
+.today-route {
+  display: grid;
+  grid-template-columns: repeat(var(--stops, 4), minmax(0, 1fr));
+  gap: var(--s-1);
+  padding: var(--s-3) var(--s-2) var(--s-2);
+  border-radius: var(--r-lg);
+  background: var(--route-water);
+}
+.today-stone__btn {
+  /* holds its sr-only words, so they never widen the page */
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--s-1);
+  width: 100%;
+  min-height: var(--btn-min);
+  padding: var(--s-2) var(--s-1);
+  border: var(--bw) solid transparent;
+  border-radius: var(--r-md);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.today-stone__btn[aria-pressed='true'] {
+  background: var(--surface);
+  border-color: var(--text);
+}
+.today-stone__btn:focus-visible {
+  outline: var(--bw-strong) solid var(--focus);
+  outline-offset: 2px;
+}
+.today-stone__mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 58px;
+}
+.today-stone__mark svg {
+  display: block;
+}
+.today-stone__pair {
+  display: flex;
+}
+.today-stone__pair > svg + svg {
+  margin-left: -10px;
+  margin-top: 14px;
+}
+.today-stone__home {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: var(--bw) solid var(--line);
+}
+/* done: a check in an ink ring (shape, not colour alone) */
+.today-stone__check {
+  position: absolute;
+  right: -8px;
+  top: -4px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--text);
+  color: var(--text);
+}
+.today-stone__ground {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  height: 62px;
+  width: 100%;
+}
+.today-stone__stone {
+  display: block;
+  width: min(72px, 90%);
+  height: 18px;
+  border-radius: 50%;
+  background: var(--route-stone);
+  box-shadow: inset 0 -5px 0 var(--route-stone-side);
+}
+.today-stone[data-here] .today-stone__stone {
+  background: var(--route-here);
+  box-shadow: inset 0 -5px 0 var(--route-here-side);
+}
+.today-stone__frog {
+  margin-bottom: -6px;
+}
+.today-stone__label {
+  font-size: clamp(0.85rem, 0.8rem + 0.3vw, 1rem);
+  font-weight: var(--fw-title, 800);
+  line-height: 1.35;
+  text-align: center;
+}
+
+/* ---------- the stop card ---------- */
+.today-card {
+  display: grid;
+  gap: var(--s-4);
+  padding: var(--s-5);
+  background: var(--surface);
+  border: var(--bw) solid var(--line);
+  border-radius: var(--r-lg);
+}
+.today-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-3);
+}
+.today-card__title {
+  margin: 0;
+  font-size: clamp(1.35rem, 1.2rem + 0.6vw, 1.75rem);
+  line-height: 1.35;
+}
+.today-card__done {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  padding: var(--s-1) var(--s-3);
+  border-radius: var(--r-pill);
+  border: 2px solid var(--text);
+  font-weight: var(--fw-title, 800);
+}
+.today-card__activity {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-3);
+  align-items: center;
+}
+@media (min-width: 600px) {
+  .today-card__activity {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: var(--s-5);
+  }
+}
+.today-card__picture.activity-picture {
+  height: 150px;
+}
+.today-card__picture.activity-picture svg {
+  max-height: 130px;
+}
+.today-card__name {
+  margin: 0;
+  font-size: clamp(1.5rem, 1.3rem + 0.8vw, 2rem);
+  line-height: 1.35;
+}
+.today-card__place {
+  margin: var(--s-1) 0 0;
+  color: var(--text-muted);
+  font-weight: var(--fw-body, 600);
+}
+.today-card__invite .host-line__bubble {
+  background: var(--surface-sunken);
+  border-color: transparent;
+}
+.today-card__invite .host-line__bubble::before {
+  background: var(--surface-sunken);
+  border-color: transparent;
+}
+.today-card__invite .host-line__text {
+  font-size: clamp(1.05rem, 1rem + 0.3vw, 1.2rem);
+}
+.today-card__actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+}
+.today-card--ending {
+  justify-items: center;
+  text-align: center;
+}
+.today-card--ending .host-line {
+  max-width: 560px;
+}
+.today-card--ending .today-card__actions {
+  justify-content: center;
+}
+
+/* the two to choose from */
+.today-choice {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-3);
+}
+.today-choice__option {
+  display: grid;
+  gap: var(--s-2);
+  width: 100%;
+  height: 100%;
+  min-height: var(--btn-min);
+  padding: var(--s-3);
+  border: var(--bw) solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.today-choice__option[aria-pressed='true'] {
+  border-color: var(--text);
+  box-shadow: 0 0 0 calc(var(--bw-strong) - var(--bw)) var(--text);
+}
+.today-choice__option:focus-visible {
+  outline: var(--bw-strong) solid var(--focus);
+  outline-offset: 2px;
+}
+.today-choice__name {
+  font-size: clamp(1.15rem, 1.05rem + 0.4vw, 1.35rem);
+  font-weight: var(--fw-title, 800);
+}
+.today-choice__place {
+  color: var(--text-muted);
+  font-weight: var(--fw-body, 600);
+  font-size: 0.95rem;
+}
+
+/* ---------- the home task ---------- */
+.home-task {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-3);
+  width: 100%;
+  max-width: 560px;
+  padding: var(--s-4);
+  border-radius: var(--r-lg);
+  background: var(--surface-sunken);
+  text-align: left;
+}
+.home-task__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: var(--surface);
+}
+.home-task__title {
+  margin: 0;
+  font-size: 1.15rem;
+}
+.home-task__text {
+  margin: var(--s-1) 0 0;
+  font-size: clamp(1.1rem, 1rem + 0.4vw, 1.3rem);
+  font-weight: var(--fw-title, 800);
+  line-height: 1.6;
+}
+
+/* ---------- time for today is up ---------- */
+.today-bye {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-5);
+  padding: var(--s-5) 0;
+  text-align: center;
+}
+.today-bye .host-line {
+  max-width: 560px;
+}
+.today-bye__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-3);
+}

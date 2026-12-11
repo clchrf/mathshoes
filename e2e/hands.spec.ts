@@ -1,9 +1,11 @@
 import { expect, test } from '@playwright/test';
 import { btn, fresh } from './helpers';
+import { grownupsOk } from './world.helpers';
 
 test('two hands: buttons raise pictured fingers; 7 is a whole hand and 2, same as the ten-frame', async ({ page }) => {
   await fresh(page);
-  await page.goto('/tools/hands');
+  await grownupsOk(page);
+  await page.goto('/grownups/tools/hands');
   await expect(btn(page, '放下一根')).toBeDisabled();
   await btn(page, '舉起一整隻手').click();
   await btn(page, '舉起一根').click();

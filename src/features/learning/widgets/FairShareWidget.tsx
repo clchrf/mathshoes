@@ -206,7 +206,9 @@ export default function FairShareWidget({ props, state, setState, hintLevel, mod
               variant="ghost"
               block
               speak={`從${places[i]}的青蛙拿回來`}
-              aria-label={`從${places[i]}的青蛙拿回來`}
+              // context goes in hidden text, not aria-label: the accessible name must
+              // contain the visible label (WCAG 2.5.3), and zhuyin makes that check fail
+              extra={<span className="sr-only">{`（從${places[i]}的青蛙）`}</span>}
               onClick={() => commit(takeBackFrom(share, i))}
               disabled={n === 0}
             />

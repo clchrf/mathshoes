@@ -1,0 +1,116 @@
+// Every activity in the child's world, as data (BLUEPRINT §5–6).
+// One activity = one thing to do in one place with that place's host.
+// New v2 games live in src/features/games/<id>/ and run at /go/<activityId>;
+// older content keeps its own page (lessons, town places, classic games,
+// theater episodes). Pure data + helpers, no React. Order inside a place =
+// easiest first, and is the order tiles appear in.
+import type { PlaceId } from '../components/scenes/places';
+import { LESSON_BY_ID } from '../curriculum/lessons';
+
+export type ActivityKind =
+  /** v2 game: src/features/games/<ref>/*.game.tsx, page /go/<id> */
+  | 'game'
+  /** lesson data: src/curriculum/lessons/<ref>.lesson.ts, page /learn/<ref> */
+  | 'lesson'
+  /** a 數鞋小鎮 place: src/features/town/places, page /town/<ref> */
+  | 'town'
+  /** an older playground game: src/features/playground/games, page /play/<ref> */
+  | 'classic'
+  /** a 小劇場 episode, page /theater/<ref> */
+  | 'episode';
+
+export interface Activity {
+  id: string;
+  placeId: PlaceId;
+  kind: ActivityKind;
+  /** game id / lesson id / town place id / classic game id / episode id */
+  ref: string;
+  /** child-facing name, short, through <Zh> */
+  name: string;
+  /** what the place's host says to invite the child (one sentence, read aloud, never an answer) */
+  invite: string;
+  /** grown-up facing: the math purpose, one sentence */
+  purpose: string;
+  /** skills this activity observes; lessons default to their own skillIds */
+  skillIds: string[];
+  /** suggested ages (BLUEPRINT §12: the core is 4–6) — a hint for 今天的冒險, never a gate */
+  ages: [number, number];
+}
+
+const lessonSkills = (id: string) => LESSON_BY_ID[id]?.skillIds ?? [];
+
+export const ACTIVITIES: Activity[] = [
+  // 數鞋步道 · 小青蛙
+  { id: 'shoe-path', placeId: 'path', kind: 'game', ref: 'shoe-path', name: '走步道', invite: '擲骰子，看我們走到哪一格！', purpose: '線性數字桌遊：擲骰子、一步一步走、從現在的位置往上數；1～10、1～20、1～100。', skillIds: ['A3', 'B4', 'B5'], ages: [3, 7] },
+  { id: 'lily-pad', placeId: 'path', kind: 'game', ref: 'lily-pad', name: '跳到荷葉', invite: '荷葉在數線的哪裡？猜猜看再跳！', purpose: '數線估計：在 0～10、0～20、0～100 的數線上找到一個數的位置，看見差多遠。', skillIds: ['B5', 'B6', 'E6'], ages: [5, 8] },
+  { id: 'number-line-frog', placeId: 'path', kind: 'lesson', ref: 'number-line-frog', name: '數字小青蛙', invite: '我在數線上跳，往右變大，往左變小。', purpose: '數線上的位置、往前跳和往回跳。', skillIds: lessonSkills('number-line-frog'), ages: [5, 7] },
+  { id: 'frog-jump', placeId: 'path', kind: 'classic', ref: 'frogjump', name: '青蛙跳格子', invite: '跳 1、跳 2、跳 5，剛好跳到荷葉上！', purpose: '用數線上的跳躍做加法和減法，跳法寫成算式。', skillIds: ['D1', 'D3', 'B6'], ages: [5, 8] },
+  { id: 'hundred-chart', placeId: 'path', kind: 'lesson', ref: 'hundred-chart', name: '百數表', invite: '一百格的步道，十格一排！', purpose: '百數表上往下一格是加十，往右一格是加一。', skillIds: lessonSkills('hundred-chart'), ages: [6, 8] },
+
+  // 螢火蟲夜空 · 石虎點點
+  { id: 'firefly-glance', placeId: 'night', kind: 'game', ref: 'firefly-glance', name: '一眼看', invite: '螢火蟲排好了，一眼看看有幾隻？', purpose: '速認：照十格板排的螢火蟲一眼看出幾隻，再想還差幾隻到十。', skillIds: ['A1', 'C3', 'C4', 'C5'], ages: [3, 6] },
+  { id: 'dot-cards', placeId: 'night', kind: 'lesson', ref: 'dot-cards', name: '點點卡', invite: '這些點點排得很整齊，你看出來了嗎？', purpose: '點數卡、五和十當好幫手。', skillIds: lessonSkills('dot-cards'), ages: [4, 6] },
+  { id: 'compare', placeId: 'night', kind: 'lesson', ref: 'compare', name: '比一比', invite: '哪一邊比較多？還是一樣多？', purpose: '比較多和少、一樣多、相差幾個。', skillIds: lessonSkills('compare'), ages: [4, 6] },
+
+  // 熊熊倉庫 · 黑熊包包
+  { id: 'shoe-trains', placeId: 'warehouse', kind: 'game', ref: 'shoe-trains', name: '鞋子接龍', invite: '用幾雙鞋接起來，和這雙一樣長！', purpose: '部分與整體：用數鞋接出一樣長，找出所有接法；接太短看得見缺口。', skillIds: ['C1', 'C2', 'D5'], ages: [4, 7] },
+  { id: 'part-whole', placeId: 'warehouse', kind: 'lesson', ref: 'part-whole', name: '拆開合起來', invite: '一個數可以拆成兩個部分。', purpose: '數字組合、部分和整體。', skillIds: lessonSkills('part-whole'), ages: [5, 7] },
+  { id: 'make-ten', placeId: 'warehouse', kind: 'lesson', ref: 'make-ten', name: '湊十', invite: '十格板裝滿了就是十！', purpose: '十格板、補數、湊十。', skillIds: lessonSkills('make-ten'), ages: [5, 7] },
+  { id: 'pack-tens', placeId: 'warehouse', kind: 'game', ref: 'pack-tens', name: '聽數字裝箱', invite: '聽我說一個數，十個一包裝起來！', purpose: '中文數名和位值：聽「四十二」裝四包十和兩個一，反過來也行；十個一換一包十。', skillIds: ['E1', 'E3', 'E4', 'E5'], ages: [5, 8] },
+  { id: 'base-ten', placeId: 'warehouse', kind: 'lesson', ref: 'base-ten', name: '十個裝一箱', invite: '十個一裝成一箱，一箱也能拆開。', purpose: '十進位、個位和十位。', skillIds: lessonSkills('base-ten'), ages: [6, 8] },
+  { id: 'apple-box', placeId: 'warehouse', kind: 'classic', ref: 'applebox', name: '蘋果裝箱', invite: '十顆蘋果裝一箱！', purpose: '十顆裝一箱，看出幾個十和幾個一。', skillIds: ['E1', 'E4'], ages: [5, 7] },
+  { id: 'make-ten-cards', placeId: 'warehouse', kind: 'classic', ref: 'maketen', name: '數字拼圖', invite: '哪兩張合起來剛好是十？', purpose: '找出合起來是十的兩個數。', skillIds: ['C5'], ages: [5, 7] },
+  { id: 'column-add', placeId: 'warehouse', kind: 'lesson', ref: 'column-add', name: '直式加法', invite: '個位對個位，十位對十位。', purpose: '直式加法與進位。', skillIds: lessonSkills('column-add'), ages: [7, 8] },
+  { id: 'column-sub', placeId: 'warehouse', kind: 'lesson', ref: 'column-sub', name: '直式減法', invite: '不夠減，就拆開一包十。', purpose: '直式減法與退位。', skillIds: lessonSkills('column-sub'), ages: [7, 8] },
+
+  // 規律花園 · 穿山甲排排
+  { id: 'garden-patterns', placeId: 'garden', kind: 'game', ref: 'garden-patterns', name: '接著種花', invite: '花一排一排種，接下去要種什麼？', purpose: '重複的規律（AB、ABB、ABC）：接下去、補上缺的、找出一再重複的那一段。', skillIds: ['G2', 'G3', 'G4'], ages: [4, 8] },
+  { id: 'balls-explore', placeId: 'garden', kind: 'lesson', ref: 'balls-explore', name: '數一數', invite: '一個一個慢慢數，每個只數一次。', purpose: '一個對一個、最後數到的就是全部、零。', skillIds: lessonSkills('balls-explore'), ages: [3, 5] },
+  { id: 'conservation', placeId: 'garden', kind: 'lesson', ref: 'conservation', name: '排開還一樣多', invite: '排開了，數量有沒有變？', purpose: '數量守恆：排法變了，數量不變。', skillIds: lessonSkills('conservation'), ages: [4, 6] },
+
+  // 小鎮 · 藍鵲查查
+  { id: 'how-think', placeId: 'town', kind: 'game', ref: 'how-think', name: '你怎麼想', invite: '同一題，大家想法不一樣，你怎麼想？', purpose: '多種策略：湊十、雙倍再加一、往上數；比較不同的想法。', skillIds: ['C6', 'D6'], ages: [6, 8] },
+  { id: 'town-bus', placeId: 'town', kind: 'town', ref: 'bus', name: '公車站', invite: '有人上車，有人下車，車上現在有幾位？', purpose: '加入和拿走；二十個座位是兩個十格板。', skillIds: ['D1', 'D3'], ages: [4, 7] },
+  { id: 'town-shoes', placeId: 'town', kind: 'town', ref: 'shoes', name: '鞋櫃', invite: '鞋子兩隻兩隻放好，有沒有一隻沒有伴？', purpose: '兩個兩個數、單數和雙數。', skillIds: ['A3', 'D2'], ages: [4, 7] },
+  { id: 'town-party', placeId: 'town', kind: 'town', ref: 'party', name: '生日派對', invite: '糖果分給大家，每個人一樣多。', purpose: '公平分配、兩個兩個數。', skillIds: ['B2', 'D5'], ages: [4, 7] },
+  { id: 'town-market', placeId: 'town', kind: 'town', ref: 'market', name: '超市', invite: '雞蛋一盒十顆，客人要幾顆？', purpose: '十和一、比大小。', skillIds: ['E4', 'E6'], ages: [5, 8] },
+  { id: 'town-breakfast', placeId: 'town', kind: 'town', ref: 'breakfast', name: '早餐店', invite: '當早餐店的小店員，收錢和找錢！', purpose: '錢、加法和減法。', skillIds: ['D1', 'D3', 'F6'], ages: [6, 8] },
+  { id: 'town-elevator', placeId: 'town', kind: 'town', ref: 'lift', name: '電梯', invite: '電梯往上、往下，要到幾樓？', purpose: '直立的數線：往上加、往下減。', skillIds: ['B4', 'B5'], ages: [5, 8] },
+  { id: 'town-shop', placeId: 'town', kind: 'classic', ref: 'shop', name: '小小商店', invite: '用十元和一元，剛好付錢！', purpose: '用十和一組成一個數。', skillIds: ['E4', 'F6'], ages: [6, 8] },
+  { id: 'fair-share', placeId: 'town', kind: 'lesson', ref: 'fair-share', name: '公平分配', invite: '每個人分到一樣多嗎？', purpose: '平分、部分和整體。', skillIds: lessonSkills('fair-share'), ages: [5, 7] },
+
+  // 小鞋店 · 小劇場（第一季，BLUEPRINT §6）
+  { id: 'ep-steps', placeId: 'shop', kind: 'episode', ref: 'ep-steps', name: '一步一步來', invite: '先做什麼，再做什麼？一起看！', purpose: '排順序：事情的先後。', skillIds: ['G1'], ages: [4, 6] },
+  { id: 'ep-pattern', placeId: 'shop', kind: 'episode', ref: 'ep-pattern', name: '找找規律', invite: '排排發現了一個會重複的秘密！', purpose: '重複的規律。', skillIds: ['G2'], ages: [4, 6] },
+  { id: 'ep-sort', placeId: 'shop', kind: 'episode', ref: 'ep-sort', name: '分一分', invite: '這些東西怎麼分成兩堆？', purpose: '分類和比較。', skillIds: ['G5', 'B1'], ages: [4, 6] },
+  { id: 'ep-pairs', placeId: 'shop', kind: 'episode', ref: 'ep-pairs', name: '一個對一個', invite: '每個人都有一雙鞋嗎？', purpose: '一個對一個、一樣多。', skillIds: ['A2', 'B2'], ages: [3, 6] },
+  { id: 'ep-where', placeId: 'shop', kind: 'episode', ref: 'ep-where', name: '在哪裡', invite: '鞋子藏在哪裡？上面還是下面？', purpose: '方位：上下、前後、裡外、左右。', skillIds: ['H1'], ages: [3, 6] },
+  { id: 'ep-ifthen', placeId: 'shop', kind: 'episode', ref: 'ep-ifthen', name: '如果就', invite: '如果下雨了，就要怎麼辦？', purpose: '如果……就……：簡單的推理。', skillIds: [], ages: [5, 8] },
+];
+
+export const ACTIVITY_BY_ID: Record<string, Activity> = Object.fromEntries(ACTIVITIES.map((a) => [a.id, a]));
+
+export function activitiesIn(placeId: PlaceId): Activity[] {
+  return ACTIVITIES.filter((a) => a.placeId === placeId);
+}
+
+/** Where an activity runs. */
+export function activityPath(a: Activity): string {
+  switch (a.kind) {
+    case 'game':
+      return `/go/${a.id}`;
+    case 'lesson':
+      return `/learn/${a.ref}`;
+    case 'town':
+      return `/town/${a.ref}`;
+    case 'classic':
+      return `/play/${a.ref}`;
+    case 'episode':
+      return `/theater/${a.ref}`;
+  }
+}
+
+/** The activity a page belongs to, e.g. for a 回到地點 link on a lesson page. */
+export function activityFor(kind: ActivityKind, ref: string): Activity | undefined {
+  return ACTIVITIES.find((a) => a.kind === kind && a.ref === ref);
+}
