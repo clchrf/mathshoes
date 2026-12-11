@@ -42,15 +42,32 @@ export interface RecentItem {
   at: number;
 }
 
+/** Saved screen of a v2 game (src/features/games), so a pause / reload resumes it. */
+export interface GameSave {
+  state?: Record<string, unknown>;
+  updatedAt: number;
+}
+
+/** When an activity was last played, for spaced review and 今天的冒險 (never shown as a score). */
+export interface ActivityLogEntry {
+  /** finished short pieces (一小段) */
+  pieces: number;
+  lastAt: number;
+}
+
 export interface Progress {
   version: 1;
   skills: Record<string, SkillObservation>;
   lessons: Record<string, LessonProgress>;
   assessment: AssessmentRecord | null;
   recent: RecentItem[];
+  /** v2 games by game id */
+  games: Record<string, GameSave>;
+  /** v2 activities by activity id (src/world/activities.ts) */
+  activityLog: Record<string, ActivityLogEntry>;
 }
 
-export const EMPTY_PROGRESS: Progress = { version: 1, skills: {}, lessons: {}, assessment: null, recent: [] };
+export const EMPTY_PROGRESS: Progress = { version: 1, skills: {}, lessons: {}, assessment: null, recent: [], games: {}, activityLog: {} };
 
 export const EMPTY_LESSON: LessonProgress = { stepIndex: 0, completed: false, doneSteps: [], widgetState: {}, hintLevels: {}, updatedAt: 0 };
 
@@ -61,6 +78,10 @@ interface ProgressContextValue {
   resetLesson: (lessonId: string) => void;
   setAssessment: (a: AssessmentRecord | null) => void;
   addRecent: (item: Omit<RecentItem, 'at'>) => void;
+  /** save a v2 game's screen (undefined clears it, e.g. 重新開始) */
+  setGameState: (gameId: string, state: Record<string, unknown> | undefined) => void;
+  /** an activity finished one short piece */
+  logActivity: (activityId: string) => void;
   clearProgress: () => void;
 }
 
@@ -69,7 +90,8 @@ const ProgressContext = createContext<ProgressContextValue | null>(null);
 function loadProgress(): Progress {
   const p = loadJSON<Progress>('progress', EMPTY_PROGRESS);
   if (!p || p.version !== 1) return EMPTY_PROGRESS;
-  return { ...EMPTY_PROGRESS, ...p };
+  // saves from before v2 have no games / activityLog: the spread fills them in
+  return { ...EMPTY_PROGRESS, ...p, games: p.games ?? {}, activityLog: p.activityLog ?? {} };
 }
 
 export function ProgressProvider({ children }: { children: ReactNode }) {
@@ -111,14 +133,25 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const setGameState = useCallback((gameId: string, state: Record<string, unknown> | undefined) => {
+    setProgress((p) => ({ ...p, games: { ...p.games, [gameId]: { state, updatedAt: Date.now() } } }));
+  }, []);
+
+  const logActivity = useCallback((activityId: string) => {
+    setProgress((p) => {
+      const prev = p.activityLog[activityId];
+      return { ...p, activityLog: { ...p.activityLog, [activityId]: { pieces: (prev?.pieces ?? 0) + 1, lastAt: Date.now() } } };
+    });
+  }, []);
+
   const clearProgress = useCallback(() => {
     clearAll(false);
     setProgress(EMPTY_PROGRESS);
   }, []);
 
   const value = useMemo(
-    () => ({ progress, recordSkills, updateLesson, resetLesson, setAssessment, addRecent, clearProgress }),
-    [progress, recordSkills, updateLesson, resetLesson, setAssessment, addRecent, clearProgress],
+    () => ({ progress, recordSkills, updateLesson, resetLesson, setAssessment, addRecent, setGameState, logActivity, clearProgress }),
+    [progress, recordSkills, updateLesson, resetLesson, setAssessment, addRecent, setGameState, logActivity, clearProgress],
   );
   return <ProgressContext.Provider value={value}>{children}</ProgressContext.Provider>;
 }

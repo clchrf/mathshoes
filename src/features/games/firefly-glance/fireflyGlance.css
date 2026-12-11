@@ -1,0 +1,152 @@
+/* 一眼看 — a piece of night sky (dusk) and the answer area, on the shell's
+   white stage card (which the shell also uses on the dark night backdrop). */
+.ffg {
+  /* the stage card is white even on the night backdrop (data-tone='dark'
+     flips these to light on the page): keep ink text on it */
+  --text: var(--c-ink, #1d2522);
+  --text-muted: var(--c-ink2, #56625d);
+  --focus: var(--c-ink, #1d2522);
+  --focus-halo: var(--c-white, #fff);
+  --hairline: var(--c-line, #dde3e0);
+  color: var(--text);
+  display: grid;
+  gap: var(--s-4);
+  width: 100%;
+  max-width: 760px;
+  margin-inline: auto;
+  align-items: start;
+}
+@media (min-width: 1024px) {
+  .ffg[data-asked='true'] {
+    max-width: 1040px;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+}
+
+/* --- the sky ---------------------------------------------------------- */
+.ffg__sky {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: space-between;
+  gap: var(--s-4);
+  min-height: 300px;
+  padding: var(--s-6) var(--s-4) var(--s-5);
+  background: var(--scene-dusk, #2b3a4a);
+  border-radius: var(--r-xl, 32px);
+  overflow: hidden;
+  isolation: isolate;
+}
+.ffg__hills {
+  position: absolute;
+  inset: auto 0 0 0;
+  width: 100%;
+  height: 64px;
+  z-index: -1;
+}
+.ffg__field {
+  display: block;
+  width: 100%;
+  max-width: 520px;
+  height: auto;
+  max-height: min(42vh, 330px);
+}
+.ffg__flies--fade {
+  animation: ffg-light-up calc(var(--dur, 180ms) * 2.4) var(--ease, ease-out) both;
+}
+@keyframes ffg-light-up {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ffg__flies--fade {
+    animation: none;
+  }
+}
+.ffg__light {
+  display: flex;
+  justify-content: center;
+}
+.ffg__switch {
+  min-width: 13rem;
+  text-wrap: balance;
+}
+/* on the dark sky the focus ring must be light */
+.ffg__sky .btn:focus-visible {
+  outline: 3px solid var(--c-white, #fff);
+  outline-offset: 3px;
+}
+.ffg__glyph {
+  flex: none;
+}
+
+/* --- the answer card -------------------------------------------------- */
+.ffg__card {
+  display: grid;
+  align-content: start;
+  gap: var(--s-4);
+  min-width: 0;
+  color: var(--text, #1d2522);
+}
+.ffg__ask {
+  margin: 0;
+  font-size: var(--fs-h2, 1.375rem);
+  line-height: var(--lh-display, 1.4);
+}
+.ffg__found {
+  display: grid;
+  gap: var(--s-4);
+  justify-items: end;
+  padding-top: var(--s-4);
+  border-top: var(--bw, 1px) solid var(--hairline, #dde3e0);
+}
+.ffg__found-line {
+  justify-self: stretch;
+  margin: 0;
+  font-size: var(--fs-host, 1.3rem);
+  font-weight: 800;
+}
+.ffg__found-line .num {
+  font-size: 1.5em;
+}
+@media (max-width: 420px) {
+  .ffg__sky {
+    min-height: 240px;
+    padding: var(--s-5) var(--s-3) var(--s-4);
+    border-radius: var(--r-lg, 24px);
+  }
+  .ffg__switch {
+    min-width: 0;
+    width: 100%;
+    padding-inline: var(--s-4);
+    font-size: 1.15rem;
+  }
+}
+@media (max-width: 360px) {
+  .ffg__sky {
+    padding-inline: var(--s-2);
+  }
+  .ffg__switch {
+    gap: var(--s-1);
+    padding-inline: var(--s-3);
+    font-size: 1rem;
+    white-space: nowrap;
+  }
+}
+/* before the first light: the night sky fills the stage instead of
+   leaving an empty white card under it */
+.ffg[data-asked='false'] {
+  height: 100%;
+  grid-template-rows: minmax(300px, 1fr);
+}
+.ffg[data-asked='false'] .ffg__sky {
+  height: 100%;
+  max-height: 560px;
+  align-self: center;
+  /* the one thing to press sits in the middle of the dark */
+  align-content: center;
+}

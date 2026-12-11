@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { SettingsProvider } from '../features/settings/SettingsContext';
 import { SpeechProvider } from '../components/speech/SpeechProvider';
@@ -17,6 +18,15 @@ import { SettingsPage } from '../features/settings/SettingsPage';
 import { AboutPage } from '../features/onboarding/AboutPage';
 import { NotFoundPage } from './NotFoundPage';
 import { DesignShowcasePage } from './DesignShowcasePage';
+import { PondShell } from '../features/pond/PondShell';
+import { PondHomePage } from '../features/pond/PondHomePage';
+import { ActivityPage } from '../features/world/ActivityPage';
+import { PlacePage } from '../features/world/PlacePage';
+import { TodayPage } from '../features/world/TodayPage';
+import { TheaterPage } from '../features/theater/TheaterPage';
+
+// 家長角落 is its own chunk: children never download it unless someone opens it.
+const GrownupsRoutes = lazy(() => import('../features/grownups/GrownupsRoutes').then((m) => ({ default: m.GrownupsRoutes })));
 
 export function App() {
   return (
@@ -43,6 +53,22 @@ export function App() {
                 <Route path="settings" element={<SettingsPage />} />
                 <Route path="about" element={<AboutPage />} />
                 <Route path="design" element={<DesignShowcasePage />} />
+                {/* 池塘冒險: a part of 探險 (reached from /explore) */}
+                <Route element={<PondShell />}>
+                  <Route path="pond" element={<PondHomePage />} />
+                  <Route path="today" element={<TodayPage />} />
+                  <Route path="place/:placeId" element={<PlacePage />} />
+                  <Route path="go/:activityId" element={<ActivityPage />} />
+                  <Route path="theater/:episodeId" element={<TheaterPage />} />
+                  <Route
+                    path="grownups/*"
+                    element={
+                      <Suspense fallback={null}>
+                        <GrownupsRoutes />
+                      </Suspense>
+                    }
+                  />
+                </Route>
                 <Route path="*" element={<NotFoundPage />} />
               </Route>
             </Routes>

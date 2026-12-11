@@ -21,6 +21,12 @@
   justify-content: center;
 }
 
+/* <Zh words>: a word stays whole on one line; lines break only between words */
+.zy-word {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+}
 .zy-unit {
   display: inline-flex;
   align-items: center;

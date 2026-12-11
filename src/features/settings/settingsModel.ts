@@ -31,6 +31,8 @@ export interface Settings {
   playMinutes: number;
   /** suggested rest in minutes (5–20) */
   restMinutes: number;
+  /** suggested play per day in minutes (10–60): 今天的冒險 plans around it (reminds only; never locks) */
+  dailyMinutes: number;
   /** step scanning (default off) */
   scanMode: ScanMode;
   /** seconds per item in automatic scanning (1.5–5) */
@@ -61,6 +63,7 @@ export const DEFAULT_SETTINGS: Settings = {
   breakReminder: true,
   playMinutes: 30,
   restMinutes: 10,
+  dailyMinutes: 15,
   scanMode: 'off',
   scanSeconds: 3,
   tapGuard: false,
@@ -76,6 +79,7 @@ export const LIMITS = {
   speechVolume: { min: 0.2, max: 1, step: 0.2 },
   playMinutes: { min: 10, max: 60, step: 5 },
   restMinutes: { min: 5, max: 20, step: 5 },
+  dailyMinutes: { min: 10, max: 60, step: 5 },
   scanSeconds: { min: 1.5, max: 5, step: 0.5 },
   tapGuardMs: { min: 300, max: 1500, step: 100 },
 } as const;
@@ -100,6 +104,7 @@ export function sanitizeSettings(raw: unknown): Settings {
   pick('hintStart', (v) => v === 1 || v === 2 || v === 3);
   pick('playMinutes', inRange('playMinutes'));
   pick('restMinutes', inRange('restMinutes'));
+  pick('dailyMinutes', (v) => inRange('dailyMinutes')(v) && (v as number) % LIMITS.dailyMinutes.step === 0);
   pick('scanMode', (v) => v === 'off' || v === 'keys' || v === 'auto');
   pick('scanSeconds', inRange('scanSeconds'));
   pick('tapGuardMs', inRange('tapGuardMs'));

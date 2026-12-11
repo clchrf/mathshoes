@@ -1,0 +1,214 @@
+/* 走步道 — one focus: the path and the frog; the die and the buttons below.
+   Wide screens put the hundred path beside its controls so the whole board
+   and the big button fit on one screen. */
+.sp-wrap {
+  container-type: inline-size;
+}
+.sp {
+  display: grid;
+  gap: var(--s-5, 24px);
+}
+.sp__board {
+  min-width: 0;
+}
+.sp__play {
+  display: grid;
+  gap: var(--s-4, 16px);
+  align-content: start;
+  min-width: 0;
+}
+
+/* ---- the path ---------------------------------------------------- */
+.sp-board {
+  width: 100%;
+  margin: 0 auto;
+}
+.sp-board__frame {
+  position: relative;
+}
+.sp-board__sky {
+  width: 100%;
+}
+.sp-board .number-path {
+  display: block;
+  overflow: visible;
+  max-width: none !important;
+}
+.sp-board__overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.sp-board .number-path [data-part='stone'] {
+  cursor: pointer;
+}
+.sp-frog--moving {
+  transition: transform calc(var(--dur, 200ms) * 1.2) var(--ease-out);
+}
+.sp-frog__hop {
+  animation: sp-hop calc(var(--dur, 200ms) * 1.3) var(--ease-out) 1;
+}
+@keyframes sp-hop {
+  45% {
+    transform: translateY(-14px);
+  }
+}
+
+/* ---- the die and the steps --------------------------------------- */
+.sp__turn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-3, 12px) var(--s-4, 16px);
+}
+.sp__die {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+}
+.sp-die {
+  display: block;
+  line-height: 0;
+}
+.sp-die--empty {
+  width: 64px;
+  height: 64px;
+  border-radius: 13px;
+  border: 3px dashed var(--c-line, #dde3e0);
+}
+.sp-die--settle {
+  animation: sp-settle 280ms var(--ease-spring) 1;
+}
+@keyframes sp-settle {
+  from {
+    transform: rotate(-16deg) scale(0.85);
+  }
+}
+
+.sp-track {
+  flex: 0 1 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  cursor: pointer;
+}
+.sp-track__from {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  height: 40px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--scene-path, #efe6d6);
+  font-family: var(--font-num);
+  font-weight: 800;
+  font-size: 1.2rem;
+  margin-right: 4px;
+}
+.sp-track__dot {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2.5px dashed var(--c-grid, #86908b);
+  font-family: var(--font-num);
+  font-weight: 800;
+  font-size: 1rem;
+}
+.sp-track__dot.is-done {
+  border: 2px solid var(--math-one-rim, #b57f00);
+  background: var(--math-one, #ffc23d);
+  color: var(--c-ink, #1d2522);
+  animation: m-pop calc(var(--dur, 200ms) * 1.2) var(--ease-spring) 1;
+}
+
+.sp__actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--s-3, 12px);
+}
+.sp__actions .btn--xl {
+  min-width: 11rem;
+}
+.sp-roll-icon {
+  display: block;
+}
+
+/* ---- 會走到幾？ ---------------------------------------------------- */
+.sp__ask {
+  display: grid;
+  gap: var(--s-3, 12px);
+  padding: var(--s-4, 16px);
+  border-radius: var(--r-lg, 20px);
+  background: var(--surface-well, #e9eeeb);
+}
+.sp__ask .choice {
+  background: var(--surface, #fff);
+}
+
+.sp__ask .pick-confirm__actions {
+  flex-wrap: wrap;
+}
+.sp__ask .pick-confirm__actions .btn {
+  min-width: max-content;
+}
+.sp__ask .pick-confirm__actions .btn:last-child {
+  margin-left: auto;
+}
+
+@media (max-width: 480px) {
+  .sp__ask {
+    padding: var(--s-3, 12px) var(--s-2, 8px);
+  }
+  .sp-track {
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+  .sp-track__from {
+    min-width: 36px;
+    height: 34px;
+    margin-right: 2px;
+  }
+  .sp__die {
+    width: 60px;
+    height: 60px;
+  }
+  .sp__actions {
+    flex-basis: 100%;
+  }
+  .sp__actions .btn--xl {
+    flex: 1 1 auto;
+  }
+  .sp-track__dot {
+    width: 30px;
+    height: 30px;
+    font-size: 0.9rem;
+  }
+}
+
+/* the hundred path beside its controls when there is room */
+@container (min-width: 880px) {
+  .sp--hundred {
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 340px);
+    align-items: start;
+  }
+  .sp--hundred .sp__turn {
+    align-items: flex-start;
+  }
+  .sp--hundred .sp__actions {
+    flex-basis: 100%;
+  }
+  .sp--hundred .sp__actions .btn--xl {
+    flex: 1 1 auto;
+  }
+}

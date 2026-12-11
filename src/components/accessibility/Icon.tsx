@@ -1,6 +1,11 @@
 // Simple, consistent line icons (2.5px stroke, round caps). Decorative by
 // default: the accessible name always comes from the visible text label.
-export type IconName =
+// The original icons below keep their look everywhere; names that exist only
+// in the pond world's icon set (src/components/icons/UiIcon.tsx) are drawn by
+// UiIcon, so every page keeps the icons it always had.
+import { UiIcon, type UiIconName } from '../icons/UiIcon';
+
+type BaseIconName =
   | 'arrow-left'
   | 'arrow-right'
   | 'speaker'
@@ -31,7 +36,9 @@ export type IconName =
   | 'arrow-up'
   | 'arrow-down';
 
-const PATHS: Record<IconName, string> = {
+export type IconName = BaseIconName | UiIconName;
+
+const PATHS: Record<BaseIconName, string> = {
   'arrow-left': 'M15 5l-7 7 7 7M8 12h12',
   'arrow-right': 'M9 5l7 7-7 7M16 12H4',
   speaker: 'M4 9v6h4l5 4V5L8 9H4zM16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12',
@@ -64,6 +71,7 @@ const PATHS: Record<IconName, string> = {
 };
 
 export function Icon({ name, size = 24, title }: { name: IconName; size?: number; title?: string }) {
+  if (!(name in PATHS)) return <UiIcon name={name as UiIconName} size={size} title={title} className="icon" />;
   return (
     <svg
       className="icon"
@@ -80,7 +88,7 @@ export function Icon({ name, size = 24, title }: { name: IconName; size?: number
       aria-label={title}
       focusable="false"
     >
-      <path d={PATHS[name]} />
+      <path d={PATHS[name as BaseIconName]} />
     </svg>
   );
 }

@@ -1,0 +1,307 @@
+/* 聽數字裝箱 — the stage only; the GameShell owns the frame. */
+.pt {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--s-5, 24px);
+  min-width: 0;
+}
+.pt-listen {
+  display: flex;
+  justify-content: center;
+}
+.pt-listen .btn {
+  min-width: 132px;
+}
+
+/* ---------- the mat ---------- */
+.pt-matbox {
+  container-type: inline-size;
+  width: 100%;
+  min-width: 0;
+}
+/* --p is one cell (a unit's pitch), chosen from the room the mat has */
+.pt-matbox--lg {
+  --p: 20px;
+}
+.pt-matbox--md {
+  --p: 15px;
+}
+.pt-matbox--sm {
+  --p: 7px;
+}
+@container (min-width: 300px) {
+  .pt-matbox--sm .pt-mat {
+    --p: 9px;
+  }
+}
+@container (min-width: 420px) {
+  .pt-matbox--lg .pt-mat {
+    --p: 26px;
+  }
+  .pt-matbox--md .pt-mat {
+    --p: 17px;
+  }
+}
+@container (min-width: 600px) {
+  .pt-matbox--lg .pt-mat {
+    --p: 32px;
+  }
+  .pt-matbox--md .pt-mat {
+    --p: 24px;
+  }
+}
+@container (min-width: 820px) {
+  .pt-matbox--md .pt-mat {
+    --p: 28px;
+  }
+}
+
+.pt-mat {
+  display: grid;
+  grid-template-columns: minmax(var(--col-min, 112px), auto) 2px minmax(var(--col-min, 112px), auto);
+  grid-template-rows: repeat(5, auto); /* head, split hint, pieces, digits, controls */
+  column-gap: max(12px, calc(var(--p) * 0.9));
+  row-gap: max(6px, calc(var(--p) * 0.35));
+  justify-content: center;
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: max(10px, calc(var(--p) * 0.6)) max(10px, calc(var(--p) * 0.7));
+  border-radius: 24px;
+  background: var(--surface-sunken, #f3f6f4);
+}
+.pt-matbox--sm .pt-mat {
+  --col-min: 0px;
+  padding: 8px;
+  border-radius: 14px;
+}
+.pt-cell {
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+}
+.pt-c1 {
+  grid-column: 1;
+}
+.pt-c3 {
+  grid-column: 3;
+}
+.pt-head {
+  grid-row: 1;
+  white-space: nowrap;
+  font-weight: 800;
+  font-size: 0.95rem;
+  color: var(--text-muted, #56625d);
+}
+.pt-matbox--sm .pt-head {
+  font-size: 0.8rem;
+}
+.pt-split {
+  grid-row: 2;
+}
+.pt-split > * {
+  padding: 2px 12px;
+  border-radius: 999px;
+  border: 2.5px dashed #56625d;
+  background: var(--surface, #fff);
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+.pt-body {
+  grid-row: 3;
+  align-items: flex-end;
+  min-height: calc(var(--p) * 10);
+  padding-bottom: max(4px, calc(var(--p) * 0.25));
+  border-bottom: 3px solid var(--grid-line, #86908b); /* the floor both columns stand on */
+}
+.pt-divider {
+  grid-column: 2;
+  grid-row: 1 / -1;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--grid-line, #86908b);
+}
+.pt-digit {
+  grid-row: 4;
+  min-height: 1.2em;
+  font-size: max(1.9rem, calc(var(--p) * 1.5));
+  font-weight: 800;
+  line-height: 1.1;
+}
+.pt-matbox--sm .pt-digit {
+  font-size: 1.5rem;
+}
+.pt-ctrl {
+  grid-row: 5;
+}
+
+/* tens: groups of five standing bars; a second group wraps above the first */
+.pt-tens {
+  flex-wrap: wrap-reverse;
+  align-content: flex-start;
+  gap: max(6px, calc(var(--p) * 0.5)) max(6px, calc(var(--p) * 0.8));
+}
+.pt-five {
+  display: flex;
+  align-items: flex-end;
+  gap: calc(var(--p) * 0.3);
+}
+.pt-bar {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+.pt-bar svg {
+  display: block;
+  height: calc(var(--p) * 10.3);
+  width: auto;
+}
+.pt-mark {
+  font-size: max(12px, calc(var(--p) * 0.7));
+  font-weight: 800;
+  line-height: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pt-bar--fresh svg {
+    animation: pt-pack calc(var(--dur, 180ms) * 2) var(--ease, ease-out) both;
+    transform-origin: 50% 100%;
+  }
+}
+@keyframes pt-pack {
+  from {
+    transform: scaleY(0.12);
+  }
+}
+
+/* ones: sit on the floor, stacked from the bottom, one block per ten */
+.pt-ones {
+  flex-direction: column-reverse;
+  justify-content: flex-start;
+  align-items: center;
+  gap: calc(var(--p) * 0.6);
+  min-width: calc(var(--p) * 5);
+}
+.pt-ten-of-ones {
+  display: grid;
+  grid-template-columns: repeat(5, var(--p));
+  grid-template-rows: repeat(2, var(--p));
+  place-items: center;
+  padding: 2px;
+  border-radius: calc(var(--p) * 0.4);
+}
+/* ten ones on the mat: this ten can be packed */
+.pt-ten-of-ones--full {
+  outline: 2.5px dashed #56625d;
+  outline-offset: 2px;
+}
+.pt-dot svg {
+  display: block;
+  width: calc(var(--p) * 0.78);
+  height: calc(var(--p) * 0.78);
+}
+
+/* 拿走 (left) | 加 (right) under each column */
+.pt-stepper {
+  display: flex;
+  gap: var(--s-2, 8px);
+}
+.pt-stepper .btn {
+  background: var(--surface, #fff);
+  box-shadow: inset 0 0 0 2px var(--line, #dde3e0);
+}
+.pt-stepper .btn:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 2px var(--grid-line, #86908b);
+}
+
+/* ---------- exchange and actions ---------- */
+.pt-exchange,
+.pt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--s-3, 12px);
+}
+.pt-exchange > .btn,
+.pt-actions > .btn {
+  flex: none;
+  white-space: nowrap;
+}
+.pt-exchange > .btn--primary,
+.pt-actions > .btn--primary {
+  margin-left: auto;
+}
+
+/* ---------- L2: mat → name ---------- */
+.pt-compare {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-end;
+  gap: var(--s-4, 16px);
+}
+.pt-compare > .pt-matbox {
+  flex: 1 1 260px;
+}
+.pt-chosen {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  flex: 0 1 200px;
+}
+.pt-chosen__title {
+  margin: 0;
+  font-weight: 800;
+  color: var(--text-muted, #56625d);
+}
+.pt-names {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.pt-names__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-3, 12px);
+}
+.pt-name {
+  display: grid;
+  gap: var(--s-2, 8px);
+  justify-items: center;
+}
+.pt-name > .choice {
+  width: 100%;
+  box-sizing: border-box;
+}
+.pt-name__label {
+  font-size: 1.4rem;
+}
+
+/* ---------- L2: name → which mat ---------- */
+.pt-pair .choice {
+  padding: var(--s-2, 8px);
+}
+
+@container (max-width: 380px) {
+  .pt-names__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pt-name {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+}
+
+/* the kit's 重新選｜確定 keep their shape on a narrow stage */
+.pt .pick-confirm__actions {
+  flex-wrap: wrap;
+}
+.pt .pick-confirm__actions > .btn {
+  flex: none;
+  white-space: nowrap;
+}
+.pt .pick-confirm__actions > .btn--primary {
+  margin-left: auto;
+}

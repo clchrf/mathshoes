@@ -1,0 +1,223 @@
+/* 鞋子接龍 — the stage only; the GameShell owns the frame. */
+.st {
+  container-type: inline-size;
+  display: grid;
+  gap: var(--s-5, 24px);
+  min-width: 0;
+}
+
+/* ---------- the track: target shoe over the child's train ---------- */
+.st-track {
+  width: 100%;
+  margin-inline: auto;
+  box-sizing: border-box;
+  padding: var(--s-4, 16px) var(--s-4, 16px) var(--s-2, 8px);
+  border-radius: 24px;
+  background: var(--surface-sunken, #f3f6f4);
+}
+.st-track__inner {
+  position: relative;
+  padding-bottom: 3.2em; /* room for the label under the bracket */
+}
+.st-track__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.st-track__label {
+  position: absolute;
+  bottom: 0;
+  margin: 0;
+  padding: 2px 14px;
+  border-radius: 999px;
+  background: var(--surface, #fff);
+  border: 2.5px dashed #56625d;
+  font-size: 1.15rem;
+  font-weight: 800;
+  white-space: nowrap;
+  width: max-content;
+  max-width: none;
+}
+.st-track__label > * {
+  white-space: nowrap;
+}
+.st-track__label--equal {
+  border-style: solid;
+  border-color: var(--c-ink, #1d2522);
+}
+
+/* a new shoe slides in from the left once (only when motion is allowed) */
+@media (prefers-reduced-motion: no-preference) {
+  .st-shoe-in {
+    animation: st-shoe-in calc(var(--dur, 180ms) * 1.6) var(--ease, ease-out) both;
+    transform-box: fill-box;
+  }
+}
+@keyframes st-shoe-in {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+}
+
+/* ---------- the shelf: 1–9, small → large, left → right ---------- */
+.st-shelf {
+  display: grid;
+  gap: var(--s-2, 8px);
+  padding: var(--s-3, 12px);
+  border-radius: 24px;
+  background: var(--surface-sunken, #f3f6f4);
+}
+.st-shelf__title,
+.st-found__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text-muted, #56625d);
+}
+.st-shelf__grid {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: var(--s-2, 8px);
+}
+.st-shelf .st-shelf__btn.btn--icon {
+  min-height: 84px;
+  padding: 8px 6px;
+  border-radius: 18px;
+  background: var(--surface, #fff);
+  box-shadow: inset 0 0 0 1.5px var(--line, #dde3e0);
+}
+.st-shelf .st-shelf__btn.btn--icon:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 2px var(--grid-line, #86908b);
+}
+.st-tile {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+.st-tile__num {
+  font-size: 1.6rem;
+  line-height: 1;
+  font-weight: 800;
+}
+.st-tile__shoe {
+  max-width: 100%;
+}
+
+/* ---------- actions: undo / next on the left, compare / go on the right ---------- */
+.st-undo--narrow {
+  display: none;
+}
+.st-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s-3, 12px);
+}
+
+.st-actions > .btn {
+  flex: none;
+  white-space: nowrap;
+}
+.st-actions > .btn--primary {
+  margin-left: auto;
+}
+
+/* ---------- foot: hint and the found list ---------- */
+.st-foot {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--s-5, 24px);
+}
+.st-found {
+  display: grid;
+  gap: var(--s-2, 8px);
+  justify-items: start;
+}
+.st-found__empty {
+  margin: 0;
+  color: var(--text-muted, #56625d);
+}
+.st-found__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2, 8px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.st-found__item {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  padding: 8px 12px;
+  border-radius: 16px;
+  background: var(--surface, #fff);
+  box-shadow: inset 0 0 0 1.5px var(--line, #dde3e0);
+}
+.st-found__train {
+  max-width: 100%;
+}
+.st-found__eq {
+  font-weight: 800;
+  font-size: 1rem;
+  color: var(--text-muted, #56625d);
+}
+.st-found__turned {
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--surface-sunken, #e9eeeb);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+/* ---------- missing part: 1–9 as select → confirm ---------- */
+.st .pick-confirm__actions {
+  flex-wrap: wrap;
+}
+.st .pick-confirm__actions > .btn {
+  flex: none;
+  white-space: nowrap;
+}
+.st .pick-confirm__actions > .btn--primary {
+  margin-left: auto;
+}
+.st-pick .choices__grid {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+}
+.st-pick .choice {
+  min-height: 88px;
+  padding: 8px 4px;
+}
+.st-pick__shoe {
+  max-width: 100%;
+}
+
+@container (max-width: 640px) {
+  .st-shelf__grid,
+  .st-pick .choices__grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .st-foot {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container (max-width: 380px) {
+  .st-undo--wide {
+    display: none;
+  }
+  .st-undo--narrow {
+    display: inline-flex;
+  }
+  .st-shelf__grid,
+  .st-pick .choices__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

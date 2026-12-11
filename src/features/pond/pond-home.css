@@ -1,0 +1,215 @@
+/* The child's home: the frog and 出發, then the world. One focus at a time. */
+.pond-home {
+  padding-bottom: var(--s-8);
+}
+.pond-home__inner {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: var(--s-4) var(--s-4) 0;
+  display: grid;
+  gap: var(--s-6);
+}
+.pond-home__hello {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-5);
+  text-align: center;
+}
+.pond-home__frog {
+  max-width: 460px;
+}
+.pond-home__frog .host-line__figure svg {
+  width: clamp(150px, 38vw, 210px);
+}
+.pond-home__go.btn {
+  min-width: min(100%, 280px);
+  min-height: 72px;
+  font-size: 1.5rem;
+  padding-inline: var(--s-7);
+}
+
+/* ---------- the map (wide screens) ---------- */
+.pond-home-map {
+  position: relative;
+  display: none;
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+}
+.pond-home-map__art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.pond-home-map__spot {
+  position: absolute;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 0 var(--s-1);
+  border: 0;
+  border-radius: 18px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.pond-home-map__spot:focus-visible {
+  outline: var(--bw-strong) solid var(--focus);
+  outline-offset: 2px;
+}
+/* chosen: an ink frame and an ink name tag (not colour alone) */
+.pond-home-map__spot[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 var(--bw-strong) var(--text);
+}
+.pond-home-map__label {
+  display: inline-block;
+  flex: none;
+  padding: 2px var(--s-3);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  font-size: 0.95rem;
+  font-weight: var(--fw-title, 800);
+  line-height: 1.4;
+  white-space: nowrap;
+  word-break: keep-all;
+}
+.pond-home-map__spot[aria-pressed='true'] .pond-home-map__label {
+  background: var(--text);
+  color: var(--surface);
+}
+
+/* ---------- the list (phones) ---------- */
+.pond-home-places {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-3);
+  align-items: start;
+}
+.pond-home-places__item {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--surface);
+  border: var(--bw) solid var(--line);
+  border-radius: var(--r-lg);
+}
+.pond-home-places__item.is-selected {
+  border-color: var(--text);
+  box-shadow: 0 0 0 calc(var(--bw-strong) - var(--bw)) var(--text);
+}
+.pond-home-places__pick {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-2);
+  width: 100%;
+  min-height: var(--btn-min);
+  padding: var(--s-3) var(--s-2);
+  border: 0;
+  border-radius: var(--r-lg);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.pond-home-places__pick:focus-visible {
+  outline: var(--bw-strong) solid var(--focus);
+  outline-offset: 2px;
+}
+.pond-home-places__pick svg {
+  width: min(112px, 100%);
+  height: auto;
+}
+.pond-home-places__name {
+  font-size: 1.05rem;
+  white-space: nowrap;
+  font-weight: var(--fw-title, 800);
+  line-height: 1.35;
+}
+.pond-home-places__go {
+  display: grid;
+  gap: var(--s-3);
+  padding: 0 var(--s-3) var(--s-3);
+}
+.pond-home-places__greeting {
+  margin: 0;
+  font-weight: var(--fw-body, 600);
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* ---------- the chosen place (under the map) ---------- */
+.pond-home-chosen {
+  display: none;
+  align-items: center;
+  gap: var(--s-4);
+  width: 100%;
+  max-width: 680px;
+  margin: var(--s-4) auto 0;
+  padding: var(--s-3) var(--s-4);
+  background: var(--surface);
+  border: var(--bw) solid var(--line);
+  border-radius: var(--r-lg);
+}
+.pond-home-chosen__host {
+  flex: none;
+  line-height: 0;
+}
+.pond-home-chosen__text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.pond-home-chosen__name {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: var(--fw-title, 800);
+}
+.pond-home-chosen__greeting {
+  margin: var(--s-1) 0 0;
+  font-weight: var(--fw-body, 600);
+  line-height: 1.6;
+}
+.pond-home-chosen__go {
+  flex: none;
+}
+
+@media (min-width: 600px) {
+  .pond-home-map {
+    display: block;
+  }
+  .pond-home-places {
+    display: none;
+  }
+  .pond-home-chosen {
+    display: flex;
+  }
+}
+
+/* side by side on wide screens: the frog on the left, the world on the right */
+@media (min-width: 960px) {
+  .pond-home__inner {
+    grid-template-columns: minmax(300px, 0.8fr) minmax(0, 1.4fr);
+    align-items: center;
+    gap: var(--s-7);
+    padding-top: var(--s-7);
+  }
+}
+
+/* short names stay on one line on the map; in the phone list a long name may
+   wrap, centred under its picture */
+.pond-home-map__label .zy-run {
+  flex-wrap: nowrap;
+}
+.pond-home-places__name .zy-run {
+  justify-content: center;
+}
+@media (max-width: 359px) {
+  .pond-home-places__name {
+    font-size: 0.95rem;
+  }
+}

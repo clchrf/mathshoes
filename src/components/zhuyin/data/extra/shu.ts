@@ -27,4 +27,8 @@ export const PHRASES: Record<string, string> = {
   看著數: 'ㄎㄢˋ ˙ㄓㄜ ㄕㄨˇ',
   一箱一箱數: 'ㄧ ㄒㄧㄤ ㄧ ㄒㄧㄤ ㄕㄨˇ',
   點數辨識: 'ㄉㄧㄢˇ ㄕㄨˋ ㄅㄧㄢˋ ㄕˋ',
+  // v2 sentences (found by the same scan after merging v2)
+  個地數: 'ㄍㄜˋ ˙ㄉㄜ ㄕㄨˇ',
+  越數越: 'ㄩㄝˋ ㄕㄨˇ ㄩㄝˋ',
+  慢慢數: 'ㄇㄢˋ ㄇㄢˋ ㄕㄨˇ',
 };
