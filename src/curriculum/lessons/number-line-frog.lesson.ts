@@ -25,7 +25,7 @@ const lesson: Lesson = {
     {
       id: 'meet',
       phase: 'observe',
-      prompt: '這是數線。小的數字在左邊，大的數字在右邊。按「往前跳一格」，讓小青蛙往右跳。',
+      prompt: '數線上，小的在左，大的在右。按「往前跳一格」。',
       widget: { type: 'numberline', props: { start: 0, max: 10 } },
       goal: { kind: 'flag', key: 'moved' },
       doneFeedback: '小青蛙往右跳了一格，數字變大了。',
@@ -56,7 +56,7 @@ const lesson: Lesson = {
       id: 'add',
       explainer: 'jump-add',
       phase: 'discover',
-      prompt: '小青蛙在 3。往前跳四格，會到哪裡？跳跳看，再看看下面的算式。',
+      prompt: '小青蛙在 3。往前跳四格，會到哪裡？',
       widget: { type: 'numberline', props: { start: 3, max: 10 } },
       goal: { kind: 'state', key: 'expression', equals: '3＋4＝7' },
       required: true,
@@ -132,7 +132,7 @@ const lesson: Lesson = {
     {
       id: 'twenty',
       phase: 'practice',
-      prompt: '數線變長了，從 0 到 20。小青蛙在 12，往回跳三格，會到哪裡？',
+      prompt: '小青蛙在 12，往回跳三格，會到哪裡？',
       widget: { type: 'numberline', props: { start: 12, max: 20, twoSteps: true } },
       goal: { kind: 'state', key: 'expression', equals: '12−3＝9' },
       required: true,
@@ -167,7 +167,7 @@ const lesson: Lesson = {
     {
       id: 'lily-pads',
       phase: 'apply',
-      prompt: '池塘裡有一排荷葉。小青蛙在第 5 片荷葉，要跳到第 9 片荷葉，要往前跳幾步？',
+      prompt: '小青蛙在第 5 片荷葉，要跳到第 9 片。跳幾步？',
       widget: { type: 'picture', props: { show: 'numberline', min: 0, max: 10, frogAt: 5, target: 9 } },
       choice: {
         legend: '小青蛙要往前跳幾步？',
@@ -204,7 +204,7 @@ const lesson: Lesson = {
     {
       id: 'home',
       phase: 'apply',
-      prompt: '找一找：家裡的尺、身高貼紙、電梯的樓層按鈕，哪些也像數線？',
+      prompt: '找找看：哪些東西也像數線？',
       goal: { kind: 'none' },
     },
   ],

@@ -29,10 +29,60 @@
 @media (max-width: 700px) {
   .lesson__bar {
     grid-template-columns: auto 1fr;
+    gap: var(--s-2);
   }
+  /* One compact row for the tools, so the question starts higher on the screen. */
   .lesson__tools {
     grid-column: 1 / -1;
-    justify-content: flex-start;
+    justify-content: stretch;
+    flex-wrap: nowrap;
+    gap: var(--s-1);
+  }
+  .lesson__tools .btn {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-inline: var(--s-2);
+  }
+  .lesson__tools .zy-run {
+    flex-wrap: nowrap;
+  }
+  /* The slim site header scrolls away on lesson pages (phones); the lesson has its own tools. */
+  body:has(main.lesson) .site-header {
+    position: static;
+  }
+}
+/* Phones, lesson pages: header = frog + menu + speech toggle on ONE row, so the question starts near the top. */
+@media (max-width: 520px) {
+  body:has(main.lesson) .site-header__quick {
+    order: 0;
+    width: auto;
+  }
+  body:has(main.lesson) .logo__text {
+    display: none;
+  }
+  body:has(main.lesson) .site-header__inner .btn {
+    padding-inline: var(--s-2);
+    gap: var(--s-1);
+    font-size: 0.85rem;
+  }
+  body:has(main.lesson) .site-header__inner {
+    padding-inline: var(--s-3);
+  }
+  body:has(main.lesson) .site-header__logo {
+    margin-inline-end: 0;
+  }
+  body:has(main.lesson) .site-header__quick {
+    margin-inline-start: auto;
+  }
+  body:has(main.lesson) .site-header__inner {
+    gap: var(--s-2);
+  }
+  .lesson {
+    gap: var(--s-2);
+    padding-top: var(--s-2);
+  }
+  .lesson__task {
+    padding: var(--s-3);
   }
 }
 .lesson__progress {
@@ -229,6 +279,20 @@
   /* 下一步 has its arrow after the text; keep every icon on top. */
   .lesson__nav > :last-child {
     flex-direction: column-reverse;
+  }
+}
+/* The v2 tool buttons (注音 開｜聽題目｜暫停) are too wide for one icon-beside-label row on
+   small phones: stack each icon above its label, like the step buttons, so the row still fits. */
+@media (max-width: 520px) {
+  .lesson__tools {
+    min-width: 0;
+    width: 100%;
+  }
+  .lesson__tools .btn {
+    flex-direction: column;
+    gap: 2px;
+    padding: var(--s-1);
+    font-size: 0.85rem;
   }
 }
 @media (max-width: 360px) {

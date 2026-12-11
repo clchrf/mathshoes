@@ -24,6 +24,28 @@ test('tap guard: a second press right after the first does not count; a later on
   await expect(page.locator('.hands [data-up="true"]')).toHaveCount(2);
 });
 
+test('tap guard: only the SAME button is guarded — a different button right after still counts (fast counting taps)', async ({ page }) => {
+  await withSettings(page, { tapGuard: true, tapGuardMs: 1500 });
+  await grownupsOk(page);
+  await page.goto('/grownups/tools/hands');
+  await btn(page, '舉起一整隻手').click(); // 5 up
+  await btn(page, '舉起一根').click(); // a different button, right away: counts → 6
+  await expect(page.locator('.hands [data-up="true"]')).toHaveCount(6);
+  await btn(page, '舉起一根').click(); // the same button again, too soon: ignored
+  await expect(page.locator('.hands [data-up="true"]')).toHaveCount(6);
+});
+
+test('tap guard: the 咚 button is exempt — pressing it quickly many times counts every press', async ({ page }) => {
+  await withSettings(page, { tapGuard: true, tapGuardMs: 1500 });
+  await grownupsOk(page);
+  await page.goto('/grownups/tools/beats');
+  await page.locator('label').filter({ hasText: '自己敲' }).click();
+  const dong = page.locator('main button[data-tap-repeat]');
+  await expect(dong).toHaveCount(1);
+  for (let i = 0; i < 4; i++) await dong.click();
+  await expect(page.locator('main').getByText('敲了 4 下').first()).toBeVisible();
+});
+
 test('tap guard: off by default, every press counts', async ({ page }) => {
   await withSettings(page, {});
   await grownupsOk(page);

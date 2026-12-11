@@ -40,6 +40,8 @@ export interface PictureProps {
   right?: number;
   /** speak/announce totals when tapped (default false — avoids revealing answers) */
   revealTotals?: boolean;
+  /** offer 「幫我做記號」 from hint level 3 (only where counting one by one is the point) */
+  markable?: boolean;
 }
 
 /**
@@ -50,9 +52,9 @@ export interface PictureProps {
 export function readingOrder(count: number, arrangement: Arrangement, seed = 1): number[] {
   const idx = Array.from({ length: count }, (_, i) => i);
   if (arrangement !== 'scatter') return idx;
+  // sort by the grid cell each item sits in (the jittered x/y can cross row lines)
   const pos = scatterPositions(count, seed);
-  const rowOf = (i: number) => Math.round(pos[i].y / 10);
-  return idx.sort((a, b) => rowOf(a) - rowOf(b) || pos[a].x - pos[b].x);
+  return idx.sort((a, b) => pos[a].row - pos[b].row || pos[a].col - pos[b].col);
 }
 
 export default function PictureWidget({ props, state, setState, hintLevel, mode }: WidgetProps<PictureProps>) {
@@ -64,12 +66,17 @@ export default function PictureWidget({ props, state, setState, hintLevel, mode 
       // Level-3 help, without fingers: the frog puts a check on one item per press,
       // in reading order, so the child can count along without pointing or losing their place.
       // It never shows or says how many — counting is still the child's.
-      const canMark = hintLevel >= 3 && mode !== 'assessment' && count > 1;
+      const canMark = !!props.markable && hintLevel >= 3 && mode !== 'assessment' && count > 1;
       const marked = Math.max(0, Math.min(count, Number((state as { marked?: number } | undefined)?.marked ?? 0)));
       const counted = canMark ? readingOrder(count, arrangement, props.seed).slice(0, marked) : [];
       return (
         <div className="widget widget-picture">
           <BallGroup count={count} kind={props.kind} arrangement={arrangement} spacing={props.spacing} seed={props.seed} counted={counted} groupLabel={reveal ? undefined : false} />
+          {canMark && (
+            <p className="sr-only" aria-live="polite">
+              {marked === 0 ? '' : marked >= count ? '每一個都打好記號了。' : `打好記號了${marked % 2 ? '。' : '！'}`}
+            </p>
+          )}
           {canMark && (
             <div className="tool-actions picture-marks">
               <Button label="擦掉一個記號" icon="undo" disabled={marked === 0} onClick={() => setState({ ...state, marked: marked - 1 })} />

@@ -5,7 +5,7 @@ import { Zh } from '../../../components/zhuyin/ZhuyinText';
 import { playChime } from '../../../components/speech/sfx';
 import { useSettings } from '../../settings/SettingsContext';
 import { Stage, usePersistentState } from '../../toolbox/activityKit';
-import { describePayment, paymentStatus } from './logic';
+import { describePayment, paymentStatus, shopDemoTens, shopHintAt } from './logic';
 import { SHOP_ITEMS } from './shopItems';
 
 /** Simple flat coin: a circle with its value. 10 is bigger and has a double ring. */
@@ -26,8 +26,10 @@ interface ShopState {
   item: number;
   tens: number;
   ones: number;
+  /** 0 = no hint yet, 1–5 = 五級提示 */
+  hint?: number;
 }
-const INITIAL: ShopState = { item: 2, tens: 0, ones: 0 };
+const INITIAL: ShopState = { item: 2, tens: 0, ones: 0, hint: 0 };
 
 /**
  * 小小商店: pay an exact price with 10-元 and 1-元 coins (tens LEFT, ones
@@ -44,6 +46,14 @@ export default function ShopGame() {
     const next = { ...s, ...patch };
     if (paymentStatus(item.price, next.tens, next.ones) === 'exact' && status !== 'exact') playChime(settings.soundEffects);
     setS(next);
+  };
+
+  const hint = s.hint ?? 0;
+  const showHint = () => {
+    // the first press starts at the level chosen in 設定; level 4 puts in ten-元 coins only
+    const next = hint === 0 ? Math.max(1, settings.hintStart) : hint + 1;
+    const demo = next >= 4 && hint < 4 ? (item.price < 10 ? { tens: 0, ones: Math.min(1, item.price - 1) } : { tens: shopDemoTens(item.price), ones: 0 }) : {};
+    setS({ ...s, ...demo, hint: next });
   };
 
   const message =
@@ -97,9 +107,15 @@ export default function ShopGame() {
         <Stepper label="十元" value={s.tens} min={0} max={9} onChange={(tens) => change({ tens })} decreaseLabel="拿回一個十元" increaseLabel="放一個十元" size="lg" />
         <Stepper label="一元" value={s.ones} min={0} max={20} onChange={(ones) => change({ ones })} decreaseLabel="拿回一個一元" increaseLabel="放一個一元" size="lg" />
       </div>
+      {hint > 0 && status !== 'exact' && (
+        <p className="game-hint" role="note" aria-live="polite">
+          <Zh speak>{shopHintAt(item.price, hint)}</Zh>
+        </p>
+      )}
       <div className="tool-actions">
+        {status !== 'exact' && <Button label="提示" icon="hint" disabled={hint >= 5} onClick={showHint} />}
         <Button label="把錢拿回來" icon="undo" disabled={s.tens === 0 && s.ones === 0} onClick={() => setS({ ...s, tens: 0, ones: 0 })} />
-        <Button label="換一樣東西" icon="swap" onClick={() => setS({ item: (s.item + 1) % SHOP_ITEMS.length, tens: 0, ones: 0 })} />
+        <Button label="換一樣東西" icon="swap" onClick={() => setS({ item: (s.item + 1) % SHOP_ITEMS.length, tens: 0, ones: 0, hint: 0 })} />
       </div>
     </Stage>
   );

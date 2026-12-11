@@ -6,14 +6,16 @@ import { Zh } from '../../../components/zhuyin/ZhuyinText';
 import { playChime } from '../../../components/speech/sfx';
 import { useSettings } from '../../settings/SettingsContext';
 import { Stage, usePersistentState } from '../../toolbox/activityKit';
-import { canJump, JUMP_MAX, JUMP_MIN, JUMP_STEPS, jumpExpression, jumpPath, newJumpRound, positionAfter } from './logic';
+import { canJump, demoJump, JUMP_MAX, JUMP_MIN, JUMP_STEPS, jumpExpression, jumpHintAt, jumpPath, newJumpRound, positionAfter } from './logic';
 
 interface JumpState {
   start: number;
   target: number;
   jumps: number[];
+  /** 0 = no hint yet, 1–5 = 五級提示 */
+  hint?: number;
 }
-const INITIAL: JumpState = { start: 3, target: 10, jumps: [] };
+const INITIAL: JumpState = { start: 3, target: 10, jumps: [], hint: 0 };
 
 /**
  * 青蛙跳格子: reach the lily pad exactly with +1, +2, +5 and −1 jumps.
@@ -24,6 +26,13 @@ export default function FrogJumpGame() {
   const [s, setS] = usePersistentState<JumpState>('play:frogjump', INITIAL);
   const pos = positionAfter(s.start, s.jumps);
   const landed = pos === s.target;
+  const hint = s.hint ?? 0;
+  const showHint = () => {
+    // the first press starts at the level chosen in 設定; level 4 makes ONE jump for the child
+    const next = hint === 0 ? Math.max(1, settings.hintStart) : hint + 1;
+    const demo = next >= 4 && hint < 4 ? demoJump(pos, s.target) : 0;
+    setS({ ...s, hint: next, jumps: demo !== 0 && canJump(pos, demo) ? [...s.jumps, demo] : s.jumps });
+  };
 
   const jump = (d: number) => {
     if (!canJump(pos, d)) return;
@@ -68,9 +77,15 @@ export default function FrogJumpGame() {
           ))}
         </div>
       </div>
+      {hint > 0 && !landed && (
+        <p className="game-hint" role="note" aria-live="polite">
+          <Zh speak>{jumpHintAt(pos, s.target, hint)}</Zh>
+        </p>
+      )}
       <div className="tool-actions">
+        {!landed && <Button label="提示" icon="hint" disabled={hint >= 5} onClick={showHint} />}
         <Button label="收回一跳" icon="undo" disabled={s.jumps.length === 0} onClick={() => setS({ ...s, jumps: s.jumps.slice(0, -1) })} />
-        <Button label="新的一局" icon="replay" onClick={() => setS({ ...newJumpRound(), jumps: [] })} />
+        <Button label="新的一局" icon="replay" onClick={() => setS({ ...newJumpRound(), jumps: [], hint: 0 })} />
       </div>
     </Stage>
   );

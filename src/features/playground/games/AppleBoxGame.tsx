@@ -9,7 +9,7 @@ import { playChime } from '../../../components/speech/sfx';
 import { packTens } from '../../../engine/math/operations';
 import { useSettings } from '../../settings/SettingsContext';
 import { Stage, usePersistentState } from '../../toolbox/activityKit';
-import { checkPacking, describeTensOnes, newAppleCount, packOneBox, packingDone, unpackOneBox } from './logic';
+import { appleHintAt, checkPacking, describeTensOnes, newAppleCount, packOneBox, packingDone, unpackOneBox } from './logic';
 
 interface AppleState {
   total: number;
@@ -18,8 +18,10 @@ interface AppleState {
   ansBoxes: number;
   ansLoose: number;
   result: 'right' | 'again' | null;
+  /** 0 = no hint yet, 1–5 = 五級提示 (after packing) */
+  hint?: number;
 }
-const fresh = (total: number): AppleState => ({ total, boxes: 0, loose: total, ansBoxes: 0, ansLoose: 0, result: null });
+const fresh = (total: number): AppleState => ({ total, boxes: 0, loose: total, ansBoxes: 0, ansLoose: 0, result: null, hint: 0 });
 const INITIAL = fresh(34);
 
 /**
@@ -39,6 +41,11 @@ export default function AppleBoxGame() {
   };
 
   const p = packTens(s.total);
+  const hint = s.hint ?? 0;
+  const right = s.result === 'right';
+  // "幾箱" is part of the question once packing is done: the heading and the picture
+  // name say the number only while packing (it is the child's own action) or after answering
+  const tellBoxes = !done || right;
   return (
     <Stage label="蘋果裝箱" className="game game--apples">
       <p className="game-goal" data-speak={`一共有 ${s.total} 顆蘋果，一箱裝 10 顆`} data-speak-kind="content">
@@ -47,15 +54,21 @@ export default function AppleBoxGame() {
       <div className="pack-area">
         <section className="pack-area__side" aria-label="裝好的箱子">
           <h2 className="pack-area__title">
-            <Zh>{`箱子：${s.boxes} 箱`}</Zh>
+            <Zh>{tellBoxes ? `箱子：${s.boxes} 箱` : '裝好的箱子'}</Zh>
           </h2>
-          <div className="pack-boxes" role="img" aria-label={`${s.boxes} 箱蘋果`}>
+          <div className="pack-boxes" role="img" aria-label={tellBoxes ? `${s.boxes} 箱蘋果` : '裝好的箱子'}>
             {s.boxes === 0 ? (
               <span className="muted">
                 <Zh>還沒有裝箱</Zh>
               </span>
             ) : (
-              Array.from({ length: s.boxes }, (_, i) => <TenBox key={i} size={56} />)
+              Array.from({ length: s.boxes }, (_, i) => (
+                <span key={i} className="pack-box">
+                  <TenBox size={56} />
+                  {/* level-3 help counts along by tens — never under the last box: that number is the child's */}
+                  {done && !right && hint >= 3 && i < s.boxes - 1 && <span className="pack-box__ten num">{(i + 1) * 10}</span>}
+                </span>
+              ))
             )}
           </div>
         </section>
@@ -69,7 +82,7 @@ export default function AppleBoxGame() {
                 <Zh>一顆也沒有</Zh>
               </span>
             ) : (
-              <BallGroup count={s.loose} kind="apple" size={size} groupLabel={done ? undefined : false} />
+              <BallGroup count={s.loose} kind="apple" size={size} groupLabel={done && !right ? false : undefined} />
             )}
           </div>
         </section>
@@ -102,9 +115,28 @@ export default function AppleBoxGame() {
                 <Stepper label="幾箱" value={s.ansBoxes} min={0} max={9} onChange={(ansBoxes) => setS({ ...s, ansBoxes, result: null })} decreaseLabel="少一箱" increaseLabel="多一箱" />
                 <Stepper label="幾顆沒裝箱" value={s.ansLoose} min={0} max={9} onChange={(ansLoose) => setS({ ...s, ansLoose, result: null })} decreaseLabel="少一顆" increaseLabel="多一顆" />
               </div>
+              {hint > 0 && (
+                <p className="game-hint" role="note" aria-live="polite">
+                  <Zh speak>{appleHintAt(s.total, hint)}</Zh>
+                </p>
+              )}
               <div className="tool-actions">
                 <Button label="重新選" icon="reselect" onClick={() => setS({ ...s, ansBoxes: 0, ansLoose: 0, result: null })} />
                 <Button label="確定" icon="check" variant="primary" size="lg" onClick={confirm} />
+              </div>
+              <div className="tool-actions">
+                <Button
+                  label="提示"
+                  icon="hint"
+                  disabled={hint >= 5}
+                  onClick={() => {
+                    // the first press starts at the level chosen in 設定 (我想看圖像提示 → 3)
+                    const next = hint === 0 ? Math.max(1, settings.hintStart) : hint + 1;
+                    // level 4 fills in 幾箱 only when 幾顆 is still left for the child
+                    const demo = next >= 4 && hint < 4 && p.ones > 0 ? { ansBoxes: p.tens, result: null } : {};
+                    setS({ ...s, hint: next, ...demo });
+                  }}
+                />
               </div>
             </>
           )}

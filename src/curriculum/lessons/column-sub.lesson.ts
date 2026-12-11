@@ -32,8 +32,8 @@ const lesson: Lesson = {
     {
       id: 'place',
       phase: 'observe',
-      prompt: '我們要算 42－17。先看 42：它是幾個十和幾個一？',
-      speech: '我們要算四十二減十七。先看四十二：它是幾個十和幾個一？選好以後，按確定。',
+      prompt: '算 42－17。42 是幾個十和幾個一？',
+      speech: '算四十二減十七。四十二是幾個十和幾個一？選好以後，按確定。',
       widget: W('place'),
       choice: {
         legend: '42 是幾個十和幾個一？',
@@ -57,8 +57,8 @@ const lesson: Lesson = {
     {
       id: 'align',
       phase: 'operate',
-      prompt: '直式要個位對個位、十位對十位。17 的 1 要放在哪一欄？',
-      speech: '直式要個位對個位、十位對十位。十七的一，要放在哪一欄？選好以後，按確定。',
+      prompt: '17 的 1 要放在哪一欄？',
+      speech: '十七的一，要放在哪一欄？選好以後，按確定。',
       widget: W('align'),
       goal: { kind: 'flag', key: 'placeJudged' },
       required: true,
@@ -117,8 +117,8 @@ const lesson: Lesson = {
     {
       id: 'borrow',
       phase: 'understand',
-      prompt: '在直式上記下來：按「從十位拆一個十給個位」，十位的 4 會被劃掉。在上面寫新的十位，再在個位上面寫個位現在有幾個一。',
-      speech: '在直式上記下來：按「從十位拆一個十給個位」，十位的四會被劃掉。在上面寫新的十位，再在個位上面寫個位現在有幾個一。',
+      prompt: '按「從十位拆一個十給個位」，再寫下新的十位和個位。',
+      speech: '按「從十位拆一個十給個位」，再寫下新的十位和個位。',
       widget: W('record'),
       goal: { kind: 'flag', key: 'borrowOk' },
       required: true,
@@ -135,8 +135,8 @@ const lesson: Lesson = {
     {
       id: 'calc-ones',
       phase: 'understand',
-      prompt: '現在算個位：12 個一拿走 7 個一，剩下幾個一？寫在個位的答案格。',
-      speech: '現在算個位：十二個一拿走七個一，剩下幾個一？寫在個位的答案格。',
+      prompt: '個位：12 減 7，剩幾個一？',
+      speech: '個位：十二減七，剩幾個一？',
       widget: W('calc-ones'),
       goal: { kind: 'flag', key: 'onesOk' },
       required: true,
@@ -153,8 +153,8 @@ const lesson: Lesson = {
     {
       id: 'tens',
       phase: 'understand',
-      prompt: '再算十位：十位現在是 3，要減掉 1。寫在十位的答案格。',
-      speech: '再算十位：十位現在是三，要減掉一。寫在十位的答案格。',
+      prompt: '十位：3 減 1，寫在答案格。',
+      speech: '十位：三減一，寫在答案格。',
       widget: W('tens'),
       goal: { kind: 'flag', key: 'answerOk' },
       required: true,
@@ -194,8 +194,8 @@ const lesson: Lesson = {
     {
       id: 'practice',
       phase: 'practice',
-      prompt: '換你試試看：用直式算 53－28。個位不夠減，記得從十位拆一個十。',
-      speech: '換你試試看：用直式算五十三減二十八。個位不夠減，記得從十位拆一個十。',
+      prompt: '換你算 53－28。個位不夠，要拆十。',
+      speech: '換你算五十三減二十八。個位不夠，要拆十。',
       widget: { type: 'column', stateKey: 'col-sub-53-28', props: { a: 53, b: 28, op: '-', stage: 'practice' } },
       goal: { kind: 'flag', key: 'answerOk' },
       required: true,
@@ -212,8 +212,8 @@ const lesson: Lesson = {
     {
       id: 'money',
       phase: 'apply',
-      prompt: '你有 50 元，買了一枝 23 元的筆。還剩下多少元？用直式算算看。',
-      speech: '你有五十元，買了一枝二十三元的筆。還剩下多少元？用直式算算看。',
+      prompt: '有 50 元，買 23 元的筆。剩幾元？',
+      speech: '有五十元，買二十三元的筆。剩幾元？',
       widget: { type: 'column', stateKey: 'col-sub-50-23', props: { a: 50, b: 23, op: '-', stage: 'practice' } },
       goal: { kind: 'flag', key: 'answerOk' },
       required: true,
@@ -230,7 +230,7 @@ const lesson: Lesson = {
     {
       id: 'paper',
       phase: 'apply',
-      prompt: '想在紙上練習嗎？可以印出退位提示版的直式學習單，排法和這裡一樣。寫的時候，也可以繼續用積木或直式運算板幫忙。',
+      prompt: '想在紙上練習嗎？可以印出直式學習單。',
       goal: { kind: 'none' },
     },
   ],

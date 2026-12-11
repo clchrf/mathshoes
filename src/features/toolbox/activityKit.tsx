@@ -7,6 +7,8 @@ import { LinkButton, Button } from '../../components/accessibility/Button';
 import { FrogMascot } from '../../components/branding/FrogMascot';
 import { loadJSON, saveJSON } from '../../engine/persistence/storage';
 import { useProgress, type RecentItem } from '../progress/ProgressContext';
+import { useCardPreview } from './previews/CardPreview';
+import { PREVIEWS } from './previews';
 import './toolbox.css';
 
 /**
@@ -66,25 +68,41 @@ export function ActivityIndex({ title, intro, entries, listLabel }: { title: str
       <ul className="grid-cards list-plain" aria-label={listLabel}>
         {entries.map((e) => (
           <li key={e.id}>
-            <Link className="tile activity-tile" to={e.path} data-speak={`${e.title}。${e.description}`} data-speak-kind="ui">
-              <span className="tile__title">
-                <Zh>{e.title}</Zh>
-              </span>
-              <span className="activity-tile__desc">
-                <Zh>{e.description}</Zh>
-              </span>
-              {e.tag && (
-                <span className="tile__meta">
-                  <span className="tag">
-                    <Zh>{e.tag}</Zh>
-                  </span>
-                </span>
-              )}
-            </Link>
+            <ActivityTile entry={e} />
           </li>
         ))}
       </ul>
     </>
+  );
+}
+
+/** One index tile, with its animated picture on top when it has one. */
+function ActivityTile({ entry: e }: { entry: IndexEntry }) {
+  // previews are keyed by the v1 paths (/tools/…); v2 moved the toolbox under /grownups
+  const { tileProps, preview } = useCardPreview(PREVIEWS[e.path] ?? PREVIEWS[e.path.replace(/^\/grownups(?=\/)/, '')]);
+  return (
+    <Link
+      className={`tile activity-tile ${preview ? 'activity-tile--preview' : ''}`}
+      to={e.path}
+      data-speak={`${e.title}。${e.description}`}
+      data-speak-kind="ui"
+      {...tileProps}
+    >
+      {preview}
+      <span className="tile__title">
+        <Zh>{e.title}</Zh>
+      </span>
+      <span className="activity-tile__desc">
+        <Zh>{e.description}</Zh>
+      </span>
+      {e.tag && (
+        <span className="tile__meta">
+          <span className="tag">
+            <Zh>{e.tag}</Zh>
+          </span>
+        </span>
+      )}
+    </Link>
   );
 }
 

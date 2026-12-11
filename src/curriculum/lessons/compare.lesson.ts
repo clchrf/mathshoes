@@ -57,7 +57,7 @@ const lesson: Lesson = {
     {
       id: 'big-vs-small',
       phase: 'observe',
-      prompt: '左邊的圓球很大，離很遠；右邊的圓球很小，擠在一起。哪一邊的圓球比較多？',
+      prompt: '大小、遠近不一樣。哪一邊的圓球比較多？',
       widget: { type: 'compare', props: { left: { count: 6, ...big }, right: { count: 7, ...small } } },
       choice: which('哪一邊的圓球比較多？', 'right', '對了！右邊有七顆，左邊有六顆。佔的地方大，不一定比較多。', '再看一次。不要看佔了多少地方，看看有幾顆。'),
       skillIds: ['B1'],
@@ -73,7 +73,7 @@ const lesson: Lesson = {
       id: 'pair-up',
       explainer: 'pair-up',
       phase: 'operate',
-      prompt: '按「一個對一個配對」，再一直按「配一對」，把兩邊的圓球一對一對連起來。',
+      prompt: '按「一個對一個配對」，再按「配一對」，連好兩邊。',
       widget: { type: 'compare', props: { left: { count: 6, ...big }, right: { count: 7, ...small }, pairButton: 'always' } },
       goal: { kind: 'flag', key: 'paired' },
       required: true,
@@ -88,7 +88,7 @@ const lesson: Lesson = {
     {
       id: 'same',
       phase: 'discover',
-      prompt: '這一次，左邊的圓球散開了，右邊排成一排。哪一邊比較多？',
+      prompt: '左邊散開，右邊排一排。哪一邊比較多？',
       widget: { type: 'compare', props: { left: { count: 5, size: 'large', spacing: 1.5, arrangement: 'scatter', seed: 4 }, right: { count: 5, size: 'small', spacing: 0.6 } } },
       choice: which('哪一邊的圓球比較多？', 'same', '對了！兩邊都是五顆，一個對一個剛剛好配完，一樣多。', '再看一次。可以一個對一個配對看看。'),
       skillIds: ['B2'],
@@ -151,7 +151,7 @@ const lesson: Lesson = {
     {
       id: 'practice-fewer',
       phase: 'practice',
-      prompt: '這次換個問法：哪一邊的圓球比較少？',
+      prompt: '哪一邊的圓球比較少？',
       widget: { type: 'compare', props: { left: { count: 4, ...big }, right: { count: 5, ...small } } },
       choice: which('哪一邊的圓球比較少？', 'left', '對了！左邊四顆，右邊五顆，左邊比較少。', '再看一次。這一題問的是「比較少」。'),
       skillIds: ['B1'],
@@ -179,7 +179,7 @@ const lesson: Lesson = {
     {
       id: 'socks',
       phase: 'apply',
-      prompt: '在家裡試試看：把鞋子排一排，每一隻鞋子旁邊放一隻襪子。鞋子和襪子，哪一種比較多？',
+      prompt: '試試看：一隻鞋子配一隻襪子。哪一種比較多？',
       goal: { kind: 'none' },
     },
   ],

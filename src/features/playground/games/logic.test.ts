@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+  appleHintAt,
+  bestJump,
+  shopDemoTens,
+  shopHintAt,
+  demoJump,
+  jumpHintAt,
+  jumpPlan,
   canJump,
   checkPacking,
   coinTotal,
@@ -155,5 +162,53 @@ describe('pairs to ten', () => {
     expect(new Set(used).size).toBe(TEN_CARDS.length);
     for (const [a, b] of pairs) expect(TEN_CARDS[a] + TEN_CARDS[b]).toBe(10);
     expect([...TEN_CARDS]).toEqual([...TEN_CARDS].sort((a, b) => a - b));
+  });
+});
+
+describe('蘋果裝箱 hints', () => {
+  it('levels 1–4 never give both numbers; level 5 explains', () => {
+    for (let l = 1; l <= 4; l++) expect(appleHintAt(34, l)).not.toMatch(/3 個十|4 個一|34/);
+    expect(appleHintAt(34, 5)).toContain('34 是 3 個十和 4 個一');
+    expect(new Set([1, 2, 3, 4, 5].map((l) => appleHintAt(34, l))).size).toBe(5);
+    // one box: no "10、20" that is not on screen; no loose apples: level 4 does not fill anything in
+    expect(appleHintAt(15, 3)).not.toContain('20');
+    expect(appleHintAt(40, 4)).not.toContain('填好');
+    for (let l = 1; l <= 4; l++) expect(appleHintAt(40, l)).not.toMatch(/4 個十|40/);
+  });
+});
+
+describe('青蛙跳格子 hints', () => {
+  it('plans big jumps first and never passes the lily pad', () => {
+    expect(jumpPlan(3, 10)).toEqual([5, 2]);
+    expect(jumpPlan(0, 13)).toEqual([5, 5, 2, 1]);
+    expect(jumpPlan(12, 10)).toEqual([-1, -1]);
+    expect(bestJump(9, 10)).toBe(1);
+    expect(bestJump(10, 10)).toBe(0);
+    // the demonstration never makes the last jump for the child
+    expect(demoJump(3, 10)).toBe(5);
+    expect(demoJump(8, 10)).toBe(0);
+    expect(demoJump(11, 10)).toBe(0);
+    expect(jumpHintAt(8, 10, 4)).toContain('要跳幾');
+    // near the lily pad, level 2 does not suggest jumping 5
+    expect(jumpHintAt(7, 10, 2)).toContain('跳過荷葉');
+  });
+  it('levels 1–4 do not give the distance; level 5 gives a plan', () => {
+    for (let l = 1; l <= 4; l++) expect(jumpHintAt(3, 10, l)).not.toMatch(/7/);
+    expect(jumpHintAt(3, 10, 5)).toBe('從 3 到 10，還差 7 格：可以跳 5、再跳 2。');
+    expect(jumpHintAt(12, 10, 2)).toContain('往回');
+    expect(new Set([1, 2, 3, 4, 5].map((l) => jumpHintAt(3, 10, l))).size).toBe(5);
+  });
+});
+
+describe('小小商店 hints', () => {
+  it('levels 1–4 do not give both coin counts; the demo never pays the whole price', () => {
+    for (let l = 1; l <= 4; l++) expect(shopHintAt(27, l)).not.toMatch(/2 個十元|7 個一元/);
+    expect(shopHintAt(27, 5)).toBe('27 元是 2 個十元和 7 個一元。');
+    expect(shopDemoTens(27)).toBe(2);
+    expect(shopDemoTens(30)).toBe(1);
+    expect(shopDemoTens(10)).toBe(0);
+    expect(shopDemoTens(8)).toBe(0);
+    expect(shopHintAt(8, 3)).not.toContain('先放十元');
+    expect(shopHintAt(8, 4)).not.toContain('放好十元');
   });
 });

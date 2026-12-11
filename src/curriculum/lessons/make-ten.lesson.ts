@@ -21,8 +21,8 @@ const lesson: Lesson = {
       id: 'look',
       explainer: 'make-ten',
       phase: 'observe',
-      prompt: '第一個十格板有八顆實心的圓球，第二個十格板有五顆空心的圓球。第一個十格板還有幾個空格？',
-      speech: '第一個十格板有八顆實心的圓球，第二個十格板有五顆空心的圓球。第一個十格板還有幾個空格？選好以後，按確定。',
+      prompt: '第一個十格板有八顆，第二個有五顆。第一個還有幾個空格？',
+      speech: '第一個十格板有八顆，第二個有五顆。第一個還有幾個空格？選好以後，按確定。',
       widget: { type: 'maketen', props: { a: 8, b: 5, allowMove: false, maxLine: 1 }, stateKey: 'mt85' },
       choice: {
         legend: '第一個十格板還有幾個空格？',
@@ -46,7 +46,7 @@ const lesson: Lesson = {
     {
       id: 'fill',
       phase: 'operate',
-      prompt: '按「放進十格板」，一次放一顆，把第一個十格板裝滿。',
+      prompt: '按「放進十格板」，裝滿第一個。',
       widget: { type: 'maketen', props: { a: 8, b: 5, maxLine: 1 }, stateKey: 'mt85' },
       goal: { kind: 'flag', key: 'tenFull' },
       required: true,
@@ -86,7 +86,7 @@ const lesson: Lesson = {
     {
       id: 'write',
       phase: 'understand',
-      prompt: '把剛剛做的事寫成算式。按「寫下一步」，一行一行寫，每寫一行就看看十格板。',
+      prompt: '按「寫下一步」，把剛剛做的寫成算式。',
       widget: { type: 'maketen', props: { a: 8, b: 5, allowMove: false }, stateKey: 'mt85' },
       goal: { kind: 'flag', key: 'allLines' },
       required: true,
@@ -102,7 +102,7 @@ const lesson: Lesson = {
     {
       id: 'nine-four',
       phase: 'practice',
-      prompt: '換你做做看：9＋4。先把第一個十格板裝滿，再把算式一行一行寫出來。',
+      prompt: '換你算 9＋4。先裝滿，再寫算式。',
       widget: { type: 'maketen', props: { a: 9, b: 4 } },
       goal: { kind: 'flag', key: 'allLines' },
       required: true,
@@ -119,7 +119,7 @@ const lesson: Lesson = {
     {
       id: 'seven-six-fill',
       phase: 'practice',
-      prompt: '7＋6：要從第二個十格板拿幾顆，才能把第一個十格板裝滿？',
+      prompt: '7＋6：從第二個拿幾顆，才能裝滿第一個？',
       widget: { type: 'maketen', props: { a: 7, b: 6, allowMove: false, maxLine: 1 } },
       choice: {
         legend: '要拿幾顆？',
@@ -143,7 +143,7 @@ const lesson: Lesson = {
     {
       id: 'seven-six-sum',
       phase: 'practice',
-      prompt: '7＋6 等於多少？可以先把圓球放進十格板，再回答。',
+      prompt: '7＋6 等於多少？',
       widget: { type: 'maketen', props: { a: 7, b: 6, maxLine: 1 } },
       choice: {
         legend: '7＋6 等於多少？',
@@ -167,7 +167,7 @@ const lesson: Lesson = {
     {
       id: 'hands-to-ten',
       phase: 'practice',
-      prompt: '兩隻手一共有 10 根手指。畫裡的手舉起了 6 根，還差幾根，兩隻手就全部舉起來？',
+      prompt: '舉起 6 根，還差幾根才是 10？',
       widget: { type: 'hands', props: { start: 6, controls: false, showWords: false } },
       choice: {
         legend: '還差幾根就是 10？',
@@ -192,7 +192,7 @@ const lesson: Lesson = {
     {
       id: 'eggs-rest',
       phase: 'apply',
-      prompt: '一盒蛋可以放十顆。盒子裡有九顆蛋，桌上還有三顆。先把盒子裝滿，桌上還剩幾顆？',
+      prompt: '一盒十顆，盒裡九顆，桌上三顆。裝滿盒子，桌上剩幾顆？',
       widget: { type: 'picture', props: { show: 'tenframe', solid: 9 } },
       choice: {
         legend: '桌上還剩幾顆蛋？',
@@ -238,7 +238,7 @@ const lesson: Lesson = {
     {
       id: 'home',
       phase: 'apply',
-      prompt: '找一個蛋盒或製冰盒，把它當成十格板。放進八個和五個小東西，先湊成十，再數一數一共有幾個。',
+      prompt: '試試看：用蛋盒當十格板，放八個和五個小東西，一共幾個？',
       goal: { kind: 'none' },
     },
   ],
