@@ -67,7 +67,7 @@ export const CHARS: Record<string, string> = {
   滑: 'ㄏㄨㄚˊ',
   叢: 'ㄘㄨㄥˊ',
   菜: 'ㄘㄞˋ',
-  嬤: 'ㄇㄚˋ',
+  嬤: 'ㄇㄚ',
   伯: 'ㄅㄛˊ',
   鄰: 'ㄌㄧㄣˊ',
   居: 'ㄐㄩ',
@@ -101,7 +101,7 @@ export const CHARS: Record<string, string> = {
 export const PHRASES: Record<string, string> = {
   // 待 "to stay" is ㄉㄞ (待在家裡); "to wait / treat" is ㄉㄞˋ.
   待在: 'ㄉㄞ ㄗㄞˋ',
-  阿嬤: 'ㄚ ㄇㄚˋ',
+  阿嬤: 'ㄚ ㄇㄚ',
   阿公: 'ㄚ ㄍㄨㄥ',
   垃圾: 'ㄌㄜˋ ㄙㄜˋ',
   傍晚: 'ㄅㄤ ㄨㄢˇ',
