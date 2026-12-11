@@ -19,6 +19,7 @@ import {
   GARDEN_LEVELS,
   GARDEN_PIECE,
   PLANT_KINDS,
+  PLANT_DISPLAY,
   PLANT_NAME,
   beats,
   chunkMatches,
@@ -195,7 +196,7 @@ function GardenPatterns({ state, setState, level, record, say, finishPiece }: Ga
         const part = task.row.slice(0, len);
         return { value: String(len), label: beats(part), visual: <PlantRun kinds={part} /> };
       })
-    : PLANT_KINDS.map((k) => ({ value: k, label: PLANT_NAME[k], visual: <PlantPicture kind={k} /> }));
+    : PLANT_KINDS.map((k) => ({ value: k, label: PLANT_NAME[k], display: PLANT_DISPLAY[k], visual: <PlantPicture kind={k} /> }));
   const lastOfPiece = s.done + 1 >= GARDEN_PIECE;
 
   return (

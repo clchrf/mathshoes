@@ -42,6 +42,8 @@ const STOP_LABEL: Record<StopKind, string> = {
   choice: '你來選',
   ending: '今天的發現',
 };
+/** the same names with a space where a narrow stone may break the line (今天的／發現) */
+const STOP_DISPLAY: Record<StopKind, string> = { ...STOP_LABEL, ending: '今天的 發現' };
 
 function frogLine(stop: JourneyStop | undefined): string {
   switch (stop?.kind) {
@@ -132,7 +134,9 @@ export function TodayPage() {
                   {/* the name starts with the visible words (WCAG 2.5.3), the rest is for screen readers */}
                   <span className="sr-only">{before}</span>
                   <span className="today-stone__label">
-                    <Zh>{STOP_LABEL[s.kind]}</Zh>
+                    <Zh words center>
+                      {STOP_DISPLAY[s.kind]}
+                    </Zh>
                   </span>
                   {after && <span className="sr-only">{after}</span>}
                 </button>

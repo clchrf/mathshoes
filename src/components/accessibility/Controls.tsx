@@ -173,7 +173,23 @@ export interface ChoiceOption {
   speak?: string;
   /** render label in number font */
   numeric?: boolean;
+  /** On-screen form of the label with spaces between words (e.g. '上面 比較多'): a narrow box breaks only
+   *  between words. The label stays the spoken and accessible text. */
+  display?: string;
   visual?: ReactNode;
+}
+
+function ChoiceLabel({ option: o }: { option: ChoiceOption }) {
+  if (o.numeric) return <span className="choice__label num">{o.label}</span>;
+  // A short word never breaks inside (一樣多, never 一樣／多); `display` marks where a longer label
+  // may break (上面／比較多). Other long labels wrap as before.
+  return (
+    <span className="choice__label">
+      <Zh words={o.display !== undefined || o.label.length <= 3} center>
+        {o.display ?? o.label}
+      </Zh>
+    </span>
+  );
 }
 
 export function ChoiceGroup({
@@ -206,7 +222,7 @@ export function ChoiceGroup({
             <label key={o.value} className={`choice ${isSel ? 'is-selected' : ''}`} data-speak={o.speak ?? o.label} data-speak-kind="content">
               <input type="radio" className="sr-only" name={name} value={o.value} checked={isSel} onChange={() => onSelect(o.value)} />
               {o.visual}
-              <span className={o.numeric ? 'choice__label num' : 'choice__label'}>{o.numeric ? o.label : <Zh>{o.label}</Zh>}</span>
+              <ChoiceLabel option={o} />
               {isSel && (
                 <span className="choice__mark">
                   <Icon name="check" size={18} />

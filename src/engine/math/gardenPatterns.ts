@@ -17,6 +17,8 @@ export type PlantKind = 'round' | 'tulip' | 'leaf';
 export const PLANT_KINDS: PlantKind[] = ['round', 'tulip', 'leaf'];
 /** Name on the plant button (and read aloud). */
 export const PLANT_NAME: Record<PlantKind, string> = { round: '圓圓的花', tulip: '尖尖的花', leaf: '葉子' };
+/** The same names with a word break, for narrow answer boxes (圓圓的／花, never 圓圓／的花). */
+export const PLANT_DISPLAY: Record<PlantKind, string> = { round: '圓圓的 花', tulip: '尖尖的 花', leaf: '葉子' };
 /** One-syllable beat for reading a row in rhythm. */
 export const PLANT_BEAT: Record<PlantKind, string> = { round: '圓', tulip: '尖', leaf: '葉' };
 

@@ -121,6 +121,19 @@
   text-align: center;
 }
 
+/* Phones: four stones in one row leave about 60px each, and 今天的發現 broke into one
+   character per line. Two rows of two keep every name on one line (still read left → right). */
+@media (max-width: 480px) {
+  .today-route {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: var(--s-3);
+  }
+  .today-stone__btn {
+    padding-inline: var(--s-2);
+  }
+}
+
+
 /* ---------- the stop card ---------- */
 .today-card {
   display: grid;

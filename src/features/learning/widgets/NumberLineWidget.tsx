@@ -134,13 +134,13 @@ export default function NumberLineWidget({ props, state, setState, hintLevel }: 
       {controls && (
         <div className="nl-controls">
           <div className="nl-controls__row">
-            <Button label="往回跳一格" icon="arrow-left" size="lg" disabled={!can(-1)} onClick={() => jump(-1)} />
-            <Button label="往前跳一格" iconAfter="arrow-right" size="lg" variant="primary" disabled={!can(1)} onClick={() => jump(1)} />
+            <Button label="往回跳一格" display="往回跳 一格" icon="arrow-left" size="lg" disabled={!can(-1)} onClick={() => jump(-1)} />
+            <Button label="往前跳一格" display="往前跳 一格" iconAfter="arrow-right" size="lg" variant="primary" disabled={!can(1)} onClick={() => jump(1)} />
           </div>
           {props.twoSteps && (
             <div className="nl-controls__row">
-              <Button label="往回跳兩格" icon="arrow-left" disabled={!can(-2)} onClick={() => jump(-2)} />
-              <Button label="往前跳兩格" iconAfter="arrow-right" disabled={!can(2)} onClick={() => jump(2)} />
+              <Button label="往回跳兩格" display="往回跳 兩格" icon="arrow-left" disabled={!can(-2)} onClick={() => jump(-2)} />
+              <Button label="往前跳兩格" display="往前跳 兩格" iconAfter="arrow-right" disabled={!can(2)} onClick={() => jump(2)} />
             </div>
           )}
           <div className="nl-controls__row nl-controls__row--center">

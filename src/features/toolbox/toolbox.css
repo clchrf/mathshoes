@@ -24,6 +24,43 @@
   font-weight: 600;
   color: var(--text-muted);
 }
+.activity-head__about {
+  margin-top: var(--s-2);
+}
+.activity-head__about > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--btn-min);
+  padding: var(--s-2) var(--s-4);
+  border-radius: var(--r-pill);
+  background: var(--pill);
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.activity-head__about > summary::-webkit-details-marker {
+  display: none;
+}
+/* a small chevron that turns: open/closed is shown by shape, not colour */
+.activity-head__about > summary::after {
+  content: '';
+  width: 0.5em;
+  height: 0.5em;
+  border-right: 2.5px solid currentColor;
+  border-bottom: 2.5px solid currentColor;
+  transform: translateY(-25%) rotate(45deg);
+}
+.activity-head__about[open] > summary::after {
+  transform: translateY(25%) rotate(-135deg);
+}
+.activity-head__about > summary:hover {
+  background: var(--pill-hover);
+}
+.activity-head__about > summary:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
 .activity-tile {
   min-height: 100%;
 }

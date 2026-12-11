@@ -247,8 +247,8 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
             <Zh>{PHASE_LABELS[step.phase]}</Zh>
           </span>
         )}
+        {settings.shortPieces && !pieceEnd && piece.chunks > 1 && <ChunkStart length={piece.length} within={piece.within} />}
       </div>
-      {settings.shortPieces && !pieceEnd && piece.chunks > 1 && <ChunkStart length={piece.length} within={piece.within} />}
 
       {!settings.stepByStep && (
         <nav className="lesson__overview" aria-label="全部步驟">

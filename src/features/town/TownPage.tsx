@@ -28,7 +28,7 @@ export function TownPage() {
     <main id="main" className="page activity activity--town">
       {place ? (
         <>
-          <ActivityHeader backTo={exit.to} backLabel={exit.label} title={place.title} purpose={place.purpose} />
+          <ActivityHeader backTo={exit.to} backLabel={exit.label} title={place.title} purpose={place.purpose} foldPurpose />
           <place.Component key={place.id} />
           <DoneBar activity={activity} />
         </>

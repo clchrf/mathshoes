@@ -30,6 +30,21 @@
 .btn:hover:not(:disabled) {
   background: var(--pill-hover);
 }
+/* When icon + label do not fit on one line, the icon first moves to its own line above
+   (or below, for 下一步 →); only a label wider than the whole button wraps inside. */
+.btn:not(.btn--icon) {
+  flex-wrap: wrap;
+  row-gap: 2px;
+  align-content: center;
+}
+@media (max-width: 520px) {
+  .btn {
+    padding-inline: var(--s-3);
+    /* a pill on one-line buttons (the radius is capped at half the height); a soft rounded
+       rectangle, not an oval blob, when a narrow button needs two lines */
+    border-radius: 28px;
+  }
+}
 :root[data-contrast='high'] .btn {
   border: 3px solid var(--c-ink);
 }
@@ -73,6 +88,22 @@
   min-height: calc(var(--btn-min) + 20px);
   padding: var(--s-3) var(--s-6);
   font-size: 1.4rem;
+}
+/* Phones: big buttons often sit two to a row — slimmer side padding leaves room for the label
+   (the height and the 48px minimum stay the same). */
+@media (max-width: 520px) {
+  .btn--lg {
+    padding-inline: var(--s-3);
+  }
+  .btn--xl {
+    padding-inline: var(--s-4);
+  }
+}
+@media (max-width: 360px) {
+  .btn--lg {
+    padding-inline: var(--s-2);
+    font-size: 1.08rem;
+  }
 }
 .btn--lg .icon,
 .btn--xl .icon {
@@ -331,7 +362,7 @@ button.tile:hover {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 2px 10px;
+  padding: 4px 12px;
   border-radius: var(--r-pill);
   font-size: 0.85rem;
   font-weight: 700;
@@ -546,6 +577,27 @@ button.tile:hover {
   font-size: 1.3rem;
   font-weight: var(--fw-title);
   line-height: var(--lh-display);
+}
+/* Phones: three answers sit side by side (左邊｜一樣多｜右邊 must stay in a row),
+   so the boxes are narrow: a slightly smaller label and slimmer side padding. */
+@media (max-width: 520px) {
+  .choice {
+    padding-inline: var(--s-1);
+  }
+  .choice__label {
+    font-size: 0.92rem;
+  }
+}
+@media (max-width: 360px) {
+  .choices__grid {
+    gap: 6px;
+  }
+  .choice {
+    padding-inline: 2px;
+  }
+  .choice__label {
+    font-size: 0.8rem;
+  }
 }
 .choice__label.num {
   font-family: var(--font-num);

@@ -66,9 +66,9 @@ const ARRANGEMENT_LABELS: Record<RowArrangement, string> = {
 };
 
 export const PREDICT_OPTIONS = [
-  { value: 'top', label: '上面比較多' },
+  { value: 'top', label: '上面比較多', display: '上面 比較多' },
   { value: 'same', label: '一樣多' },
-  { value: 'bottom', label: '下面比較多' },
+  { value: 'bottom', label: '下面比較多', display: '下面 比較多' },
 ];
 const RELATION_TEXT: Record<string, string> = { top: '上面比較多', same: '上面和下面一樣多', bottom: '下面比較多' };
 

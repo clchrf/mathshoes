@@ -8,6 +8,9 @@ export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'quiet';
 interface CommonProps {
   /** Visible Chinese label (also the accessible name and the spoken text). */
   label: string;
+  /** The label with spaces between its words ('裝成 一箱'): a narrow button breaks only between
+   *  words. `label` stays the accessible name and the spoken text. */
+  display?: string;
   icon?: IconName;
   iconAfter?: IconName;
   variant?: ButtonVariant;
@@ -28,11 +31,11 @@ function classes(variant: ButtonVariant, size: string, block?: boolean, iconOnly
     .join(' ');
 }
 
-function Inner({ label, icon, iconAfter, iconOnly, extra, noZhuyin }: CommonProps) {
+function Inner({ label, display, icon, iconAfter, iconOnly, extra, noZhuyin }: CommonProps) {
   return (
     <>
       {icon && <Icon name={icon} />}
-      {iconOnly ? <span className="sr-only">{label}</span> : <Zh noZhuyin={noZhuyin}>{label}</Zh>}
+      {iconOnly ? <span className="sr-only">{label}</span> : <Zh noZhuyin={noZhuyin} words={display !== undefined}>{display ?? label}</Zh>}
       {extra}
       {iconAfter && <Icon name={iconAfter} />}
     </>
@@ -43,7 +46,7 @@ export type ButtonProps = CommonProps & Omit<ButtonHTMLAttributes<HTMLButtonElem
 
 /** The standard button: ≥48×48px, text label (with zhuyin), click-to-speak. */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { label, icon, iconAfter, variant = 'secondary', size = 'md', speak, iconOnly, block, extra, noZhuyin, className, type = 'button', ...rest },
+  { label, display, icon, iconAfter, variant = 'secondary', size = 'md', speak, iconOnly, block, extra, noZhuyin, className, type = 'button', ...rest },
   ref,
 ) {
   const speakText = speak === false ? undefined : (speak ?? label);
@@ -57,18 +60,18 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       title={iconOnly ? label : undefined}
       {...rest}
     >
-      <Inner label={label} icon={icon} iconAfter={iconAfter} iconOnly={iconOnly} extra={extra} noZhuyin={noZhuyin} />
+      <Inner label={label} display={display} icon={icon} iconAfter={iconAfter} iconOnly={iconOnly} extra={extra} noZhuyin={noZhuyin} />
     </button>
   );
 });
 
 export type LinkButtonProps = CommonProps & Omit<LinkProps, 'children'>;
 
-export function LinkButton({ label, icon, iconAfter, variant = 'secondary', size = 'md', speak, iconOnly, block, extra, noZhuyin, className, ...rest }: LinkButtonProps) {
+export function LinkButton({ label, display, icon, iconAfter, variant = 'secondary', size = 'md', speak, iconOnly, block, extra, noZhuyin, className, ...rest }: LinkButtonProps) {
   const speakText = speak === false ? undefined : (speak ?? label);
   return (
     <Link className={classes(variant, size, block, iconOnly, className)} data-speak={speakText} data-speak-kind="ui" {...rest}>
-      <Inner label={label} icon={icon} iconAfter={iconAfter} iconOnly={iconOnly} extra={extra} noZhuyin={noZhuyin} />
+      <Inner label={label} display={display} icon={icon} iconAfter={iconAfter} iconOnly={iconOnly} extra={extra} noZhuyin={noZhuyin} />
     </Link>
   );
 }

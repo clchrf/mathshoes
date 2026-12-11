@@ -122,11 +122,11 @@ export default function BusStop() {
             {t.change === 'on' ? (
               <>
                 <Button label="請一位先下車" icon="minus" size="lg" disabled={s.moved === 0} onClick={() => setS({ ...s, moved: s.moved - 1, selected: null, confirmed: null })} />
-                <Button label="上車一位" icon="plus" size="lg" variant="primary" disabled={s.moved >= t.amount} onClick={() => setS({ ...s, moved: s.moved + 1 })} />
+                <Button label="上車一位" display="上車 一位" icon="plus" size="lg" variant="primary" disabled={s.moved >= t.amount} onClick={() => setS({ ...s, moved: s.moved + 1 })} />
               </>
             ) : (
               <>
-                <Button label="下車一位" icon="minus" size="lg" variant="primary" disabled={s.moved >= t.amount} onClick={() => setS({ ...s, moved: s.moved + 1 })} />
+                <Button label="下車一位" display="下車 一位" icon="minus" size="lg" variant="primary" disabled={s.moved >= t.amount} onClick={() => setS({ ...s, moved: s.moved + 1 })} />
                 <Button label="請一位回到車上" icon="plus" size="lg" disabled={s.moved === 0} onClick={() => setS({ ...s, moved: s.moved - 1, selected: null, confirmed: null })} />
               </>
             )}

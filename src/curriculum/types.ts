@@ -85,6 +85,8 @@ export interface ChoiceOptionSpec {
   label: string;
   speak?: string;
   numeric?: boolean;
+  /** on-screen label with spaces between words, so a narrow box breaks only between words */
+  display?: string;
 }
 
 export interface ChoiceSpec {

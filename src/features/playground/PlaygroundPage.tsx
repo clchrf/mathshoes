@@ -24,7 +24,7 @@ export function PlaygroundPage() {
     <main id="main" className="page activity activity--play">
       {game ? (
         <>
-          <ActivityHeader backTo={exit.to} backLabel={exit.label} title={game.title} purpose={game.purpose} />
+          <ActivityHeader backTo={exit.to} backLabel={exit.label} title={game.title} purpose={game.purpose} foldPurpose />
           <game.Component key={game.id} />
           <DoneBar activity={activity} />
         </>

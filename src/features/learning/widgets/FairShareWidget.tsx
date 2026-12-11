@@ -195,6 +195,7 @@ export default function FairShareWidget({ props, state, setState, hintLevel, mod
             </div>
             <Button
               label={`給${places[i]}的青蛙`}
+              display={`給 ${places[i]}的 青蛙`}
               icon="plus"
               block
               onClick={() => commit(giveTo(share, i), {}, i)}
