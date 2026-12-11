@@ -200,3 +200,36 @@
   outline-offset: 2px;
   border-radius: var(--r-md);
 }
+
+/* 學習設定: each group is a disclosure; the summary row is the group's heading */
+.settings-group > summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--btn-min);
+  cursor: pointer;
+  list-style: none;
+}
+.settings-group > summary::-webkit-details-marker {
+  display: none;
+}
+.settings-group > summary h2 {
+  flex: 1;
+  margin: 0;
+}
+/* open/closed shown by a shape, not colour alone */
+.settings-group > summary::after {
+  content: '＋';
+  font-size: 1.4rem;
+  font-weight: var(--fw-title);
+}
+.settings-group[open] > summary::after {
+  content: '－';
+}
+.settings-group > summary:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: var(--r-md);
+}
+.settings-group__body {
+  margin-top: var(--s-3);
+}

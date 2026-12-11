@@ -182,17 +182,9 @@ export function ExplorePage() {
           <p className="explore-intro__lead">
             <Zh speak>五個小任務，找到你的起點。</Zh>
           </p>
-          <ul className="explore-intro__notes list-plain">
-            <li>
-              <Zh speak>沒有計時，慢慢來。</Zh>
-            </li>
-            <li>
-              <Zh speak>不知道，就按「我不確定」。</Zh>
-            </li>
-            <li>
-              <Zh speak>不是考試，沒有分數。</Zh>
-            </li>
-          </ul>
+          <p className="explore-intro__notes">
+            <Zh speak>沒有計時，不是考試。不知道，就按「我不確定」。</Zh>
+          </p>
           <div className="explore-intro__actions">
             <Button label="我想直接開始學習" size="lg" onClick={skipAll} />
             <Button label="出發" variant="primary" size="xl" iconAfter="arrow-right" onClick={start} />

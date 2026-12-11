@@ -49,7 +49,7 @@ export function PreferenceChips() {
         })}
       </ul>
       <p className="muted pref-chips__note">
-        <Zh speak>這裡沒有計時，你可以照自己的速度學習。更多選擇在「學習設定」。</Zh>
+        <Zh speak>沒有計時，照自己的速度。</Zh>
       </p>
     </div>
   );

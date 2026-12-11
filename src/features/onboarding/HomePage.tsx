@@ -2,7 +2,6 @@ import { Link } from 'react-router-dom';
 import { Zh } from '../../components/zhuyin/ZhuyinText';
 import { LinkButton } from '../../components/accessibility/Button';
 import { Icon, type IconName } from '../../components/accessibility/Icon';
-import { FrogSays } from '../../components/branding/Brand';
 import { BallGroup } from '../../components/math/BallGroup';
 import { Equation } from '../../components/math/Equation';
 import { useProgress } from '../progress/ProgressContext';
@@ -23,7 +22,6 @@ export function HomePage() {
   const run = loadExploreRun();
   const exploring = run && run.phase !== 'intro' && run.phase !== 'done';
   const lastLesson = progress.recent.find((r) => r.kind === 'lesson' && LESSON_BY_ID[r.id] && !progress.lessons[r.id]?.completed);
-  const returning = !!progress.assessment || progress.recent.length > 0;
 
   return (
     <main id="main" className="page home">
@@ -73,17 +71,6 @@ export function HomePage() {
           </div>
         </figure>
       </section>
-
-      {!returning && (
-        <section className="panel stack home__welcome" aria-labelledby="welcome-title">
-          <h2 id="welcome-title" className="sr-only">
-            歡迎
-          </h2>
-          <FrogSays mood="default" size={116} pose="wave">
-            {'嗨！我是小青蛙。先做五個小任務，也可以先選你喜歡的學法。'}
-          </FrogSays>
-        </section>
-      )}
 
       <section className="stack" aria-labelledby="prefs-title">
         <h2 id="prefs-title">

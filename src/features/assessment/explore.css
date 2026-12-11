@@ -15,15 +15,11 @@
   font-weight: 800;
 }
 .explore-intro__notes {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--s-2);
-}
-.explore-intro__notes li {
-  background: var(--pill);
-  border-radius: var(--r-pill);
+  margin: 0;
   padding: var(--s-2) var(--s-4);
+  border-radius: var(--r-pill);
+  background: var(--pill);
+  text-align: center;
   font-weight: 700;
 }
 .explore-intro__actions {
