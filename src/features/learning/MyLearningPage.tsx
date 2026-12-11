@@ -23,9 +23,7 @@ function LessonCard({ lesson, lp }: { lesson: Lesson; lp?: LessonProgress }) {
       <span className="tile__title">
         <Zh>{lesson.title}</Zh>
       </span>
-      <span className="muted">
-        <Zh>{lesson.description}</Zh>
-      </span>
+      <span className="sr-only">{lesson.description}</span>
       <span className={`lesson-tile__state ${st.icon ? 'is-' + st.icon : ''}`}>
         {st.icon && <Icon name={st.icon} size={18} />}
         <Zh>{st.icon === 'play' && lp ? `${st.label}（${Math.min(lp.stepIndex + 1, total)}／${total}）` : st.label}</Zh>
@@ -125,11 +123,14 @@ export function MyLearningPage() {
         {STAGES.map((stage) => {
           const lessons = LESSONS.filter((l) => (l.skillIds[0] ?? '').startsWith(stage.id));
           if (!lessons.length) return null;
+          // Strands start closed; one opens by itself when it holds the lesson in progress
+          // or a recommended one, so the page is a short list of names, not a wall of cards.
+          const holdsNow = lessons.some((l) => l.id === current?.id || recommended.some((r) => r.id === l.id));
           return (
-            <div key={stage.id} className="stack">
-              <h3>
+            <details key={stage.id} className="lesson-strand" open={holdsNow || undefined}>
+              <summary data-speak={stage.title} data-speak-kind="ui">
                 <span className="num">{stage.id}</span> <Zh>{stage.title}</Zh>
-              </h3>
+              </summary>
               <ul className="grid-cards list-plain">
                 {lessons.map((l) => (
                   <li key={l.id}>
@@ -137,7 +138,7 @@ export function MyLearningPage() {
                   </li>
                 ))}
               </ul>
-            </div>
+            </details>
           );
         })}
       </section>

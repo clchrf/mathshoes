@@ -106,9 +106,7 @@ export function HomePage() {
                 <span className="tile__title">
                   <Zh>{d.title}</Zh>
                 </span>
-                <span className="muted">
-                  <Zh>{d.text}</Zh>
-                </span>
+                <span className="sr-only">{d.text}</span>
               </Link>
             </li>
           ))}

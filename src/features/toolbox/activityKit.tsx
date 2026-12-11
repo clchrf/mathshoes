@@ -92,9 +92,8 @@ function ActivityTile({ entry: e }: { entry: IndexEntry }) {
       <span className="tile__title">
         <Zh>{e.title}</Zh>
       </span>
-      <span className="activity-tile__desc">
-        <Zh>{e.description}</Zh>
-      </span>
+      {/* the math purpose is for grown-ups: spoken on tap and read by screen readers, not printed on the card */}
+      <span className="sr-only">{e.description}</span>
       {e.tag && (
         <span className="tile__meta">
           <span className="tag">

@@ -15,28 +15,28 @@ export function ActivityTiles({ activities, max = 6, label, tone }: { activities
   const shown = showAll ? activities : activities.slice(0, max);
   const hidden = activities.length - shown.length;
   return (
-    <div className="activity-tiles" data-tone={tone}>
-      <ul className="activity-tiles__grid list-plain" aria-label={label}>
+    <div className="world-tiles" data-tone={tone}>
+      <ul className="world-tiles__grid list-plain" aria-label={label}>
         {shown.map((a) => {
           const on = selected === a.id;
           return (
-            <li key={a.id} className={on ? 'activity-tile is-selected' : 'activity-tile'} data-activity={a.id}>
+            <li key={a.id} className={on ? 'world-tile is-selected' : 'world-tile'} data-activity={a.id}>
               <button
                 type="button"
-                className="activity-tile__pick"
+                className="world-tile__pick"
                 aria-pressed={on}
                 onClick={() => setSelected(a.id)}
                 data-speak={`${a.name}。${a.invite}`}
                 data-speak-kind="content"
               >
                 <ActivityPicture activity={a} />
-                <span className="activity-tile__name">
+                <span className="world-tile__name">
                   <Zh>{a.name}</Zh>
                 </span>
               </button>
               {on && (
-                <div className="activity-tile__go">
-                  <p className="activity-tile__invite">
+                <div className="world-tile__go">
+                  <p className="world-tile__invite">
                     <Zh>{a.invite}</Zh>
                   </p>
                   <LinkButton to={activityHref(a)} label="進去" iconAfter="arrow-right" variant="primary" size="lg" block />
@@ -47,7 +47,7 @@ export function ActivityTiles({ activities, max = 6, label, tone }: { activities
         })}
       </ul>
       {hidden > 0 && (
-        <div className="activity-tiles__more">
+        <div className="world-tiles__more">
           <Button label="更多" icon="plus" size="lg" onClick={() => setShowAll(true)} />
         </div>
       )}

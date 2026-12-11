@@ -181,11 +181,11 @@ export interface ChoiceOption {
 
 function ChoiceLabel({ option: o }: { option: ChoiceOption }) {
   if (o.numeric) return <span className="choice__label num">{o.label}</span>;
-  // A short word never breaks inside (一樣多, never 一樣／多); `display` marks where a longer label
-  // may break (上面／比較多). Other long labels wrap as before.
+  // `display` (the pond games' option boxes) marks where a label may break (上面／比較多);
+  // every other label wraps exactly as it always did.
   return (
     <span className="choice__label">
-      <Zh words={o.display !== undefined || o.label.length <= 3} center>
+      <Zh words={o.display !== undefined} center={o.display !== undefined}>
         {o.display ?? o.label}
       </Zh>
     </span>

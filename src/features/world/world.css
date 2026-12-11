@@ -124,19 +124,19 @@
 }
 
 /* ---------- activity cards (choose, then 進去) ---------- */
-.activity-tiles__grid {
+.world-tiles__grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--s-3);
   align-items: start;
 }
 @media (min-width: 720px) {
-  .activity-tiles__grid {
+  .world-tiles__grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--s-4);
   }
 }
-.activity-tile {
+.world-tile {
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -145,11 +145,11 @@
   border-radius: var(--r-lg);
 }
 /* chosen: a strong ink frame (not colour alone) and the 進去 area below */
-.activity-tile.is-selected {
+.world-tile.is-selected {
   border-color: var(--text);
   box-shadow: 0 0 0 calc(var(--bw-strong) - var(--bw)) var(--text);
 }
-.activity-tile__pick {
+.world-tile__pick {
   display: grid;
   gap: var(--s-2);
   width: 100%;
@@ -165,28 +165,28 @@
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
-.activity-tile__pick:focus-visible {
+.world-tile__pick:focus-visible {
   outline: var(--bw-strong) solid var(--focus);
   outline-offset: 2px;
 }
-.activity-tile__name {
+.world-tile__name {
   font-size: clamp(1.15rem, 1.05rem + 0.4vw, 1.35rem);
   font-weight: var(--fw-title, 800);
   line-height: 1.35;
 }
-.activity-tile__go {
+.world-tile__go {
   display: grid;
   gap: var(--s-3);
   padding: 0 var(--s-3) var(--s-3);
 }
-.activity-tile__invite {
+.world-tile__invite {
   margin: 0;
   font-size: 1rem;
   font-weight: var(--fw-body, 600);
   line-height: 1.6;
   text-align: center;
 }
-.activity-tiles__more {
+.world-tiles__more {
   display: flex;
   justify-content: center;
   margin-top: var(--s-5);
@@ -245,7 +245,7 @@
 
 /* White cards on a dark backdrop (the night sky) keep dark ink: the dark
    tone flips --text to light for text drawn straight on the sky only. */
-[data-tone='dark'] :is(.host-line__bubble, .place__title, .game-shell__stage, .game-shell__exit, .activity-tile, .today-card) {
+[data-tone='dark'] :is(.host-line__bubble, .place__title, .game-shell__stage, .game-shell__exit, .world-tile, .today-card) {
   --text: var(--c-ink);
   --text-muted: var(--c-ink2);
   --focus: var(--c-ink);
@@ -254,14 +254,3 @@
   color: var(--text);
 }
 
-/* Lesson bar: the way back names the place (回到螢火蟲夜空), longer than the
-   old 返回 — on narrow screens it gets its own row above the title. */
-@media (max-width: 559px) {
-  .lesson .lesson__bar {
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: start;
-  }
-  .lesson .lesson__back {
-    max-width: 100%;
-  }
-}

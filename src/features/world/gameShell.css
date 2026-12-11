@@ -77,12 +77,12 @@
 }
 
 /* shared game pieces (kit.tsx) */
-.game-hint {
+.pond-hint {
   display: grid;
   gap: var(--s-2);
   justify-items: start;
 }
-.game-hint__text {
+.pond-hint__text {
   margin: 0;
   padding: var(--s-3) var(--s-4);
   background: var(--surface-sunken);

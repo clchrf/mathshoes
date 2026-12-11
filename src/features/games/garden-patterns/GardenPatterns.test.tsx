@@ -121,7 +121,7 @@ describe('接著種花 (garden-patterns)', () => {
   it('hints 1–4 never name the plant for the empty place; level 3 outlines the repeating parts', () => {
     const { container, box } = mount({ level: 1 });
     const name = PLANT_NAME[answerAt(st(box).task, 0)];
-    const hintText = () => container.querySelector('.game-hint__text')?.textContent ?? '';
+    const hintText = () => container.querySelector('.pond-hint__text')?.textContent ?? '';
     for (let lv = 1; lv <= 4; lv++) {
       fireEvent.click(btn('提示'));
       expect(hintText()).not.toContain(name);

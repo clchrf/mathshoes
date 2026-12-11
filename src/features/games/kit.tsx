@@ -29,10 +29,10 @@ export function HintHand({
   const next = level === 0 ? Math.min(settings.hintStart, max) : Math.min(max, level + 1);
   const text = level > 0 ? hints[Math.min(level, max) - 1] : null;
   return (
-    <div className="game-hint">
+    <div className="pond-hint">
       <Button label="提示" icon="hint" variant="ghost" size="lg" onClick={() => onLevel(next)} disabled={disabled || max === 0 || level >= max} />
       {text && (
-        <p className="game-hint__text" aria-live="polite">
+        <p className="pond-hint__text" aria-live="polite">
           <Zh speak>{text}</Zh>
         </p>
       )}
