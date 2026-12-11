@@ -1,0 +1,34 @@
+// The sections of the grown-ups corner (BLUEPRINT §5), in nav order.
+import type { UiIconName } from '../../components/icons/UiIcon';
+
+export const GROWNUPS_BASE = '/grownups';
+
+export interface GrownupsSection {
+  /** path under /grownups ('' = the hub) */
+  path: string;
+  /** short nav label */
+  label: string;
+  /** hub card title (defaults to label) */
+  title?: string;
+  /** one line on the hub card */
+  description: string;
+  icon: UiIconName;
+  /** an existing page outside the corner (settings, tools, print, about keep their own addresses) */
+  href?: string;
+}
+
+export const GROWNUPS_SECTIONS: GrownupsSection[] = [
+  { path: '', label: '總覽', description: '家長角落的每個地方。', icon: 'parent' },
+  { path: 'learning', label: '孩子在學什麼', description: '照八條學習路線，看孩子正在學什麼、接下來通常是什麼。', icon: 'map' },
+  { path: 'together', label: '這週一起玩', description: '三個不用螢幕的小遊戲，跟著孩子最近學的內容挑。', icon: 'footsteps' },
+  { path: 'stories', label: '今晚的故事', title: '今晚的數學故事', description: '一則短短的故事和三種難度的問題，大人念、孩子答。', icon: 'story' },
+  { path: 'print', label: '列印', description: '數鞋步道桌遊、數鞋卡、十格板和直式學習單。', icon: 'print' },
+  { path: 'tools', href: '/tools', label: '工具箱', description: '十格板、數線、百數表……大人和老師示範用的數學工具。', icon: 'tools' },
+  { path: 'settings', href: '/settings', label: '設定', description: '注音、朗讀、大按鈕、操作方式和每天建議時間。', icon: 'settings' },
+  { path: 'about', href: '/about', label: '關於數鞋', description: '數鞋的世界和角色、研究依據，還有隱私。', icon: 'shoe' },
+];
+
+/** where a section's link goes */
+export const sectionTo = (s: GrownupsSection) => s.href ?? grownupsPath(s.path);
+
+export const grownupsPath = (path: string) => (path ? `${GROWNUPS_BASE}/${path}` : GROWNUPS_BASE);

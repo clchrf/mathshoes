@@ -115,6 +115,9 @@ export function Layout() {
             <Link to="/about" data-speak="關於數鞋" data-speak-kind="ui">
               <Zh>關於數鞋</Zh>
             </Link>
+            <Link to="/grownups" data-speak="家長角落" data-speak-kind="ui">
+              <Zh>家長角落</Zh>
+            </Link>
             <span className="muted">
               <Zh>學習紀錄只存在這台裝置，不需要帳號。</Zh>
             </span>

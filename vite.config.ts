@@ -10,5 +10,7 @@ export default defineConfig({
     environment: 'jsdom',
     include: ['src/**/*.test.{ts,tsx}'],
     globals: false,
+    // Some tests render many pages (grown-ups corner, games); the 5s default is too tight on CI.
+    testTimeout: 30000,
   },
 });

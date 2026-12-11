@@ -1,0 +1,256 @@
+/* The child's world v2: host lines, activity cards, places.
+   Calm and flat (ART_DIRECTION §1): white cards, thin borders, no shadows,
+   no gradients; one green action per screen. */
+
+/* ---------- a host and one line ---------- */
+.host-line {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--s-3);
+  min-width: 0;
+}
+.host-line--stack {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.host-line__figure {
+  flex: none;
+  display: block;
+  line-height: 0;
+}
+.host-line__figure svg {
+  display: block;
+  height: auto;
+}
+.host-line__bubble {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-3);
+  padding: var(--s-3) var(--s-4);
+  margin-bottom: var(--s-3);
+  background: var(--surface);
+  border: var(--bw) solid var(--line);
+  border-radius: var(--r-lg);
+  color: var(--text);
+}
+/* the bubble's tail points at the speaker */
+.host-line--row .host-line__bubble::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  bottom: 18px;
+  width: 14px;
+  height: 14px;
+  background: var(--surface);
+  border-left: var(--bw) solid var(--line);
+  border-bottom: var(--bw) solid var(--line);
+  transform: rotate(45deg);
+}
+.host-line--stack .host-line__bubble {
+  justify-content: center;
+  margin-bottom: 0;
+}
+.host-line--stack .host-line__bubble::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: calc(50% - 7px);
+  width: 14px;
+  height: 14px;
+  background: var(--surface);
+  border-left: var(--bw) solid var(--line);
+  border-top: var(--bw) solid var(--line);
+  transform: rotate(45deg);
+}
+.host-line__text {
+  flex: 1 1 10em;
+  min-width: 0;
+  margin: 0;
+  font-size: clamp(1.15rem, 1rem + 0.6vw, 1.45rem);
+  font-weight: var(--fw-title, 800);
+  line-height: 1.55;
+}
+.host-line--stack .host-line__text {
+  flex-basis: 100%;
+}
+.host-line__listen,
+.host-line__again {
+  flex: none;
+}
+
+/* ---------- activity pictures ---------- */
+.activity-picture {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: 112px;
+  padding: var(--s-2);
+  border-radius: var(--r-md);
+  background: var(--surface-sunken);
+  overflow: hidden;
+}
+.activity-picture svg {
+  display: block;
+  max-width: 100%;
+  max-height: 96px;
+  height: auto;
+}
+.activity-picture__row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+.activity-picture__row > svg {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.activity-picture__col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+  max-width: 100%;
+}
+.activity-picture__col svg {
+  max-height: 44px;
+}
+
+/* ---------- activity cards (choose, then 進去) ---------- */
+.world-tiles__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-3);
+  align-items: start;
+}
+@media (min-width: 720px) {
+  .world-tiles__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-4);
+  }
+}
+.world-tile {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--surface);
+  border: var(--bw) solid var(--line);
+  border-radius: var(--r-lg);
+}
+/* chosen: a strong ink frame (not colour alone) and the 進去 area below */
+.world-tile.is-selected {
+  border-color: var(--text);
+  box-shadow: 0 0 0 calc(var(--bw-strong) - var(--bw)) var(--text);
+}
+.world-tile__pick {
+  display: grid;
+  gap: var(--s-2);
+  width: 100%;
+  min-height: var(--btn-min);
+  padding: var(--s-3);
+  border: 0;
+  border-radius: var(--r-lg);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.world-tile__pick:focus-visible {
+  outline: var(--bw-strong) solid var(--focus);
+  outline-offset: 2px;
+}
+.world-tile__name {
+  font-size: clamp(1.15rem, 1.05rem + 0.4vw, 1.35rem);
+  font-weight: var(--fw-title, 800);
+  line-height: 1.35;
+}
+.world-tile__go {
+  display: grid;
+  gap: var(--s-3);
+  padding: 0 var(--s-3) var(--s-3);
+}
+.world-tile__invite {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: var(--fw-body, 600);
+  line-height: 1.6;
+  text-align: center;
+}
+.world-tiles__more {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--s-5);
+}
+
+/* ---------- a place ---------- */
+.place {
+  padding-bottom: var(--s-8);
+}
+.place__scene {
+  height: clamp(380px, 54vh, 500px);
+}
+.place__backdrop {
+  /* the bottom band (bank, floor, street) meets the page */
+  border-radius: 0;
+}
+.place__hero {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-3);
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding-inline: var(--s-2);
+}
+.place__title {
+  margin: 0;
+  padding: var(--s-1) var(--s-4);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+  line-height: 1.4;
+}
+.place__host {
+  width: 100%;
+}
+.place__host .host-line__figure svg {
+  width: clamp(96px, 20vw, 168px);
+}
+.place__activities {
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--s-5) var(--s-4) 0;
+}
+.place__empty {
+  text-align: center;
+}
+
+/* ---------- 我玩好了 (bottom right) ---------- */
+.done-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--s-6);
+}
+
+/* White cards on a dark backdrop (the night sky) keep dark ink: the dark
+   tone flips --text to light for text drawn straight on the sky only. */
+[data-tone='dark'] :is(.host-line__bubble, .place__title, .game-shell__stage, .game-shell__exit, .world-tile, .today-card) {
+  --text: var(--c-ink);
+  --text-muted: var(--c-ink2);
+  --focus: var(--c-ink);
+  --focus-halo: var(--c-white);
+  --hairline: var(--c-line);
+  color: var(--text);
+}
+

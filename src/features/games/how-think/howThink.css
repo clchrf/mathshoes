@@ -1,0 +1,335 @@
+/* 你怎麼想 — one focus at a time: the sum on top, then either the friends,
+   one friend's idea, or the answer. Calm white stage, no decoration. */
+.ht {
+  display: grid;
+  gap: var(--s-4, 16px);
+  max-width: 760px;
+  margin: 0 auto;
+  min-width: 0;
+}
+
+.ht-problem {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-3, 12px);
+}
+.ht-eq {
+  margin: 0;
+  font-family: var(--font-num);
+  font-weight: var(--fw-math, 800);
+  font-size: clamp(2rem, 7vw, 2.75rem);
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  color: var(--text, #1d2522);
+  cursor: pointer;
+}
+.ht-eq--small {
+  font-size: 1.35rem;
+  color: var(--text-muted, #56625d);
+  cursor: default;
+}
+
+/* frames side by side; they shrink together on a phone */
+.ht-frames {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: var(--s-3, 12px) var(--s-5, 24px);
+  min-width: 0;
+}
+.ht-frame {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-2, 8px);
+  margin: 0;
+  flex: 0 1 196px;
+  min-width: 0;
+}
+.ht-frame > svg {
+  width: 100%;
+  max-width: 196px;
+  height: auto;
+}
+.ht-frames .ht-total {
+  flex-basis: 100%;
+  display: flex;
+  justify-content: center;
+  margin: 0;
+}
+.ht-frames > svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.ht-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.25em;
+  padding: 0.15em 0.6em;
+  border-radius: var(--r-pill, 999px);
+  font-family: var(--font-num);
+  font-weight: 800;
+  font-size: 1.15rem;
+  line-height: 1.4;
+  background: var(--surface-sunken, #e9eeeb);
+  color: var(--text, #1d2522);
+}
+.ht-chip--plain {
+  background: var(--surface, #fff);
+  box-shadow: inset 0 0 0 1.5px var(--line, #dde3e0);
+}
+.ht-chip--ten {
+  background: #dceefc; /* MATH.tenSoft: a ten */
+  box-shadow: inset 0 0 0 2px #1e6db0; /* MATH.tenRim: not colour alone — an outline */
+}
+.ht-chip--ask {
+  background: var(--surface, #fff);
+  box-shadow: inset 0 0 0 2px var(--text, #1d2522);
+}
+
+.ht-rows {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-3, 12px);
+}
+.ht-rows__art {
+  max-width: 100%;
+  height: auto;
+}
+.ht-rows__chips {
+  display: grid;
+  gap: var(--s-2, 8px);
+  justify-items: start;
+}
+
+.ht-path {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.ht-ask {
+  margin: 0;
+  text-align: center;
+  font-size: 1.2rem;
+  font-weight: var(--fw-title, 800);
+}
+
+/* the friends: one card each, the same shape every time */
+.ht-friends {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: var(--s-3, 12px);
+}
+.ht-friend {
+  position: relative;
+  width: 100%;
+  min-height: 88px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s-3, 12px);
+  padding: var(--s-3, 12px) var(--s-4, 16px);
+  border: var(--bw, 1.5px) solid var(--line, #dde3e0);
+  border-radius: 20px;
+  background: var(--surface, #fff);
+  color: var(--text, #1d2522);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.ht-friend:hover {
+  border-color: var(--text-muted, #56625d);
+}
+.ht-friend:focus-visible {
+  outline: 3px solid var(--focus, #1d2522);
+  outline-offset: 3px;
+}
+.ht-friend.is-seen {
+  background: var(--surface-sunken, #f3f6f4);
+}
+.ht-friend--own {
+  border-style: dashed;
+  border-color: var(--text-muted, #56625d);
+}
+.ht-friend__own-mark {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  color: var(--text-muted, #56625d);
+}
+.ht-friend__text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.ht-friend__name {
+  font-size: 1.25rem;
+  font-weight: var(--fw-title, 800);
+}
+.ht-friend__teaser {
+  color: var(--text-muted, #56625d);
+  font-size: 0.98rem;
+}
+.ht-friend__seen {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--accent-strong, #3f7a1c);
+}
+
+/* one friend's idea */
+.ht-idea__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-2, 8px) var(--s-4, 16px);
+}
+.ht-idea__title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: var(--fw-title, 800);
+}
+.ht-idea__picture {
+  display: grid;
+  place-items: center;
+  min-height: 140px;
+  padding: var(--s-4, 16px) var(--s-2, 8px);
+  border-radius: 20px;
+  background: var(--surface-sunken, #f3f6f4);
+  min-width: 0;
+}
+.ht-say {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s-3, 12px);
+}
+.ht-say__bubble {
+  position: relative;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2, 8px) var(--s-3, 12px);
+  padding: var(--s-3, 12px) var(--s-4, 16px);
+  border: var(--bw, 1.5px) solid var(--line, #dde3e0);
+  border-radius: 18px;
+  background: var(--surface, #fff);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+.ht-say__eq {
+  font-family: var(--font-num);
+  font-weight: 800;
+  font-size: 1.2rem;
+  padding: 0 0.5em;
+  border-radius: var(--r-pill, 999px);
+  background: var(--surface-sunken, #e9eeeb);
+}
+.ht-say--found .ht-say__bubble {
+  border-color: var(--accent-strong, #3f7a1c);
+  background: var(--accent-soft, #e7f4d6);
+}
+
+.ht-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.ht-steps li {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--grid-line, #86908b);
+}
+.ht-steps li.is-past {
+  background: var(--grid-line, #86908b);
+}
+.ht-steps li.is-current {
+  width: 26px;
+  border-radius: 6px;
+  background: var(--text, #1d2522);
+  border-color: var(--text, #1d2522);
+}
+
+/* previous bottom-left, next bottom-right (CLAUDE.md §5) */
+.ht-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s-3, 12px);
+  flex-wrap: wrap;
+}
+.ht-nav--aside {
+  justify-content: center;
+}
+.ht-nav--end {
+  justify-content: flex-end;
+}
+
+.ht-check {
+  margin: 0;
+  text-align: center;
+  font-weight: 700;
+}
+.ht-work {
+  display: flex;
+  justify-content: center;
+  gap: var(--s-3, 12px);
+  flex-wrap: wrap;
+}
+.ht-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--s-3, 12px);
+  flex-wrap: wrap;
+}
+.ht-foot .pond-hint {
+  justify-items: end;
+  margin-inline-start: auto;
+}
+
+/* Narrow phones: four numbers in two rows (still small → large, left → right),
+   and the 重新選 / 確定 labels stay on one line. */
+@media (max-width: 420px) {
+  .ht .choices__grid {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .ht .pick-confirm__actions {
+    flex-wrap: wrap;
+  }
+  .ht .pick-confirm__actions > :last-child {
+    margin-left: auto;
+  }
+}
+.ht .pick-confirm__actions .zy-run,
+.ht-foot .zy-run {
+  flex-wrap: nowrap;
+}
+.ht .pick-confirm__actions .btn {
+  white-space: nowrap;
+}
+.ht .choice__mark .zy-run {
+  flex-wrap: nowrap;
+}

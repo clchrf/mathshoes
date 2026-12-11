@@ -161,3 +161,75 @@
   gap: var(--s-3);
   padding-inline-start: 1.2em;
 }
+
+/* 我的學習: a strand is a closed disclosure; the summary is a big, plain row */
+.lesson-strand {
+  border: var(--bw) solid var(--hairline);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  padding: 0 var(--s-4);
+}
+.lesson-strand[open] {
+  padding-bottom: var(--s-4);
+}
+.lesson-strand > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--btn-min);
+  padding: var(--s-2) 0;
+  font-size: 1.2rem;
+  font-weight: var(--fw-title);
+  cursor: pointer;
+  list-style: none;
+}
+.lesson-strand > summary::-webkit-details-marker {
+  display: none;
+}
+/* open/closed shown by a shape, not colour alone */
+.lesson-strand > summary::after {
+  content: '＋';
+  margin-inline-start: auto;
+  font-size: 1.4rem;
+}
+.lesson-strand[open] > summary::after {
+  content: '－';
+}
+.lesson-strand > summary:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: var(--r-md);
+}
+
+/* 學習設定: each group is a disclosure; the summary row is the group's heading */
+.settings-group > summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--btn-min);
+  cursor: pointer;
+  list-style: none;
+}
+.settings-group > summary::-webkit-details-marker {
+  display: none;
+}
+.settings-group > summary h2 {
+  flex: 1;
+  margin: 0;
+}
+/* open/closed shown by a shape, not colour alone */
+.settings-group > summary::after {
+  content: '＋';
+  font-size: 1.4rem;
+  font-weight: var(--fw-title);
+}
+.settings-group[open] > summary::after {
+  content: '－';
+}
+.settings-group > summary:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: var(--r-md);
+}
+.settings-group__body {
+  margin-top: var(--s-3);
+}

@@ -78,7 +78,8 @@ export function ActivityIndex({ title, intro, entries, listLabel }: { title: str
 
 /** One index tile, with its animated picture on top when it has one. */
 function ActivityTile({ entry: e }: { entry: IndexEntry }) {
-  const { tileProps, preview } = useCardPreview(PREVIEWS[e.path]);
+  // previews are keyed by the v1 paths (/tools/…); v2 moved the toolbox under /grownups
+  const { tileProps, preview } = useCardPreview(PREVIEWS[e.path] ?? PREVIEWS[e.path.replace(/^\/grownups(?=\/)/, '')]);
   return (
     <Link
       className={`tile activity-tile ${preview ? 'activity-tile--preview' : ''}`}
@@ -91,9 +92,8 @@ function ActivityTile({ entry: e }: { entry: IndexEntry }) {
       <span className="tile__title">
         <Zh>{e.title}</Zh>
       </span>
-      <span className="activity-tile__desc">
-        <Zh>{e.description}</Zh>
-      </span>
+      {/* the math purpose is for grown-ups: spoken on tap and read by screen readers, not printed on the card */}
+      <span className="sr-only">{e.description}</span>
       {e.tag && (
         <span className="tile__meta">
           <span className="tag">
@@ -106,7 +106,23 @@ function ActivityTile({ entry: e }: { entry: IndexEntry }) {
 }
 
 /** Item page header: back link, title, one-sentence purpose. */
-export function ActivityHeader({ backTo, backLabel, title, purpose, onReset }: { backTo: string; backLabel: string; title: string; purpose: string; onReset?: () => void }) {
+export function ActivityHeader({
+  backTo,
+  backLabel,
+  title,
+  purpose,
+  onReset,
+  foldPurpose,
+}: {
+  backTo: string;
+  backLabel: string;
+  title: string;
+  purpose: string;
+  onReset?: () => void;
+  /** Children's pages: the math purpose (written for grown-ups) folds behind 「這裡在學什麼？」,
+   *  so the activity — not a paragraph — is what the child sees first. */
+  foldPurpose?: boolean;
+}) {
   return (
     <header className="activity-head">
       <div className="activity-head__bar" data-scan-group="tools">
@@ -116,9 +132,20 @@ export function ActivityHeader({ backTo, backLabel, title, purpose, onReset }: {
       <h1 className="activity-head__title">
         <Zh>{title}</Zh>
       </h1>
-      <p className="activity-head__purpose">
-        <Zh speak>{purpose}</Zh>
-      </p>
+      {foldPurpose ? (
+        <details className="activity-head__about">
+          <summary data-speak="這裡在學什麼？" data-speak-kind="ui">
+            <Zh>這裡在學什麼？</Zh>
+          </summary>
+          <p className="activity-head__purpose">
+            <Zh speak>{purpose}</Zh>
+          </p>
+        </details>
+      ) : (
+        <p className="activity-head__purpose">
+          <Zh speak>{purpose}</Zh>
+        </p>
+      )}
     </header>
   );
 }

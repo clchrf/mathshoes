@@ -43,9 +43,7 @@ function PlaceTile({ place: p, level }: { place: (typeof PLACES)[number]; level:
       <span className="town-place__title">
         <Zh>{p.title}</Zh>
       </span>
-      <span className="town-place__desc">
-        <Zh>{p.purpose}</Zh>
-      </span>
+      <span className="sr-only">{p.purpose}</span>
       <span className="town-place__meta">
         <span className="tag">
           <Zh>{p.tag}</Zh>

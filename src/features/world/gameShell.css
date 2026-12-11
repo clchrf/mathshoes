@@ -1,0 +1,99 @@
+/* GameShell: the place's backdrop behind, the host in the top band, the game
+   on a white stage card, the exit at the bottom left. */
+.game-shell {
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+}
+/* the backdrop stays the size of the screen; content scrolls over it */
+.game-shell__scene {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+}
+.game-shell__frame {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: var(--s-4);
+  width: 100%;
+  max-width: 1100px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: var(--s-4) var(--s-4) var(--s-5);
+}
+.game-shell__top {
+  min-height: 0;
+}
+.game-shell__host {
+  max-width: 760px;
+}
+.game-shell__host .host-line__figure svg {
+  width: clamp(56px, 12vw, 80px);
+}
+.game-shell__stage {
+  min-width: 0;
+  padding: var(--s-4);
+  background: var(--surface);
+  border: var(--bw) solid var(--line);
+  border-radius: var(--r-lg);
+  color: var(--text);
+}
+@media (min-width: 720px) {
+  .game-shell__stage {
+    padding: var(--s-5);
+  }
+}
+.game-shell__end {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--s-5);
+  text-align: center;
+}
+.game-shell__end-host {
+  line-height: 0;
+}
+.game-shell__finding {
+  max-width: 34em;
+  margin: 0;
+  font-size: clamp(1.3rem, 1.15rem + 0.7vw, 1.75rem);
+  line-height: 1.55;
+}
+.game-shell__finding:focus {
+  outline: none;
+}
+.game-shell__choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-3);
+}
+.game-shell__bottom {
+  display: flex;
+  justify-content: flex-start;
+}
+.game-shell[data-tone='dark'] .game-shell__exit:not(:hover) {
+  background: var(--surface);
+}
+
+/* shared game pieces (kit.tsx) */
+.pond-hint {
+  display: grid;
+  gap: var(--s-2);
+  justify-items: start;
+}
+.pond-hint__text {
+  margin: 0;
+  padding: var(--s-3) var(--s-4);
+  background: var(--surface-sunken);
+  border-radius: var(--r-md);
+}
+.pick-confirm {
+  display: grid;
+  gap: var(--s-3);
+}
+.pick-confirm__actions {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-3);
+}

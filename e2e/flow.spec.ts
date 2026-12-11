@@ -93,6 +93,8 @@ test('settings change the page immediately and records can be cleared', async ({
   await page.getByRole('radio', { name: '全部都有注音' }).check({ force: true });
   await expect(page.locator('main h1 .zy-col').first()).toBeVisible();
 
+  // the records group starts closed
+  await page.locator('summary', { hasText: '學習紀錄' }).click();
   await btn(page, '清除學習紀錄').click();
   await btn(page, '確定清除').click();
   await expect(page.getByText('學習紀錄已經清除了。')).toBeVisible();

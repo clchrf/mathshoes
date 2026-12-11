@@ -7,6 +7,8 @@ export const STAGES: Stage[] = [
   { id: 'D', title: '加減法概念', description: '加入、拿走、合起來，了解等號的意思。' },
   { id: 'E', title: '十進位與位值', description: '十個一是一個十，認識個位和十位。' },
   { id: 'F', title: '直式運算', description: '用直式算加法和減法，理解進位和退位。' },
+  { id: 'G', title: '規律與排序', description: '照順序排一排，找出一再重複的規律。' },
+  { id: 'H', title: '空間', description: '說出東西在哪裡，照樣子拼出形狀。' },
 ];
 
 export const SKILLS: Skill[] = [
@@ -53,6 +55,16 @@ export const SKILLS: Skill[] = [
   { id: 'F4', stage: 'F', name: '退位減法', description: '一個十拆成十個一，再減。', prerequisites: ['F3', 'E2'] },
   { id: 'F5', stage: 'F', name: '直式的位置', description: '個位對個位，十位對十位。', prerequisites: ['E3'] },
   { id: 'F6', stage: 'F', name: '生活和算式', description: '把生活問題寫成算式。', prerequisites: ['D1', 'D3'] },
+  // G 規律與排序 (v2)
+  { id: 'G1', stage: 'G', name: '照順序排', description: '從短排到長、從小排到大。', prerequisites: [] },
+  { id: 'G2', stage: 'G', name: '重複的規律', description: '紅、白、紅、白，接下去是紅。', prerequisites: [] },
+  { id: 'G3', stage: 'G', name: '比較長的規律', description: '一個規律可以有三樣東西一再重複。', prerequisites: ['G2'] },
+  { id: 'G4', stage: 'G', name: '找出缺的那一個', description: '規律中間少了一個，找出它是什麼。', prerequisites: ['G3'] },
+  { id: 'G5', stage: 'G', name: '分類', description: '照一樣東西的特點分成兩堆。', prerequisites: [] },
+  // H 空間 (v2)
+  { id: 'H1', stage: 'H', name: '在哪裡', description: '上面、下面、前面、後面、裡面、外面。', prerequisites: [] },
+  { id: 'H2', stage: 'H', name: '照樣子拼', description: '看著樣子，把形狀拼出來。', prerequisites: ['H1'] },
+  { id: 'H3', stage: 'H', name: '轉一轉、翻一翻', description: '形狀轉了方向，還是同一個形狀。', prerequisites: ['H2'] },
 ];
 
 export const SKILL_BY_ID: Record<string, Skill> = Object.fromEntries(SKILLS.map((s) => [s.id, s]));

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Zh } from '../../components/zhuyin/ZhuyinText';
 import { Button } from '../../components/accessibility/Button';
 import { Segmented, Stepper, Switch } from '../../components/accessibility/Controls';
@@ -42,6 +42,24 @@ function Preview() {
   );
 }
 
+/**
+ * One group of settings. The common ones start open; the others stay closed
+ * until needed — except a group that already holds a changed setting, which
+ * opens by itself so nothing that is turned on is hidden.
+ */
+function SettingsGroup({ id, title, open, children }: { id: string; title: string; open: boolean; children: ReactNode }) {
+  return (
+    <details className="panel settings-group" open={open || undefined}>
+      <summary data-speak={title} data-speak-kind="ui">
+        <h2 id={id}>
+          <Zh>{title}</Zh>
+        </h2>
+      </summary>
+      <div className="stack settings-group__body">{children}</div>
+    </details>
+  );
+}
+
 export function SettingsPage() {
   const { settings: s, update, reset } = useSettings();
   const { snapshot, say } = useSpeech();
@@ -60,10 +78,7 @@ export function SettingsPage() {
 
       <div className="settings-layout">
         <div className="stack-lg">
-          <section className="panel stack" aria-labelledby="set-zhuyin">
-            <h2 id="set-zhuyin">
-              <Zh>注音和文字</Zh>
-            </h2>
+          <SettingsGroup id="set-zhuyin" title="注音和文字" open={true}>
             <Segmented<ZhuyinMode>
               legend="注音"
               value={s.zhuyinMode}
@@ -85,12 +100,9 @@ export function SettingsPage() {
               increaseLabel="變粗"
             />
             <Stepper label="文字大小" value={s.textScale} {...LIMITS.textScale} format={pct} onChange={(v) => update({ textScale: v })} decreaseLabel="變小" increaseLabel="變大" />
-          </section>
+          </SettingsGroup>
 
-          <section className="panel stack" aria-labelledby="set-speech">
-            <h2 id="set-speech">
-              <Zh>朗讀</Zh>
-            </h2>
+          <SettingsGroup id="set-speech" title="朗讀" open={true}>
             <p className="muted" role="status">
               <Zh>{SUPPORT_TEXT[snapshot.support] ?? ''}</Zh>
             </p>
@@ -113,12 +125,9 @@ export function SettingsPage() {
               </div>
             )}
             <Switch label="輕柔的音效" checked={s.soundEffects} onChange={(v) => update({ soundEffects: v })} description="完成時有一聲輕輕的聲音。答錯不會有聲音。" />
-          </section>
+          </SettingsGroup>
 
-          <section className="panel stack" aria-labelledby="set-screen">
-            <h2 id="set-screen">
-              <Zh>畫面和操作</Zh>
-            </h2>
+          <SettingsGroup id="set-screen" title="畫面和操作" open={true}>
             <Switch label="讓畫面簡單一點" checked={s.focusMode} onChange={(v) => update({ focusMode: v })} description="上課時把上方的選單收起來。" />
             <Switch label="更大的按鈕" checked={s.largeButtons} onChange={(v) => update({ largeButtons: v })} />
             <Switch label="更清楚的邊框" checked={s.highContrast} onChange={(v) => update({ highContrast: v })} description="加粗邊框和文字對比。" />
@@ -132,12 +141,9 @@ export function SettingsPage() {
                 { value: 'off', label: '不要動畫' },
               ]}
             />
-          </section>
+          </SettingsGroup>
 
-          <section className="panel stack" aria-labelledby="set-scan">
-            <h2 id="set-scan">
-              <Zh>一個按鍵也能玩</Zh>
-            </h2>
+          <SettingsGroup id="set-scan" title="一個按鍵也能玩" open={s.scanMode !== 'off'}>
             <p className="muted">
               <Zh>{'畫面上的選項會一個一個亮起來（粗黑框加綠色外圈），也會照朗讀設定念出來。選到的就跟按下去一樣，還是要先選再按「確定」，也可以「重新選」。'}</Zh>
             </p>
@@ -175,12 +181,9 @@ export function SettingsPage() {
             <p className="muted">
               <Zh>{'這個功能已經用鍵盤模擬測試過，還沒有和真的開關按鍵或使用者一起測試。'}</Zh>
             </p>
-          </section>
+          </SettingsGroup>
 
-          <section className="panel stack" aria-labelledby="set-tap">
-            <h2 id="set-tap">
-              <Zh>誤觸保護</Zh>
-            </h2>
+          <SettingsGroup id="set-tap" title="誤觸保護" open={s.tapGuard}>
             <Switch
               label="不小心按兩下，只算一下"
               checked={s.tapGuard}
@@ -201,12 +204,9 @@ export function SettingsPage() {
             <p className="muted">
               <Zh>{'想要更好按，也可以一起打開「更大的按鈕」。用鍵盤按的不受影響。這個功能還沒有和小朋友一起試用過。'}</Zh>
             </p>
-          </section>
+          </SettingsGroup>
 
-          <section className="panel stack" aria-labelledby="set-learn">
-            <h2 id="set-learn">
-              <Zh>學習方式</Zh>
-            </h2>
+          <SettingsGroup id="set-learn" title="學習方式" open={false}>
             <Switch label="一步一步學" checked={s.stepByStep} onChange={(v) => update({ stepByStep: v })} description="一次只看一個小步驟。關掉的話，上課前可以先看全部步驟。" />
             <Switch label="一小段一小段學" checked={s.shortPieces} onChange={(v) => update({ shortPieces: v })} description="每做完 3 件事停一下，說說剛剛發現了什麼，再選要「再一小段」「換一個」還是「休息一下」。" />
             <Segmented<1 | 2 | 3>
@@ -219,12 +219,9 @@ export function SettingsPage() {
                 { value: 3, label: '圖像提示' },
               ]}
             />
-          </section>
+          </SettingsGroup>
 
-          <section className="panel stack" aria-labelledby="set-rest">
-            <h2 id="set-rest">
-              <Zh>休息提醒</Zh>
-            </h2>
+          <SettingsGroup id="set-rest" title="休息提醒" open={false}>
             <p className="muted">
               <Zh>玩一段時間後，小青蛙會提醒休息。只是提醒，孩子可以選擇再玩一下。這裡適合由大人一起決定。</Zh>
             </p>
@@ -235,12 +232,9 @@ export function SettingsPage() {
                 <Stepper label="建議休息多久" value={s.restMinutes} {...LIMITS.restMinutes} format={(v) => `${v} 分鐘`} onChange={(v) => update({ restMinutes: v })} decreaseLabel="少一點" increaseLabel="多一點" />
               </>
             )}
-          </section>
+          </SettingsGroup>
 
-          <section className="panel stack" aria-labelledby="set-data">
-            <h2 id="set-data">
-              <Zh>學習紀錄</Zh>
-            </h2>
+          <SettingsGroup id="set-data" title="學習紀錄" open={false}>
             <p className="muted">
               <Zh>學習紀錄只存在這台裝置的瀏覽器裡，不會傳到網路上。</Zh>
             </p>
@@ -283,7 +277,7 @@ export function SettingsPage() {
                 <Zh>學習紀錄已經清除了。</Zh>
               </p>
             )}
-          </section>
+          </SettingsGroup>
         </div>
 
         <aside className="settings-aside" aria-labelledby="preview-title">
