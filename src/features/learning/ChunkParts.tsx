@@ -4,13 +4,16 @@ import { FrogMascot } from '../../components/branding/FrogMascot';
 import { Zh } from '../../components/zhuyin/ZhuyinText';
 
 /**
- * 一小段的開頭：「這一小段要做 3 件事」and three small marks showing which
- * one we are on. Marks are filled / ringed / empty AND numbered — this is
- * where you are, not a score.
+ * 一小段的開頭: three small marks showing which one we are on, on the same row
+ * as the step count. Marks are filled / ringed / empty AND numbered — this is
+ * where you are, not a score. The sentence (「這一小段要做 3 件事」) is not printed:
+ * the numbered marks already show it, and one line less keeps the question
+ * near the top. Tapping the marks says it; screen readers get it as text.
  */
 export function ChunkStart({ length, within }: { length: number; within: number }) {
+  const text = within === 0 ? `這一小段要做 ${length} 件事` : `第 ${within + 1} 件，共 ${length} 件`;
   return (
-    <div className="chunk-start">
+    <div className="chunk-start" data-speak={text} data-speak-kind="ui">
       <ol className="chunk-start__marks" aria-hidden="true">
         {Array.from({ length }, (_, i) => (
           <li key={i} className={i < within ? 'is-past' : i === within ? 'is-current' : ''}>
@@ -18,9 +21,7 @@ export function ChunkStart({ length, within }: { length: number; within: number 
           </li>
         ))}
       </ol>
-      <span className="chunk-start__text">
-        <Zh speak>{within === 0 ? `這一小段要做 ${length} 件事` : `第 ${within + 1} 件，共 ${length} 件`}</Zh>
-      </span>
+      <span className="sr-only">{text}</span>
     </div>
   );
 }
@@ -38,6 +39,7 @@ export function ChunkEnd({
   onRest,
   isLastBeforeEnd,
   headingRef,
+  changeTo,
 }: {
   finding: string | null;
   onMore: () => void;
@@ -45,6 +47,8 @@ export function ChunkEnd({
   onRest: () => void;
   isLastBeforeEnd: boolean;
   headingRef?: Ref<HTMLHeadingElement>;
+  /** where 換一個 goes: the activity's place (or 今天的冒險) */
+  changeTo: string;
 }) {
   return (
     <>
@@ -63,7 +67,7 @@ export function ChunkEnd({
         </p>
         <div className="chunk-end__choices">
           <Button label="休息一下" icon="pause" size="lg" onClick={onRest} />
-          <LinkButton to="/learn" label="換一個" icon="swap" size="lg" />
+          <LinkButton to={changeTo} label="換一個" icon="swap" size="lg" />
         </div>
       </section>
       {/* 再一小段 goes forward, so it sits where 下一步 always is: bottom right */}

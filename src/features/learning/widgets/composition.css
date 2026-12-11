@@ -414,9 +414,23 @@
   border-radius: var(--r-lg);
 }
 .cp-bt-area__title {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0 var(--s-2);
   margin: 0;
   font-size: 1rem;
   text-align: center;
+}
+/* 十 / 一 is the heading; 一箱一箱 is its quieter note — each stays whole on one line */
+.cp-bt-area__title .zy-run {
+  flex-wrap: nowrap;
+}
+.cp-bt-area__sub {
+  font-weight: 600;
+  color: var(--text-muted);
+  font-size: 0.9em;
 }
 .cp-bt-tens {
   display: flex;
@@ -470,7 +484,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--s-2);
   width: 100%;
-  max-width: 480px;
+  max-width: 560px;
 }
 .cp-pv-table {
   border-collapse: separate;

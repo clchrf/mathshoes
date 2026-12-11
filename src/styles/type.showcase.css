@@ -1,0 +1,90 @@
+/* Layout for the base-system studio section (type.showcase.tsx). */
+.ts {
+  display: grid;
+  gap: var(--s-7);
+}
+.ts-part {
+  display: grid;
+  gap: var(--s-4);
+  min-width: 0;
+}
+.ts-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
+}
+.ts-row--top {
+  align-items: flex-start;
+  gap: var(--s-6);
+}
+.ts-swatches {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--s-3) var(--s-4);
+}
+.ts-swatches li {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  grid-template-rows: auto auto;
+  column-gap: var(--s-2);
+  align-items: center;
+}
+.ts-swatch {
+  grid-row: span 2;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgb(29 37 34 / 0.12);
+}
+.ts-swatch__name,
+.ts-swatch__ratio,
+.ts-type__label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  line-height: 1.3;
+  margin: 0;
+}
+.ts-swatch__name {
+  color: var(--text);
+}
+.ts-type {
+  display: grid;
+  gap: var(--s-2);
+}
+.ts-type__label {
+  margin-top: var(--s-3);
+}
+.ts-zy {
+  display: grid;
+  gap: var(--s-3);
+}
+.ts-zy__row {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-2) var(--s-4);
+  border-radius: var(--r-md);
+  background: var(--surface-sunken);
+  min-width: 0;
+}
+.ts-zy__row .ts-type__label {
+  margin: 0;
+  font-size: 12px;
+}
+@media (max-width: 520px) {
+  .ts-zy__row {
+    grid-template-columns: 1fr;
+  }
+}
+.ts-cards {
+  display: grid;
+  gap: var(--s-4);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  align-items: start;
+}

@@ -153,7 +153,7 @@ describe('FairShareWidget', () => {
     expect(screen.getByText('左邊的青蛙比較多。')).toBeTruthy();
     press('給右邊的青蛙', 2);
     press('給左邊的青蛙');
-    press('從左邊的青蛙拿回來');
+    press('拿回來（從左邊的青蛙）');
     expect(last()).toMatchObject({ pile: 2, shares: [2, 2] });
     press('給左邊的青蛙');
     press('給右邊的青蛙');
@@ -174,7 +174,7 @@ describe('FairShareWidget', () => {
   it('shares with three frogs', () => {
     const { last } = mount(FairShareWidget, { items: 9, groups: 3 });
     press('給中間的青蛙');
-    press('從中間的青蛙拿回來');
+    press('拿回來（從中間的青蛙）');
     press('三隻各給一片', 3);
     expect(last()).toMatchObject({ pile: 0, shares: [3, 3, 3], fairDone: true });
     expect(isGoalMet(step(fairShareLesson, 'three-frogs'), last())).toBe(true);

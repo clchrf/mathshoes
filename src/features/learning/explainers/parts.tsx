@@ -41,7 +41,7 @@ export function MarkRing({ cx, cy, r, n = 0 }: { cx: number; cy: number; r: numb
   );
 }
 
-/** A number written into an SVG scene (Poppins, like other numerals). */
+/** A number written into an SVG scene (number font, like other numerals). */
 export function SvgNum({ x, y, children, n = 0, size = 30 }: { x: number; y: number; children: number | string; n?: number; size?: number }) {
   return (
     <text className="ex-pop num" style={step(n)} x={x} y={y} textAnchor="middle" dominantBaseline="central" fontSize={size} fontWeight={800} fill={INK}>

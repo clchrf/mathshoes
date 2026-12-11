@@ -82,12 +82,12 @@ export default function HandsWidget({ props, state, setState, hintLevel }: Widge
       {controls && (
         <div className="nl-controls" role="group" aria-label="手指">
           <div className="nl-controls__row">
-            <Button label="放下一根" icon="minus" size="lg" disabled={!can(-1)} onClick={() => change(-1)} />
-            <Button label="舉起一根" icon="plus" size="lg" variant="primary" disabled={!can(1)} onClick={() => change(1)} />
+            <Button label="放下一根" display="放下 一根" icon="minus" size="lg" disabled={!can(-1)} onClick={() => change(-1)} />
+            <Button label="舉起一根" display="舉起 一根" icon="plus" size="lg" variant="primary" disabled={!can(1)} onClick={() => change(1)} />
           </div>
           <div className="nl-controls__row">
-            <Button label="放下一整隻手" icon="minus" disabled={!can(-5)} onClick={() => change(-5)} />
-            <Button label="舉起一整隻手" icon="plus" variant="primary" disabled={!can(5)} onClick={() => change(5)} />
+            <Button label="放下一整隻手" display="放下 一整隻手" icon="minus" disabled={!can(-5)} onClick={() => change(-5)} />
+            <Button label="舉起一整隻手" display="舉起 一整隻手" icon="plus" variant="primary" disabled={!can(5)} onClick={() => change(5)} />
           </div>
           {hintLevel >= 4 && demo !== 0 && !s.demoUsed && (
             <div className="nl-controls__row nl-controls__row--center">

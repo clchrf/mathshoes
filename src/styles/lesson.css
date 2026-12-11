@@ -87,8 +87,9 @@
 }
 .lesson__progress {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--s-3);
+  gap: var(--s-2) var(--s-3);
 }
 .lesson__count {
   font-size: 1.1rem;
@@ -117,7 +118,7 @@
 }
 .lesson__phase {
   font-weight: 800;
-  padding: 2px 12px;
+  padding: 4px 12px;
   border-radius: var(--r-pill);
   background: var(--pill);
 }
@@ -165,16 +166,27 @@
   align-items: center;
   gap: var(--s-3);
 }
+/* The host's question: display face. It receives focus from code (so
+   reading starts here) but is not a control, so it gets no focus frame. */
 .lesson__prompt-text {
-  font-size: 1.35rem;
+  font-size: var(--fs-host);
   margin: 0;
-  font-weight: 800;
+  font-weight: var(--fw-title);
 }
-.lesson__prompt-text:focus {
+.lesson__prompt-text:focus,
+.lesson__prompt-text:focus-visible {
   outline: none;
 }
-.lesson__prompt-text:focus-visible {
-  outline: 3px solid var(--focus);
+/* The host keeps its size (a flex child would otherwise shrink to a dot). */
+.lesson__frog {
+  flex: none;
+  align-self: flex-start;
+}
+@media (max-width: 520px) {
+  .lesson__frog {
+    width: 44px;
+    height: auto;
+  }
 }
 :root[data-focus='true'] .lesson__frog {
   display: none;
@@ -259,7 +271,7 @@
     min-width: 0;
     flex-direction: column;
     gap: 2px;
-    padding: var(--s-1) var(--s-2);
+    padding: var(--s-1) var(--s-3);
     font-size: 0.85rem; /* ≈15px with the 18px base */
   }
   .lesson__nav .zy-run {
@@ -270,13 +282,38 @@
     flex-direction: column-reverse;
   }
 }
+/* The v2 tool buttons (注音 開｜聽題目｜暫停) are too wide for one icon-beside-label row on
+   small phones: stack each icon above its label, like the step buttons, so the row still fits. */
+@media (max-width: 520px) {
+  .lesson__tools {
+    min-width: 0;
+    width: 100%;
+  }
+  .lesson__tools .btn {
+    flex-direction: column;
+    gap: 2px;
+    padding: var(--s-2) var(--s-1);
+    font-size: 0.85rem;
+  }
+}
+/* Narrowest phones (≤ 360px): a slimmer page and card edge give the three answer boxes
+   (左邊｜一樣多｜右邊) the width they need to keep a little space inside. */
+@media (max-width: 360px) {
+  main.lesson {
+    padding-inline: 10px;
+  }
+  .lesson__task {
+    padding-inline: 10px;
+  }
+}
+/* Narrowest phones: the side buttons still get comfortable side padding and stay a
+   finger's width away from the screen edge (the middle column has room to spare). */
 @media (max-width: 360px) {
   .lesson__nav {
-    gap: var(--s-1);
-    padding-inline: var(--s-1);
+    padding-inline: var(--s-3);
   }
   .lesson__nav .btn {
-    padding-inline: var(--s-1);
+    padding-inline: var(--s-3);
   }
 }
 @media print {
@@ -350,9 +387,6 @@
 .chunk-start__marks li.is-current {
   border: 3px solid var(--c-ink);
   background: var(--accent-soft);
-}
-.chunk-start__text {
-  font-weight: 700;
 }
 .chunk-end {
   display: flex;

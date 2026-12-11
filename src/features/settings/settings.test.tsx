@@ -44,6 +44,40 @@ describe('settings', () => {
     expect(sanitizeSettings(JSON.parse(JSON.stringify(sanitizeSettings({ ...off, shortPieces: true })))).shortPieces).toBe(true);
   });
 
+  it('每天建議時間: 15 minutes by default, 10–60 in steps of 5', () => {
+    expect(DEFAULT_SETTINGS.dailyMinutes).toBe(15);
+    expect(sanitizeSettings(undefined).dailyMinutes).toBe(15);
+    expect(sanitizeSettings({ dailyMinutes: 30 }).dailyMinutes).toBe(30);
+    expect(sanitizeSettings({ dailyMinutes: 10 }).dailyMinutes).toBe(10);
+    expect(sanitizeSettings({ dailyMinutes: 60 }).dailyMinutes).toBe(60);
+    for (const bad of [5, 65, 12, '20', null]) expect(sanitizeSettings({ dailyMinutes: bad }).dailyMinutes).toBe(15);
+    // older saves (from before the daily time existed) simply get the default
+    expect(sanitizeSettings({ zhuyinMode: 'all', playMinutes: 30, restMinutes: 10 }).dailyMinutes).toBe(15);
+    expect('playMinutes' in sanitizeSettings({ playMinutes: 30 })).toBe(false);
+  });
+
+  it('朗讀: new installs read the hosts and the math aloud; saves without the field stay quiet; explicit choices are kept', () => {
+    expect(DEFAULT_SETTINGS.speechMode).toBe('content');
+    expect(sanitizeSettings(undefined).speechMode).toBe('content'); // nothing saved yet
+    expect(sanitizeSettings(DEFAULT_SETTINGS).speechMode).toBe('content'); // what a new install loads
+    expect(sanitizeSettings({ zhuyinMode: 'all', largeButtons: true }).speechMode).toBe('manual'); // field missing
+    for (const m of ['all', 'content', 'manual', 'off'] as const) expect(sanitizeSettings({ speechMode: m }).speechMode).toBe(m);
+    expect(sanitizeSettings({ speechMode: 'loud' }).speechMode).toBe('content'); // a broken value counts as saved: default
+  });
+
+  it('a new install loads the defaults through the provider', () => {
+    function Probe() {
+      const { settings } = useSettings();
+      return <p>{`${settings.speechMode}/${settings.dailyMinutes}`}</p>;
+    }
+    render(
+      <SettingsProvider>
+        <Probe />
+      </SettingsProvider>,
+    );
+    expect(screen.getByText('content/15')).toBeTruthy();
+  });
+
   it('applies to <html> immediately and persists locally', () => {
     function Probe() {
       const { update } = useSettings();

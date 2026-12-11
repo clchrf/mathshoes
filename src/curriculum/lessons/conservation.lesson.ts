@@ -2,9 +2,9 @@ import type { ChoiceOptionSpec, ChoiceSpec, Lesson } from '../types';
 
 // Fixed spatial order: top option on the left, 一樣多 always in the middle.
 const ROWS: ChoiceOptionSpec[] = [
-  { value: 'top', label: '上面比較多' },
+  { value: 'top', label: '上面比較多', display: '上面 比較多' },
   { value: 'same', label: '一樣多' },
-  { value: 'bottom', label: '下面比較多' },
+  { value: 'bottom', label: '下面比較多', display: '下面 比較多' },
 ];
 
 const whichRow = (answer: 'top' | 'same' | 'bottom', correctFeedback: string, retryFeedback: string): ChoiceSpec => ({

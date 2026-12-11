@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { btn, fresh } from './helpers';
+import { grownupsOk } from './world.helpers';
 
 // Move buttons also say where the frog lands, so find them by their name.
 const mv = (page: import('@playwright/test').Page, label: string) => page.locator('main').getByRole('button', { name: label, exact: true });
@@ -44,7 +45,8 @@ test('hundred chart: 28＋15 is walked as ten first, then ones, and the path sta
 
 test('hundred chart: moves cannot leave 1–100', async ({ page }) => {
   await fresh(page);
-  await page.goto('/tools/hundredchart');
+  await grownupsOk(page);
+  await page.goto('/grownups/tools/hundredchart');
   await expect(mv(page, '往回 1')).toBeDisabled();
   await expect(mv(page, '往回 10')).toBeDisabled();
   await mv(page, '往前 10').click();
@@ -56,7 +58,8 @@ test('hundred chart: moves cannot leave 1–100', async ({ page }) => {
 
 test('hundred chart tool: restarting near 100 keeps the right position and cannot leave the chart', async ({ page }) => {
   await fresh(page);
-  await page.goto('/tools/hundredchart');
+  await grownupsOk(page);
+  await page.goto('/grownups/tools/hundredchart');
   for (let i = 0; i < 9; i++) await mv(page, '往前 10').click();
   for (let i = 0; i < 4; i++) await mv(page, '往前 1').click();
   await expect(page.getByText('現在在 95')).toBeVisible();

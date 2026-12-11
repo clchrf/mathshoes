@@ -1,13 +1,11 @@
-// Playground games as data: the page renders the index and /play/:gameId
-// from this list. Order = order on the index page.
+// Older playground games as data: /play/:gameId renders them; each one is a
+// door in a place of the world (src/world/activities.ts, kind 'classic').
 import type { ComponentType } from 'react';
 import FrogJumpGame from './FrogJumpGame';
 import AppleBoxGame from './AppleBoxGame';
 import ShopGame from './ShopGame';
 import FairShareGame from './FairShareGame';
 import MakeTenGame from './MakeTenGame';
-import SpaceMission from '../../space/SpaceMission';
-import FossilDig from '../../fossil/FossilDig';
 
 export interface GameDef {
   id: string;
@@ -20,20 +18,6 @@ export interface GameDef {
 }
 
 export const GAMES: GameDef[] = [
-  {
-    id: 'space',
-    title: '太空任務',
-    purpose: '幫火箭加剛好 10 格燃料，再用大引擎和小引擎飛到星球。',
-    tag: '湊十、數線',
-    Component: SpaceMission,
-  },
-  {
-    id: 'fossil',
-    title: '恐龍化石挖掘',
-    purpose: '刷開泥土挖出骨頭，十根裝一箱，數一數一共挖到幾根，再把恐龍送到博物館。',
-    tag: '數數、十和一',
-    Component: FossilDig,
-  },
   {
     id: 'frogjump',
     title: '青蛙跳格子',

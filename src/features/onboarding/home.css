@@ -1,114 +1,215 @@
+/* The child's home: the frog and 出發, then the world. One focus at a time. */
 .home {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-7);
+  padding-bottom: var(--s-8);
 }
-.hero__lead {
-  font-size: 1.2rem;
-  color: var(--text-muted);
-  font-weight: 700;
+.home__inner {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: var(--s-4) var(--s-4) 0;
+  display: grid;
+  gap: var(--s-6);
 }
-.hero__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-3);
+.home__hello {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-5);
+  text-align: center;
 }
-.hero__example {
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-4);
-  align-items: center;
+.home__frog {
+  max-width: 460px;
 }
-.hero__trays {
-  display: flex;
-  gap: var(--s-3);
-  flex-wrap: wrap;
-  justify-content: center;
+.home__frog .host-line__figure svg {
+  width: clamp(150px, 38vw, 210px);
 }
-.continue-card {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s-3);
-  padding: var(--s-3) var(--s-5);
-  background: var(--surface);
-  border: var(--bw) solid var(--hairline);
-  border-radius: var(--r-lg);
-  text-decoration: none;
-  max-width: 100%;
-}
-.continue-card:hover {
-  border-color: var(--grid-line);
-}
-.continue-card .icon {
-  flex: none;
-  background: var(--accent);
-  border-radius: 50%;
-  padding: 8px;
-  width: 40px;
-  height: 40px;
-}
-.continue-card__label {
-  display: block;
-  font-size: 0.9rem;
-  color: var(--text-muted);
-}
-.continue-card__title {
-  display: block;
-  font-weight: 800;
-  font-size: 1.15rem;
-}
-.tile__icon {
-  display: inline-flex;
-  width: 52px;
-  height: 52px;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background: var(--accent-soft);
+.home__go.btn {
+  min-width: min(100%, 280px);
+  min-height: 72px;
+  font-size: 1.5rem;
+  padding-inline: var(--s-7);
 }
 
-/* Preference chips */
-.pref-chips__list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-2);
+/* ---------- the map (wide screens) ---------- */
+.home-map {
+  position: relative;
+  display: none;
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
 }
-.pref-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s-2);
-  min-height: var(--btn-min);
-  padding: var(--s-2) var(--s-4) var(--s-2) var(--s-2);
+.home-map__art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.home-map__spot {
+  position: absolute;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 0 var(--s-1);
   border: 0;
+  border-radius: 18px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.home-map__spot:focus-visible {
+  outline: var(--bw-strong) solid var(--focus);
+  outline-offset: 2px;
+}
+/* chosen: an ink frame and an ink name tag (not colour alone) */
+.home-map__spot[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 var(--bw-strong) var(--text);
+}
+.home-map__label {
+  display: inline-block;
+  flex: none;
+  padding: 2px var(--s-3);
   border-radius: var(--r-pill);
   background: var(--surface);
-  box-shadow: inset 0 0 0 var(--bw) var(--hairline);
-  font-weight: 800;
-  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: var(--fw-title, 800);
+  line-height: 1.4;
+  white-space: nowrap;
+  word-break: keep-all;
 }
-.pref-chip:hover {
-  box-shadow: inset 0 0 0 var(--bw) var(--grid-line);
+.home-map__spot[aria-pressed='true'] .home-map__label {
+  background: var(--text);
+  color: var(--surface);
 }
-.pref-chip__check {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  border: 2px solid var(--grid-line);
+
+/* ---------- the list (phones) ---------- */
+.home-places {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-3);
+  align-items: start;
+}
+.home-places__item {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
   background: var(--surface);
+  border: var(--bw) solid var(--line);
+  border-radius: var(--r-lg);
+}
+.home-places__item.is-selected {
+  border-color: var(--text);
+  box-shadow: 0 0 0 calc(var(--bw-strong) - var(--bw)) var(--text);
+}
+.home-places__pick {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-2);
+  width: 100%;
+  min-height: var(--btn-min);
+  padding: var(--s-3) var(--s-2);
+  border: 0;
+  border-radius: var(--r-lg);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.home-places__pick:focus-visible {
+  outline: var(--bw-strong) solid var(--focus);
+  outline-offset: 2px;
+}
+.home-places__pick svg {
+  width: min(112px, 100%);
+  height: auto;
+}
+.home-places__name {
+  font-size: 1.05rem;
+  white-space: nowrap;
+  font-weight: var(--fw-title, 800);
+  line-height: 1.35;
+}
+.home-places__go {
+  display: grid;
+  gap: var(--s-3);
+  padding: 0 var(--s-3) var(--s-3);
+}
+.home-places__greeting {
+  margin: 0;
+  font-weight: var(--fw-body, 600);
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* ---------- the chosen place (under the map) ---------- */
+.home-chosen {
+  display: none;
+  align-items: center;
+  gap: var(--s-4);
+  width: 100%;
+  max-width: 680px;
+  margin: var(--s-4) auto 0;
+  padding: var(--s-3) var(--s-4);
+  background: var(--surface);
+  border: var(--bw) solid var(--line);
+  border-radius: var(--r-lg);
+}
+.home-chosen__host {
+  flex: none;
+  line-height: 0;
+}
+.home-chosen__text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.home-chosen__name {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: var(--fw-title, 800);
+}
+.home-chosen__greeting {
+  margin: var(--s-1) 0 0;
+  font-weight: var(--fw-body, 600);
+  line-height: 1.6;
+}
+.home-chosen__go {
   flex: none;
 }
-.pref-chip.is-on {
-  background: var(--accent-soft);
-  box-shadow: inset 0 0 0 2px var(--c-ink);
+
+@media (min-width: 600px) {
+  .home-map {
+    display: block;
+  }
+  .home-places {
+    display: none;
+  }
+  .home-chosen {
+    display: flex;
+  }
 }
-.pref-chip.is-on .pref-chip__check {
-  background: var(--accent);
-  border-color: var(--c-ink);
+
+/* side by side on wide screens: the frog on the left, the world on the right */
+@media (min-width: 960px) {
+  .home__inner {
+    grid-template-columns: minmax(300px, 0.8fr) minmax(0, 1.4fr);
+    align-items: center;
+    gap: var(--s-7);
+    padding-top: var(--s-7);
+  }
 }
-.pref-chips__note {
-  margin-top: var(--s-3);
+
+/* short names stay on one line on the map; in the phone list a long name may
+   wrap, centred under its picture */
+.home-map__label .zy-run {
+  flex-wrap: nowrap;
+}
+.home-places__name .zy-run {
+  justify-content: center;
+}
+@media (max-width: 359px) {
+  .home-places__name {
+    font-size: 0.95rem;
+  }
 }

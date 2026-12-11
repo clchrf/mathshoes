@@ -11,8 +11,6 @@ test('breakfast shop: giving the right change lights up the shop', async ({ page
   for (let i = 0; i < Math.floor(change / 10); i++) await page.getByRole('button', { name: '放一個十元' }).click();
   for (let i = 0; i < change % 10; i++) await page.getByRole('button', { name: '放一個一元' }).click();
   await expect(page.getByText('找錢找對了', { exact: false }).first()).toBeVisible();
-  await page.goto('/town');
-  await expect(page.locator('.town-place').first()).toContainText('開門了');
 });
 
 test('shoe cabinet: the total is not shown before answering', async ({ page }) => {
@@ -27,59 +25,47 @@ test('shoe cabinet: the total is not shown before answering', async ({ page }) =
   await expect(page.locator('.shoe-slot__count').first()).toHaveText('2');
 });
 
-test('break reminder: reminds after 30 minutes of play and lets the child keep playing', async ({ page }) => {
+test('break reminder: at the daily cap (15 minutes by default) it says so gently and lets the child keep playing', async ({ page }) => {
   await fresh(page);
   await page.clock.install();
   await page.goto('/town/shoes');
-  for (let i = 0; i < 31 * 4; i++) {
+  for (let i = 0; i < 16 * 4; i++) {
     await page.mouse.click(5, 400);
     await page.clock.runFor(15_000);
   }
   await expect(page.locator('.break-note')).toContainText('做完手上這一題');
-  await page.locator('main a[href="/town"]').first().click();
+  await page.locator('main a[href="/place/town"]').first().click();
   const dialog = page.locator('.break-dialog[open]');
   await expect(dialog).toBeVisible();
-  await expect(dialog).toContainText('休息一下吧');
+  await expect(dialog).toContainText('今天先到這裡，明天見');
   await dialog.getByRole('button', { name: '我還想再玩一下' }).click();
   await expect(page.locator('.break-dialog[open]')).toHaveCount(0);
 });
 
-test('space mission: exactly ten fuel launches the rocket and lights a planet', async ({ page }) => {
-  await fresh(page);
-  await page.goto('/play/space');
-  const have = (await page.evaluate(() => JSON.parse(localStorage.getItem('mathshoes:v1:play:space')!))).have as number;
-  for (let i = 0; i < 10 - have; i++) await page.getByRole('button', { name: '多一格', exact: true }).click();
-  await page.getByRole('button', { name: '發射', exact: true }).click();
-  await expect(page.locator('.frog-says').last()).toContainText(`${have}＋${10 - have}＝10`);
-  await expect(page.locator('.space-log__item.is-on')).toHaveCount(1);
-});
-
-test('space mission: the fly-to-planet answer is not given before launching', async ({ page }) => {
-  await fresh(page);
-  await page.goto('/play/space');
-  await page.locator('main label:has-text("飛到星球")').click();
-  const { start, target } = (await page.evaluate(() => JSON.parse(localStorage.getItem('mathshoes:v1:play:space')!))).flight;
-  // the prompt names both ends but never the distance between them
-  // (the start and target numbers themselves are taken out first: 30 → 60 has distance 30 too)
-  const said = ((await page.locator('.frog-says').last().textContent()) ?? '').split(String(start)).join('').split(String(target)).join('');
-  expect(said).not.toContain(`${Math.abs(target - start)} `);
-  const big = page.locator('.stepper').filter({ hasText: '大引擎' });
-  const dir = target > start ? '往上' : '往下';
-  for (let i = 0; i < Math.abs(target - start) / 10; i++) await big.getByRole('button', { name: dir }).click();
-  await page.getByRole('button', { name: '發射', exact: true }).click();
-  await expect(page.locator('.frog-says').last()).toContainText('剛好到');
-});
-
-test('header: the menu is a hamburger at every width and Esc closes it', async ({ page }) => {
+test('kid bar: home on the left, a small 大人 door on the right; no text menu', async ({ page }) => {
   await fresh(page);
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/');
-  await expect(page.locator('#site-nav')).toBeHidden();
-  await page.locator('.menu-toggle').click();
-  await expect(page.locator('#site-nav')).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(page.locator('#site-nav')).toBeHidden();
-  await expect(page.locator('.menu-toggle')).toBeFocused();
+  await page.goto('/town/market');
+  await expect(page.locator('#site-nav')).toHaveCount(0);
+  await expect(page.locator('.kid-bar').getByRole('link', { name: '首頁' })).toHaveAttribute('href', '/');
+  await expect(page.locator('.kid-bar').getByRole('link', { name: '大人' })).toHaveAttribute('href', '/grownups');
+});
+
+test('town places are doors in 小鎮: back goes to 小鎮, 我玩好了 logs the visit and goes back', async ({ page }) => {
+  await fresh(page);
+  await page.goto('/town/market');
+  await expect(page.getByRole('link', { name: '回到小鎮' })).toHaveAttribute('href', '/place/town');
+  await page.getByRole('button', { name: '我玩好了' }).click();
+  await expect(page).toHaveURL(/\/place\/town$/);
+  const log = await page.evaluate(() => JSON.parse(localStorage.getItem('mathshoes:v1:progress')!).activityLog);
+  expect(Object.values(log).some((e) => (e as { pieces: number }).pieces === 1)).toBe(true);
+  // from 今天的冒險, 我玩好了 goes back to the day's route
+  await page.goto('/town/market?from=today');
+  await page.getByRole('button', { name: '我玩好了' }).click();
+  await expect(page).toHaveURL(/\/today$/);
+  // the old town index now opens 小鎮
+  await page.goto('/town');
+  await expect(page).toHaveURL(/\/place\/town$/);
 });
 
 test('supermarket: boxes of ten and loose eggs; the total is told only after 交給客人', async ({ page }) => {
@@ -102,8 +88,6 @@ test('supermarket: boxes of ten and loose eggs; the total is told only after 交
   await page.getByRole('button', { name: '放一盒' }).click();
   await page.locator('main button[data-speak="交給客人"]').click();
   await expect(page.locator('.frog-says').last()).toContainText(`剛好 ${want} 顆`);
-  await page.goto('/town');
-  await expect(page.locator('.town-place').filter({ hasText: '超市' })).toContainText('開門了');
 });
 
 test('supermarket: which is cheaper — 左邊｜一樣｜右邊, select then confirm, tens first', async ({ page }) => {
@@ -155,8 +139,6 @@ test('bus stop (getting on): move the riders, then answer; new riders are hollow
   await expect(page.locator('.bus-seats .ten-frame').first()).toHaveAttribute('aria-label', '前面坐了 10 位');
   await page.reload();
   await expect(page.locator('.frog-says').last()).toContainText('現在車上有 13 位');
-  await page.goto('/town');
-  await expect(page.locator('.town-place').filter({ hasText: '公車站' })).toContainText('開門了');
 });
 
 test('bus stop (getting off): the other-way answer gets a question about direction', async ({ page }) => {
@@ -203,8 +185,6 @@ test('party: deal one round at a time until a round cannot go all the way round;
   await page.locator('main label.choice:has-text("4")').click();
   await page.locator('main button[data-speak="確定"]').click();
   await expect(page.locator('.frog-says').last()).toContainText('還剩下 2 顆');
-  await page.goto('/town');
-  await expect(page.locator('.town-place').filter({ hasText: '生日派對' })).toContainText('開門了');
 });
 
 test('party: balloons by twos; level-3 help counts along but leaves the last number to the child', async ({ page }) => {
@@ -249,8 +229,6 @@ test('elevator: drive floor by floor, the expression grows; stopping the wrong w
   for (let i = 0; i < 2; i++) await upBtn.click();
   await page.locator('main button[data-speak="停在這裡"]').click();
   await expect(page.locator('.frog-says').last()).toContainText('7＋5＝12');
-  await page.goto('/town');
-  await expect(page.locator('.town-place').filter({ hasText: '電梯' })).toContainText('開門了');
   await expect(page.locator('.town-place--lot')).toHaveCount(0); // every place is open now
 });
 

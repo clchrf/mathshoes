@@ -1,4 +1,5 @@
 import { toSpeechText } from '../../engine/math/speechText';
+import { isAutomated } from './automation';
 
 export type SpeechStatus = 'idle' | 'speaking' | 'paused';
 /** Honest report of what this device can do. */
@@ -89,7 +90,8 @@ export class SpeechManager {
     u.lang = 'zh-TW';
     if (this.voice) u.voice = this.voice;
     u.rate = this.rate;
-    u.volume = this.volume;
+    // silent (volume 0) under automation; see automation.ts
+    u.volume = isAutomated() ? 0 : this.volume;
     const done = () => {
       if (this.current === u) {
         this.mark(null);

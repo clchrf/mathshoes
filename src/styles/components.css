@@ -1,4 +1,11 @@
-/* ---------- Buttons ---------- */
+/* ---------- Buttons ----------
+ * primary   frog green + ink text: the ONE "go" action on a screen
+ * secondary light grey capsule: everything else (default)
+ * ghost     outline only: a calm alternative next to a primary
+ * quiet     text + icon, no fill until hover: tools in a bar
+ * Sizes: md ≥ --btn-min (48, or 64 in large-button mode); lg and xl are the
+ * child-facing big buttons and use the display font.
+ */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -12,16 +19,31 @@
   background: var(--pill);
   color: var(--text);
   font-weight: 800;
-  font-size: 1rem;
+  font-size: var(--fs-body);
   line-height: 1.3;
   text-decoration: none;
   cursor: pointer;
-  transition: background var(--dur) var(--ease), transform var(--dur) var(--ease);
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
+  user-select: none;
 }
 .btn:hover:not(:disabled) {
   background: var(--pill-hover);
+}
+/* When icon + label do not fit on one line, the icon first moves to its own line above
+   (or below, for 下一步 →); only a label wider than the whole button wraps inside. */
+.btn:not(.btn--icon) {
+  flex-wrap: wrap;
+  row-gap: 2px;
+  align-content: center;
+}
+@media (max-width: 520px) {
+  .btn {
+    padding-inline: var(--s-3);
+    /* a pill on one-line buttons (the radius is capped at half the height); a soft rounded
+       rectangle, not an oval blob, when a narrow button needs two lines */
+    border-radius: 28px;
+  }
 }
 :root[data-contrast='high'] .btn {
   border: 3px solid var(--c-ink);
@@ -39,25 +61,54 @@
   color: var(--accent-ink);
 }
 .btn--primary:hover:not(:disabled) {
-  background: #a3df55;
+  background: var(--accent-hover);
 }
 .btn--ghost {
-  box-shadow: inset 0 0 0 var(--bw) var(--line);
+  box-shadow: inset 0 0 0 1.5px var(--line);
   background: transparent;
+}
+.btn--ghost:hover:not(:disabled) {
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1.5px var(--grid-line);
 }
 .btn--quiet {
   border-color: transparent;
   background: transparent;
 }
+.btn--lg,
+.btn--xl {
+  letter-spacing: 0.02em;
+}
 .btn--lg {
   min-height: calc(var(--btn-min) + 8px);
   padding: var(--s-2) var(--s-5);
-  font-size: 1.125rem;
+  font-size: 1.2rem;
 }
 .btn--xl {
   min-height: calc(var(--btn-min) + 20px);
   padding: var(--s-3) var(--s-6);
-  font-size: 1.3rem;
+  font-size: 1.4rem;
+}
+/* Phones: big buttons often sit two to a row — slimmer side padding leaves room for the label
+   (the height and the 48px minimum stay the same). */
+@media (max-width: 520px) {
+  .btn--lg {
+    padding-inline: var(--s-3);
+  }
+  .btn--xl {
+    padding-inline: var(--s-4);
+  }
+}
+@media (max-width: 360px) {
+  .btn--lg {
+    padding-inline: var(--s-2);
+    font-size: 1.08rem;
+  }
+}
+.btn--lg .icon,
+.btn--xl .icon {
+  width: 1.25em;
+  height: 1.25em;
 }
 .btn--block {
   width: 100%;
@@ -68,7 +119,7 @@
 }
 .btn[aria-pressed='true'] {
   background: var(--accent-soft);
-  box-shadow: inset 0 0 0 2px var(--accent-strong);
+  box-shadow: inset 0 0 0 var(--bw-ui) var(--accent-strong);
 }
 .toggle-state {
   display: inline-block;
@@ -118,23 +169,34 @@
   display: inline-flex;
   align-items: center;
   gap: var(--s-2);
+  color: var(--text);
 }
 .logo__text {
   display: inline-flex;
   flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
   line-height: 1;
 }
+/* 數鞋: the wordmark, in the rounded display face */
+.logo__zh {
+  font-weight: 400;
+  font-size: 1.5rem;
+  letter-spacing: 0.06em;
+}
+/* mathshoes: small, in the number face */
 .logo__word {
   font-family: var(--font-num);
   font-weight: 800;
-  font-size: 1.6rem;
-  letter-spacing: -0.03em;
-}
-.logo__zh {
-  font-weight: 900;
-  font-size: 0.85rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
   color: var(--text-muted);
-  letter-spacing: 0.3em;
+}
+/* Logo without the Chinese name: the latin word becomes the wordmark. */
+.logo--latin .logo__word {
+  font-size: 1.5rem;
+  letter-spacing: -0.01em;
+  color: var(--text);
 }
 /* The main menu is a hamburger at every width, so the header stays one slim row. */
 .menu-toggle {
@@ -185,7 +247,7 @@
     background: var(--surface);
     border: var(--bw) solid var(--hairline);
     border-radius: var(--r-lg);
-    box-shadow: 0 8px 24px rgb(23 26 22 / 0.12);
+    box-shadow: var(--shadow-float);
   }
   .site-nav.is-open ul {
     padding: 0;
@@ -228,6 +290,9 @@
 .site-footer__brand {
   font-weight: 900;
 }
+.site-footer__brand .num {
+  font-weight: 800;
+}
 
 /* ---------- Frog speech bubble ---------- */
 .frog-says {
@@ -250,14 +315,16 @@
     height: auto;
   }
 }
+/* What the host says: the display face, one calm white bubble. */
 .frog-says__bubble {
   position: relative;
   background: var(--surface);
   border: var(--bw) solid var(--hairline);
   border-radius: var(--r-lg);
   padding: var(--s-3) var(--s-4);
-  font-size: 1.15rem;
-  font-weight: 700;
+  font-size: var(--fs-host);
+  font-weight: var(--fw-title);
+  line-height: var(--lh-body);
   max-width: 100%;
 }
 :root[data-focus='true'] .frog-says__frog.is-decorative {
@@ -282,8 +349,8 @@ button.tile:hover {
   border-color: var(--grid-line);
 }
 .tile__title {
-  font-size: 1.2rem;
-  font-weight: 800;
+  font-size: 1.25rem;
+  font-weight: var(--fw-title);
 }
 .tile__meta {
   display: flex;
@@ -295,7 +362,7 @@ button.tile:hover {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 2px 10px;
+  padding: 4px 12px;
   border-radius: var(--r-pill);
   font-size: 0.85rem;
   font-weight: 700;
@@ -304,6 +371,23 @@ button.tile:hover {
 .tag--accent {
   background: var(--accent-soft);
   box-shadow: inset 0 0 0 1.5px var(--accent-strong);
+}
+
+/* Card: the one container. White, hairline edge, large radius, flat. */
+.card {
+  background: var(--surface);
+  border: var(--bw) solid var(--hairline);
+  border-radius: var(--r-lg);
+  padding: var(--s-5);
+}
+.card--well {
+  background: var(--surface-well);
+  border-color: transparent;
+}
+@media (max-width: 520px) {
+  .card {
+    padding: var(--s-4);
+  }
 }
 
 /* ---------- Stepper ---------- */
@@ -324,7 +408,8 @@ button.tile:hover {
 .stepper__value {
   min-width: 3.5ch;
   text-align: center;
-  font-size: 1.6rem;
+  font-size: var(--fs-num-lg);
+  line-height: 1.1;
 }
 .stepper--lg .btn {
   min-width: calc(var(--btn-min) + 16px);
@@ -369,7 +454,7 @@ button.tile:hover {
 }
 .segmented__option input:checked + .segmented__box {
   background: var(--accent);
-  box-shadow: inset 0 0 0 2px var(--c-ink);
+  box-shadow: inset 0 0 0 var(--bw-ui) var(--c-ink);
 }
 .segmented__option input:focus-visible + .segmented__box {
   outline: 3px solid var(--focus);
@@ -466,10 +551,10 @@ button.tile:hover {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--s-1);
+  gap: var(--s-2);
   min-height: calc(var(--btn-min) + 32px);
   padding: var(--s-3) var(--s-2);
-  border: 2px solid var(--line);
+  border: var(--bw-ui) solid var(--line);
   border-radius: var(--r-lg);
   background: var(--surface);
   cursor: pointer;
@@ -478,28 +563,62 @@ button.tile:hover {
 .choice:hover {
   border-color: var(--grid-line);
 }
+/* Selected: thick ink frame + green wash + a "✓ 已選" badge (never colour alone). */
 .choice.is-selected {
   border-color: var(--c-ink);
   background: var(--accent-soft);
-  box-shadow: inset 0 0 0 2px var(--c-ink);
+  box-shadow: inset 0 0 0 var(--bw-ui) var(--c-ink);
 }
 .choice:has(input:focus-visible) {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
 .choice__label {
-  font-size: 1.25rem;
-  font-weight: 800;
+  font-size: 1.3rem;
+  font-weight: var(--fw-title);
+  line-height: var(--lh-display);
+}
+/* Phones: three answers sit side by side (左邊｜一樣多｜右邊 must stay in a row),
+   so the boxes are narrow: a slightly smaller label and slimmer side padding. */
+@media (max-width: 520px) {
+  .choice {
+    padding-inline: var(--s-1);
+  }
+  .choice__label {
+    font-size: 0.92rem;
+  }
+}
+@media (max-width: 360px) {
+  .choices__grid {
+    gap: 6px;
+  }
+  .choice {
+    padding-inline: 2px;
+  }
+  .choice__label {
+    font-size: 0.8rem;
+  }
 }
 .choice__label.num {
-  font-size: 2rem;
+  font-family: var(--font-num);
+  font-size: var(--fs-num-lg);
+  line-height: 1.1;
 }
 .choice__mark {
   display: inline-flex;
   align-items: center;
   gap: 2px;
+  padding: 1px 10px 1px 6px;
+  border-radius: var(--r-pill);
+  background: var(--c-ink);
+  color: var(--c-white);
   font-size: 0.85rem;
   font-weight: 800;
+  line-height: 1.5;
+}
+.choice__mark .icon {
+  width: 16px;
+  height: 16px;
 }
 .choices:disabled .choice {
   cursor: default;
@@ -509,6 +628,15 @@ button.tile:hover {
   justify-content: space-between;
   gap: var(--s-3);
   margin-top: var(--s-4);
+}
+/* Phones: 重新選 and 確定 sit side by side with their icon above a one-line
+   label (as in the lesson bar), instead of breaking the label in two. */
+@media (max-width: 520px) {
+  .choice-task__actions .btn {
+    flex-direction: column;
+    gap: 2px;
+    padding: var(--s-1) var(--s-3);
+  }
 }
 
 /* ---------- Dialog ---------- */
@@ -520,7 +648,7 @@ button.tile:hover {
   text-align: center;
 }
 .pause-dialog::backdrop {
-  background: rgba(23, 26, 22, 0.45);
+  background: rgb(29 37 34 / 0.45);
 }
 .pause-dialog .row {
   justify-content: center;
@@ -535,16 +663,16 @@ button.tile:hover {
   margin: 0;
 }
 .big-number .num {
-  font-size: 3rem;
+  font-size: var(--fs-num-xl);
   line-height: 1;
 }
 .big-number__word {
   font-size: 1.5rem;
-  font-weight: 800;
+  font-weight: var(--fw-title);
 }
 .empty-note {
   font-size: 1.25rem;
-  font-weight: 800;
+  font-weight: var(--fw-title);
   padding: var(--s-6);
 }
 .hero {
@@ -559,8 +687,8 @@ button.tile:hover {
   }
 }
 .hero__title {
-  font-size: clamp(1.8rem, 5vw, 2.8rem);
-  font-weight: 900;
+  font-size: var(--fs-hero);
+  font-weight: var(--fw-brand);
   line-height: 1.3;
 }
 .hero__art {

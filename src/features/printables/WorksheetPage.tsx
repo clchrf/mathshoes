@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Zh } from '../../components/zhuyin/ZhuyinText';
-import { Button } from '../../components/accessibility/Button';
+import { Button, LinkButton } from '../../components/accessibility/Button';
 import { Segmented, Switch } from '../../components/accessibility/Controls';
 import { generateWorksheet, nextSeed, type RegroupMode, type WorksheetOp, type WorksheetProblem } from '../../engine/math/worksheet';
 import { loadJSON, saveJSON } from '../../engine/persistence/storage';
@@ -156,8 +156,11 @@ export function WorksheetPage() {
   const versions: Version[] = opts.op === '+' ? ['grid', 'place', 'carry', 'plain'] : ['grid', 'place', 'borrow', 'plain'];
 
   return (
-    <main id="main" className="page worksheet-page">
+    <div className="worksheet-page">
       <div className="no-print stack">
+        <div>
+          <LinkButton to="/grownups/print" label="回到列印" icon="arrow-left" variant="quiet" />
+        </div>
         <h1>
           <Zh>紙本直式學習單</Zh>
         </h1>
@@ -216,6 +219,6 @@ export function WorksheetPage() {
         <Sheet problems={problems} opts={opts} withAnswers={false} />
         {opts.answerKey && <Sheet problems={problems} opts={opts} withAnswers />}
       </div>
-    </main>
+    </div>
   );
 }

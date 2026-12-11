@@ -127,7 +127,8 @@ export default function BaseTenWidget({ props, state, setState, hintLevel, mode 
       <div className="cp-bt-areas">
         <section className="cp-bt-area cp-bt-area--tens" aria-label="十：一整箱">
           <h3 className="cp-bt-area__title">
-            <Zh>{kind === 'apple' ? '十（一箱一箱）' : '十（一條一條）'}</Zh>
+            <Zh>十</Zh>
+            <Zh className="cp-bt-area__sub">{kind === 'apple' ? '一箱一箱' : '一條一條'}</Zh>
           </h3>
           <div
             className={`cp-bt-tens ${motion && flash === 'tens' ? 'cp-arrive' : ''}`}
@@ -147,7 +148,8 @@ export default function BaseTenWidget({ props, state, setState, hintLevel, mode 
         </section>
         <section className="cp-bt-area cp-bt-area--ones" aria-label="一：散裝的">
           <h3 className="cp-bt-area__title">
-            <Zh>一（一顆一顆）</Zh>
+            <Zh>一</Zh>
+            <Zh className="cp-bt-area__sub">一顆一顆</Zh>
           </h3>
           <div className={`cp-bt-ones ${motion && flash === 'ones' ? 'cp-arrive' : ''}`} role="img" aria-label={onesSpeech} data-speak={onesSpeech} data-speak-kind="content">
             {s.ones === 0 ? (
@@ -171,8 +173,8 @@ export default function BaseTenWidget({ props, state, setState, hintLevel, mode 
       </div>
 
       <div className="cp-bt-actions">
-        <Button label={kind === 'apple' ? '裝成一箱' : '換成一條'} icon="box" variant={s.ones >= 10 ? 'primary' : 'secondary'} size="lg" onClick={() => pack()} disabled={s.ones < 10} />
-        <Button label={kind === 'apple' ? '拆開一箱' : '拆開一條'} icon="unbox" size="lg" onClick={unpack} disabled={s.tens < 1} />
+        <Button label={kind === 'apple' ? '裝成一箱' : '換成一條'} display={kind === 'apple' ? '裝成 一箱' : '換成 一條'} icon="box" variant={s.ones >= 10 ? 'primary' : 'secondary'} size="lg" onClick={() => pack()} disabled={s.ones < 10} />
+        <Button label={kind === 'apple' ? '拆開一箱' : '拆開一條'} display={kind === 'apple' ? '拆開 一箱' : '拆開 一條'} icon="unbox" size="lg" onClick={unpack} disabled={s.tens < 1} />
       </div>
       {s.ones < 10 && s.tens === 0 && s.ones > 0 && (
         <p className="muted cp-center">
@@ -224,7 +226,7 @@ export default function BaseTenWidget({ props, state, setState, hintLevel, mode 
         </p>
       )}
 
-      {hintLevel >= 4 && !s.demoUsed && s.ones >= 10 && <Button label={kind === 'apple' ? '示範裝一箱' : '示範換一條'} icon="eye" variant="ghost" onClick={() => pack(true)} />}
+      {hintLevel >= 4 && !s.demoUsed && s.ones >= 10 && <Button label={kind === 'apple' ? '示範裝一箱' : '示範換一條'} display={kind === 'apple' ? '示範 裝一箱' : '示範 換一條'} icon="eye" variant="ghost" onClick={() => pack(true)} />}
     </div>
   );
 }

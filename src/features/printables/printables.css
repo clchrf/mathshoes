@@ -1,0 +1,317 @@
+/* Printables (家長角落 › 列印): a paper preview on screen, A4 on paper.
+   The sheet keeps the printable area's proportions and sizes everything in
+   cqw (1cqw = 1% of the sheet width), so what fits on screen fits on paper.
+   Black-and-white friendly: ink lines, no fills that carry meaning. */
+
+.print-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+.print-note {
+  margin: 0;
+  max-width: 46em;
+  background: var(--c-canvas);
+}
+.print-note--list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding-left: calc(var(--s-5) + 1.2em);
+}
+
+/* ---- the paper on screen ---- */
+.print-paper {
+  margin: var(--s-4) auto 0;
+  padding: 4%;
+  background: #fff;
+  border: var(--bw) solid var(--hairline);
+  border-radius: var(--r-md);
+}
+.print-paper--portrait {
+  max-width: 820px;
+}
+.print-paper--landscape {
+  max-width: 1120px;
+}
+.print-sheet {
+  container-type: inline-size;
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  color: #000;
+  /* manipulatives on paper: black lines, so a grey printer keeps them visible */
+  --grid-line: #000;
+  --c-grid: #000;
+}
+/* A4 minus 12 mm margins: 186 × 273 mm portrait, 273 × 186 mm landscape
+   (a hair shorter, so rounding never spills onto a second page) */
+.print-sheet--portrait {
+  aspect-ratio: 186 / 270;
+}
+.print-sheet--landscape {
+  aspect-ratio: 273 / 184;
+}
+
+/* ---- shared sheet parts ---- */
+.sheet-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 2cqw;
+  margin-bottom: 2.4cqw;
+}
+.sheet-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-synthesis: none;
+  -webkit-text-stroke: var(--display-stroke) currentColor;
+  paint-order: stroke fill;
+  font-size: 4.4cqw;
+  line-height: 1.5;
+}
+.print-sheet--landscape .sheet-title {
+  font-size: 3.2cqw;
+}
+.sheet-sub {
+  margin: 0.4cqw 0 0;
+  font-size: 2.2cqw;
+  font-weight: 700;
+  max-width: none;
+}
+.print-sheet--landscape .sheet-sub {
+  font-size: 1.6cqw;
+}
+
+/* ---- 數鞋步道 board ---- */
+.board {
+  --cols: 11;
+  --cell: calc(100cqw / var(--cols) - 0.8cqw);
+  display: flex;
+  flex-direction: column;
+  gap: 1.1cqw;
+}
+.board--30 {
+  --cell: 6.9cqw;
+  gap: 0.8cqw;
+}
+.board--100 {
+  --cell: calc(100cqw / var(--cols) - 0.7cqw);
+  gap: 0.7cqw;
+}
+.board__row {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--cell));
+  justify-content: space-between;
+  align-items: center;
+}
+.board--30 .board__row--cut {
+  padding-bottom: 0.8cqw;
+  border-bottom: 0.25cqw dashed #6b6b6b;
+}
+.board--30 .board__row--cut:last-of-type {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.board__cell,
+.board__start {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--cell);
+  height: var(--cell);
+  border: 0.25cqw solid #6b6b6b;
+  border-radius: 1.2cqw;
+  background: #fff;
+}
+.board__cell .num {
+  font-size: calc(var(--cell) * 0.42);
+  line-height: 1;
+  color: #000;
+}
+.board--100 .board__cell .num {
+  font-size: calc(var(--cell) * 0.4);
+}
+/* every fifth a firmer edge, every tenth a strong ink edge (like a ruler) */
+.board__cell.is-five {
+  border: 0.45cqw solid #000;
+}
+.board__cell.is-ten {
+  border: 0.8cqw solid #000;
+}
+.board__cell.is-end {
+  outline: 0.35cqw solid #000;
+  outline-offset: 0.45cqw;
+}
+.board__start {
+  border-radius: 50%;
+  border-style: dashed;
+  border-width: 0.3cqw;
+  border-color: #000;
+  font-weight: 800;
+  font-size: calc(var(--cell) * 0.22);
+  line-height: 1.2;
+  text-align: center;
+}
+.board__wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--cell);
+  height: var(--cell);
+  color: #6b6b6b;
+}
+.board__wrap svg {
+  width: 45%;
+  height: 45%;
+}
+.board__end {
+  margin: 0;
+  align-self: flex-end;
+  font-size: 1.5cqw;
+  font-weight: 800;
+}
+.board--100 .board__end {
+  font-size: 2.2cqw;
+}
+.board-tokens {
+  display: flex;
+  gap: 1.2cqw;
+}
+.board-token {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 7cqw;
+  height: 7cqw;
+  border: 0.25cqw dashed #000;
+  border-radius: 50%;
+}
+.print-sheet--landscape .board-token {
+  width: 5cqw;
+  height: 5cqw;
+}
+.board-token svg {
+  width: 72%;
+  height: auto;
+}
+.board-rules {
+  margin-top: 1.6cqw;
+  padding: 1.6cqw 2cqw;
+  border: 0.2cqw solid #000;
+  border-radius: 1.4cqw;
+  font-size: 1.45cqw;
+  line-height: 1.75;
+}
+.board-sheet--100 .board-rules {
+  margin-top: 2.4cqw;
+  font-size: 1.85cqw;
+}
+.board-rules__title {
+  margin: 0 0 0.5cqw;
+  font-weight: 800;
+}
+.board-rules ol {
+  margin: 0;
+  padding-left: 1.4em;
+  columns: 2;
+  column-gap: 3cqw;
+}
+.board-rules li {
+  break-inside: avoid;
+  margin-bottom: 0.3cqw;
+}
+
+/* ---- 數鞋卡 ---- */
+.shoe-cards {
+  border-top: 0.25cqw dashed #000;
+}
+.shoe-cards__row {
+  display: flex;
+  border-left: 0.25cqw dashed #000;
+}
+.shoe-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5cqw;
+  padding: 1.8cqw 0 1cqw;
+  border-right: 0.25cqw dashed #000;
+  border-bottom: 0.25cqw dashed #000;
+}
+.shoe-card .shoe-card__shoe {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.shoe-card__num {
+  align-self: center;
+  font-size: 4.4cqw;
+  line-height: 1;
+  color: #000;
+}
+
+/* ---- 十格板 ---- */
+.frame-grid {
+  display: grid;
+  gap: 4cqw;
+  justify-items: center;
+}
+.frame-sheet--small .frame-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3cqw 5cqw;
+}
+.frame-sheet--five.frame-sheet--large .frame-grid {
+  gap: 3.4cqw;
+}
+.frame-sheet--five.frame-sheet--small .frame-grid {
+  gap: 2.6cqw 5cqw;
+}
+.frame-grid__item {
+  width: 100%;
+}
+.frame-grid__frame {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.frame-sheet--ten.frame-sheet--large .frame-grid__item {
+  width: 92%;
+}
+
+/* ---------------- Print: A4, only the sheet ---------------- */
+@page landscape {
+  size: A4 landscape;
+  margin: 12mm;
+}
+@media print {
+  .gu-bar,
+  .site-header,
+  .site-footer,
+  .break-note,
+  .scan-rest {
+    display: none !important;
+  }
+  .gu-main {
+    padding: 0 !important;
+    max-width: none !important;
+  }
+  .print-page > .no-print {
+    display: none !important;
+  }
+  .print-paper {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    max-width: none;
+  }
+  .print-sheet--landscape {
+    page: landscape;
+  }
+  .print-sheet,
+  .print-sheet * {
+    color: #000 !important;
+    box-shadow: none !important;
+  }
+}

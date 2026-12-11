@@ -38,8 +38,8 @@ const lesson: Lesson = {
       choice: {
         legend: '42 是幾個十和幾個一？',
         options: [
-          { value: '4-2', label: '4個十和2個一' },
-          { value: '2-4', label: '2個十和4個一' },
+          { value: '4-2', label: '4個十和2個一', display: '4個十 和 2個一' },
+          { value: '2-4', label: '2個十和4個一', display: '2個十 和 4個一' },
         ],
         answer: '4-2',
         correctFeedback: '對了！42 是四個十和兩個一。',

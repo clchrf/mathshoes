@@ -223,17 +223,21 @@
 }
 .cons-labels {
   position: relative;
-  width: 3.4em;
+  /* room for 上面／下面 with zhuyin on ONE line (the labels are absolutely placed) */
+  width: 4.4em;
 }
 .cons-label {
   position: absolute;
   left: 0;
   transform: translateY(-50%);
-  padding: 2px var(--s-2);
+  padding: 4px var(--s-2);
   border-radius: var(--r-pill);
   background: var(--pill);
   font-weight: 800;
   white-space: nowrap;
+}
+.cons-label .zy-run {
+  flex-wrap: nowrap;
 }
 .cons-svg {
   display: block;

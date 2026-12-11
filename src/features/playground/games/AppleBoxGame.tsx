@@ -121,7 +121,7 @@ export default function AppleBoxGame() {
                 </p>
               )}
               <div className="tool-actions">
-                <Button label="重新選" icon="undo" onClick={() => setS({ ...s, ansBoxes: 0, ansLoose: 0, result: null })} />
+                <Button label="重新選" icon="reselect" onClick={() => setS({ ...s, ansBoxes: 0, ansLoose: 0, result: null })} />
                 <Button label="確定" icon="check" variant="primary" size="lg" onClick={confirm} />
               </div>
               <div className="tool-actions">

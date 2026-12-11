@@ -38,8 +38,8 @@ const lesson: Lesson = {
       choice: {
         legend: '28 是幾個十和幾個一？',
         options: [
-          { value: '2-8', label: '2個十和8個一' },
-          { value: '8-2', label: '8個十和2個一' },
+          { value: '2-8', label: '2個十和8個一', display: '2個十 和 8個一' },
+          { value: '8-2', label: '8個十和2個一', display: '8個十 和 2個一' },
         ],
         answer: '2-8',
         correctFeedback: '對了！28 是兩個十和八個一。15 是一個十和五個一。',

@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { btn } from './helpers';
+import { grownupsOk } from './world.helpers';
 
 function withSettings(page: import('@playwright/test').Page, settings: Record<string, unknown>) {
   return page.addInitScript((settings) => {
@@ -12,7 +13,8 @@ function withSettings(page: import('@playwright/test').Page, settings: Record<st
 
 test('tap guard: a second press right after the first does not count; a later one does', async ({ page }) => {
   await withSettings(page, { tapGuard: true, tapGuardMs: 800 });
-  await page.goto('/tools/hands');
+  await grownupsOk(page);
+  await page.goto('/grownups/tools/hands');
   const raise = btn(page, '舉起一根');
   await raise.click();
   await raise.click(); // bounce: too soon
@@ -24,7 +26,8 @@ test('tap guard: a second press right after the first does not count; a later on
 
 test('tap guard: only the SAME button is guarded — a different button right after still counts (fast counting taps)', async ({ page }) => {
   await withSettings(page, { tapGuard: true, tapGuardMs: 1500 });
-  await page.goto('/tools/hands');
+  await grownupsOk(page);
+  await page.goto('/grownups/tools/hands');
   await btn(page, '舉起一整隻手').click(); // 5 up
   await btn(page, '舉起一根').click(); // a different button, right away: counts → 6
   await expect(page.locator('.hands [data-up="true"]')).toHaveCount(6);
@@ -34,7 +37,8 @@ test('tap guard: only the SAME button is guarded — a different button right af
 
 test('tap guard: the 咚 button is exempt — pressing it quickly many times counts every press', async ({ page }) => {
   await withSettings(page, { tapGuard: true, tapGuardMs: 1500 });
-  await page.goto('/tools/beats');
+  await grownupsOk(page);
+  await page.goto('/grownups/tools/beats');
   await page.locator('label').filter({ hasText: '自己敲' }).click();
   const dong = page.locator('main button[data-tap-repeat]');
   await expect(dong).toHaveCount(1);
@@ -44,7 +48,8 @@ test('tap guard: the 咚 button is exempt — pressing it quickly many times cou
 
 test('tap guard: off by default, every press counts', async ({ page }) => {
   await withSettings(page, {});
-  await page.goto('/tools/hands');
+  await grownupsOk(page);
+  await page.goto('/grownups/tools/hands');
   const raise = btn(page, '舉起一根');
   await raise.click();
   await raise.click();
@@ -67,7 +72,8 @@ test('tap guard: a click on an answer label still selects it (label → input is
 
 test('tap guard never blocks the keyboard: arrow keys in an answer group keep focus and choice together', async ({ page }) => {
   await withSettings(page, { tapGuard: true, tapGuardMs: 1500 });
-  await page.goto('/settings');
+  await grownupsOk(page);
+  await page.goto('/grownups/settings');
   const first = page.getByRole('radio', { name: '點什麼都念' });
   await first.focus();
   await page.keyboard.press('ArrowRight');
@@ -78,7 +84,8 @@ test('tap guard never blocks the keyboard: arrow keys in an answer group keep fo
 
 test('tap guard keeps guarding right after its own time is changed', async ({ page }) => {
   await withSettings(page, { tapGuard: true, tapGuardMs: 800 });
-  await page.goto('/settings');
+  await grownupsOk(page);
+  await page.goto('/grownups/settings');
   const longer = page.getByRole('button', { name: '長一點' });
   await longer.click();
   await longer.click();

@@ -1,0 +1,39 @@
+/* Scene backdrops: the art fills the box; content sits in the safe stage. */
+.scene-backdrop {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+}
+.scene-backdrop__art {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+  z-index: 0;
+}
+.scene-backdrop__stage {
+  position: absolute;
+  z-index: 1;
+  top: var(--scene-stage-top);
+  bottom: var(--scene-stage-bottom);
+  left: var(--scene-stage-inline);
+  right: var(--scene-stage-inline);
+  display: grid;
+  place-items: center;
+}
+.scene-backdrop__outline {
+  position: absolute;
+  z-index: 2;
+  top: var(--scene-stage-top);
+  bottom: var(--scene-stage-bottom);
+  left: var(--scene-stage-inline);
+  right: var(--scene-stage-inline);
+  border: 2px dashed #56625d;
+  border-radius: 12px;
+  pointer-events: none;
+}
+.scene-backdrop[data-tone='dark'] .scene-backdrop__outline {
+  border-color: #ffffff;
+}

@@ -6,8 +6,6 @@ import { SpeechProvider } from '../../components/speech/SpeechProvider';
 import { ProgressProvider } from '../progress/ProgressContext';
 import { PlaygroundPage } from './PlaygroundPage';
 import { GAMES } from './games';
-import { LabPage } from '../laboratory/LabPage';
-import { LAB_ITEMS } from '../laboratory/labItems';
 
 function renderAt(path: string) {
   return render(
@@ -16,10 +14,8 @@ function renderAt(path: string) {
         <ProgressProvider>
           <MemoryRouter initialEntries={[path]}>
             <Routes>
-              <Route path="/play" element={<PlaygroundPage />} />
               <Route path="/play/:gameId" element={<PlaygroundPage />} />
-              <Route path="/lab" element={<LabPage />} />
-              <Route path="/lab/:itemId" element={<LabPage />} />
+              <Route path="/place/:placeId" element={<p>place</p>} />
             </Routes>
           </MemoryRouter>
         </ProgressProvider>
@@ -30,7 +26,8 @@ function renderAt(path: string) {
 
 function pressEverything() {
   for (const b of screen.getAllByRole('button')) {
-    if (!(b as HTMLButtonElement).disabled) fireEvent.click(b);
+    // 我玩好了 leaves the game; everything else is play
+    if (!(b as HTMLButtonElement).disabled && !b.textContent?.includes('我玩好了') && b.getAttribute('aria-label') !== '我玩好了') fireEvent.click(b);
   }
 }
 
@@ -40,9 +37,18 @@ afterEach(() => {
 });
 
 describe('playground pages', () => {
-  it('lists every game', () => {
-    renderAt('/play');
-    for (const g of GAMES) expect(screen.getByRole('link', { name: new RegExp(g.title) })).toBeTruthy();
+  it('has no retired games (space, fossil)', () => {
+    expect(GAMES.map((g) => g.id)).not.toContain('space');
+    expect(GAMES.map((g) => g.id)).not.toContain('fossil');
+  });
+
+  it('every game is a door in a place: back goes to the place, 我玩好了 logs it for today', () => {
+    renderAt('/play/maketen');
+    expect(screen.getByRole('link', { name: '回到熊熊倉庫' }).getAttribute('href')).toBe('/place/warehouse');
+    fireEvent.click(screen.getByRole('button', { name: '我玩好了' }));
+    const progress = JSON.parse(localStorage.getItem('mathshoes:v1:progress') ?? '{}');
+    expect(progress.activityLog['make-ten-cards'].pieces).toBe(1);
+    expect(screen.getByText('place')).toBeTruthy();
   });
 
   for (const g of GAMES) {
@@ -80,19 +86,4 @@ describe('playground pages', () => {
     for (let i = 0; i < 7; i++) fireEvent.click(screen.getByRole('button', { name: '放一個一元' }));
     expect(document.body.textContent).toContain('剛好 27 元');
   });
-});
-
-describe('lab pages', () => {
-  it('lists every lab item', () => {
-    renderAt('/lab');
-    for (const item of LAB_ITEMS) expect(screen.getByRole('link', { name: new RegExp(item.title) })).toBeTruthy();
-  });
-
-  for (const item of LAB_ITEMS) {
-    it(`opens ${item.id} (widget or a calm 準備中 note)`, () => {
-      renderAt(`/lab/${item.id}`);
-      expect(document.querySelector('.lab-stage')).toBeTruthy();
-      pressEverything();
-    });
-  }
 });

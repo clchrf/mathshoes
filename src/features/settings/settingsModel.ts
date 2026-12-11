@@ -1,5 +1,9 @@
 export type ZhuyinMode = 'all' | 'hard' | 'off';
-/** all = every meaningful click; content = lesson/math only; manual = only 🔊 buttons; off = silent */
+/**
+ * all = every meaningful click; content = lessons, math and the hosts' lines;
+ * manual = only 🔊 buttons; off = silent. New installs start on 'content' so
+ * children who cannot read yet hear what the host says (BLUEPRINT §3.1).
+ */
 export type SpeechMode = 'all' | 'content' | 'manual' | 'off';
 export type MotionMode = 'auto' | 'on' | 'off';
 /** 一個按鍵也能玩: off / keys (Space = next, Enter = choose) / auto (lights move by themselves, any key chooses) */
@@ -25,12 +29,13 @@ export interface Settings {
   stepByStep: boolean;
   /** first hint level shown when pressing 提示 (1 = gentle reminder … 3 = picture help) */
   hintStart: 1 | 2 | 3;
-  /** remind to rest after a stretch of play (reminds only; never locks) */
+  /**
+   * suggested play per day in minutes (10–60, default 15): 今天的冒險 plans
+   * around it, and the reminder says 「今天先到這裡，明天見」 when it is used up
+   */
+  dailyMinutes: number;
+  /** say 「今天先到這裡，明天見」 after dailyMinutes of active play (reminds only; never locks) */
   breakReminder: boolean;
-  /** minutes of active play before the reminder (10–60) */
-  playMinutes: number;
-  /** suggested rest in minutes (5–20) */
-  restMinutes: number;
   /** step scanning (default off) */
   scanMode: ScanMode;
   /** seconds per item in automatic scanning (1.5–5) */
@@ -48,7 +53,7 @@ export const DEFAULT_SETTINGS: Settings = {
   zhuyinScale: 0.35,
   zhuyinStroke: 0.03,
   textScale: 1,
-  speechMode: 'manual',
+  speechMode: 'content',
   speechRate: 0.9,
   speechVolume: 1,
   soundEffects: true,
@@ -58,9 +63,8 @@ export const DEFAULT_SETTINGS: Settings = {
   highContrast: false,
   stepByStep: true,
   hintStart: 1,
+  dailyMinutes: 15,
   breakReminder: true,
-  playMinutes: 30,
-  restMinutes: 10,
   scanMode: 'off',
   scanSeconds: 3,
   tapGuard: false,
@@ -74,8 +78,7 @@ export const LIMITS = {
   textScale: { min: 1, max: 1.5, step: 0.125 },
   speechRate: { min: 0.6, max: 1.3, step: 0.1 },
   speechVolume: { min: 0.2, max: 1, step: 0.2 },
-  playMinutes: { min: 10, max: 60, step: 5 },
-  restMinutes: { min: 5, max: 20, step: 5 },
+  dailyMinutes: { min: 10, max: 60, step: 5 },
   scanSeconds: { min: 1.5, max: 5, step: 0.5 },
   tapGuardMs: { min: 300, max: 1500, step: 100 },
 } as const;
@@ -98,8 +101,7 @@ export function sanitizeSettings(raw: unknown): Settings {
   pick('speechVolume', inRange('speechVolume'));
   pick('motion', (v) => v === 'auto' || v === 'on' || v === 'off');
   pick('hintStart', (v) => v === 1 || v === 2 || v === 3);
-  pick('playMinutes', inRange('playMinutes'));
-  pick('restMinutes', inRange('restMinutes'));
+  pick('dailyMinutes', (v) => inRange('dailyMinutes')(v) && (v as number) % LIMITS.dailyMinutes.step === 0);
   pick('scanMode', (v) => v === 'off' || v === 'keys' || v === 'auto');
   pick('scanSeconds', inRange('scanSeconds'));
   pick('tapGuardMs', inRange('tapGuardMs'));
@@ -110,5 +112,10 @@ export function sanitizeSettings(raw: unknown): Settings {
   // keep those learners' continuous lessons (they can turn it on in 設定).
   // New installs (no saved settings) get the default; an explicit true/false is kept.
   if (!('shortPieces' in r)) s.shortPieces = false;
+  // Same rule for the speech default: it used to be 'manual'. A save from before
+  // that change always carries speechMode, so a save WITHOUT it is incomplete;
+  // keep it quiet ('manual') rather than suddenly reading aloud. New installs
+  // (nothing saved) get the new default, 'content'.
+  if (!('speechMode' in r)) s.speechMode = 'manual';
   return s;
 }

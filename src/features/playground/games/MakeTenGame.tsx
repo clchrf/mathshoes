@@ -115,7 +115,7 @@ export default function MakeTenGame() {
       )}
 
       <div className="tool-actions">
-        <Button label="重新選" icon="undo" disabled={s.selected.length === 0} onClick={() => setS({ ...s, selected: [], miss: null })} />
+        <Button label="重新選" icon="reselect" disabled={s.selected.length === 0} onClick={() => setS({ ...s, selected: [], miss: null })} />
         <Button label="確定" icon="check" variant="primary" size="lg" disabled={s.selected.length !== 2} onClick={confirm} />
       </div>
 

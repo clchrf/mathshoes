@@ -1,0 +1,81 @@
+/* Asset studio page: neutral stage so the assets are judged on their own. */
+.studio {
+  min-height: 100vh;
+  padding: 32px clamp(16px, 4vw, 48px) 64px;
+  background: #f3f6f4;
+  color: #1d2522;
+  display: grid;
+  gap: 32px;
+  align-content: start;
+}
+.studio h1 {
+  margin: 0;
+  font-size: 2rem;
+}
+.studio__toc {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.studio__toc a {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: #e9eeeb;
+  color: inherit;
+  text-decoration: none;
+  font-weight: 700;
+}
+.studio__section {
+  background: #fff;
+  border-radius: 28px;
+  padding: clamp(16px, 3vw, 32px);
+  display: grid;
+  gap: 24px;
+}
+.studio__section > h2 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+/* Shared helpers for showcase files */
+.studio-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--studio-cell, 160px), 1fr));
+  gap: 16px;
+}
+.studio-cell {
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  gap: 8px;
+  padding: 16px 8px 12px;
+  border-radius: 20px;
+  background: #f3f6f4;
+}
+.studio-cell--white {
+  background: #fff;
+  outline: 1px solid #dde3e0;
+}
+.studio-cell figcaption {
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-align: center;
+}
+.studio-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 24px;
+}
+.studio-note {
+  margin: 0;
+  max-width: 60ch;
+  color: #56625d;
+  font-weight: 500;
+}

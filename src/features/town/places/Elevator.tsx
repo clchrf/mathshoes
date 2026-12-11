@@ -157,8 +157,8 @@ export default function Elevator() {
               {!s.done && (
                 <>
                   <div className="tool-actions lift-moves">
-                    <Button label="往下一層" icon="minus" size="lg" disabled={s.at <= GROUND} onClick={() => move(-1)} />
-                    <Button label="往上一層" icon="plus" size="lg" disabled={s.at >= TOP_FLOOR} onClick={() => move(1)} />
+                    <Button label="往下一層" display="往下 一層" icon="minus" size="lg" disabled={s.at <= GROUND} onClick={() => move(-1)} />
+                    <Button label="往上一層" display="往上 一層" icon="plus" size="lg" disabled={s.at >= TOP_FLOOR} onClick={() => move(1)} />
                   </div>
                   <div className="tool-actions">
                     <Button label="從頭再開" icon="undo" disabled={s.at === r.from} onClick={() => setS({ ...s, at: r.from, confirmed: null })} />

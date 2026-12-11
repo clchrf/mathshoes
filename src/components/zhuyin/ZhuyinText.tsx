@@ -1,5 +1,6 @@
 import { Fragment, memo, type ElementType } from 'react';
 import { annotate, parseZhuyin, type Token } from './annotate';
+import { joinWords } from './words';
 import { useSettings } from '../../features/settings/SettingsContext';
 
 export interface ZhProps {
@@ -15,6 +16,9 @@ export interface ZhProps {
   center?: boolean;
   /** Force zhuyin off for this run (e.g. inside tiny chips). */
   noZhuyin?: boolean;
+  /** The text marks its words with spaces ('裝成 一箱'): each word stays whole on one line, so a
+   *  narrow box breaks only between words. The spaces are not shown, spoken or read out. */
+  words?: boolean;
   id?: string;
   tabIndex?: number;
 }
@@ -68,10 +72,11 @@ function renderTokens(tokens: Token[], showFor: (t: Extract<Token, { kind: 'han'
  * Screen readers get the original text once (sr-only); the visual zhuyin
  * layout is aria-hidden so hanzi + bopomofo are never read twice.
  */
-export const Zh = memo(function Zh({ children, speak, speakKind = 'content', as, className, center, noZhuyin, id, tabIndex }: ZhProps) {
+export const Zh = memo(function Zh({ children, speak, speakKind = 'content', as, className, center, noZhuyin, words, id, tabIndex }: ZhProps) {
   const { settings } = useSettings();
   const Tag = (as ?? 'span') as ElementType;
-  const text = String(children);
+  const groups = words ? String(children).split(/\s+/).filter(Boolean) : null;
+  const text = groups ? joinWords(groups) : String(children);
   const mode = noZhuyin ? 'off' : settings.zhuyinMode;
   const speakText = speak === true ? text : typeof speak === 'string' ? speak : undefined;
   const speakAttrs = speakText ? { 'data-speak': speakText, 'data-speak-kind': speakKind } : {};
@@ -80,18 +85,36 @@ export const Zh = memo(function Zh({ children, speak, speakKind = 'content', as,
   if (mode === 'off') {
     return (
       <Tag className={cls} id={id} tabIndex={tabIndex} {...speakAttrs}>
-        {text}
+        {groups ? (
+          <>
+            <span className="sr-only">{text}</span>
+            <span aria-hidden="true">
+              {groups.map((g, i) => (
+                <span key={i} className="zy-word">
+                  {g}
+                </span>
+              ))}
+            </span>
+          </>
+        ) : (
+          text
+        )}
       </Tag>
     );
   }
 
-  const tokens = annotate(text);
   const showFor = mode === 'all' ? () => true : (t: Extract<Token, { kind: 'han' }>) => !t.easy;
   return (
     <Tag className={cls} id={id} tabIndex={tabIndex} {...speakAttrs}>
       <span className="sr-only">{text}</span>
       <span className="zy-run" aria-hidden="true">
-        {renderTokens(tokens, showFor)}
+        {groups
+          ? groups.map((g, i) => (
+              <span key={i} className="zy-word">
+                {renderTokens(annotate(g), showFor)}
+              </span>
+            ))
+          : renderTokens(annotate(text), showFor)}
       </span>
     </Tag>
   );

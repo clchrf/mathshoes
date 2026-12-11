@@ -8,17 +8,23 @@ export const BRAND = {
   tagline: '學數學的一小步',
 };
 
+/**
+ * The logo: frog head + 數鞋 wordmark in the rounded display face, with a
+ * small "mathshoes" in the number face underneath. Decorative inside a link
+ * that carries the accessible name (the frog is aria-hidden).
+ * showZh={false}: frog + "mathshoes" only (where Chinese would repeat).
+ */
 export function Logo({ size = 40, showZh = true }: { size?: number; showZh?: boolean }) {
   return (
-    <span className="logo">
+    <span className={showZh ? 'logo' : 'logo logo--latin'}>
       <FrogMascot size={size} />
       <span className="logo__text">
-        <span className="logo__word">mathshoes</span>
         {showZh && (
           <span className="logo__zh">
             <Zh noZhuyin>{BRAND.nameZh}</Zh>
           </span>
         )}
+        <span className="logo__word">{BRAND.name}</span>
       </span>
     </span>
   );

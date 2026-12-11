@@ -1,41 +1,35 @@
 import { useParams } from 'react-router-dom';
-import { ActivityHeader, ActivityIndex, ItemNotFound, useRecordRecent } from '../toolbox/activityKit';
+import { activityFor } from '../../world/activities';
+import { ActivityHeader, ItemNotFound, useRecordRecent } from '../toolbox/activityKit';
+import { DoneBar } from '../world/DoneBar';
+import { exitFor, useFromToday } from '../world/worldNav';
 import { GAMES } from './games';
 import './playground.css';
 
-const BACK = { backTo: '/play', backLabel: '回到遊樂場' };
-
 /**
- * 數學遊樂場: games whose play IS the math. No timers, lives, scores or
- * prizes — the reward is the math outcome itself ("剛好 10！").
+ * /play/:gameId — the older games whose play IS the math, now doors inside
+ * the world's places. No timers, lives, scores or prizes — the reward is the
+ * math outcome itself ("剛好 10！"). Back goes to the game's place (or
+ * 今天的冒險); 「我玩好了」 ends the visit.
  */
 export function PlaygroundPage() {
-  const { gameId } = useParams();
-  const game = gameId ? GAMES.find((g) => g.id === gameId) : undefined;
-  useRecordRecent('play', game?.id, game?.title, `/play/${gameId ?? ''}`);
-
-  if (!gameId) {
-    return (
-      <main id="main" className="page activity activity--play">
-        <ActivityIndex
-          title="數學遊樂場"
-          intro="每個遊戲都在玩數學。不計時，也不計分，慢慢玩。"
-          listLabel="數學遊戲"
-          entries={GAMES.map((g) => ({ id: g.id, title: g.title, description: g.purpose, tag: g.tag, path: `/play/${g.id}` }))}
-        />
-      </main>
-    );
-  }
+  const { gameId = '' } = useParams();
+  const fromToday = useFromToday();
+  const game = GAMES.find((g) => g.id === gameId);
+  const activity = game ? activityFor('classic', game.id) : undefined;
+  const exit = exitFor(activity, fromToday);
+  useRecordRecent('play', game?.id, game?.title, `/play/${gameId}`);
 
   return (
     <main id="main" className="page activity activity--play">
       {game ? (
         <>
-          <ActivityHeader {...BACK} title={game.title} purpose={game.purpose} />
+          <ActivityHeader backTo={exit.to} backLabel={exit.label} title={game.title} purpose={game.purpose} foldPurpose />
           <game.Component key={game.id} />
+          <DoneBar activity={activity} />
         </>
       ) : (
-        <ItemNotFound {...BACK} />
+        <ItemNotFound backTo={exit.to} backLabel={exit.label} />
       )}
     </main>
   );

@@ -66,9 +66,9 @@ const ARRANGEMENT_LABELS: Record<RowArrangement, string> = {
 };
 
 export const PREDICT_OPTIONS = [
-  { value: 'top', label: '上面比較多' },
+  { value: 'top', label: '上面比較多', display: '上面 比較多' },
   { value: 'same', label: '一樣多' },
-  { value: 'bottom', label: '下面比較多' },
+  { value: 'bottom', label: '下面比較多', display: '下面 比較多' },
 ];
 const RELATION_TEXT: Record<string, string> = { top: '上面比較多', same: '上面和下面一樣多', bottom: '下面比較多' };
 
@@ -262,7 +262,7 @@ export default function ConservationWidget({ props, state, setState, hintLevel, 
             disabled={s.predicted !== null}
           />
           <div className="choice-task__actions">
-            <Button label="重新選" icon="undo" variant="ghost" onClick={() => commit({ selected: null, predicted: null })} disabled={s.selected === null} />
+            <Button label="重新選" icon="reselect" variant="ghost" onClick={() => commit({ selected: null, predicted: null })} disabled={s.selected === null} />
             <Button label="確定" icon="check" variant="primary" onClick={() => commit({ predicted: s.selected })} disabled={s.selected === null || s.predicted !== null} />
           </div>
         </div>
