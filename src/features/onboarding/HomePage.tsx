@@ -28,7 +28,7 @@ export function HomePage() {
       <section className="hero" aria-labelledby="hero-title">
         <div className="stack">
           <h1 id="hero-title" className="hero__title">
-            <Zh>學數學的一小步</Zh>
+            <Zh words>學數學的 一小步</Zh>
           </h1>
           <p className="hero__lead">
             <Zh speak>用看的、用聽的，照自己的速度學。</Zh>

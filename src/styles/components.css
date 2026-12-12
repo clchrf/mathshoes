@@ -559,7 +559,10 @@ button.tile:hover {
   }
 }
 .hero__title {
-  font-size: clamp(1.8rem, 5vw, 2.8rem);
+  /* The tagline is one phrase: sized so it fits on one line in the wide column,
+     and where it must wrap it breaks between words (學數學的 / 一小步), never
+     leaving a single 字 alone on a line. */
+  font-size: clamp(1.8rem, 3.6vw, 2.4rem);
   font-weight: 900;
   line-height: 1.3;
 }
