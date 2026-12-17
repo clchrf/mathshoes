@@ -98,7 +98,11 @@ export function ExplorePage() {
       firstRender.current = false;
       return;
     }
-    headingRef.current?.focus();
+    // Scroll explicitly: focus() alone does nothing when the heading already had focus (Safari
+    // does not move focus to a tapped button), which left the new question off-screen.
+    const h = headingRef.current;
+    h?.focus({ preventScroll: true });
+    h?.scrollIntoView?.({ block: 'nearest' });
   }, [run.phase, run.current]);
 
   const question = run.current ? BY_ID[run.current] : null;

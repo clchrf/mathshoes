@@ -223,10 +223,19 @@ export function ChoiceGroup({
               <input type="radio" className="sr-only" name={name} value={o.value} checked={isSel} onChange={() => onSelect(o.value)} />
               {o.visual}
               <ChoiceLabel option={o} />
-              {isSel && (
+              {/* Selected: a check badge on the corner (shape + thick frame, not colour alone). It sits
+                  outside the flow, so selecting never makes the option taller and never pushes 確定
+                  out from under the finger. After confirming, the words 答對了／再想想 show in the flow. */}
+              {isSel && !fb && (
+                <span className="choice__badge">
+                  <Icon name="check" size={18} />
+                  <span className="sr-only">已選</span>
+                </span>
+              )}
+              {isSel && fb && (
                 <span className="choice__mark">
                   <Icon name="check" size={18} />
-                  <Zh>{fb ? (fb.correct ? '答對了' : '再想想') : '已選'}</Zh>
+                  <Zh>{fb.correct ? '答對了' : '再想想'}</Zh>
                 </span>
               )}
             </label>

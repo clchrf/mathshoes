@@ -9,6 +9,12 @@ html {
      about 9px instead of 8px; the user's text-size setting multiplies it. */
   font-size: calc(112.5% * var(--text-scale));
   -webkit-text-size-adjust: 100%;
+  /* Focus and scrollIntoView stop below the sticky header (Layout measures it)... */
+  scroll-padding-top: calc(var(--header-h, 0px) + var(--s-2));
+}
+/* ...and, in lessons, above the fixed 上一步｜下一步 bar. */
+html:has(.lesson__nav) {
+  scroll-padding-bottom: calc(var(--btn-min) + 48px);
 }
 
 body {

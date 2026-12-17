@@ -198,10 +198,23 @@
     width: 100%;
   }
 }
+/* Phones: two short rows (logo + 選單, then the two toggles side by side), and the
+   header scrolls away with the page instead of covering a third of the screen. */
 @media (max-width: 520px) {
+  .site-header {
+    position: static;
+  }
+  .site-header__inner {
+    padding-inline: var(--s-3);
+    gap: var(--s-2);
+  }
+  .site-header__inner .btn {
+    padding-inline: var(--s-3);
+  }
   .site-header__quick {
     order: 5;
     width: 100%;
+    gap: var(--s-1);
   }
   /* Each toggle keeps its label on one line; if two don't fit side by side, they stack. */
   .site-header__quick .btn {
@@ -209,6 +222,22 @@
   }
   .site-header__quick .zy-run {
     flex-wrap: nowrap;
+  }
+}
+@media (max-width: 400px) {
+  .logo__word {
+    font-size: 1.3rem;
+  }
+}
+/* The narrowest phones (320–360px): smaller toggle labels keep both on one row. */
+@media (max-width: 360px) {
+  .site-header__inner .btn {
+    padding-inline: var(--s-2);
+    gap: var(--s-1);
+    font-size: 0.85rem;
+  }
+  .logo__word {
+    font-size: 1.15rem;
   }
 }
 
@@ -417,7 +446,8 @@ button.tile:hover {
   height: 28px;
   border-radius: 50%;
   background: var(--c-ink);
-  transition: left var(--dur) var(--ease);
+  /* transform, not left: slides on the compositor without re-laying out the row */
+  transition: transform var(--dur) var(--ease);
 }
 .switch__state {
   position: absolute;
@@ -429,7 +459,7 @@ button.tile:hover {
   background: var(--accent);
 }
 .switch input:checked + .switch__text + .switch__track .switch__thumb {
-  left: 40px;
+  transform: translateX(36px);
   background: var(--c-white);
   border: 2px solid var(--c-ink);
 }
@@ -500,6 +530,27 @@ button.tile:hover {
   gap: 2px;
   font-size: 0.85rem;
   font-weight: 800;
+}
+.choice__badge {
+  position: absolute;
+  top: -10px;
+  right: -8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--c-ink);
+  color: var(--c-white);
+  box-shadow: 0 0 0 3px var(--surface);
+  pointer-events: none;
+}
+/* Narrow phones: three options side by side still fit two characters with zhuyin on one line. */
+@media (max-width: 400px) {
+  .choice {
+    padding-inline: var(--s-1);
+  }
 }
 .choices:disabled .choice {
   cursor: default;

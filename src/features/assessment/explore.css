@@ -136,3 +136,26 @@
     padding: var(--s-2);
   }
 }
+
+/* Phones: two rows instead of four. Each group shares one row, icon above the words
+   (the same shape as the lesson's 上一步｜下一步 bar); 確定 stays bottom right. */
+@media (max-width: 520px) {
+  .explore-task {
+    padding: var(--s-4);
+  }
+  .explore-actions__left,
+  .explore-actions__right {
+    flex: 1 1 100%;
+    flex-wrap: nowrap;
+  }
+  .explore-actions__left:empty {
+    display: none;
+  }
+  .explore-actions .btn {
+    flex: 1 1 0;
+    min-width: 0;
+    flex-direction: column;
+    gap: 2px;
+    padding: var(--s-1) var(--s-2);
+  }
+}

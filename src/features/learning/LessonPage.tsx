@@ -76,7 +76,10 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
   const pieceEnd = settings.shortPieces && !!lp.atPieceEnd;
   const pieceHeadingRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
-    if (pieceEnd) pieceHeadingRef.current?.focus();
+    if (pieceEnd) {
+      pieceHeadingRef.current?.focus({ preventScroll: true });
+      pieceHeadingRef.current?.scrollIntoView?.({ block: 'nearest' });
+    }
   }, [pieceEnd]);
   // An explainer marked explainerAfter is a summary: only after the goal is met.
   const explainer = step.explainer && (!step.explainerAfter || met || done) ? getExplainer(step.explainer) : undefined;
@@ -93,7 +96,10 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
     setAskSkip(false);
     setFeedback(null);
     setExplainerOpen(false);
-    headingRef.current?.focus();
+    // Scroll explicitly: focus() alone does nothing when the heading already had focus.
+    const h = headingRef.current;
+    h?.focus({ preventScroll: true });
+    h?.scrollIntoView?.({ block: 'nearest' });
   }, [index, lp.completed]);
 
   // New feedback / hint / skip question below the stage: only if it is off-screen, bring it into view (instant, no motion).

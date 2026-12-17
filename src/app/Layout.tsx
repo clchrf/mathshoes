@@ -44,6 +44,25 @@ export function Layout() {
       document.removeEventListener('pointerdown', onPointer);
     };
   }, [menuOpen]);
+  // Tell the page how much of the top the sticky header covers, so focusing a new
+  // question (or scrolling to it) lands below the header instead of under it.
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
+    const root = document.documentElement;
+    const update = () => {
+      const covers = getComputedStyle(header).position === 'sticky' ? header.offsetHeight : 0;
+      root.style.setProperty('--header-h', `${covers}px`);
+    };
+    update();
+    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update);
+    ro?.observe(header);
+    window.addEventListener('resize', update);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', update);
+    };
+  }, [location.pathname]);
   const inLesson = /^\/learn\/[^/]+/.test(location.pathname);
   const compact = inLesson && settings.focusMode;
 
