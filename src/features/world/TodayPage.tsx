@@ -87,7 +87,7 @@ export function TodayPage() {
         <div className="today__inner">
           <h1 className="sr-only">今天的冒險</h1>
           <section className="today-bye" aria-label="今天先到這裡">
-            <HostLine host="frog" text="今天先到這裡，明天見！" mood="happy" pose="wave" shoes size={168} layout="stack" />
+            <HostLine host="frog" text="今天先到這裡，明天見！" mood="happy" pose="wave" size={168} layout="stack" />
             <HomeTaskCard task={task} />
             <div className="today-bye__actions">
               <LinkButton to="/" label="回到首頁" icon="home" variant="primary" size="lg" />
@@ -128,7 +128,7 @@ export function TodayPage() {
                     )}
                   </span>
                   <span className="today-stone__ground" aria-hidden="true">
-                    {here && <FrogMascot pose="stand" shoes size={46} className="today-stone__frog" />}
+                    {here && <FrogMascot pose="stand" size={46} className="today-stone__frog" />}
                     <span className="today-stone__stone" />
                   </span>
                   {/* the name starts with the visible words (WCAG 2.5.3), the rest is for screen readers */}

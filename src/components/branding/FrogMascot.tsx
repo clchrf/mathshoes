@@ -13,13 +13,23 @@
 // full body where the frog has room (welcome, finished, pause, about); keep
 // the head alone in small places (logo, prompts, feedback, number line).
 //
-// `shoes` (full body only): the frog wears its own pair of brand sneakers —
+// `shoes` (full body only, used only by the theater episode about putting on
+// shoes; everywhere else the frog is barefoot): a pair of brand sneakers —
 // the number-shoe material (white upper, ink outline, pale sole, side stripe,
 // a criss-cross lace and a green bow) with ONE yellow unit dot each: the frog
 // walks "one step at a time".
 // The shoes point outward like a cartoon stance; head, body and arms are
 // unchanged.
+//
+// Idle motion (frog-motion.css, approved by the site owner as an exception to
+// CLAUDE.md §6): the frog keeps gently moving while it is on screen — it
+// breathes, tilts its head, blinks and now and then smiles; the full body also
+// waves and hops a little every few seconds (`lively`). Small and slow, never
+// flashing. It all stops when animation is off, reduced motion is asked for,
+// or the "simpler screen" preference is on. Pass `lively={false}` where a hop
+// would carry math meaning (a frog jumping along a number line).
 import { MATH, NEUTRAL, SHOE } from '../../design/palette';
+import './frog-motion.css';
 import type { CharacterMood } from '../characters/types';
 
 export type FrogMood = 'default' | 'thinking' | 'hint' | 'happy' | 'listening' | 'stuck' | 'breathe';
@@ -59,6 +69,8 @@ export interface FrogMascotProps {
   pose?: FrogPose;
   /** full body only: wear a pair of brand sneakers over the round feet */
   shoes?: boolean;
+  /** full body only: also wave and hop now and then (default true); breathing, blinking and smiling always play */
+  lively?: boolean;
 }
 
 function Eyes({ mood }: { mood: FrogMood }) {
@@ -74,7 +86,7 @@ function Eyes({ mood }: { mood: FrogMood }) {
   if (mood === 'stuck') {
     // puzzled, not upset: the right eye a little smaller and higher
     return (
-      <g fill={INK}>
+      <g className="frog__eyes" fill={INK}>
         <ellipse cx={EYE_L.x} cy={EYE_L.y} rx={6.5} ry={7.5} />
         <ellipse cx={EYE_R.x} cy={EYE_R.y - 1.5} rx={4.8} ry={5.6} />
       </g>
@@ -92,7 +104,7 @@ function Eyes({ mood }: { mood: FrogMood }) {
   const dx = mood === 'thinking' ? 2.5 : 0;
   const dy = mood === 'thinking' ? -3 : mood === 'hint' ? 2 : 0;
   return (
-    <g fill={INK}>
+    <g className="frog__eyes" fill={INK}>
       <ellipse cx={EYE_L.x + dx} cy={EYE_L.y + dy} rx={6.5} ry={7.5} />
       <ellipse cx={EYE_R.x + dx} cy={EYE_R.y + dy} rx={6.5} ry={7.5} />
     </g>
@@ -114,7 +126,13 @@ function Mouth({ mood }: { mood: FrogMood }) {
       // a small round mouth, breathing out slowly
       return <ellipse cx={60} cy={62} rx={4.2} ry={4.6} fill={INK} />;
     default:
-      return <path d="M48 57 Q60 71 72 57" fill="none" stroke={INK} strokeWidth={5} strokeLinecap="round" />;
+      // the calm smile, plus the open happy smile it now and then turns into (idle motion)
+      return (
+        <>
+          <path className="frog__mouth" d="M48 57 Q60 71 72 57" fill="none" stroke={INK} strokeWidth={5} strokeLinecap="round" />
+          <path className="frog__smile" d="M46 57 Q60 76 74 57 Z" fill={INK} stroke={INK} strokeWidth={3} strokeLinejoin="round" opacity={0} />
+        </>
+      );
   }
 }
 
@@ -194,8 +212,21 @@ function FrogShoe({ x, flip }: { x: number; flip?: boolean }) {
 }
 
 /** a short round arm: a capsule between shoulder and hand */
-function Arm({ x1, y1, x2, y2 }: { x1: number; y1: number; x2: number; y2: number }) {
-  return <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={FROG} strokeWidth={17} strokeLinecap="round" />;
+function Arm({ x1, y1, x2, y2, wave }: { x1: number; y1: number; x2: number; y2: number; wave?: boolean }) {
+  return (
+    <line
+      className={wave ? 'frog__wave' : undefined}
+      // the wave turns the arm around its shoulder
+      style={wave ? { transformOrigin: `${x1}px ${y1}px` } : undefined}
+      x1={x1}
+      y1={y1}
+      x2={x2}
+      y2={y2}
+      stroke={FROG}
+      strokeWidth={17}
+      strokeLinecap="round"
+    />
+  );
 }
 
 function Face({ mood, marks }: { mood: FrogMood; marks: boolean }) {
@@ -216,7 +247,7 @@ function Face({ mood, marks }: { mood: FrogMood; marks: boolean }) {
   );
 }
 
-export function FrogMascot({ mood = 'default', size = 96, title, className, marks = false, pose, shoes = false }: FrogMascotProps) {
+export function FrogMascot({ mood = 'default', size = 96, title, className, marks = false, pose, shoes = false, lively = true }: FrogMascotProps) {
   const a11y = {
     role: title ? 'img' : undefined,
     'aria-label': title,
@@ -231,36 +262,44 @@ export function FrogMascot({ mood = 'default', size = 96, title, className, mark
     const ground = shoes ? 2 : 0;
     return (
       <svg
-        className={['frog', 'frog--body', className].filter(Boolean).join(' ')}
+        className={['frog', 'frog--body', 'frog--alive', className].filter(Boolean).join(' ')}
         width={size}
         height={(size * 168) / 200}
         viewBox="0 -8 200 168"
         data-pose={pose}
         data-shoes={shoes ? 'true' : undefined}
+        data-lively={lively && pose !== 'jump' ? 'true' : undefined}
         {...a11y}
       >
-        <ellipse cx={100} cy={(pose === 'jump' ? 158 : 150) + ground} rx={pose === 'jump' ? 34 : shoes ? 52 : 44} ry={4.5} fill={GROUND} />
-        {ARMS[pose].map(([x1, y1, x2, y2], i) => (
-          <Arm key={i} x1={x1} y1={y1} x2={x2} y2={y2} />
-        ))}
-        <g transform={`translate(0 ${lift})`}>
-          <path d={BODY} fill={FROG} />
-          <ellipse cx={100} cy={114} rx={15} ry={14} fill={BELLY} />
-          {shoes && (
-            <g transform={`translate(0 ${150 + ground - 1.5})`}>
-              <FrogShoe x={96} flip />
-              <FrogShoe x={104} />
+        <ellipse className="frog__shadow" cx={100} cy={(pose === 'jump' ? 158 : 150) + ground} rx={pose === 'jump' ? 34 : shoes ? 52 : 44} ry={4.5} fill={GROUND} />
+        {/* idle-motion wrappers carry no transform attribute, so a CSS animation never replaces the drawing's own */}
+        <g className="frog__hop">
+          <g className="frog__breathe">
+            {ARMS[pose].map(([x1, y1, x2, y2], i) => (
+              <Arm key={i} x1={x1} y1={y1} x2={x2} y2={y2} wave={i === 0} />
+            ))}
+            <g transform={`translate(0 ${lift})`}>
+              <path d={BODY} fill={FROG} />
+              <ellipse cx={100} cy={114} rx={15} ry={14} fill={BELLY} />
+              {shoes && (
+                <g transform={`translate(0 ${150 + ground - 1.5})`}>
+                  <FrogShoe x={96} flip />
+                  <FrogShoe x={104} />
+                </g>
+              )}
             </g>
-          )}
-        </g>
-        <g transform={`translate(31 ${lift - 4}) scale(1.15)`}>
-          <Face mood={mood} marks={marks} />
+            <g className="frog__tilt">
+              <g transform={`translate(31 ${lift - 4}) scale(1.15)`}>
+                <Face mood={mood} marks={marks} />
+              </g>
+            </g>
+          </g>
         </g>
       </svg>
     );
   }
   return (
-    <svg className={['frog', className].filter(Boolean).join(' ')} width={size} height={(size * 92) / 124} viewBox="0 0 124 92" {...a11y}>
+    <svg className={['frog', 'frog--alive', className].filter(Boolean).join(' ')} width={size} height={(size * 92) / 124} viewBox="0 0 124 92" {...a11y}>
       <Face mood={mood} marks={marks} />
     </svg>
   );

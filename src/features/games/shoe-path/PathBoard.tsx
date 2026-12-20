@@ -106,7 +106,7 @@ export function PathBoard({ from, to, layout, stepPx, pos, visited, hopFrom, dot
           )}
           <g className={motion ? 'sp-frog sp-frog--moving' : 'sp-frog'} style={{ transform: `translate(${frog.x}px, ${frog.y}px)` }} data-part="frog">
             <g key={motion ? pos : 0} className={motion ? 'sp-frog__hop' : undefined}>
-              {layout === 'row' ? <FrogMascot pose={jump ? 'jump' : 'stand'} shoes mood={mood} size={BODY_W} /> : <FrogMascot mood={mood} size={HEAD_W} />}
+              {layout === 'row' ? <FrogMascot pose={jump ? 'jump' : 'stand'} lively={false} mood={mood} size={BODY_W} /> : <FrogMascot mood={mood} size={HEAD_W} />}
             </g>
           </g>
         </svg>

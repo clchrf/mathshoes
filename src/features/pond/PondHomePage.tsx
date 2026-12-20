@@ -1,5 +1,5 @@
-// The child's home (BLUEPRINT §4.2): only three things. The frog, wearing
-// its shoes, says one line (spoken on arrival when allowed, else a big 聽);
+// The child's home (BLUEPRINT §4.2): only three things. The frog says one
+// line (spoken on arrival when allowed, else a big 聽);
 // one big 出發 (today's adventure; the very first time, a walk with the frog
 // at /explore); and the places of the world. A place is chosen first (its
 // name and its host's greeting), then entered with 進去 or a second tap.
@@ -65,7 +65,7 @@ export function PondHomePage() {
       <h1 className="sr-only">池塘冒險</h1>
       <div className="pond-home__inner">
         <section className="pond-home__hello" aria-label="小青蛙">
-          <HostLine host="frog" text={line} arrive="once" pose="wave" shoes size={210} layout="stack" className="pond-home__frog" />
+          <HostLine host="frog" text={line} arrive="once" pose="wave" size={210} layout="stack" className="pond-home__frog" />
           {exploring ? (
             <LinkButton to="/explore" label="繼續探險" iconAfter="arrow-right" variant="primary" size="xl" className="pond-home__go" />
           ) : (

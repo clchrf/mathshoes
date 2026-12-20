@@ -95,7 +95,7 @@ export function LilyLine({ max, frogAt, frogMood, pad, marks, hop, labels, point
           data-at={frogAt}
         >
           <span key={motion && jumped ? frogAt : 0} className={motion && jumped ? 'lp-frog__hop' : undefined}>
-            <FrogMascot pose={jumped ? 'jump' : 'stand'} shoes mood={frogMood} size={96} />
+            <FrogMascot pose={jumped ? 'jump' : 'stand'} lively={false} mood={frogMood} size={96} />
           </span>
         </span>
         <span className="lp-line__bar" />
