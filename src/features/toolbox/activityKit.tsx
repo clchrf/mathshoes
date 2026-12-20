@@ -1,15 +1,15 @@
 // Shared building blocks for the three free-play areas (實驗室、遊樂場、工具箱):
 // persisted per-item state, the index tile grid and the item page header.
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Link } from "react-router-dom";
-import { Zh } from "../../components/zhuyin/ZhuyinText";
-import { LinkButton, Button } from "../../components/accessibility/Button";
-import { FrogMascot } from "../../components/branding/FrogMascot";
-import { loadJSON, saveJSON } from "../../engine/persistence/storage";
-import { useProgress, type RecentItem } from "../progress/ProgressContext";
-import { useCardPreview } from "./previews/CardPreview";
-import { PREVIEWS } from "./previews";
-import "./toolbox.css";
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
+import { Zh } from '../../components/zhuyin/ZhuyinText';
+import { LinkButton, Button } from '../../components/accessibility/Button';
+import { FrogMascot } from '../../components/branding/FrogMascot';
+import { loadJSON, saveJSON } from '../../engine/persistence/storage';
+import { useProgress, type RecentItem } from '../progress/ProgressContext';
+import { useCardPreview } from './previews/CardPreview';
+import { PREVIEWS } from './previews';
+import './toolbox.css';
 
 /**
  * useState that is saved to localStorage under `key`, so a refresh restores
@@ -18,17 +18,13 @@ import "./toolbox.css";
  */
 export function usePersistentState<T>(key: string, initial: T | (() => T)) {
   const [value, setValue] = useState<T>(() => {
-    const fallback =
-      typeof initial === "function" ? (initial as () => T)() : initial;
+    const fallback = typeof initial === 'function' ? (initial as () => T)() : initial;
     const loaded = loadJSON<unknown>(key, fallback);
     // a saved value of another shape (an older version, half-cleared storage) is not used
-    if (fallback && typeof fallback === "object" && !Array.isArray(fallback)) {
-      if (!loaded || typeof loaded !== "object" || Array.isArray(loaded))
-        return fallback;
+    if (fallback && typeof fallback === 'object' && !Array.isArray(fallback)) {
+      if (!loaded || typeof loaded !== 'object' || Array.isArray(loaded)) return fallback;
       // keep only saved fields whose type matches the starting value's field
-      const merged: Record<string, unknown> = {
-        ...(fallback as Record<string, unknown>),
-      };
+      const merged: Record<string, unknown> = { ...(fallback as Record<string, unknown>) };
       for (const [k, v] of Object.entries(loaded as Record<string, unknown>)) {
         if (!Object.hasOwn(merged, k)) continue;
         const want = merged[k];
@@ -39,14 +35,12 @@ export function usePersistentState<T>(key: string, initial: T | (() => T)) {
               ? false
               : Array.isArray(want)
                 ? Array.isArray(v)
-                : typeof want === typeof v &&
-                  (typeof v !== "number" || Number.isFinite(v));
+                : typeof want === typeof v && (typeof v !== 'number' || Number.isFinite(v));
         if (same) merged[k] = v;
       }
       return merged as T;
     }
-    if (Array.isArray(fallback))
-      return Array.isArray(loaded) ? (loaded as T) : fallback;
+    if (Array.isArray(fallback)) return Array.isArray(loaded) ? (loaded as T) : fallback;
     return typeof loaded === typeof fallback ? (loaded as T) : fallback;
   });
   useEffect(() => {
@@ -56,12 +50,7 @@ export function usePersistentState<T>(key: string, initial: T | (() => T)) {
 }
 
 /** Record "recently opened" once per item visit. */
-export function useRecordRecent(
-  kind: RecentItem["kind"],
-  id: string | undefined,
-  title: string | undefined,
-  path: string,
-) {
+export function useRecordRecent(kind: RecentItem['kind'], id: string | undefined, title: string | undefined, path: string) {
   const { addRecent } = useProgress();
   const last = useRef<string | null>(null);
   useEffect(() => {
@@ -80,17 +69,7 @@ export interface IndexEntry {
 }
 
 /** Index page: heading, a calm intro and a grid of tiles. */
-export function ActivityIndex({
-  title,
-  intro,
-  entries,
-  listLabel,
-}: {
-  title: string;
-  intro: string;
-  entries: IndexEntry[];
-  listLabel: string;
-}) {
+export function ActivityIndex({ title, intro, entries, listLabel }: { title: string; intro: string; entries: IndexEntry[]; listLabel: string }) {
   return (
     <>
       <header className="activity-index__head">
@@ -118,12 +97,10 @@ export function ActivityIndex({
 /** One index tile, with its animated picture on top when it has one. */
 function ActivityTile({ entry: e }: { entry: IndexEntry }) {
   // previews are keyed by the v1 paths (/tools/…); v2 moved the toolbox under /grownups
-  const { tileProps, preview } = useCardPreview(
-    PREVIEWS[e.path] ?? PREVIEWS[e.path.replace(/^\/grownups(?=\/)/, "")],
-  );
+  const { tileProps, preview } = useCardPreview(PREVIEWS[e.path] ?? PREVIEWS[e.path.replace(/^\/grownups(?=\/)/, '')]);
   return (
     <Link
-      className={`tile activity-tile ${preview ? "activity-tile--preview" : ""}`}
+      className={`tile activity-tile ${preview ? 'activity-tile--preview' : ''}`}
       to={e.path}
       data-speak={`${e.title}。${e.description}`}
       data-speak-kind="ui"
@@ -167,20 +144,8 @@ export function ActivityHeader({
   return (
     <header className="activity-head">
       <div className="activity-head__bar" data-scan-group="tools">
-        <LinkButton
-          to={backTo}
-          label={backLabel}
-          icon="arrow-left"
-          variant="quiet"
-        />
-        {onReset && (
-          <Button
-            label="重新開始"
-            icon="replay"
-            variant="secondary"
-            onClick={onReset}
-          />
-        )}
+        <LinkButton to={backTo} label={backLabel} icon="arrow-left" variant="quiet" />
+        {onReset && <Button label="重新開始" icon="replay" variant="secondary" onClick={onReset} />}
       </div>
       <h1 className="activity-head__title">
         <Zh>{title}</Zh>
@@ -203,64 +168,31 @@ export function ActivityHeader({
   );
 }
 
-export function ItemNotFound({
-  backTo,
-  backLabel,
-}: {
-  backTo: string;
-  backLabel: string;
-}) {
+export function ItemNotFound({ backTo, backLabel }: { backTo: string; backLabel: string }) {
   return (
     <div className="panel activity-missing">
       <p>
         <Zh speak>找不到這個項目。</Zh>
       </p>
-      <LinkButton
-        to={backTo}
-        label={backLabel}
-        icon="arrow-left"
-        variant="primary"
-      />
+      <LinkButton to={backTo} label={backLabel} icon="arrow-left" variant="primary" />
     </div>
   );
 }
 
 /** A labelled white card for the main activity area. */
-export function Stage({
-  children,
-  label,
-  className,
-}: {
-  children: ReactNode;
-  label?: string;
-  className?: string;
-}) {
+export function Stage({ children, label, className }: { children: ReactNode; label?: string; className?: string }) {
   return (
-    <section
-      className={["activity-stage", className].filter(Boolean).join(" ")}
-      aria-label={label}
-    >
+    <section className={['activity-stage', className].filter(Boolean).join(' ')} aria-label={label}>
       {children}
     </section>
   );
 }
 
 /** "重新開始" placed at the end of a tool/game. */
-export function ResetRow({
-  onReset,
-  label = "重新開始",
-}: {
-  onReset: () => void;
-  label?: string;
-}) {
+export function ResetRow({ onReset, label = '重新開始' }: { onReset: () => void; label?: string }) {
   return (
     <div className="activity-reset">
-      <Button
-        label={label}
-        icon="replay"
-        variant="secondary"
-        onClick={onReset}
-      />
+      <Button label={label} icon="replay" variant="secondary" onClick={onReset} />
     </div>
   );
 }

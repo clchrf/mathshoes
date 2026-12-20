@@ -93,8 +93,14 @@ test('settings change the page immediately and records can be cleared', async ({
   await page.getByRole('radio', { name: '全部都有注音' }).check({ force: true });
   await expect(page.locator('main h1 .zy-col').first()).toBeVisible();
 
-  // the records group starts closed
+  // the records group starts closed, and clearing is behind the grown-up check
   await page.locator('summary', { hasText: '學習紀錄' }).click();
+  await expect(btn(page, '清除學習紀錄')).toHaveCount(0);
+  await page.locator('details', { has: page.locator('summary', { hasText: '學習紀錄' }) }).locator('button[data-speak="請大人確認"]').click();
+  const words = (await page.locator('[data-gate-words]').innerText()).split('、');
+  const DIGITS = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+  for (const w of words) await page.keyboard.press(String(DIGITS.indexOf(w.trim())));
+  await expect(page.getByRole('heading', { name: '學習設定' })).toBeVisible();
   await btn(page, '清除學習紀錄').click();
   await btn(page, '確定清除').click();
   await expect(page.getByText('學習紀錄已經清除了。')).toBeVisible();
