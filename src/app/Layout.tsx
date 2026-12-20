@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
+import { ErrorBoundary } from './ErrorBoundary';
 import { Logo, BRAND } from '../components/branding/Brand';
 import { Zh } from '../components/zhuyin/ZhuyinText';
 import { Icon, type IconName } from '../components/accessibility/Icon';
@@ -119,7 +120,9 @@ export function Layout() {
         </div>
       </header>
       <BreakReminder />
-      <Outlet />
+      <ErrorBoundary scope="page" resetKey={location.pathname}>
+        <Outlet />
+      </ErrorBoundary>
       <ScanController />
       <TapGuard />
       {!inLesson && (

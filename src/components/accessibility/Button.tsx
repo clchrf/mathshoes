@@ -2,6 +2,8 @@ import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { Link, type LinkProps } from 'react-router-dom';
 import { Zh } from '../zhuyin/ZhuyinText';
 import { Icon, type IconName } from './Icon';
+import { playReceived } from '../speech/sfx';
+import { useSettings } from '../../features/settings/SettingsContext';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'quiet';
 
@@ -56,14 +58,24 @@ function Inner({ label, display, icon, iconAfter, iconOnly, extra, noZhuyin }: C
   );
 }
 
-export type ButtonProps = CommonProps & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'>;
+export type ButtonProps = CommonProps &
+  Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> & {
+    /**
+     * Hands in an answer: plays the soft 收到了 sound first — the same sound
+     * right or not (owner decision 2026-12-20; off with 輕柔的音效).
+     * Default: on for every 確定.
+     */
+    receive?: boolean;
+  };
 
 /** The standard button: ≥48×48px, text label (with zhuyin), click-to-speak. */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { label, display, icon, iconAfter, variant = 'secondary', size = 'md', speak, iconOnly, block, extra, noZhuyin, className, type = 'button', ...rest },
+  { label, display, icon, iconAfter, variant = 'secondary', size = 'md', speak, iconOnly, block, extra, noZhuyin, className, type = 'button', receive, onClick, ...rest },
   ref,
 ) {
+  const { settings } = useSettings();
   const speakText = speak === false ? undefined : (speak ?? label);
+  const received = receive ?? label === '確定';
   return (
     <button
       ref={ref}
@@ -72,6 +84,14 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       data-speak={speakText}
       data-speak-kind="ui"
       title={iconOnly ? label : undefined}
+      onClick={
+        received && onClick
+          ? (e) => {
+              playReceived(settings.soundEffects);
+              onClick(e);
+            }
+          : onClick
+      }
       {...rest}
     >
       <Inner label={label} display={display} icon={icon} iconAfter={iconAfter} iconOnly={iconOnly} extra={extra} noZhuyin={noZhuyin} />

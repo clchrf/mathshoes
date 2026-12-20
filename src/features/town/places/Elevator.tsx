@@ -162,7 +162,7 @@ export default function Elevator() {
                   </div>
                   <div className="tool-actions">
                     <Button label="從頭再開" icon="undo" disabled={s.at === r.from} onClick={() => setS({ ...s, at: r.from, confirmed: null })} />
-                    <Button label="停在這裡" icon="check" variant="primary" disabled={s.at === r.from} onClick={() => finish(s.at)} />
+                    <Button label="停在這裡" receive icon="check" variant="primary" disabled={s.at === r.from} onClick={() => finish(s.at)} />
                   </div>
                 </>
               )}

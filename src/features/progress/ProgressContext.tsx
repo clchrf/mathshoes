@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { clearAll, loadJSON, saveJSON } from '../../engine/persistence/storage';
 import { addObservation, type ObservationResult, type SkillObservation } from '../../engine/assessment/skillStatus';
+import { sanitizeProgress } from './sanitizeProgress';
 
 export type WidgetState = Record<string, unknown>;
 
@@ -89,10 +90,9 @@ interface ProgressContextValue {
 const ProgressContext = createContext<ProgressContextValue | null>(null);
 
 function loadProgress(): Progress {
-  const p = loadJSON<Progress>('progress', EMPTY_PROGRESS);
-  if (!p || p.version !== 1) return EMPTY_PROGRESS;
-  // saves from before v2 have no games / activityLog: the spread fills them in
-  return { ...EMPTY_PROGRESS, ...p, games: p.games ?? {}, activityLog: p.activityLog ?? {} };
+  // every field is checked: a broken or older save never blanks the site
+  // (saves from before v2 have no games / activityLog: they come back empty)
+  return sanitizeProgress(loadJSON<unknown>('progress', null));
 }
 
 export function ProgressProvider({ children }: { children: ReactNode }) {

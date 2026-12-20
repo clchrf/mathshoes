@@ -33,7 +33,7 @@ test('short pieces: three things, then a clear stop with what was found and thre
   await expect(page.locator('.chunk-end__finding')).toContainText('剛剛你發現了');
   await expect(page.locator('.chunk-end')).not.toContainText('分');
   const names = await page.locator('.chunk-end__choices').locator('[data-speak]').evaluateAll((els) => els.map((e) => e.getAttribute('data-speak')));
-  expect(names).toEqual(['休息一下', '換一個']);
+  expect(names).toEqual(['休息一下', '動一動', '換一個']);
   // going on sits where 下一步 always is: bottom right, right of 上一步
   const more = await page.locator('.lesson__nav [data-speak="再一小段"]').boundingBox();
   const back = await page.locator('.lesson__nav [data-speak="上一步"]').boundingBox();

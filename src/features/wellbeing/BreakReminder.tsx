@@ -6,7 +6,7 @@ import { FrogMascot } from '../../components/branding/FrogMascot';
 import { useSpeech } from '../../components/speech/SpeechProvider';
 import { useSettings } from '../settings/SettingsContext';
 import { loadJSON, saveJSON } from '../../engine/persistence/storage';
-import { INITIAL_TIMER, advance, finishRest, keepPlaying, minutes, phase, restProgress, startRest, type TimerConfig, type TimerPhase, type TimerState } from './playTimer';
+import { advance, readTimer, finishRest, keepPlaying, minutes, phase, restProgress, startRest, type TimerConfig, type TimerPhase, type TimerState } from './playTimer';
 import './wellbeing.css';
 
 const KEY = 'play-timer';
@@ -30,7 +30,7 @@ export function BreakReminder() {
   const { say } = useSpeech();
   const location = useLocation();
   const cfg: TimerConfig = { playMs: minutes(settings.playMinutes), restMs: minutes(settings.restMinutes) };
-  const [timer, setTimer] = useState<TimerState>(() => loadJSON(KEY, INITIAL_TIMER));
+  const [timer, setTimer] = useState<TimerState>(() => readTimer(loadJSON<unknown>(KEY, null)));
   const [now, setNow] = useState(() => Date.now());
   const [open, setOpen] = useState(false);
   const [soonDismissed, setSoonDismissed] = useState(false);

@@ -2,6 +2,7 @@ import type { Ref } from 'react';
 import { Button, LinkButton } from '../../components/accessibility/Button';
 import { FrogMascot } from '../../components/branding/FrogMascot';
 import { Zh } from '../../components/zhuyin/ZhuyinText';
+import { MoveBreak } from '../wellbeing/MoveBreak';
 
 /**
  * 一小段的開頭：「這一小段要做 3 件事」and three small marks showing which
@@ -63,6 +64,7 @@ export function ChunkEnd({
         </p>
         <div className="chunk-end__choices">
           <Button label="休息一下" icon="pause" size="lg" onClick={onRest} />
+          <MoveBreak />
           <LinkButton to="/learn" label="換一個" icon="swap" size="lg" />
         </div>
       </section>

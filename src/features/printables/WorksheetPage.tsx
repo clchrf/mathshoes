@@ -39,11 +39,11 @@ interface SheetOptions {
 const DEFAULTS: SheetOptions = { op: '+', regroup: 'mixed', count: 6, version: 'grid', answerKey: false, seed: 2024 };
 
 function sanitize(o: Partial<SheetOptions>): SheetOptions {
-  const s = { ...DEFAULTS, ...o };
+  const s = { ...DEFAULTS, ...(o && typeof o === 'object' ? o : {}) };
   if (s.op !== '+' && s.op !== '-') s.op = '+';
   if (!['with', 'without', 'mixed'].includes(s.regroup)) s.regroup = 'mixed';
   if (![4, 6, 8, 10, 12].includes(s.count)) s.count = 6;
-  if (!(s.version in VERSION_LABELS)) s.version = 'grid';
+  if (!Object.hasOwn(VERSION_LABELS, s.version)) s.version = 'grid';
   if (s.op === '+' && s.version === 'borrow') s.version = 'carry';
   if (s.op === '-' && s.version === 'carry') s.version = 'borrow';
   if (!Number.isInteger(s.seed) || s.seed < 0) s.seed = DEFAULTS.seed;
