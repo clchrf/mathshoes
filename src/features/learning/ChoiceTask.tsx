@@ -1,4 +1,5 @@
 import { ChoiceGroup } from '../../components/accessibility/Controls';
+import { Zh } from '../../components/zhuyin/ZhuyinText';
 import { Button } from '../../components/accessibility/Button';
 import type { ChoiceSpec } from '../../curriculum/types';
 
@@ -29,9 +30,14 @@ export function ChoiceTask({ spec, selected, confirmed, onSelect, onConfirm, onU
         feedbackFor={feedbackFor}
       />
       <div className="choice-task__actions">
-        <Button label="重新選" icon="undo" variant="ghost" onClick={onUndo} disabled={locked || selected === null} />
+        <Button label="重新選" icon="reselect" variant="ghost" onClick={onUndo} disabled={locked || selected === null} />
         <Button label="確定" icon="check" variant="primary" size="lg" onClick={onConfirm} disabled={locked || selected === null || selected === confirmed} />
       </div>
+      {!locked && selected === null && (
+        <p className="confirm-hint">
+          <Zh speak>{'先選一個，再按確定。'}</Zh>
+        </p>
+      )}
     </div>
   );
 }

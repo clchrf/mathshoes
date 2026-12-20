@@ -4,6 +4,10 @@ export type SpeechMode = 'all' | 'content' | 'manual' | 'off';
 export type MotionMode = 'auto' | 'on' | 'off';
 /** 一個按鍵也能玩: off / keys (Space = next, Enter = choose) / auto (lights move by themselves, any key chooses) */
 export type ScanMode = 'off' | 'keys' | 'auto';
+/** which keys a switch interface sends: see SCAN_KEY_SETS in engine/input/scan.ts */
+export type ScanKeys = 'space-enter' | 'digits' | 'arrows';
+/** how many steps in one 一小段 (lessons with authored pieces keep theirs) */
+export type PieceSize = 2 | 3 | 5;
 
 export interface Settings {
   zhuyinMode: ZhuyinMode;
@@ -37,6 +41,12 @@ export interface Settings {
   scanMode: ScanMode;
   /** seconds per item in automatic scanning (1.5–5) */
   scanSeconds: number;
+  /** which keys move and choose while scanning (default Space / Enter) */
+  scanKeys: ScanKeys;
+  /** 按鈕之間空大一點: more room between buttons, so a slip lands on nothing (default off) */
+  buttonSpacing: boolean;
+  /** steps per 一小段 (2, 3 or 5; default 3) */
+  pieceSize: PieceSize;
   /** 誤觸保護: ignore a second press that comes too soon (default off) */
   tapGuard: boolean;
   /** how soon counts as "too soon", in ms (300–1500) */
@@ -66,6 +76,9 @@ export const DEFAULT_SETTINGS: Settings = {
   dailyMinutes: 15,
   scanMode: 'off',
   scanSeconds: 3,
+  scanKeys: 'space-enter',
+  buttonSpacing: false,
+  pieceSize: 3,
   tapGuard: false,
   tapGuardMs: 600,
   shortPieces: true,
@@ -107,8 +120,10 @@ export function sanitizeSettings(raw: unknown): Settings {
   pick('dailyMinutes', (v) => inRange('dailyMinutes')(v) && (v as number) % LIMITS.dailyMinutes.step === 0);
   pick('scanMode', (v) => v === 'off' || v === 'keys' || v === 'auto');
   pick('scanSeconds', inRange('scanSeconds'));
+  pick('scanKeys', (v) => v === 'space-enter' || v === 'digits' || v === 'arrows');
+  pick('pieceSize', (v) => v === 2 || v === 3 || v === 5);
   pick('tapGuardMs', inRange('tapGuardMs'));
-  for (const k of ['soundEffects', 'focusMode', 'largeButtons', 'highContrast', 'stepByStep', 'breakReminder', 'tapGuard', 'shortPieces'] as const) {
+  for (const k of ['soundEffects', 'focusMode', 'largeButtons', 'highContrast', 'stepByStep', 'breakReminder', 'tapGuard', 'shortPieces', 'buttonSpacing'] as const) {
     pick(k, (v) => typeof v === 'boolean');
   }
   // Saved settings from before 一小段一小段學 existed have no shortPieces field:

@@ -386,7 +386,7 @@ function MissionButtons({
   return (
     <>
       <div className="space-go">
-        <Button label="重新選" icon="undo" variant="ghost" disabled={undoDisabled} onClick={onUndo} />
+        <Button label="重新選" icon="reselect" variant="ghost" disabled={undoDisabled} onClick={onUndo} />
         <Button label={goLabel} icon="check" variant="primary" size="lg" disabled={goDisabled} onClick={onGo} />
       </div>
       <div className="tool-actions">

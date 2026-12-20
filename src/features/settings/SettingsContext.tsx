@@ -20,6 +20,7 @@ export function applySettingsToDocument(s: Settings, root: HTMLElement = documen
   root.style.setProperty('--zy-scale', String(s.zhuyinScale));
   root.style.setProperty('--zy-stroke', `${s.zhuyinStroke}em`);
   root.dataset.largeButtons = String(s.largeButtons);
+  root.dataset.buttonSpacing = String(s.buttonSpacing);
   root.dataset.contrast = s.highContrast ? 'high' : 'normal';
   root.dataset.motion = s.motion;
   root.dataset.focus = String(s.focusMode);

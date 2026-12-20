@@ -106,3 +106,19 @@ test('short pieces: an explicit choice to turn it on is kept, and a saved stop i
   await page.locator('main').getByRole('button', { name: '再一小段' }).click();
   await expect(page.locator('.chunk-start')).toContainText('這一小段要做 3 件事');
 });
+
+test('a grown-up can make a piece shorter or longer: 2 things per piece', async ({ page }) => {
+  await openAt(page, 0, { shortPieces: true, pieceSize: 2 });
+  await page.goto('/learn/balls-explore');
+  await expect(page.locator('.chunk-start')).toContainText('這一小段要做 2 件事');
+  await expect(page.locator('.chunk-start__marks li')).toHaveCount(2);
+});
+
+test('there is one progress display: with piece marks, the long step bar is not shown', async ({ page }) => {
+  await openAt(page, 0);
+  await page.goto('/learn/balls-explore');
+  await expect(page.locator('.chunk-start')).toBeVisible();
+  await expect(page.locator('.lesson__dots')).toHaveCount(0);
+  // the step count is kept for screen readers only
+  await expect(page.locator('.lesson__count')).toHaveClass(/sr-only/);
+});

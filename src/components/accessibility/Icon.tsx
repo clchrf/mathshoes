@@ -1,6 +1,8 @@
 // Simple, consistent line icons (2.5px stroke, round caps). Decorative by
 // default: the accessible name always comes from the visible text label.
-// The original icons below keep their look everywhere; names that exist only
+// The original icons below keep their look everywhere, except 提示 (hint),
+// which is always the raised hand from the pond world's set so the whole site
+// has one hint icon; names that exist only
 // in the pond world's icon set (src/components/icons/UiIcon.tsx) are drawn by
 // UiIcon, so every page keeps the icons it always had.
 import { UiIcon, type UiIconName } from '../icons/UiIcon';
@@ -12,7 +14,6 @@ type BaseIconName =
   | 'pause'
   | 'play'
   | 'stop'
-  | 'hint'
   | 'home'
   | 'settings'
   | 'check'
@@ -45,7 +46,6 @@ const PATHS: Record<BaseIconName, string> = {
   pause: 'M8 5v14M16 5v14',
   play: 'M7 5l12 7-12 7z',
   stop: 'M6 6h12v12H6z',
-  hint: 'M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z',
   home: 'M3 11l9-7 9 7M5 9.5V20h5v-6h4v6h5V9.5',
   settings: 'M4 7h10M18 7h2M4 17h4M12 17h8M16 4v6M10 14v6',
   check: 'M4 12.5l5 5L20 6.5',

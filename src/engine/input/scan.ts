@@ -16,17 +16,30 @@ export function scanStep(current: number, count: number, dir: 1 | -1 = 1): numbe
 
 export type ScanAction = 'next' | 'previous' | 'select' | null;
 
+/** Which keys a switch interface sends. Every set has ONE key per action, so a
+ *  two-switch interface (one key each) never needs a key combination. */
+export type ScanKeys = 'space-enter' | 'digits' | 'arrows';
+export const SCAN_KEY_SETS: Record<ScanKeys, { next: string; select: string; previous: string }> = {
+  'space-enter': { next: ' ', select: 'Enter', previous: 'ArrowLeft' },
+  digits: { next: '1', select: '2', previous: '3' },
+  arrows: { next: 'ArrowRight', select: 'Enter', previous: 'ArrowLeft' },
+};
+
 /**
- * What a key does while scanning.
- * keys mode: Space = next, Shift+Space = previous, Enter = select.
- * auto mode: items advance by themselves; Space or Enter = select.
+ * What a key does while scanning, for the chosen key set (default Space /
+ * Enter, ← = previous).
+ * keys mode: next / select / previous, one key each. Shift+Space also goes
+ * back in the Space set (kept for people who learned it).
+ * auto mode: items advance by themselves; the next or select key = select.
  * Keys typed into a text field are never taken over.
  */
-export function scanAction(mode: ScanMode, key: string, shift: boolean, typing: boolean): ScanAction {
+export function scanAction(mode: ScanMode, key: string, shift: boolean, typing: boolean, keys: ScanKeys = 'space-enter'): ScanAction {
   if (mode === 'off' || typing) return null;
-  if (mode === 'auto') return key === ' ' || key === 'Enter' ? 'select' : null;
-  if (key === ' ') return shift ? 'previous' : 'next';
-  if (key === 'Enter') return 'select';
+  const set = SCAN_KEY_SETS[keys] ?? SCAN_KEY_SETS['space-enter'];
+  if (mode === 'auto') return key === set.next || key === set.select ? 'select' : null;
+  if (key === set.next) return shift && key === ' ' ? 'previous' : 'next';
+  if (key === set.select) return 'select';
+  if (key === set.previous) return 'previous';
   return null;
 }
 

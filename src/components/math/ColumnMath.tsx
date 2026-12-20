@@ -411,7 +411,7 @@ export function PlaceValueJudge({
       <div className="choice-task__actions">
         <Button
           label="重新選"
-          icon="undo"
+          icon="reselect"
           variant="ghost"
           disabled={correct || done || sel === null}
           onClick={() => {

@@ -153,7 +153,7 @@ export default function FossilDig() {
           />
           {!correct && (
             <div className="choice-task__actions">
-              <Button label="重新選" icon="undo" variant="ghost" disabled={s.selected === null} onClick={() => setS({ ...s, selected: null, confirmed: null })} />
+              <Button label="重新選" icon="reselect" variant="ghost" disabled={s.selected === null} onClick={() => setS({ ...s, selected: null, confirmed: null })} />
               <Button label="確定" icon="check" variant="primary" size="lg" disabled={s.selected === null || s.selected === s.confirmed} onClick={confirm} />
             </div>
           )}

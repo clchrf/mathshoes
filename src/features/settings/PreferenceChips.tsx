@@ -20,6 +20,8 @@ const PREFS: Array<{ id: string; label: string; isOn: (s: Settings) => boolean; 
   { id: 'picture', label: '我想看圖像提示', isOn: (s) => s.hintStart === 3, on: { hintStart: 3 }, off: { hintStart: 1 } },
   { id: 'simple', label: '我想讓畫面簡單一點', isOn: (s) => s.focusMode, on: { focusMode: true }, off: { focusMode: false } },
   { id: 'big', label: '我想要更大的按鈕', isOn: (s) => s.largeButtons, on: { largeButtons: true }, off: { largeButtons: false } },
+  { id: 'space', label: '我想讓按鈕之間空大一點', isOn: (s) => s.buttonSpacing, on: { buttonSpacing: true }, off: { buttonSpacing: false } },
+  { id: 'keys', label: '我想用一兩個按鍵玩', isOn: (s) => s.scanMode !== 'off', on: { scanMode: 'keys' }, off: { scanMode: 'off' } },
 ];
 
 export function PreferenceChips() {
