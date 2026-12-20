@@ -212,3 +212,55 @@ test('a two-switch interface that sends 1 and 2 works without any key combinatio
   await page.keyboard.press('2');
   await expect(page.locator('.lesson__feedback')).toContainText('對了');
 });
+
+test('分組掃描: on 學習設定 each group is one stop; choosing a closed group opens it and goes in; 離開這一組 comes back', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('e2e-init')) return;
+    sessionStorage.setItem('e2e-init', '1');
+    localStorage.clear();
+    localStorage.setItem('mathshoes:v1:settings', JSON.stringify({ scanMode: 'keys' }));
+  });
+  await page.goto('/settings');
+  await page.locator('h1').first().waitFor();
+  const lit = () =>
+    page.evaluate(() => {
+      const el = document.querySelector('[data-scan-current]');
+      return { block: el?.getAttribute('data-scan-block') ?? null, speak: el?.getAttribute('data-speak') ?? '', open: (el as HTMLDetailsElement | null)?.open ?? null };
+    });
+
+  // the groups are the stops: a handful of presses reaches 誤觸保護 (closed)
+  const stops: string[] = [];
+  for (let i = 0; i < 12; i++) {
+    await page.keyboard.press(' ');
+    const now = await lit();
+    if (now.block) stops.push(now.block);
+    if (now.block === '誤觸保護') break;
+  }
+  expect(stops.slice(0, 3)).toEqual(['注音和文字', '朗讀', '畫面和操作']);
+  expect(stops).toContain('誤觸保護');
+  expect((await lit()).open).toBe(false);
+
+  // choose: the group opens and the light goes to its first item
+  await page.keyboard.press('Enter');
+  await expect(page.locator('details[data-scan-block="誤觸保護"]')).toHaveAttribute('open', '');
+  const inside = await page.evaluate(() => !!document.querySelector('[data-scan-current]')?.closest('details[data-scan-block="誤觸保護"]'));
+  expect(inside).toBe(true);
+  await expect(page.locator('[data-scan-exit]')).toBeVisible();
+
+  // next … until 離開這一組, then choose it: back on the group
+  for (let i = 0; i < 12; i++) {
+    await page.keyboard.press(' ');
+    if ((await lit()).speak === '離開這一組') break;
+    // the lit item is never under the fixed 離開這一組 button
+    const covered = await page.evaluate(() => {
+      const a = document.querySelector('[data-scan-current]')!.getBoundingClientRect();
+      const b = document.querySelector('[data-scan-exit]')!.getBoundingClientRect();
+      return !(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom);
+    });
+    expect(covered).toBe(false);
+  }
+  expect((await lit()).speak).toBe('離開這一組');
+  await page.keyboard.press('Enter');
+  expect((await lit()).block).toBe('誤觸保護');
+  await expect(page.locator('[data-scan-exit]')).toHaveCount(0);
+});

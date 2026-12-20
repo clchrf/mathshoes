@@ -17,7 +17,10 @@ test('tap guard: a second press right after the first does not count; a later on
   await raise.click();
   await raise.click(); // bounce: too soon
   await expect(page.locator('.hands [data-up="true"]')).toHaveCount(1);
+  // the ignored press shows a calm sign on that button, which goes away by itself
+  await expect(raise).toHaveAttribute('data-tap-held', '');
   await page.waitForTimeout(900);
+  await expect(raise).not.toHaveAttribute('data-tap-held', '');
   await raise.click();
   await expect(page.locator('.hands [data-up="true"]')).toHaveCount(2);
 });

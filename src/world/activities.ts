@@ -55,6 +55,7 @@ export const ACTIVITIES: Activity[] = [
   { id: 'firefly-glance', placeId: 'night', kind: 'game', ref: 'firefly-glance', name: '一眼看', invite: '螢火蟲排好了，一眼看看有幾隻？', purpose: '速認：照十格板排的螢火蟲一眼看出幾隻，再想還差幾隻到十。', skillIds: ['A1', 'C3', 'C4', 'C5'], ages: [3, 6] },
   { id: 'dot-cards', placeId: 'night', kind: 'lesson', ref: 'dot-cards', name: '點點卡', invite: '這些點點排得很整齊，你看出來了嗎？', purpose: '點數卡、五和十當好幫手。', skillIds: lessonSkills('dot-cards'), ages: [4, 6] },
   { id: 'compare', placeId: 'night', kind: 'lesson', ref: 'compare', name: '比一比', invite: '哪一邊比較多？還是一樣多？', purpose: '比較多和少、一樣多、相差幾個。', skillIds: lessonSkills('compare'), ages: [4, 6] },
+  { id: 'fact-friends', placeId: 'night', kind: 'game', ref: 'fact-friends', name: '算式好朋友', invite: '知道一個算式，就能想出它的好朋友。', purpose: '從知道的算式想出新的算式：雙倍多 1、少 1，先湊十，加法變減法。', skillIds: ['D2', 'C6', 'D6'], ages: [6, 8] },
 
   // 熊熊倉庫 · 黑熊包包
   { id: 'shoe-trains', placeId: 'warehouse', kind: 'game', ref: 'shoe-trains', name: '鞋子接龍', invite: '用幾雙鞋接起來，和這雙一樣長！', purpose: '部分與整體：用數鞋接出一樣長，找出所有接法；接太短看得見缺口。', skillIds: ['C1', 'C2', 'D5'], ages: [4, 7] },

@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSettings } from '../../features/settings/SettingsContext';
 import { useSpeech, type SpeakKind } from '../speech/SpeechProvider';
 import { Zh } from '../zhuyin/ZhuyinText';
 import { isTypingTarget, scanAction, scanStep } from '../../engine/input/scan';
 
 const ITEMS = 'button, a[href], input:not([type="hidden"]), select, textarea, [tabindex="0"]';
+/** A group the light visits as one stop first (分組掃描); choosing it goes inside. */
+const BLOCK = '[data-scan-block]';
 /** In automatic mode, stop after this many rounds with no key press (no endless lighting / talking). */
 const AUTO_ROUNDS = 2;
 
@@ -15,19 +17,50 @@ function usable(el: HTMLElement): boolean {
   return box.getClientRects().length > 0;
 }
 
+/** The stop that stands for a block: a <details>'s <summary>, else the block itself. */
+function handleOf(block: HTMLElement): HTMLElement {
+  const summary = block.matches('details') ? block.querySelector<HTMLElement>(':scope > summary') : null;
+  if (summary) return summary;
+  if (!block.hasAttribute('tabindex')) block.setAttribute('tabindex', '-1');
+  return block;
+}
+/** The block a stop stands for, if it is one. */
+function blockOf(el: HTMLElement | null): HTMLElement | null {
+  if (!el) return null;
+  if (el.matches(BLOCK)) return el;
+  if (el.matches('summary') && el.parentElement?.matches(BLOCK)) return el.parentElement;
+  return null;
+}
+
 /**
  * What can be chosen right now, in scanning order: inside an open dialog if
- * there is one; otherwise the page content first, the page's tool bar
- * ([data-scan-group="tools"], e.g. 返回・注音・暫停) after it, and the site
- * header (選單、注音、朗讀) last — so the light starts on the task, and a child
- * with one key can still reach the menu and settings.
+ * there is one; inside the block the child went into (its items, then
+ * 離開這一組); otherwise the page content first — each [data-scan-block] as
+ * ONE stop — the page's tool bar ([data-scan-group="tools"], e.g.
+ * 返回・注音・暫停) after it, and the site header (選單、注音、朗讀) last — so
+ * the light starts on the task, a long page (學習設定) takes a few stops
+ * instead of forty, and a child with one key can still reach the menu.
  */
-function scanItems(): HTMLElement[] {
+function scanItems(inside: HTMLElement | null): HTMLElement[] {
   const dialog = document.querySelector<HTMLElement>('dialog[open]');
   if (dialog) return [...dialog.querySelectorAll<HTMLElement>(ITEMS)].filter(usable);
+  if (inside && inside.isConnected) {
+    const own = [...inside.querySelectorAll<HTMLElement>(ITEMS)].filter((el) => usable(el) && !el.matches(':scope > summary'));
+    const exit = document.querySelector<HTMLElement>('[data-scan-exit]');
+    return exit ? [...own, exit] : own;
+  }
   const main = document.querySelector<HTMLElement>('main');
   const header = document.querySelector<HTMLElement>('.site-header');
-  const inMain = main ? [...main.querySelectorAll<HTMLElement>(ITEMS)].filter(usable) : [];
+  const inMain: HTMLElement[] = [];
+  if (main) {
+    for (const el of main.querySelectorAll<HTMLElement>(`${ITEMS}, ${BLOCK}`)) {
+      const outer = el.parentElement?.closest<HTMLElement>(BLOCK);
+      if (outer && main.contains(outer)) continue; // inside a block: reached by going in
+      if (el.matches(BLOCK)) {
+        if (el.getClientRects().length && !el.closest('[inert], [aria-hidden="true"]')) inMain.push(handleOf(el));
+      } else if (usable(el)) inMain.push(el);
+    }
+  }
   const isTool = (el: HTMLElement) => !!el.closest('[data-scan-group="tools"]');
   const head = header ? [...header.querySelectorAll<HTMLElement>(ITEMS)].filter(usable) : [];
   return [...inMain.filter((el) => !isTool(el)), ...inMain.filter(isTool), ...head];
@@ -40,8 +73,8 @@ function startIndex(items: HTMLElement[]): number {
   return stage >= 0 ? stage : items.length ? 0 : -1;
 }
 
-/** The element that shows the light: a radio's/checkbox's label, otherwise the element. */
-const lightOf = (el: HTMLElement) => (el.matches('input[type="radio"], input[type="checkbox"]') ? (el.closest('label') ?? el) : el);
+/** The element that shows the light: a radio's/checkbox's label, a whole block, otherwise the element. */
+const lightOf = (el: HTMLElement) => blockOf(el) ?? (el.matches('input[type="radio"], input[type="checkbox"]') ? (el.closest('label') ?? el) : el);
 
 /** Visible words without the zhuyin layout (which is aria-hidden). */
 function plainText(el: Element): string {
@@ -52,6 +85,11 @@ function plainText(el: Element): string {
 }
 
 function nameOf(el: HTMLElement): { text: string; kind: SpeakKind } {
+  const block = blockOf(el);
+  if (block) {
+    const title = el.getAttribute('data-speak') ?? block.getAttribute('data-scan-block') ?? plainText(el);
+    return { text: `${title}，這一組`, kind: 'ui' };
+  }
   const box = lightOf(el);
   const kind = ((box.getAttribute('data-speak-kind') ?? el.getAttribute('data-speak-kind')) as SpeakKind | null) ?? 'ui';
   if (el.matches('input[type="checkbox"]')) {
@@ -80,6 +118,8 @@ export function ScanController() {
   const { say } = useSpeech();
   const mode = settings.scanMode;
   const [resting, setResting] = useState(false);
+  const [inBlock, setInBlock] = useState(false);
+  const leave = useRef<() => void>(() => {});
 
   useEffect(() => {
     const html = document.documentElement;
@@ -94,6 +134,22 @@ export function ScanController() {
     let timer: number | undefined;
     let stopped = false;
     let selfFocus = false;
+    let inside: HTMLElement | null = null;
+    const items = () => scanItems(inside);
+    const enter = (block: HTMLElement) => {
+      if (block instanceof HTMLDetailsElement) block.open = true;
+      inside = block;
+      setInBlock(true);
+      // the 離開這一組 button renders on the next frame: light the first item now
+      const first = scanItems(block)[0];
+      show(first ?? null, true);
+    };
+    leave.current = () => {
+      const block = inside;
+      inside = null;
+      setInBlock(false);
+      show(block && block.isConnected ? handleOf(block) : null, true);
+    };
 
     const show = (el: HTMLElement | null, speak: boolean) => {
       box?.removeAttribute('data-scan-current');
@@ -107,11 +163,14 @@ export function ScanController() {
         selfFocus = false;
       }
       box.scrollIntoView?.({ block: 'nearest' });
-      // keep it clear of the fixed 上一步｜提示｜下一步 bar
-      const bar = document.querySelector('.lesson__nav');
-      if (bar && getComputedStyle(bar).position === 'fixed') {
-        const overlap = box.getBoundingClientRect().bottom - bar.getBoundingClientRect().top;
-        if (overlap > 0 && !bar.contains(box)) window.scrollBy(0, overlap + 16);
+      // keep it clear of the fixed 上一步｜提示｜下一步 bar and of 離開這一組
+      for (const bar of document.querySelectorAll<HTMLElement>('.lesson__nav, [data-scan-exit]')) {
+        if (getComputedStyle(bar).position !== 'fixed' || bar.contains(box) || bar === box) continue;
+        const a = box.getBoundingClientRect();
+        const b = bar.getBoundingClientRect();
+        const sideBySide = a.right <= b.left || a.left >= b.right;
+        const overlap = a.bottom - b.top;
+        if (!sideBySide && overlap > 0) window.scrollBy(0, overlap + 16);
       }
       if (speak) {
         const { text, kind } = nameOf(el);
@@ -119,13 +178,17 @@ export function ScanController() {
       }
     };
     const move = (dir: 1 | -1) => {
-      const items = scanItems();
-      const at = cur && items.includes(cur) ? items.indexOf(cur) : -1;
+      if (inside && !inside.isConnected) {
+        inside = null;
+        setInBlock(false);
+      }
+      const list = items();
+      const at = cur && list.includes(cur) ? list.indexOf(cur) : -1;
       // From "nothing lit" (a new question), start on the answers, not on
       // 聽題目／看動畫說明: fewer presses per answer (each press costs effort).
-      const first = at < 0 && dir === 1 ? startIndex(items) : -1;
-      const next = first >= 0 ? first : scanStep(at, items.length, dir);
-      show(next >= 0 ? items[next] : null, true);
+      const first = at < 0 && dir === 1 && !inside ? startIndex(list) : -1;
+      const next = first >= 0 ? first : scanStep(at, list.length, dir);
+      show(next >= 0 ? list[next] : null, true);
     };
     const schedule = () => {
       if (timer !== undefined) window.clearTimeout(timer);
@@ -134,7 +197,7 @@ export function ScanController() {
       timer = window.setTimeout(() => {
         if (document.hidden) return schedule();
         quietSteps++;
-        if (quietSteps > AUTO_ROUNDS * Math.max(1, scanItems().length)) {
+        if (quietSteps > AUTO_ROUNDS * Math.max(1, items().length)) {
           stopped = true;
           show(null, false);
           setResting(true);
@@ -145,18 +208,23 @@ export function ScanController() {
       }, settings.scanSeconds * 1000);
     };
     const choose = () => {
-      const items = scanItems();
-      if (!cur || !items.includes(cur)) {
+      const list = items();
+      if (!cur || !list.includes(cur)) {
         move(1);
         return;
       }
       const picked = cur;
+      const block = !inside ? blockOf(picked) : null;
+      if (block) {
+        enter(block);
+        return;
+      }
       picked.click();
       // 先選取再確定 stays, but after picking an answer the light goes straight
       // to the enabled 確定 after it (one press to confirm, or 'next' to keep looking).
       if (picked.matches('input[type="radio"]')) {
         window.setTimeout(() => {
-          const now = scanItems();
+          const now = items();
           const from = now.indexOf(picked);
           const confirm = from >= 0 ? now.slice(from + 1).find((el) => el.matches('.btn--primary')) : undefined;
           if (confirm && cur === picked) show(confirm, true);
@@ -171,7 +239,12 @@ export function ScanController() {
     const onFocus = (e: FocusEvent) => {
       if (selfFocus) return;
       const t = e.target as HTMLElement;
-      if (scanItems().includes(t)) show(t, false);
+      // focus that leaves the block (Tab, mouse) leaves it for the light too
+      if (inside && !inside.contains(t) && !t.matches('[data-scan-exit]')) {
+        inside = null;
+        setInBlock(false);
+      }
+      if (items().includes(t)) show(t, false);
       else show(null, false);
     };
 
@@ -206,13 +279,22 @@ export function ScanController() {
       box?.removeAttribute('data-scan-current');
       delete html.dataset.scan;
       setResting(false);
+      setInBlock(false);
     };
   }, [mode, settings.scanSeconds, settings.scanKeys, say]);
 
-  if (!resting) return null;
   return (
-    <p className="scan-rest" role="status">
-      <Zh speak>{'亮光先停下來了。按一下按鍵，就再開始。'}</Zh>
-    </p>
+    <>
+      {inBlock && mode !== 'off' && (
+        <button type="button" className="btn btn--secondary btn--md scan-exit" data-scan-exit="" data-speak="離開這一組" data-speak-kind="ui" onClick={() => leave.current()}>
+          <Zh>離開這一組</Zh>
+        </button>
+      )}
+      {resting && (
+        <p className="scan-rest" role="status">
+          <Zh speak>{'亮光先停下來了。按一下按鍵，就再開始。'}</Zh>
+        </p>
+      )}
+    </>
   );
 }
