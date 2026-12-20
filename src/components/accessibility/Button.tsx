@@ -35,7 +35,21 @@ function Inner({ label, display, icon, iconAfter, iconOnly, extra, noZhuyin }: C
   return (
     <>
       {icon && <Icon name={icon} />}
-      {iconOnly ? <span className="sr-only">{label}</span> : <Zh noZhuyin={noZhuyin} words={display !== undefined}>{display ?? label}</Zh>}
+      {iconOnly ? (
+        <>
+          <span className="sr-only">{label}</span>
+          {/* Shown only in large-button mode (CSS), where an icon never stands alone; a button
+              that already shows content (extra, e.g. a numbered shoe) needs no words added.
+              aria-hidden: the name stays the one sr-only label, so it is never read twice. */}
+          {!extra && (
+            <span className="btn__icon-label" aria-hidden="true">
+              <Zh noZhuyin={noZhuyin} words={display !== undefined}>{display ?? label}</Zh>
+            </span>
+          )}
+        </>
+      ) : (
+        <Zh noZhuyin={noZhuyin} words={display !== undefined}>{display ?? label}</Zh>
+      )}
       {extra}
       {iconAfter && <Icon name={iconAfter} />}
     </>

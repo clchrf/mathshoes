@@ -10,6 +10,7 @@ export const CHARS: Record<string, string> = {
   護: 'ㄏㄨˋ',
   抖: 'ㄉㄡˇ',
   受: 'ㄕㄡˋ',
+  介: 'ㄐㄧㄝˋ',
 };
 
 export const PHRASES: Record<string, string> = {

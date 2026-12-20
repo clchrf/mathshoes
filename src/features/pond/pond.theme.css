@@ -186,6 +186,10 @@
   paint-order: stroke fill;
 }
 .pond-theme .num {
+  /* numbers keep the number face even inside display-type labels
+     (a numeric .choice__label is also .num): one weight everywhere */
+  font-family: var(--font-num);
+  font-weight: var(--fw-math);
   font-synthesis: none;
   -webkit-text-stroke-width: 0;
 }

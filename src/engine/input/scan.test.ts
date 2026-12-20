@@ -23,6 +23,18 @@ describe('step scanning', () => {
     expect(scanAction('keys', ' ', false, true)).toBeNull();
   });
 
+  it('every key set uses one key per action (no combinations needed)', () => {
+    expect(scanAction('keys', 'ArrowLeft', false, false)).toBe('previous');
+    expect(scanAction('keys', '1', false, false, 'digits')).toBe('next');
+    expect(scanAction('keys', '2', false, false, 'digits')).toBe('select');
+    expect(scanAction('keys', '3', false, false, 'digits')).toBe('previous');
+    expect(scanAction('keys', ' ', false, false, 'digits')).toBeNull();
+    expect(scanAction('keys', 'ArrowRight', false, false, 'arrows')).toBe('next');
+    expect(scanAction('keys', 'Enter', false, false, 'arrows')).toBe('select');
+    expect(scanAction('auto', '1', false, false, 'digits')).toBe('select');
+    expect(scanAction('auto', 'Enter', false, false, 'digits')).toBeNull();
+  });
+
   it('knows text fields keep their keys', () => {
     expect(isTypingTarget('INPUT', 'text', false)).toBe(true);
     expect(isTypingTarget('INPUT', null, false)).toBe(true);

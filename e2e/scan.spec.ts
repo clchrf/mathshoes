@@ -46,6 +46,8 @@ test('one key to move, one key to choose: a lesson answer can be chosen and conf
 test('scanning a whole step and the next: the light starts on the task, never on 返回, and follows real focus', async ({ page }) => {
   await openAt(page, { scanMode: 'keys' });
   await page.goto('/learn/balls-explore');
+  // wait until scanning is listening, or the first press lands before it
+  await expect(page.locator('html')).toHaveAttribute('data-scan', 'keys');
   await page.keyboard.press(' ');
   // the first lit item is part of the task, not the tool bar
   await expect(page.locator('[data-scan-current]')).not.toHaveAttribute('data-speak', '返回');
@@ -103,6 +105,7 @@ test('automatic scanning waits the full time again after every press', async ({ 
   const lit = () => page.evaluate(() => document.querySelector('[data-scan-current]')?.outerHTML ?? '');
   // choose the lit item (a number option): then the light must stay at least ~2 s
   await scanToAuto(page);
+  await page.waitForTimeout(150); // picking an answer moves the light to 確定 first
   const after = await lit();
   await page.waitForTimeout(1200);
   expect(await lit()).toBe(after);
@@ -178,4 +181,34 @@ test('one key: the tools moved after the task are still reached — after the ta
   expect(firstTool).toBeGreaterThan(0);
   expect(header).toBeGreaterThan(firstTool);
   for (const name of ['回到小鎮', '分糖果', '發氣球']) expect(seen.some((w) => w.startsWith('tools:') && w.includes(name)), `${name} in ${seen.join(' | ')}`).toBe(true);
+});
+
+test('fewer presses per answer: a new question starts on the answers, and picking one moves the light to 確定', async ({ page }) => {
+  await openAt(page, { scanMode: 'keys' });
+  await page.goto('/learn/balls-explore');
+  await expect(page.locator('html')).toHaveAttribute('data-scan', 'keys');
+  // the first press lights something in the task area, not 聽題目 or 看動畫說明
+  await page.keyboard.press(' ');
+  await expect(page.locator('.lesson__stage [data-scan-current], .lesson__stage[data-scan-current]')).toHaveCount(1);
+  await scanTo(page, (el) => el.tag === 'INPUT' && el.value === '7');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('radio', { name: '7' })).toBeChecked();
+  // the light is already on 確定: one more Enter confirms
+  await expect(page.locator('[data-scan-current]')).toHaveAttribute('data-speak', '確定');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.lesson__feedback')).toContainText('對了');
+});
+
+test('a two-switch interface that sends 1 and 2 works without any key combination', async ({ page }) => {
+  await openAt(page, { scanMode: 'keys', scanKeys: 'digits' });
+  await page.goto('/learn/balls-explore');
+  for (let i = 0; i < 40; i++) {
+    await page.keyboard.press('1');
+    const v = await page.evaluate(() => (document.activeElement as HTMLInputElement).value);
+    if (v === '7') break;
+  }
+  await page.keyboard.press('2');
+  await expect(page.getByRole('radio', { name: '7' })).toBeChecked();
+  await page.keyboard.press('2');
+  await expect(page.locator('.lesson__feedback')).toContainText('對了');
 });

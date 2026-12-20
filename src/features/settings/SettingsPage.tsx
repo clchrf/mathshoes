@@ -8,7 +8,7 @@ import { useSpeech } from '../../components/speech/SpeechProvider';
 import { useProgress } from '../progress/ProgressContext';
 import { clearExploreRun } from '../assessment/exploreRun';
 import { useSettings } from './SettingsContext';
-import { LIMITS, type MotionMode, type ScanMode, type SpeechMode, type ZhuyinMode } from './settingsModel';
+import { LIMITS, type MotionMode, type PieceSize, type ScanKeys, type ScanMode, type SpeechMode, type ZhuyinMode } from './settingsModel';
 import '../progress/pages.css';
 
 const pct = (v: number) => `${Math.round(v * 100)}%`;
@@ -129,7 +129,8 @@ export function SettingsPage() {
 
           <SettingsGroup id="set-screen" title="畫面和操作" open={true}>
             <Switch label="讓畫面簡單一點" checked={s.focusMode} onChange={(v) => update({ focusMode: v })} description="上課時把上方的選單收起來。" />
-            <Switch label="更大的按鈕" checked={s.largeButtons} onChange={(v) => update({ largeButtons: v })} />
+            <Switch label="更大的按鈕" checked={s.largeButtons} onChange={(v) => update({ largeButtons: v })} description="只有圖示的按鈕也會加上文字。" />
+            <Switch label="按鈕之間空大一點" checked={s.buttonSpacing} onChange={(v) => update({ buttonSpacing: v })} description="按鈕和選項之間留更多空間，手一滑比較不會按到旁邊的。" />
             <Switch label="更清楚的邊框" checked={s.highContrast} onChange={(v) => update({ highContrast: v })} description="加粗邊框和文字對比。" />
             <Segmented<MotionMode>
               legend="動畫"
@@ -157,15 +158,33 @@ export function SettingsPage() {
                 { value: 'auto', label: '自動輪流亮起' },
               ]}
             />
+            {s.scanMode !== 'off' && (
+              <Segmented<ScanKeys>
+                legend="用哪些按鍵（給大人：選開關介面送出的按鍵）"
+                value={s.scanKeys}
+                onChange={(v) => update({ scanKeys: v })}
+                options={[
+                  { value: 'space-enter', label: '空白鍵和 Enter' },
+                  { value: 'digits', label: '1 和 2' },
+                  { value: 'arrows', label: '→ 和 Enter' },
+                ]}
+              />
+            )}
             {s.scanMode === 'keys' && (
               <p className="muted">
-                <Zh>{'空白鍵：亮到下一個。Enter 鍵：選這個。（Shift＋空白鍵：回到上一個）'}</Zh>
+                <Zh>
+                  {s.scanKeys === 'digits'
+                    ? '1：亮到下一個。2：選這個。3：回到上一個。'
+                    : s.scanKeys === 'arrows'
+                      ? '→：亮到下一個。Enter 鍵：選這個。←：回到上一個。'
+                      : '空白鍵：亮到下一個。Enter 鍵：選這個。←：回到上一個。'}
+                </Zh>
               </p>
             )}
             {s.scanMode === 'auto' && (
               <>
                 <p className="muted">
-                  <Zh>{'亮光會自己往下走。按空白鍵或 Enter 鍵：選這個。'}</Zh>
+                  <Zh>{s.scanKeys === 'digits' ? '亮光會自己往下走。按 1 或 2：選這個。' : s.scanKeys === 'arrows' ? '亮光會自己往下走。按 → 或 Enter 鍵：選這個。' : '亮光會自己往下走。按空白鍵或 Enter 鍵：選這個。'}</Zh>
                 </p>
                 <Stepper
                   label="每一個亮多久"
@@ -208,7 +227,19 @@ export function SettingsPage() {
 
           <SettingsGroup id="set-learn" title="學習方式" open={false}>
             <Switch label="一步一步學" checked={s.stepByStep} onChange={(v) => update({ stepByStep: v })} description="一次只看一個小步驟。關掉的話，上課前可以先看全部步驟。" />
-            <Switch label="一小段一小段學" checked={s.shortPieces} onChange={(v) => update({ shortPieces: v })} description="每做完 3 件事停一下，說說剛剛發現了什麼，再選要「再一小段」「換一個」還是「休息一下」。" />
+            <Switch label="一小段一小段學" checked={s.shortPieces} onChange={(v) => update({ shortPieces: v })} description={`每做完 ${s.pieceSize} 件事停一下，說說剛剛發現了什麼，再選要「再一小段」「換一個」還是「休息一下」。`} />
+            {s.shortPieces && (
+              <Segmented<PieceSize>
+                legend="一小段要做幾件事（有些活動會照內容分段）"
+                value={s.pieceSize}
+                onChange={(v) => update({ pieceSize: v })}
+                options={[
+                  { value: 2, label: '2 件' },
+                  { value: 3, label: '3 件' },
+                  { value: 5, label: '5 件' },
+                ]}
+              />
+            )}
             <Segmented<1 | 2 | 3>
               legend="按「提示」的時候，先看到"
               value={s.hintStart}

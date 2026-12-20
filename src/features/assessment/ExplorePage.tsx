@@ -322,7 +322,7 @@ export function ExplorePage() {
                   {!isDemo && !run.hintShown && run.misses === 0 && <Button label="提示" icon="hint" onClick={() => setRun({ ...run, hintShown: true })} />}
                 </div>
                 <div className="explore-actions__right">
-                  <Button label="重新選" icon="undo" variant="ghost" onClick={() => setRun({ ...run, selected: null })} disabled={run.selected === null} />
+                  <Button label="重新選" icon="reselect" variant="ghost" onClick={() => setRun({ ...run, selected: null })} disabled={run.selected === null} />
                   <Button label="確定" icon="check" variant="primary" size="lg" onClick={confirm} disabled={run.selected === null} />
                 </div>
               </div>

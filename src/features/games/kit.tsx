@@ -81,6 +81,11 @@ export function PickAndConfirm({
         <Button label="重新選" icon="reselect" variant="ghost" onClick={onReset} disabled={locked || selected === null} />
         <Button label={confirmLabel} icon="check" variant="primary" size="lg" onClick={onConfirm} disabled={locked || selected === null || selected === confirmed} />
       </div>
+      {!locked && selected === null && (
+        <p className="confirm-hint">
+          <Zh speak>{'先選一個，再按確定。'}</Zh>
+        </p>
+      )}
     </div>
   );
 }

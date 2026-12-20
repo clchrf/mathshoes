@@ -33,6 +33,13 @@ function scanItems(): HTMLElement[] {
   return [...inMain.filter((el) => !isTool(el)), ...inMain.filter(isTool), ...head];
 }
 
+/** Where a fresh scan starts: the first control in a lesson's task area
+ *  ([data-scan-start] can mark another), past 聽題目／看動畫說明; else the top. */
+function startIndex(items: HTMLElement[]): number {
+  const stage = items.findIndex((el) => !!el.closest('.lesson__stage, [data-scan-start]'));
+  return stage >= 0 ? stage : items.length ? 0 : -1;
+}
+
 /** The element that shows the light: a radio's/checkbox's label, otherwise the element. */
 const lightOf = (el: HTMLElement) => (el.matches('input[type="radio"], input[type="checkbox"]') ? (el.closest('label') ?? el) : el);
 
@@ -59,8 +66,11 @@ function nameOf(el: HTMLElement): { text: string; kind: SpeakKind } {
 /**
  * 一個按鍵也能玩 (step scanning). With the preference on, the choices light up
  * one at a time with a thick frame and are read aloud (following the speech
- * setting). keys: Space = next, Shift+Space = back, Enter = choose. auto: the
- * light moves by itself every few seconds; Space or Enter chooses; after two
+ * setting). keys (default set): Space = next, ← (or Shift+Space) = back,
+ * Enter = choose; adults can pick 1/2/3 or →/Enter/← instead, one key per
+ * action. A new question starts on the answers; after an answer is picked the
+ * light jumps to 確定. auto: the light moves by itself every few seconds; the
+ * next or choose key chooses; after two
  * quiet rounds it stops until a key is pressed. Choosing is a normal click, so
  * 先選取再確定 and 重新選 still apply. Tested with a keyboard only — not with
  * switch hardware or real users.
@@ -111,7 +121,10 @@ export function ScanController() {
     const move = (dir: 1 | -1) => {
       const items = scanItems();
       const at = cur && items.includes(cur) ? items.indexOf(cur) : -1;
-      const next = scanStep(at, items.length, dir);
+      // From "nothing lit" (a new question), start on the answers, not on
+      // 聽題目／看動畫說明: fewer presses per answer (each press costs effort).
+      const first = at < 0 && dir === 1 ? startIndex(items) : -1;
+      const next = first >= 0 ? first : scanStep(at, items.length, dir);
       show(next >= 0 ? items[next] : null, true);
     };
     const schedule = () => {
@@ -137,7 +150,18 @@ export function ScanController() {
         move(1);
         return;
       }
-      cur.click();
+      const picked = cur;
+      picked.click();
+      // 先選取再確定 stays, but after picking an answer the light goes straight
+      // to the enabled 確定 after it (one press to confirm, or 'next' to keep looking).
+      if (picked.matches('input[type="radio"]')) {
+        window.setTimeout(() => {
+          const now = scanItems();
+          const from = now.indexOf(picked);
+          const confirm = from >= 0 ? now.slice(from + 1).find((el) => el.matches('.btn--primary')) : undefined;
+          if (confirm && cur === picked) show(confirm, true);
+        }, 0);
+      }
     };
 
     // The light follows real focus: if focus moves to something choosable (Tab,
@@ -154,7 +178,7 @@ export function ScanController() {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
       const typing = isTypingTarget(t.tagName ?? '', t.getAttribute?.('type') ?? null, t.isContentEditable ?? false);
-      const action = scanAction(mode, e.key, e.shiftKey, typing);
+      const action = scanAction(mode, e.key, e.shiftKey, typing, settings.scanKeys);
       if (!action || e.altKey || e.ctrlKey || e.metaKey) return;
       e.preventDefault();
       if (e.repeat) return; // holding a key down never repeats a choice
@@ -183,7 +207,7 @@ export function ScanController() {
       delete html.dataset.scan;
       setResting(false);
     };
-  }, [mode, settings.scanSeconds, say]);
+  }, [mode, settings.scanSeconds, settings.scanKeys, say]);
 
   if (!resting) return null;
   return (

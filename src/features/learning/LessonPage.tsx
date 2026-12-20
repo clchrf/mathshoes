@@ -56,7 +56,7 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
   const { stop } = useSpeech();
   const lp = progress.lessons[lesson.id] ?? EMPTY_LESSON;
   const steps = lesson.instructionSteps;
-  const starts = useMemo(() => pieceStarts(steps.length, lesson.pieces), [steps.length, lesson.pieces]);
+  const starts = useMemo(() => pieceStarts(steps.length, lesson.pieces, settings.pieceSize), [steps.length, lesson.pieces, settings.pieceSize]);
   const index = Math.min(Math.max(0, lp.stepIndex), steps.length - 1);
   const step = steps[index];
   const key = stateKeyFor(step);
@@ -211,9 +211,11 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
   const speechText = step.speech ?? step.prompt;
   // at a piece end the lesson already points at the next step; everything that says "where we are" shows the step just finished
   const shownIndex = pieceEnd ? index - 1 : index;
+  const showPieceMarks = settings.shortPieces && !pieceEnd && piece.chunks > 1;
 
   return (
     <main id="main" className="lesson" data-phase={step.phase}>
+      {/* One row of tools: 返回 (left) | title | 注音, 暫停 (right). 聽題目 sits beside the question. */}
       <div className="lesson__bar" data-scan-group="tools">
         <LinkButton to="/learn" label="返回" icon="arrow-left" variant="ghost" className="lesson__back" />
         <h1 className="lesson__title">
@@ -221,30 +223,36 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
         </h1>
         <div className="lesson__tools">
           <ZhuyinToggle />
-          {!pieceEnd && <SpeakButton text={speechText} label="聽題目" />}
           <Button label="暫停" icon="pause" onClick={openPause} />
         </div>
       </div>
 
-      {/* at a piece end the lesson already points at the NEXT step: show the step just finished */}
-      <div className="lesson__progress" aria-label={`第${shownIndex + 1}步，共${steps.length}步`}>
-        <span className="lesson__count num" aria-hidden="true">
-          {shownIndex + 1}／{steps.length}
-        </span>
-        {/* with short pieces, the piece marks below show where we are; the long bar would be a third progress display */}
-        <ol className="lesson__dots" aria-hidden="true" hidden={settings.shortPieces && piece.chunks > 1}>
-          {steps.map((s, i) => (
-            <li key={s.id} className={i < shownIndex ? 'is-past' : i === shownIndex ? 'is-current' : ''} />
-          ))}
-        </ol>
-        {/* at a piece end the next step's phase would not match the count: hide it */}
-        {!pieceEnd && (
-          <span className="lesson__phase">
-            <Zh>{PHASE_LABELS[step.phase]}</Zh>
-          </span>
+      {/* ONE progress display: the piece marks when learning in short pieces, otherwise the step count and dots.
+          At a piece end the lesson already points at the NEXT step: show the step just finished. */}
+      <div
+        className="lesson__progress"
+        aria-label={`第${shownIndex + 1}步，共${steps.length}步${pieceEnd ? '' : `，${PHASE_LABELS[step.phase]}`}`}
+      >
+        {showPieceMarks ? (
+          <>
+            <span className="lesson__count num sr-only">
+              {shownIndex + 1}／{steps.length}
+            </span>
+            <ChunkStart length={piece.length} within={piece.within} />
+          </>
+        ) : (
+          <>
+            <span className="lesson__count num" aria-hidden="true">
+              {shownIndex + 1}／{steps.length}
+            </span>
+            <ol className="lesson__dots" aria-hidden="true">
+              {steps.map((s, i) => (
+                <li key={s.id} className={i < shownIndex ? 'is-past' : i === shownIndex ? 'is-current' : ''} />
+              ))}
+            </ol>
+          </>
         )}
       </div>
-      {settings.shortPieces && !pieceEnd && piece.chunks > 1 && <ChunkStart length={piece.length} within={piece.within} />}
 
       {!settings.stepByStep && (
         <nav className="lesson__overview" aria-label="全部步驟">
@@ -280,6 +288,9 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
           <h2 id="task-heading" ref={headingRef} tabIndex={-1} className="lesson__prompt-text">
             <Zh speak={speechText}>{step.prompt}</Zh>
           </h2>
+          <div className="lesson__listen">
+            <SpeakButton text={speechText} label="聽題目" />
+          </div>
         </div>
 
         {explainer && (

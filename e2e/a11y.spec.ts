@@ -30,6 +30,8 @@ test('axe: an exploration task', async ({ page }) => {
 test('keyboard: skip link and tab order reach the main content', async ({ page }) => {
   await fresh(page);
   await page.goto('/');
+  // wait for the page to render, or the first Tab lands before the skip link exists
+  await page.locator('h1').first().waitFor();
   await page.keyboard.press('Tab');
   const first = page.locator(':focus');
   await expect(first).toHaveAttribute('href', '#main');
