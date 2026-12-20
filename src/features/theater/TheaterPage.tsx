@@ -23,7 +23,7 @@ export function TheaterEpisode({ episodeId }: { episodeId: string }) {
   const episode = getEpisode(episodeId);
   const key = episodeKey(episodeId);
   const onSave = useCallback((s: EpisodeSave) => setGameState(key, s as unknown as Record<string, unknown>), [key, setGameState]);
-  const onRecord = useCallback((skills: string[], fits: boolean) => recordSkills(skills, fits ? 'independent' : 'incorrect'), [recordSkills]);
+  const onRecord = useCallback((skills: string[], fits: boolean) => recordSkills(skills, fits ? 'independent' : 'incorrect', `theater:${episodeId}`), [episodeId, recordSkills]);
   const onFinish = useCallback(() => logActivity(episodeId), [episodeId, logActivity]);
   const back = useCallback(() => navigate('/place/shop'), [navigate]);
   if (!episode) return <Navigate to="/place/shop" replace />;

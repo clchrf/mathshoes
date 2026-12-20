@@ -8,7 +8,7 @@ import { FrogMascot } from '../../components/branding/FrogMascot';
 import { CAST_BY_ID, type CastId } from '../../components/characters/cast';
 import type { CharacterMood, CharacterPose } from '../../components/characters/types';
 import { Zh } from '../../components/zhuyin/ZhuyinText';
-import { useArrivalSpeech } from './arrival';
+import { useArrivalSpeech, type ArriveMode } from './arrival';
 
 export function HostFigure({ host, mood = 'default', pose, size = 96, shoes }: { host: CastId; mood?: CharacterMood; pose?: CharacterPose; size?: number; shoes?: boolean }) {
   if (host === 'frog') {
@@ -28,8 +28,8 @@ export interface HostLineProps {
   size?: number;
   /** the frog wears its shoes (full body only) */
   shoes?: boolean;
-  /** speak the line once when it appears (default true) */
-  arrive?: boolean;
+  /** speak the line when it appears (default true); 'once' = only the first time it is ever shown */
+  arrive?: ArriveMode;
   /** row: figure left of the bubble; stack: figure above it */
   layout?: 'row' | 'stack';
   /** announce changes to screen readers (lines that change while playing) */

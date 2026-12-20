@@ -1,5 +1,12 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { fresh } from './helpers';
+
+/** The 小鎮 place shows its first cards; 更多 shows the rest. */
+async function showAllTiles(page: Page) {
+  await page.locator('.world-tile').first().waitFor();
+  const more = page.getByRole('button', { name: '更多' });
+  if (await more.isVisible()) await more.click();
+}
 
 test('breakfast shop: giving the right change lights up the shop', async ({ page }) => {
   await fresh(page);
@@ -12,7 +19,9 @@ test('breakfast shop: giving the right change lights up the shop', async ({ page
   for (let i = 0; i < change % 10; i++) await page.getByRole('button', { name: '放一個一元' }).click();
   await expect(page.getByText('找錢找對了', { exact: false }).first()).toBeVisible();
   await page.goto('/town');
-  await expect(page.locator('.town-place').first()).toContainText('開門了');
+  await expect(page).toHaveURL(/\/place\/town$/);
+  await showAllTiles(page);
+  await expect(page.locator('[data-activity="town-breakfast"]')).toContainText('開門了');
 });
 
 test('shoe cabinet: the total is not shown before answering', async ({ page }) => {
@@ -36,7 +45,7 @@ test('break reminder: reminds after 30 minutes of play and lets the child keep p
     await page.clock.runFor(15_000);
   }
   await expect(page.locator('.break-note')).toContainText('做完手上這一題');
-  await page.locator('main a[href="/town"]').first().click();
+  await page.locator('main a[href="/place/town"]').first().click();
   const dialog = page.locator('.break-dialog[open]');
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText('休息一下吧');
@@ -102,8 +111,9 @@ test('supermarket: boxes of ten and loose eggs; the total is told only after 交
   await page.getByRole('button', { name: '放一盒' }).click();
   await page.locator('main button[data-speak="交給客人"]').click();
   await expect(page.locator('.frog-says').last()).toContainText(`剛好 ${want} 顆`);
-  await page.goto('/town');
-  await expect(page.locator('.town-place').filter({ hasText: '超市' })).toContainText('開門了');
+  await page.goto('/place/town');
+  await showAllTiles(page);
+  await expect(page.locator('[data-activity="town-market"]')).toContainText('開門了');
 });
 
 test('supermarket: which is cheaper — 左邊｜一樣｜右邊, select then confirm, tens first', async ({ page }) => {
@@ -155,8 +165,9 @@ test('bus stop (getting on): move the riders, then answer; new riders are hollow
   await expect(page.locator('.bus-seats .ten-frame').first()).toHaveAttribute('aria-label', '前面坐了 10 位');
   await page.reload();
   await expect(page.locator('.frog-says').last()).toContainText('現在車上有 13 位');
-  await page.goto('/town');
-  await expect(page.locator('.town-place').filter({ hasText: '公車站' })).toContainText('開門了');
+  await page.goto('/place/town');
+  await showAllTiles(page);
+  await expect(page.locator('[data-activity="town-bus"]')).toContainText('開門了');
 });
 
 test('bus stop (getting off): the other-way answer gets a question about direction', async ({ page }) => {
@@ -203,8 +214,9 @@ test('party: deal one round at a time until a round cannot go all the way round;
   await page.locator('main label.choice:has-text("4")').click();
   await page.locator('main button[data-speak="確定"]').click();
   await expect(page.locator('.frog-says').last()).toContainText('還剩下 2 顆');
-  await page.goto('/town');
-  await expect(page.locator('.town-place').filter({ hasText: '生日派對' })).toContainText('開門了');
+  await page.goto('/place/town');
+  await showAllTiles(page);
+  await expect(page.locator('[data-activity="town-party"]')).toContainText('開門了');
 });
 
 test('party: balloons by twos; level-3 help counts along but leaves the last number to the child', async ({ page }) => {
@@ -249,9 +261,9 @@ test('elevator: drive floor by floor, the expression grows; stopping the wrong w
   for (let i = 0; i < 2; i++) await upBtn.click();
   await page.locator('main button[data-speak="停在這裡"]').click();
   await expect(page.locator('.frog-says').last()).toContainText('7＋5＝12');
-  await page.goto('/town');
-  await expect(page.locator('.town-place').filter({ hasText: '電梯' })).toContainText('開門了');
-  await expect(page.locator('.town-place--lot')).toHaveCount(0); // every place is open now
+  await page.goto('/place/town');
+  await showAllTiles(page);
+  await expect(page.locator('[data-activity="town-elevator"]')).toContainText('開門了');
 });
 
 test('elevator: think first — the stop is not shown before answering; level-3 marks the way but not the stop', async ({ page }) => {

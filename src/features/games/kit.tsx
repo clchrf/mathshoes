@@ -4,6 +4,7 @@ import { Button } from '../../components/accessibility/Button';
 import { ChoiceGroup, type ChoiceOption } from '../../components/accessibility/Controls';
 import { Zh } from '../../components/zhuyin/ZhuyinText';
 import { useSettings } from '../settings/SettingsContext';
+import { playReceived } from '../../components/speech/sfx';
 
 /**
  * 提示 (a raised hand): each press shows the next level of help, from the
@@ -73,13 +74,19 @@ export function PickAndConfirm({
   columns?: number;
   confirmLabel?: string;
 }) {
+  const { settings } = useSettings();
   const feedbackFor = confirmed !== null && confirmed === selected && correct !== null ? { value: confirmed, correct } : null;
+  // the same soft 收到了 for every answer, before any feedback
+  const confirm = () => {
+    playReceived(settings.soundEffects);
+    onConfirm();
+  };
   return (
     <div className="pick-confirm">
       <ChoiceGroup legend={legend} options={options} selected={selected} onSelect={onSelect} disabled={locked} columns={columns} feedbackFor={feedbackFor} />
       <div className="pick-confirm__actions">
         <Button label="重新選" icon="reselect" variant="ghost" onClick={onReset} disabled={locked || selected === null} />
-        <Button label={confirmLabel} icon="check" variant="primary" size="lg" onClick={onConfirm} disabled={locked || selected === null || selected === confirmed} />
+        <Button label={confirmLabel} icon="check" variant="primary" size="lg" onClick={confirm} disabled={locked || selected === null || selected === confirmed} />
       </div>
       {!locked && selected === null && (
         <p className="confirm-hint">

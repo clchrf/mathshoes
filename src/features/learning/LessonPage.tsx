@@ -19,6 +19,7 @@ import { ChoiceTask } from './ChoiceTask';
 import { ZhuyinToggle } from '../settings/ZhuyinToggle';
 import { chunkFinding, chunkOf, endsChunk, pieceStarts } from '../../engine/learning/chunks';
 import { ChunkEnd, ChunkStart } from './ChunkParts';
+import { activityFor } from '../../world/activities';
 
 const HINT_TITLES: Record<number, string> = {
   1: '提醒觀察',
@@ -51,7 +52,7 @@ export function LessonPage() {
 
 function LessonRunner({ lesson }: { lesson: Lesson }) {
   const navigate = useNavigate();
-  const { progress, updateLesson, recordSkills, resetLesson, addRecent } = useProgress();
+  const { progress, updateLesson, recordSkills, resetLesson, addRecent, logActivity } = useProgress();
   const { settings } = useSettings();
   const { stop } = useSpeech();
   const lp = progress.lessons[lesson.id] ?? EMPTY_LESSON;
@@ -121,7 +122,7 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
   useEffect(() => {
     if (!hasGoal(step) || !met || done) return;
     updateLesson(lesson.id, (p) => ({ ...p, doneSteps: [...new Set([...p.doneSteps, step.id])] }));
-    if (step.skillIds?.length) recordSkills(step.skillIds, hintLevel > 0 ? 'supported' : 'independent');
+    if (step.skillIds?.length) recordSkills(step.skillIds, hintLevel > 0 ? 'supported' : 'independent', `lesson:${lesson.id}`);
     setFeedback({ text: step.doneFeedback ?? step.choice?.correctFeedback ?? '完成了！', mood: 'happy' });
     playChime(settings.soundEffects);
   }, [met, done, step, hintLevel, lesson.id, recordSkills, updateLesson, settings.soundEffects]);
@@ -136,10 +137,13 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
       setAskSkip(true);
       return;
     }
-    if (force && hasGoal(step) && !met && step.skillIds?.length) recordSkills(step.skillIds, 'skipped');
+    if (force && hasGoal(step) && !met && step.skillIds?.length) recordSkills(step.skillIds, 'skipped', `lesson:${lesson.id}`);
     if (index === steps.length - 1) {
       stop();
       updateLesson(lesson.id, (p) => ({ ...p, completed: true }));
+      // a lesson on the pond map counts for 今天的冒險 once it is finished
+      const act = activityFor('lesson', lesson.id);
+      if (act) logActivity(act.id);
     } else if (settings.shortPieces && endsChunk(index, steps.length, starts)) {
       stop();
       setAskSkip(false);
@@ -169,7 +173,7 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
     if (!step.choice || c.selected === null) return;
     setChoice({ __choiceSelected: c.selected, __choiceConfirmed: c.selected });
     if (c.selected !== step.choice.answer) {
-      if (step.skillIds?.length) recordSkills(step.skillIds, 'incorrect');
+      if (step.skillIds?.length) recordSkills(step.skillIds, 'incorrect', `lesson:${lesson.id}`);
       setFeedback({ text: step.choice.retryFeedback, mood: 'thinking' });
     }
   };

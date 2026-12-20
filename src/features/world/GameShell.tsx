@@ -10,7 +10,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useProgress } from '../progress/ProgressContext';
-import { skillStatus } from '../../engine/assessment/skillStatus';
+import { skillStatus, type ObservationResult } from '../../engine/assessment/skillStatus';
 import { Zh } from '../../components/zhuyin/ZhuyinText';
 import { Button, LinkButton } from '../../components/accessibility/Button';
 import { SceneBackdrop } from '../../components/scenes/SceneBackdrop';
@@ -58,7 +58,8 @@ export function GameShell({ activity, game }: { activity: Activity; game: GameDe
     },
     [activity.id, logActivity, setPieceEnd],
   );
-  const api: GameApi = { state: progress.games[game.id]?.state, setState, level, record: recordSkills, say, finishPiece };
+  const record = useCallback((ids: string[], result: ObservationResult) => recordSkills(ids, result, `game:${game.id}`), [game.id, recordSkills]);
+  const api: GameApi = { state: progress.games[game.id]?.state, setState, level, record, say, finishPiece };
 
   const Game = game.Component;
   const topText = pieceEnd !== null ? '這一小段做完了！' : line.text;

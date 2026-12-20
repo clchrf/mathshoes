@@ -124,7 +124,7 @@ export function SettingsPage() {
                 <Button label="試聽" icon="speaker" speak={false} onClick={() => say('你好，我是小青蛙。三加四等於七。', 'manual')} />
               </div>
             )}
-            <Switch label="輕柔的音效" checked={s.soundEffects} onChange={(v) => update({ soundEffects: v })} description="完成時有一聲輕輕的聲音。答錯不會有聲音。" />
+            <Switch label="輕柔的音效" checked={s.soundEffects} onChange={(v) => update({ soundEffects: v })} description="按確定時有一聲輕輕的「收到了」，對或不對都一樣；完成時再一聲。沒有答錯的聲音。" />
           </SettingsGroup>
 
           <SettingsGroup id="set-screen" title="畫面和操作" open={true}>

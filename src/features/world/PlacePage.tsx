@@ -41,7 +41,7 @@ function PlaceView({ place }: { place: WorldPlace }) {
             <h1 id="place-title" className="place__title">
               <Zh>{place.name}</Zh>
             </h1>
-            <HostLine host={place.host} text={place.greeting} pose="wave" size={150} shoes={place.host === 'frog'} className="place__host" />
+            <HostLine host={place.host} text={place.greeting} arrive="once" pose="wave" size={150} shoes={place.host === 'frog'} className="place__host" />
           </div>
         </SceneBackdrop>
       </section>

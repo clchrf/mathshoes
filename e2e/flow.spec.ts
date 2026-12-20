@@ -3,7 +3,7 @@ import { btn, fresh, pick } from './helpers';
 
 test('home → five exploration missions → results → recommended lesson', async ({ page }) => {
   await fresh(page);
-  await page.goto('/');
+  await page.goto('/start');
   await expect(page.getByRole('heading', { level: 1, name: '學數學的一小步' })).toBeVisible();
   await page.getByRole('link', { name: '出發去探險' }).click();
 

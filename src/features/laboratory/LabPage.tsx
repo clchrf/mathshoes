@@ -4,6 +4,8 @@ import { FrogSays } from '../../components/branding/Brand';
 import { Zh } from '../../components/zhuyin/ZhuyinText';
 import { removeKey } from '../../engine/persistence/storage';
 import { getWidget } from '../learning/widgets/registry';
+import { DoneBar } from '../world/DoneBar';
+import { activityFor } from '../../world/activities';
 import { ActivityHeader, ActivityIndex, ItemNotFound, Stage, usePersistentState, useRecordRecent } from '../toolbox/activityKit';
 import { LAB_ITEMS, type LabItem } from './labItems';
 import { OddEvenView } from './OddEvenView';
@@ -46,6 +48,7 @@ function LabItemView({ item }: { item: LabItem }) {
           <OddEvenView key={version} storageKey={stateKey(item.id)} />
         )}
       </Stage>
+      <DoneBar activity={activityFor('lab', item.id)} />
     </>
   );
 }

@@ -3,11 +3,11 @@ import { fresh } from './helpers';
 
 // Every visible button / link-button on every page is at least 48×48 CSS px
 // (CLAUDE.md §6), at the narrowest and a desktop width.
-const ROUTES = ['/', '/explore', '/learn', '/map', '/lab', '/play', '/tools', '/print', '/settings', '/about',
+const ROUTES = ['/', '/start', '/explore', '/learn', '/map', '/lab', '/place/town', '/tools', '/print', '/settings', '/about',
   '/learn/balls-explore', '/learn/dot-cards', '/learn/compare', '/learn/conservation', '/learn/number-line-frog',
   '/learn/part-whole', '/learn/fair-share', '/learn/make-ten', '/learn/base-ten', '/learn/column-add', '/learn/column-sub',
   '/learn/hundred-chart', '/tools/hundredchart', '/tools/hands', '/tools/beats',
-  '/town', '/town/breakfast', '/town/shoes', '/town/market', '/town/bus', '/town/party', '/town/lift', '/play/space', '/play/fossil'];
+  '/town/breakfast', '/town/shoes', '/town/market', '/town/bus', '/town/party', '/town/lift', '/play/space', '/play/fossil'];
 
 for (const width of [320, 1024]) {
   test(`every button is at least 48×48 at ${width}px`, async ({ page }) => {
