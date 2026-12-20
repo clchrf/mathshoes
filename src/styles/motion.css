@@ -4,7 +4,9 @@
  * so nothing here needs its own off-switch.
  *
  * Rules (CLAUDE.md §6–7): short, plays once, explains a change. No flashing,
- * no bouncing in place, no looping, no confetti.
+ * no bouncing in place, no looping, no confetti. (Owner-approved exceptions:
+ * the index-card previews, and the frog's gentle idle motion in
+ * src/components/branding/frog-motion.css.)
  */
 
 :root {

@@ -1,0 +1,175 @@
+/*
+ * The frog's idle motion (FrogMascot). Approved by the site owner as an
+ * exception to CLAUDE.md §6 ("no looping"): while on screen the frog breathes,
+ * tilts its head, blinks and now and then smiles; the full body also waves and
+ * hops a little about every 9 seconds. Every movement is small and slow, with
+ * no flashing.
+ *
+ * Off when: the animation setting is off, the device asks for reduced motion
+ * (unless the setting forces animation on), or the "simpler screen" (focus)
+ * preference is on. The hop and wave also stay off where a jump carries math
+ * meaning (data-lively missing: jump pose, games, the theater stage).
+ */
+
+/* Parts turn or scale around points of the frog's own drawing. */
+.frog--alive .frog__eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.frog--alive .frog__wave,
+.frog--alive .frog__breathe,
+.frog--alive .frog__tilt,
+.frog--alive .frog__hop,
+.frog--alive .frog__shadow {
+  transform-box: view-box;
+}
+.frog--alive .frog__breathe {
+  transform-origin: 100px 146px;
+}
+.frog--alive .frog__tilt {
+  transform-origin: 100px 80px;
+}
+.frog--alive .frog__shadow {
+  transform-origin: 100px 150px;
+}
+
+:root:not([data-motion='off']):not([data-focus='true']) .frog--alive .frog__eyes {
+  animation: frog-blink 4.6s ease-in-out infinite;
+}
+:root:not([data-motion='off']):not([data-focus='true']) .frog--alive .frog__mouth {
+  animation: frog-mouth 11s ease-in-out infinite;
+}
+:root:not([data-motion='off']):not([data-focus='true']) .frog--alive .frog__smile {
+  animation: frog-smile 11s ease-in-out infinite;
+}
+:root:not([data-motion='off']):not([data-focus='true']) .frog--alive .frog__breathe {
+  animation: frog-breathe 3.2s ease-in-out infinite;
+}
+:root:not([data-motion='off']):not([data-focus='true']) .frog--alive .frog__tilt {
+  animation: frog-tilt 6.4s ease-in-out infinite;
+}
+:root:not([data-motion='off']):not([data-focus='true']) .frog--alive[data-lively='true'] .frog__wave {
+  animation: frog-wave 9s ease-in-out infinite;
+}
+:root:not([data-motion='off']):not([data-focus='true']) .frog--alive[data-lively='true'] .frog__hop {
+  animation: frog-hop 9s ease-out infinite;
+}
+:root:not([data-motion='off']):not([data-focus='true']) .frog--alive[data-lively='true'] .frog__shadow {
+  animation: frog-shadow 9s ease-out infinite;
+}
+
+/* The theater directs its own scenes: there the frog only breathes and blinks. */
+.theater-stage .frog--alive .frog__wave,
+.theater-stage .frog--alive .frog__hop,
+.theater-stage .frog--alive .frog__shadow,
+.theater-stage .frog--alive .frog__tilt {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='on']) .frog--alive * {
+    animation: none !important;
+  }
+}
+
+@keyframes frog-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes frog-mouth {
+  0%,
+  70%,
+  86%,
+  100% {
+    opacity: 1;
+  }
+  73%,
+  83% {
+    opacity: 0;
+  }
+}
+@keyframes frog-smile {
+  0%,
+  70%,
+  86%,
+  100% {
+    opacity: 0;
+  }
+  73%,
+  83% {
+    opacity: 1;
+  }
+}
+@keyframes frog-breathe {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  50% {
+    transform: scale(1.02, 0.975);
+  }
+}
+@keyframes frog-tilt {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(2.5deg);
+  }
+  75% {
+    transform: rotate(-2.5deg);
+  }
+}
+@keyframes frog-wave {
+  0%,
+  62%,
+  90%,
+  100% {
+    transform: rotate(0deg);
+  }
+  66%,
+  74%,
+  82% {
+    transform: rotate(-28deg);
+  }
+  70%,
+  78%,
+  86% {
+    transform: rotate(0deg);
+  }
+}
+@keyframes frog-hop {
+  0%,
+  30%,
+  40%,
+  100% {
+    transform: translateY(0);
+  }
+  34% {
+    transform: translateY(-14px);
+  }
+  37% {
+    transform: translateY(0);
+  }
+  38.5% {
+    transform: translateY(-3px);
+  }
+}
+@keyframes frog-shadow {
+  0%,
+  30%,
+  38%,
+  100% {
+    transform: scale(1);
+  }
+  34% {
+    transform: scale(0.78);
+  }
+}

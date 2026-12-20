@@ -10,10 +10,10 @@ import type { CharacterMood, CharacterPose } from '../../components/characters/t
 import { Zh } from '../../components/zhuyin/ZhuyinText';
 import { useArrivalSpeech, type ArriveMode } from './arrival';
 
-export function HostFigure({ host, mood = 'default', pose, size = 96, shoes }: { host: CastId; mood?: CharacterMood; pose?: CharacterPose; size?: number; shoes?: boolean }) {
+export function HostFigure({ host, mood = 'default', pose, size = 96 }: { host: CastId; mood?: CharacterMood; pose?: CharacterPose; size?: number }) {
   if (host === 'frog') {
     const frogPose = pose === 'point' ? 'wave' : pose === 'sit' ? 'stand' : pose;
-    return <FrogMascot mood={mood} pose={frogPose} size={size} shoes={shoes && !!frogPose} />;
+    return <FrogMascot mood={mood} pose={frogPose} size={size} />;
   }
   const C = CAST_BY_ID[host].Component;
   return <C mood={mood} pose={pose} size={size} />;
@@ -26,8 +26,6 @@ export interface HostLineProps {
   /** full body; omit for the head (small places) */
   pose?: CharacterPose;
   size?: number;
-  /** the frog wears its shoes (full body only) */
-  shoes?: boolean;
   /** speak the line when it appears (default true); 'once' = only the first time it is ever shown */
   arrive?: ArriveMode;
   /** row: figure left of the bubble; stack: figure above it */
@@ -37,12 +35,12 @@ export interface HostLineProps {
   className?: string;
 }
 
-export function HostLine({ host, text, mood = 'default', pose, size = 96, shoes, arrive = true, layout = 'row', live, className }: HostLineProps) {
+export function HostLine({ host, text, mood = 'default', pose, size = 96, arrive = true, layout = 'row', live, className }: HostLineProps) {
   const { heard, canSpeak, listen } = useArrivalSpeech(text, arrive);
   return (
     <div className={['host-line', `host-line--${layout}`, className].filter(Boolean).join(' ')} data-host={host}>
       <span className="host-line__figure" aria-hidden="true">
-        <HostFigure host={host} mood={mood} pose={pose} size={size} shoes={shoes} />
+        <HostFigure host={host} mood={mood} pose={pose} size={size} />
       </span>
       <div className="host-line__bubble">
         <p className="host-line__text" aria-live={live ? 'polite' : undefined}>
