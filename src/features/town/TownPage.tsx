@@ -1,98 +1,34 @@
-import { Link, useParams } from 'react-router-dom';
-import { Zh } from '../../components/zhuyin/ZhuyinText';
-import { FrogSays } from '../../components/branding/Brand';
+import { Navigate, useParams } from 'react-router-dom';
 import { ActivityHeader, ItemNotFound, useRecordRecent } from '../toolbox/activityKit';
-import { Building } from './art';
-import { useTownPreview } from './townPreviews';
-import { COMING_SOON, PLACES } from './places';
-import { LIGHT_LABELS, lightLevel } from './townLogic';
-import { useTown } from './townProgress';
+import { activityFor } from '../../world/activities';
+import { exitFor, useFromToday } from '../world/worldNav';
+import { DoneBar } from '../world/DoneBar';
+import { PLACES } from './places';
 import './town.css';
 
-const BACK = { backTo: '/town', backLabel: '回到小鎮' };
-
 /**
- * 數鞋小鎮: everyday places where the math happens. Helping out lights the
- * shops up (participation, not correctness); there is no score, timer or prize.
+ * A 數鞋小鎮 place (bus stop, shoe cabinet…). The town's front door is now the
+ * 小鎮 place on the pond map (/place/town), so /town redirects there and
+ * 返回 goes back to it (or to 今天的冒險 when the child came from there).
  */
 export function TownPage() {
   const { placeId } = useParams();
   const place = placeId ? PLACES.find((p) => p.id === placeId) : undefined;
+  const back = exitFor(activityFor('town', placeId ?? '') ?? activityFor('town', 'bus'), useFromToday());
   useRecordRecent('town', place?.id, place?.title, `/town/${placeId ?? ''}`);
 
-  if (!placeId) return <TownMap />;
+  if (!placeId) return <Navigate to="/place/town" replace />;
   return (
     <main id="main" className="page activity activity--town">
       {place ? (
         <>
-          <ActivityHeader {...BACK} title={place.title} purpose={place.purpose} />
+          <ActivityHeader backTo={back.to} backLabel={back.label} title={place.title} purpose={place.purpose} />
           <place.Component key={place.id} />
+          <DoneBar activity={activityFor('town', place.id)} />
         </>
       ) : (
-        <ItemNotFound {...BACK} />
+        <ItemNotFound backTo={back.to} backLabel={back.label} />
       )}
-    </main>
-  );
-}
-
-function PlaceTile({ place: p, level }: { place: (typeof PLACES)[number]; level: number }) {
-  const { tileProps, preview } = useTownPreview(p.building, level);
-  return (
-    <Link className="town-place town-place--preview" to={`/town/${p.id}`} data-speak={`${p.title}。${p.purpose}。${LIGHT_LABELS[level]}`} data-speak-kind="ui" {...tileProps}>
-      {preview}
-      <span className="town-place__title">
-        <Zh>{p.title}</Zh>
-      </span>
-      <span className="sr-only">{p.purpose}</span>
-      <span className="town-place__meta">
-        <span className="tag">
-          <Zh>{p.tag}</Zh>
-        </span>
-        <span className="town-place__mood">
-          <Zh>{LIGHT_LABELS[level]}</Zh>
-        </span>
-      </span>
-    </Link>
-  );
-}
-
-function TownMap() {
-  const { helps } = useTown();
-  const anyHelp = Object.values(helps).some((n) => n > 0);
-  return (
-    <main id="main" className="page activity activity--town">
-      <header className="town-head">
-        <h1>
-          <Zh>數鞋小鎮</Zh>
-        </h1>
-        <FrogSays mood="default" size={104} pose="wave">
-          {anyHelp ? '歡迎回來！今天想去哪裡幫忙？' : '歡迎來到數鞋小鎮！鎮上的人需要你用數學幫忙。'}
-        </FrogSays>
-      </header>
-
-      <ul className="town-street list-plain" aria-label="小鎮上的地方">
-        {PLACES.map((p) => {
-          const level = lightLevel(helps[p.id] ?? 0);
-          return (
-            <li key={p.id}>
-              <PlaceTile place={p} level={level} />
-            </li>
-          );
-        })}
-        {COMING_SOON.length > 0 && (
-          <li>
-            <div className="town-place town-place--lot" data-speak={`還在蓋的地方：${COMING_SOON.join('、')}`} data-speak-kind="ui">
-              <Building kind="lot" level={0} />
-              <span className="town-place__title">
-                <Zh>還在蓋</Zh>
-              </span>
-              <span className="town-place__desc">
-                <Zh>{`以後會有：${COMING_SOON.join('、')}。`}</Zh>
-              </span>
-            </div>
-          </li>
-        )}
-      </ul>
     </main>
   );
 }

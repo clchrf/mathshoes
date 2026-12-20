@@ -13,9 +13,38 @@ describe('skill status is conservative', () => {
   });
   it('one correct answer is only "初步理解", not mastery', () => expect(skillStatus(obs(1))).toBe('emerging'));
   it('one wrong answer after a success does not erase it', () => expect(skillStatus(obs(1, 0, 1))).toBe('emerging'));
-  it('several independent successes', () => expect(skillStatus(obs(2))).toBe('independent'));
+  it('older records (no days kept) keep the earlier rule', () => expect(skillStatus(obs(2))).toBe('independent'));
   it('success after a math hint', () => expect(skillStatus(obs(0, 1))).toBe('supported'));
   it('more mismatches than successes → needs more practice', () => expect(skillStatus(obs(0, 1, 2))).toBe('practice'));
+  it('independent needs two different days AND two different activities', () => {
+    const day1 = new Date(2026, 11, 1, 10).getTime();
+    const day2 = new Date(2026, 11, 3, 10).getTime();
+    // many successes, same day, same activity: still only 初步理解
+    let o = addObservation(undefined, 'independent', day1, 'lesson:make-ten');
+    o = addObservation(o, 'independent', day1 + 60_000, 'lesson:make-ten');
+    o = addObservation(o, 'independent', day1 + 120_000, 'lesson:make-ten');
+    expect(skillStatus(o)).toBe('emerging');
+    // another day, same activity: not yet
+    o = addObservation(o, 'independent', day2, 'lesson:make-ten');
+    expect(skillStatus(o)).toBe('emerging');
+    // and another activity: now it is
+    o = addObservation(o, 'independent', day2 + 60_000, 'game:pack-tens');
+    expect(skillStatus(o)).toBe('independent');
+    // two activities on one day is not enough either
+    let p = addObservation(undefined, 'independent', day1, 'lesson:make-ten');
+    p = addObservation(p, 'independent', day1, 'game:pack-tens');
+    expect(skillStatus(p)).toBe('emerging');
+  });
+  it('an older record is never lowered by a new success', () => {
+    const o = addObservation(obs(3), 'independent', new Date(2026, 11, 5).getTime(), 'game:pack-tens');
+    expect(skillStatus(o)).toBe('independent');
+  });
+  it('a hint, a mismatch or a skip adds no day', () => {
+    let o = addObservation(undefined, 'supported', 1, 'a');
+    o = addObservation(o, 'incorrect', 2, 'b');
+    o = addObservation(o, 'skipped', 3, 'c');
+    expect(o.indDays).toBeUndefined();
+  });
   it('addObservation counts', () => {
     const o = addObservation(addObservation(undefined, 'independent'), 'skipped');
     expect(o).toMatchObject({ independent: 1, skipped: 1 });

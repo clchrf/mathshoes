@@ -15,7 +15,7 @@ export function GrownupsLayout() {
     <div className="gu">
       <div className="gu-bar no-print">
         <div className="gu-bar__inner">
-          <LinkButton to="/pond" label="回到池塘冒險" icon="arrow-left" variant="quiet" />
+          <LinkButton to="/" label="回到池塘冒險" icon="arrow-left" variant="quiet" />
           <p className="gu-bar__title">
             <UiIcon name="parent" size={22} />
             <Zh>家長角落</Zh>

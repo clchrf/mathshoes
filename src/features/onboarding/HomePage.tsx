@@ -11,9 +11,9 @@ import { loadExploreRun } from '../assessment/exploreRun';
 import './home.css';
 
 const DOORS: Array<{ to: string; title: string; text: string; icon: IconName }> = [
+  { to: '/', title: '池塘冒險', text: '和小青蛙去池塘、倉庫、花園和小鎮，玩著玩著就懂了。', icon: 'home' },
   { to: '/learn', title: '我的學習', text: '繼續上次的學習，看看推薦的課程。', icon: 'map' },
   { to: '/lab', title: '數學實驗室', text: '自由操作圓球、數線和積木，沒有分數。', icon: 'lab' },
-  { to: '/play', title: '數學遊樂場', text: '跳格子、裝箱子、開商店，玩著玩著就懂了。', icon: 'play-area' },
   { to: '/tools', title: '數學工具箱', text: '十格板、數線、直式運算板，隨時拿來用。', icon: 'tools' },
 ];
 

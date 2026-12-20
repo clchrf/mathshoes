@@ -4,6 +4,25 @@
 // both cases nothing is spoken and the page shows a big 聽 button instead.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSpeech } from '../../components/speech/SpeechProvider';
+import { loadJSON, saveJSON } from '../../engine/persistence/storage';
+
+/** 'once': speak this line by itself only the first time it is ever shown
+ *  (owner decision 2026-12-20: the pond home, 今天的冒險 and a new friend's
+ *  hello talk once; after that the child presses 聽 when they want it). */
+export type ArriveMode = boolean | 'once';
+
+const HEARD_KEY = 'heard-lines';
+const HEARD_MAX = 200;
+
+export function alreadyHeard(text: string): boolean {
+  return loadJSON<string[]>(HEARD_KEY, []).includes(text);
+}
+
+export function rememberHeard(text: string): void {
+  const list = loadJSON<string[]>(HEARD_KEY, []).filter((t) => t !== text);
+  list.push(text);
+  saveJSON(HEARD_KEY, list.slice(-HEARD_MAX));
+}
 
 type ActivationNavigator = Navigator & { userActivation?: { hasBeenActive: boolean } };
 
@@ -24,7 +43,7 @@ export interface ArrivalSpeech {
   listen: (el?: Element | null) => void;
 }
 
-export function useArrivalSpeech(text: string, enabled = true): ArrivalSpeech {
+export function useArrivalSpeech(text: string, enabled: ArriveMode = true): ArrivalSpeech {
   const { say, mode, snapshot } = useSpeech();
   const sayRef = useRef(say);
   useEffect(() => {
@@ -35,7 +54,11 @@ export function useArrivalSpeech(text: string, enabled = true): ArrivalSpeech {
   // Once per arrival (or when the line itself changes) — never on re-render.
   useEffect(() => {
     if (!enabled || !text) return;
-    if (pageWasTouched() && sayRef.current(text, 'content')) setHeardText(text);
+    if (enabled === 'once' && alreadyHeard(text)) return;
+    if (pageWasTouched() && sayRef.current(text, 'content')) {
+      setHeardText(text);
+      if (enabled === 'once') rememberHeard(text);
+    }
   }, [text, enabled]);
 
   const listen = useCallback(

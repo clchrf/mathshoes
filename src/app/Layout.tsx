@@ -11,11 +11,11 @@ import { ScanController } from '../components/accessibility/ScanController';
 import { TapGuard } from '../components/accessibility/TapGuard';
 
 export const NAV_ITEMS: Array<{ to: string; label: string; icon: IconName }> = [
+  { to: '/', label: '池塘冒險', icon: 'home' },
   { to: '/learn', label: '我的學習', icon: 'map' },
-  { to: '/town', label: '數鞋小鎮', icon: 'home' },
   { to: '/lab', label: '數學實驗室', icon: 'lab' },
-  { to: '/play', label: '數學遊樂場', icon: 'play-area' },
   { to: '/tools', label: '數學工具箱', icon: 'tools' },
+  { to: '/start', label: '我喜歡的學習方式', icon: 'star' },
   { to: '/settings', label: '學習設定', icon: 'settings' },
 ];
 
@@ -101,7 +101,7 @@ export function Layout() {
                 <ul>
                   {NAV_ITEMS.map((item) => (
                     <li key={item.to}>
-                      <NavLink to={item.to} className="site-nav__link" data-speak={item.label} data-speak-kind="ui">
+                      <NavLink to={item.to} end={item.to === '/'} className="site-nav__link" data-speak={item.label} data-speak-kind="ui">
                         <Icon name={item.icon} />
                         <Zh>{item.label}</Zh>
                       </NavLink>

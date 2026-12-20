@@ -133,7 +133,7 @@ export function ExplorePage() {
   const finish = (base: ExploreRun) => {
     const rec = recommend(base.answers);
     const lessonIds = rec.lessonIds.filter((id) => LESSON_BY_ID[id]);
-    for (const a of base.answers) recordSkills(a.skillIds, a.result);
+    for (const a of base.answers) recordSkills(a.skillIds, a.result, 'explore');
     setAssessment({ status: 'completed', answers: base.answers, recommendedLessonIds: lessonIds, note: rec.note, updatedAt: Date.now() });
     setRun({ ...base, phase: 'done', current: null, selected: null, settled: null });
   };
@@ -196,7 +196,7 @@ export function ExplorePage() {
           <p className="muted explore-intro__pond">
             <Zh speak>也可以先去池塘邊，玩數學遊戲、看小劇場。</Zh>
           </p>
-          <LinkButton to="/pond" label="去池塘冒險" icon="map" />
+          <LinkButton to="/" label="去池塘冒險" icon="map" />
         </section>
       </main>
     );
@@ -241,7 +241,7 @@ export function ExplorePage() {
           <div className="explore-intro__actions">
             <Button label="再探險一次" icon="replay" onClick={restart} />
             <LinkButton to="/learn" label="我想自己選課程" variant="primary" iconAfter="arrow-right" />
-            <LinkButton to="/pond" label="去池塘冒險" icon="map" />
+            <LinkButton to="/" label="去池塘冒險" icon="map" />
           </div>
         </section>
       </main>

@@ -31,6 +31,36 @@ export function playChime(enabled: boolean) {
 }
 
 /**
+ * 收到了: one short, quiet "嗒" when the child presses 確定 — the same sound
+ * whether the answer is right or not, so it says "I got your answer", never
+ * "right" or "wrong" (owner decision 2026-12-20). Obeys the sound-effects
+ * setting; silent while speech is playing.
+ */
+export function playReceived(enabled: boolean) {
+  if (!enabled || isAutomated()) return;
+  if (getSpeechManager().getSnapshot().status === 'speaking') return;
+  try {
+    const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!AC) return;
+    ctx = ctx ?? new AC();
+    if (ctx.state === 'suspended') void ctx.resume();
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(587.33, now);
+    gain.gain.setValueAtTime(0, now);
+    gain.gain.linearRampToValueAtTime(0.045, now + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.16);
+  } catch {
+    /* audio not available */
+  }
+}
+
+/**
  * One soft, low "咚" for counting by listening (聽得到的數感). Quiet and short,
  * no echo; obeys the sound-effects setting. Speech is stopped first so the
  * beats are never mixed with words. Returns false when nothing could play.

@@ -78,6 +78,7 @@ export const ACTIVITIES: Activity[] = [
   { id: 'town-bus', placeId: 'town', kind: 'town', ref: 'bus', name: '公車站', invite: '有人上車，有人下車，車上現在有幾位？', purpose: '加入和拿走；二十個座位是兩個十格板。', skillIds: ['D1', 'D3'], ages: [4, 7] },
   { id: 'town-shoes', placeId: 'town', kind: 'town', ref: 'shoes', name: '鞋櫃', invite: '鞋子兩隻兩隻放好，有沒有一隻沒有伴？', purpose: '兩個兩個數、單數和雙數。', skillIds: ['A3', 'D2'], ages: [4, 7] },
   { id: 'town-party', placeId: 'town', kind: 'town', ref: 'party', name: '生日派對', invite: '糖果分給大家，每個人一樣多。', purpose: '公平分配、兩個兩個數。', skillIds: ['B2', 'D5'], ages: [4, 7] },
+  { id: 'town-cookies', placeId: 'town', kind: 'classic', ref: 'fairshare', name: '分餅乾', invite: '餅乾分給青蛙們，每一隻都一樣多嗎？', purpose: '公平分配：每份一樣多，分不完的是剩下的。', skillIds: ['B2', 'D5'], ages: [5, 8] },
   { id: 'town-market', placeId: 'town', kind: 'town', ref: 'market', name: '超市', invite: '雞蛋一盒十顆，客人要幾顆？', purpose: '十和一、比大小。', skillIds: ['E4', 'E6'], ages: [5, 8] },
   { id: 'town-breakfast', placeId: 'town', kind: 'town', ref: 'breakfast', name: '早餐店', invite: '當早餐店的小店員，收錢和找錢！', purpose: '錢、加法和減法。', skillIds: ['D1', 'D3', 'F6'], ages: [6, 8] },
   { id: 'town-elevator', placeId: 'town', kind: 'town', ref: 'lift', name: '電梯', invite: '電梯往上、往下，要到幾樓？', purpose: '直立的數線：往上加、往下減。', skillIds: ['B4', 'B5'], ages: [5, 8] },

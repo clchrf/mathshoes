@@ -1,5 +1,6 @@
-// 「我玩好了」 for town places and the older playground games, which have no
-// end of their own: it logs the activity for today (so 今天的冒險 ticks the
+// 「我做完了」 for town places and the older playground games, which have no
+// end of their own: the child says when they are done (owner decision
+// 2026-12-20: it records that the activity was done, never right/wrong). It logs the activity for today (so 今天的冒險 ticks the
 // stop) and goes back to the day's route or to the activity's place.
 // Bottom right, where "forward" always is (CLAUDE.md §5).
 import { useNavigate } from 'react-router-dom';
@@ -18,7 +19,7 @@ export function DoneBar({ activity }: { activity: Activity | undefined }) {
   return (
     <div className="done-bar">
       <Button
-        label="我玩好了"
+        label="我做完了"
         icon="check"
         size="lg"
         onClick={() => {

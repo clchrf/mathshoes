@@ -6,6 +6,7 @@ import { SpeechProvider } from '../../components/speech/SpeechProvider';
 import { ProgressProvider } from '../progress/ProgressContext';
 import { PlaygroundPage } from './PlaygroundPage';
 import { GAMES } from './games';
+import { activityFor } from '../../world/activities';
 import { LabPage } from '../laboratory/LabPage';
 import { LAB_ITEMS } from '../laboratory/labItems';
 
@@ -20,6 +21,7 @@ function renderAt(path: string) {
               <Route path="/play/:gameId" element={<PlaygroundPage />} />
               <Route path="/lab" element={<LabPage />} />
               <Route path="/lab/:itemId" element={<LabPage />} />
+              <Route path="/place/:placeId" element={<p>place</p>} />
             </Routes>
           </MemoryRouter>
         </ProgressProvider>
@@ -29,8 +31,9 @@ function renderAt(path: string) {
 }
 
 function pressEverything() {
+  // 我做完了 leaves the page (back to the place on the map); it has its own test
   for (const b of screen.getAllByRole('button')) {
-    if (!(b as HTMLButtonElement).disabled) fireEvent.click(b);
+    if (!(b as HTMLButtonElement).disabled && b.textContent !== '我做完了' && b.getAttribute('data-speak') !== '我做完了') fireEvent.click(b);
   }
 }
 
@@ -40,9 +43,16 @@ afterEach(() => {
 });
 
 describe('playground pages', () => {
-  it('lists every game', () => {
-    renderAt('/play');
-    for (const g of GAMES) expect(screen.getByRole('link', { name: new RegExp(g.title) })).toBeTruthy();
+  it('我做完了 records the game as done for today (not right or wrong) and goes back to its place', () => {
+    renderAt('/play/maketen');
+    fireEvent.click(screen.getByRole('button', { name: '我做完了' }));
+    const saved = JSON.parse(localStorage.getItem('mathshoes:v1:progress') ?? '{}');
+    expect(Object.keys(saved.activityLog ?? {})).toContain('make-ten-cards');
+    expect(JSON.stringify(saved.skills ?? {})).toBe('{}');
+  });
+
+  it('every game has a place on the pond map', () => {
+    for (const g of GAMES) expect(activityFor('classic', g.id)?.placeId).toBeTruthy();
   });
 
   for (const g of GAMES) {

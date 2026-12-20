@@ -106,7 +106,7 @@ export function TodayPage() {
         <h1 className="today__title">
           <Zh>今天的冒險</Zh>
         </h1>
-        {!(ended && stop.kind === 'ending') && <HostLine host="frog" text={frogLine(plan.stops[current])} size={72} className="today__frog" />}
+        {!(ended && stop.kind === 'ending') && <HostLine host="frog" text={frogLine(plan.stops[current])} arrive="once" size={72} className="today__frog" />}
 
         <ol className="today-route list-plain" aria-label="今天的路線" style={ROUTE_COLORS}>
           {plan.stops.map((s, i) => {

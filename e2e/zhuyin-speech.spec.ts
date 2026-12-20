@@ -3,7 +3,7 @@ import { btn, fresh, spoken, stubSpeech } from './helpers';
 
 test('zhuyin is visual only: accessible names are the plain Chinese text', async ({ page }) => {
   await fresh(page);
-  await page.goto('/');
+  await page.goto('/start');
   // The heading has visible zhuyin, but its accessible name must not include it.
   await expect(page.getByRole('heading', { level: 1 })).toHaveAccessibleName('學數學的一小步');
   await expect(page.locator('h1 .zy-col').first()).toBeVisible();
@@ -14,7 +14,7 @@ test('zhuyin is visual only: accessible names are the plain Chinese text', async
 
 test('zhuyin toggle in the header turns zhuyin off and on', async ({ page }) => {
   await fresh(page);
-  await page.goto('/');
+  await page.goto('/start');
   const toggle = page.locator('header').getByRole('button', { name: /注音/ });
   await toggle.click();
   await expect(page.locator('.zy-col')).toHaveCount(0);
@@ -25,7 +25,7 @@ test('zhuyin toggle in the header turns zhuyin off and on', async ({ page }) => 
 test('click-to-speak reads numbers in Chinese; hover never speaks', async ({ page }) => {
   await stubSpeech(page);
   await fresh(page, { speechMode: 'all' });
-  await page.goto('/');
+  await page.goto('/start');
   await page.locator('.hero__example .math-card').hover();
   await page.waitForTimeout(300);
   expect(await spoken(page)).toEqual([]);

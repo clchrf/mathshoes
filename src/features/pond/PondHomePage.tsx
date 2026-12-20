@@ -17,6 +17,7 @@ import { dailyCap, dayTimeUp } from '../../world/journey';
 import { useSettings } from '../settings/SettingsContext';
 import { HostFigure, HostLine } from '../world/HostLine';
 import { loadDayClock, loadJourneyDay } from '../world/dayStore';
+import { loadExploreRun } from '../assessment/exploreRun';
 import '../world/world.css';
 import './pond-home.css';
 
@@ -42,10 +43,16 @@ export function PondHomePage() {
   const { settings } = useSettings();
   const [selected, setSelected] = useState<PlaceId | null>(null);
   const [now] = useState(() => Date.now());
+  // a walk with the frog (探險) that was paused with 先休息一下 picks up here
+  const [exploring] = useState(() => {
+    const run = loadExploreRun();
+    return !!run && run.phase !== 'intro' && run.phase !== 'done';
+  });
 
   const ended = !!loadJourneyDay(now)?.endedAt;
   const timeUp = settings.breakReminder !== false && dayTimeUp(loadDayClock(), now, dailyCap(settings));
-  const line = timeUp || ended ? '今天先到這裡，明天見！' : '嗨！今天想去哪裡？按出發，我帶你走。';
+  const line =
+    timeUp || ended ? '今天先到這裡，明天見！' : exploring ? '歡迎回來！要繼續我們的探險嗎？' : '嗨！今天想去哪裡？按出發，我帶你走。';
 
   const choose = (id: PlaceId) => {
     if (selected === id) navigate(`/place/${id}`);
@@ -58,8 +65,12 @@ export function PondHomePage() {
       <h1 className="sr-only">池塘冒險</h1>
       <div className="pond-home__inner">
         <section className="pond-home__hello" aria-label="小青蛙">
-          <HostLine host="frog" text={line} pose="wave" shoes size={210} layout="stack" className="pond-home__frog" />
-          <LinkButton to="/today" label="出發" iconAfter="arrow-right" variant="primary" size="xl" className="pond-home__go" />
+          <HostLine host="frog" text={line} arrive="once" pose="wave" shoes size={210} layout="stack" className="pond-home__frog" />
+          {exploring ? (
+            <LinkButton to="/explore" label="繼續探險" iconAfter="arrow-right" variant="primary" size="xl" className="pond-home__go" />
+          ) : (
+            <LinkButton to="/today" label="出發" iconAfter="arrow-right" variant="primary" size="xl" className="pond-home__go" />
+          )}
         </section>
 
         <section className="pond-home__world" aria-labelledby="pond-home-places-title">
