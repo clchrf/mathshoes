@@ -112,7 +112,7 @@ describe('算式好朋友 words never give the answer away early', () => {
     for (const level of LEVELS) {
       const t = friendTask(level, 3);
       expect(foundLine(t)).toContain(solvedText(t));
-      expect(findingLine(t)).toMatch(/^剛剛你發現了：/);
+      expect(findingLine(t)).not.toMatch(/剛剛你發現了/);
     }
   });
 });

@@ -129,7 +129,7 @@ describe('算式好朋友 (fact-friends)', () => {
       fireEvent.click(btn(i === FACT_FRIENDS_PIECE - 1 ? '完成這一小段' : '下一個'));
     }
     expect(box.finishPiece).toHaveBeenCalledTimes(1);
-    expect(box.finishPiece.mock.calls[0][0]).toMatch(/^剛剛你發現了：/);
+    expect(box.finishPiece.mock.calls[0][0]).not.toMatch(/^剛剛你發現了/);
   });
 
   it('a saved state of another shape starts over', () => {

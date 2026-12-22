@@ -29,4 +29,6 @@ test('算式好朋友: a short piece ends with the usual three choices', async (
   }
   await expect(page.locator('main button[data-speak="休息一下"]')).toBeVisible();
   await expect(page.locator('main')).toContainText('剛剛你發現了');
+  // the shell adds 剛剛你發現了 once; the finding itself does not repeat it
+  expect(((await page.locator('main').textContent()) ?? '').split('剛剛你發現了').length - 1).toBe(1);
 });
