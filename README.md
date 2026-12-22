@@ -9,7 +9,7 @@
 - 注音、朗讀、大按鈕、簡單畫面都是**學習偏好**，每個人都可以用，也不會影響任何紀錄。
 - 學習紀錄只存在瀏覽器的 `localStorage`，不需要帳號，不蒐集個人資料，沒有第三方追蹤。
 
-開發守則見 [CLAUDE.md](CLAUDE.md)；教學設計見 [PEDAGOGY.md](PEDAGOGY.md)；視覺規範見 [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md)；無障礙狀態見 [ACCESSIBILITY.md](ACCESSIBILITY.md)；文獻依據見 [EVIDENCE.md](EVIDENCE.md)；數鞋能力和 108 課綱（第一學習階段）、幼兒園教保活動課程大綱的對照見 [docs/CURRICULUM_MAP.md](docs/CURRICULUM_MAP.md)。
+開發守則見 [CLAUDE.md](CLAUDE.md)；教學設計見 [PEDAGOGY.md](PEDAGOGY.md)；視覺規範見 [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md)；無障礙狀態見 [ACCESSIBILITY.md](ACCESSIBILITY.md)；文獻依據見 [EVIDENCE.md](EVIDENCE.md)；數鞋能力和 108 課綱（第一學習階段）、幼兒園教保活動課程大綱的對照見 [docs/CURRICULUM_MAP.md](docs/CURRICULUM_MAP.md)；台灣公開數學資源能不能用、要怎麼標示出處，見 [docs/OPEN_SOURCES.md](docs/OPEN_SOURCES.md)（網站上的說明在「關於數鞋 › 資料來源」）。
 
 ## 安裝與執行
 
