@@ -9,6 +9,8 @@ import { NumberPath } from '../../components/shoes/NumberPath';
 import { ShoeStairs } from '../../components/shoes/ShoeStairs';
 import { ShoeTrain } from '../../components/shoes/ShoeTrain';
 import { PlaceBadge } from '../../components/scenes/PlaceBadge';
+import { NEUTRAL } from '../../design/palette';
+import { PENCIL, RIBBON } from '../games/measure/colors';
 import type { Activity } from '../../world/activities';
 
 const U = 22; // one unit in a tile picture
@@ -32,6 +34,28 @@ function Pattern({ n = 6 }: { n?: number }) {
   );
 }
 
+/** 量一量: a ribbon and a pencil lined up at the left, and the shoes that measure the ribbon. */
+function MeasureTile() {
+  const step = 22;
+  const h = 14;
+  const ink = NEUTRAL.ink;
+  const ribbon = 4 * step;
+  const pencil = 3 * step;
+  return (
+    <span className="activity-picture__col" style={{ alignItems: 'flex-start' }}>
+      <svg width={ribbon} height={h} viewBox={`0 0 ${ribbon} ${h}`}>
+        <path d={`M1.25 1.25 H${ribbon - 1.25} L${ribbon - 5} ${h / 2} L${ribbon - 1.25} ${h - 1.25} H1.25 L5 ${h / 2} Z`} fill={RIBBON.fill} stroke={ink} strokeWidth={2.2} strokeLinejoin="round" />
+      </svg>
+      <svg width={pencil} height={h} viewBox={`0 0 ${pencil} ${h}`}>
+        <rect x={1.1} y={1.1} width={10} height={h - 2.2} rx={3} fill={PENCIL.eraser} stroke={ink} strokeWidth={2.2} />
+        <path d={`M10 1.1 H${pencil - 14} L${pencil - 1.5} ${h / 2} L${pencil - 14} ${h - 1.1} H10 Z`} fill={NEUTRAL.surface} stroke={ink} strokeWidth={2.2} strokeLinejoin="round" />
+        <path d={`M${pencil - 14} 1.1 L${pencil - 1.5} ${h / 2} L${pencil - 14} ${h - 1.1} Z`} fill={PENCIL.wood} stroke={ink} strokeWidth={2.2} strokeLinejoin="round" />
+      </svg>
+      <ShoeTrain sizes={[2, 2]} stepPx={step} />
+    </span>
+  );
+}
+
 const PICTURES: Partial<Record<string, () => ReactNode>> = {
   // 數鞋步道
   'shoe-path': () => <NumberPath from={0} to={5} stepPx={34} frogAt={2} visited={[1, 2]} title="" />,
@@ -39,6 +63,7 @@ const PICTURES: Partial<Record<string, () => ReactNode>> = {
   'number-line-frog': () => <NumberPath from={0} to={6} stepPx={30} frogAt={3} jumps={[{ from: 1, to: 3 }]} title="" />,
   'frog-jump': () => <NumberPath from={0} to={7} stepPx={26} jumps={[{ from: 0, to: 5 }, { from: 5, to: 7 }]} title="" />,
   'hundred-chart': () => <NumberPath layout="hundred" from={1} to={30} stepPx={18} current={13} title="" />,
+  measure: () => <MeasureTile />,
   // 螢火蟲夜空
   'firefly-glance': () => <FireflyGroup lit={7} total={10} unit={U} night />,
   'number-match': () => (
