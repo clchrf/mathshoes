@@ -53,12 +53,22 @@ function scanItems(inside: HTMLElement | null): HTMLElement[] {
   const header = document.querySelector<HTMLElement>('.site-header');
   const inMain: HTMLElement[] = [];
   if (main) {
+    // a block is one stop only when going in saves presses: a <details> (its
+    // items are hidden while it is closed) or two or more usable items
+    const active = new Set(
+      [...main.querySelectorAll<HTMLElement>(BLOCK)].filter(
+        (b) =>
+          !b.parentElement?.closest(BLOCK) &&
+          b.getClientRects().length > 0 &&
+          !b.closest('[inert], [aria-hidden="true"]') &&
+          (b.matches('details') || [...b.querySelectorAll<HTMLElement>(ITEMS)].filter(usable).length >= 2),
+      ),
+    );
     for (const el of main.querySelectorAll<HTMLElement>(`${ITEMS}, ${BLOCK}`)) {
-      const outer = el.parentElement?.closest<HTMLElement>(BLOCK);
-      if (outer && main.contains(outer)) continue; // inside a block: reached by going in
-      if (el.matches(BLOCK)) {
-        if (el.getClientRects().length && !el.closest('[inert], [aria-hidden="true"]')) inMain.push(handleOf(el));
-      } else if (usable(el)) inMain.push(el);
+      if (active.has(el)) inMain.push(handleOf(el));
+      else if (el.matches(BLOCK)) continue;
+      else if ([...active].some((b) => b.contains(el))) continue; // reached by going in
+      else if (usable(el)) inMain.push(el);
     }
   }
   const isTool = (el: HTMLElement) => !!el.closest('[data-scan-group="tools"]');

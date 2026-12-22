@@ -264,3 +264,31 @@ test('分組掃描: on 學習設定 each group is one stop; choosing a closed gr
   expect((await lit()).block).toBe('誤觸保護');
   await expect(page.locator('[data-scan-exit]')).toHaveCount(0);
 });
+
+test('分組掃描: on the skill map each stage with lessons is one stop, and going in reaches its lessons', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('e2e-init')) return;
+    sessionStorage.setItem('e2e-init', '1');
+    localStorage.clear();
+    localStorage.setItem('mathshoes:v1:settings', JSON.stringify({ scanMode: 'keys' }));
+  });
+  await page.goto('/map');
+  await page.locator('h1').first().waitFor();
+  const lit = () => page.evaluate(() => document.querySelector('[data-scan-current]')?.getAttribute('data-scan-block') ?? document.activeElement?.getAttribute('data-speak') ?? '');
+  await page.keyboard.press(' ');
+  const first = await lit();
+  expect(first.length).toBeGreaterThan(0);
+  expect(await page.evaluate(() => !!document.querySelector('section[data-scan-block][data-scan-current]'))).toBe(true);
+  // a whole round of the page is far fewer stops than its links
+  const seen = new Set<string>();
+  for (let i = 0; i < 30; i++) {
+    seen.add(await lit());
+    await page.keyboard.press(' ');
+  }
+  const links = await page.locator('main a[href]').count();
+  expect(seen.size).toBeLessThan(links);
+  // go into a stage: the light lands on one of its lesson links
+  while (!(await page.evaluate(() => !!document.querySelector('section[data-scan-block][data-scan-current]')))) await page.keyboard.press(' ');
+  await page.keyboard.press('Enter');
+  expect(await page.evaluate(() => !!document.querySelector('[data-scan-current]')?.closest('section[data-scan-block]') && document.querySelector('[data-scan-current]')?.matches('a[href]'))).toBe(true);
+});
