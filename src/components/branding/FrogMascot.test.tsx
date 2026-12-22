@@ -90,6 +90,31 @@ describe('FrogMascot', () => {
     expect(shoe.closest('g[transform="translate(0 -8)"]')).not.toBeNull();
   });
 
+  it('carries the idle-motion hooks: blinking eyes, a hidden smile, a waving arm', () => {
+    const { container, rerender } = render(<FrogMascot />);
+    const head = container.querySelector('svg')!;
+    expect(head.classList.contains('frog--alive')).toBe(true);
+    expect(container.querySelector('.frog__eyes')).not.toBeNull();
+    // the open smile waits hidden until the idle motion fades it in
+    expect(container.querySelector('.frog__smile')!.getAttribute('opacity')).toBe('0');
+
+    rerender(<FrogMascot pose="stand" />);
+    const svg = container.querySelector('svg')!;
+    expect(svg.getAttribute('data-lively')).toBe('true');
+    for (const part of ['.frog__hop', '.frog__breathe', '.frog__tilt', '.frog__shadow']) {
+      // CSS animates these wrappers, so they must not carry a transform of their own
+      expect(container.querySelector(part)!.getAttribute('transform')).toBeNull();
+    }
+    expect(container.querySelectorAll('.frog__wave')).toHaveLength(1);
+  });
+
+  it('does not wave or hop when lively is off or the frog is mid-jump', () => {
+    const { container, rerender } = render(<FrogMascot pose="stand" lively={false} />);
+    expect(container.querySelector('svg')!.getAttribute('data-lively')).toBeNull();
+    rerender(<FrogMascot pose="jump" />);
+    expect(container.querySelector('svg')!.getAttribute('data-lively')).toBeNull();
+  });
+
   it('is decorative unless given a title', () => {
     const { container, rerender } = render(<FrogMascot pose="wave" />);
     expect(container.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true');

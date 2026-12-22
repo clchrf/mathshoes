@@ -82,7 +82,7 @@ export function GameShell({ activity, game }: { activity: Activity; game: GameDe
         ) : (
           <section className="game-shell__stage game-shell__end" aria-labelledby="game-end-title">
             <span className="game-shell__end-host" aria-hidden="true">
-              <HostFigure host={place.host} mood="happy" pose="jump" size={150} shoes={place.host === 'frog'} />
+              <HostFigure host={place.host} mood="happy" pose="jump" size={150} />
             </span>
             <h2 id="game-end-title" ref={endRef} tabIndex={-1} className="game-shell__finding">
               <Zh speak>{pieceEnd ? `剛剛你發現了：${pieceEnd}` : '這一小段做完了'}</Zh>
