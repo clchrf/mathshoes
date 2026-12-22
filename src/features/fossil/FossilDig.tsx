@@ -7,6 +7,9 @@ import { useSettings } from '../settings/SettingsContext';
 import { Stage, usePersistentState } from '../toolbox/activityKit';
 import { BOX, DINOS, DIRT_PATCHES, boneLayout, boneOptions, boxesFor, describeBones, digHint, dinoFor, museumLit, newBoneCount, patchOf, type DigLevel } from './fossilLogic';
 import { BonePiece, DirtPatch, Fossil } from './fossilArt';
+import { usePieces } from '../world/usePieces';
+import { PieceEnd } from '../world/PieceEnd';
+import { FOSSIL_FINDING } from '../world/pieceFindings';
 import './fossil.css';
 
 interface DigState {
@@ -46,6 +49,7 @@ const newDig = (level: DigLevel, found: number): Omit<DigState, 'found'> & { fou
 export default function FossilDig() {
   const { settings } = useSettings();
   const [s, setS] = usePersistentState<DigState>('play:fossil', () => newDig('one', 0));
+  const piece = usePieces('classic', 'fossil');
   const layout = boneLayout(s.seed, s.bones);
   const onGround = s.bones - s.packed;
   const brushed = DIRT_PATCHES - s.dirt;
@@ -75,6 +79,7 @@ export default function FossilDig() {
     setS({ ...s, confirmed: s.selected, found: ok && !correct ? s.found + 1 : s.found });
   };
 
+  if (piece.ended) return <PieceEnd piece={piece} finding={FOSSIL_FINDING[s.level]} />;
   return (
     <Stage label="恐龍化石挖掘" className="fossil-game">
       <Segmented<DigLevel>
@@ -162,7 +167,7 @@ export default function FossilDig() {
 
       <div className="tool-actions">
         {correct ? (
-          <Button label="再挖一次" iconAfter="arrow-right" variant="primary" size="lg" onClick={() => setS(newDig(s.level, s.found))} />
+          <Button label={piece.last ? '完成這一小段' : '再挖一次'} iconAfter="arrow-right" variant="primary" size="lg" onClick={() => piece.next(true, () => setS(newDig(s.level, s.found)))} />
         ) : (
           <>
             {phase === 'ask' && <Button label="提示" icon="hint" variant="secondary" disabled={s.hint} onClick={() => setS({ ...s, hint: true })} />}

@@ -7,6 +7,9 @@ import { Zh } from '../../../components/zhuyin/ZhuyinText';
 import { playChime } from '../../../components/speech/sfx';
 import { useSettings } from '../../settings/SettingsContext';
 import { Stage, usePersistentState } from '../../toolbox/activityKit';
+import { usePieces } from '../../world/usePieces';
+import { PieceEnd } from '../../world/PieceEnd';
+import { FAIR_SHARE_FINDING } from '../../world/pieceFindings';
 import { dealRound, describeShare, giveOne, isEqualShare, newCookieCount, remaining, shareFinished, takeBackOne, type ShareState } from './logic';
 
 interface FairState extends ShareState {
@@ -23,6 +26,7 @@ const FROG_NAMES = ['第一隻青蛙', '第二隻青蛙', '第三隻青蛙'];
 export default function FairShareGame() {
   const { settings } = useSettings();
   const [raw, setS] = usePersistentState<FairState>('play:fairshare', INITIAL);
+  const piece = usePieces('classic', 'fairshare');
   const s: FairState = raw.given.length === raw.frogs ? raw : fresh(raw.total, raw.frogs);
   const left = remaining(s);
   const finished = shareFinished(s);
@@ -42,6 +46,7 @@ export default function FairShareGame() {
         ? `每隻青蛙都有 ${s.given[0]} 片，還剩 ${left} 片。`
         : `現在有的青蛙多、有的青蛙少，還剩 ${left} 片。`;
 
+  if (piece.ended) return <PieceEnd piece={piece} finding={FAIR_SHARE_FINDING} />;
   return (
     <Stage label="公平分配" className="game game--share">
       <Segmented scanGroup="tools" legend="幾隻青蛙" options={[{ value: 2 as const, label: '2 隻' }, { value: 3 as const, label: '3 隻' }]} value={s.frogs} onChange={(frogs) => setS(fresh(s.total, frogs))} />
@@ -89,7 +94,11 @@ export default function FairShareGame() {
       </div>
       <div className="tool-actions">
         <Button label="全部收回" icon="undo" disabled={left === s.total} onClick={() => setS(fresh(s.total, s.frogs))} />
-        <Button label="新的一局" icon="replay" onClick={() => setS(fresh(newCookieCount(), s.frogs))} />
+        {finished && piece.last ? (
+          <Button label="完成這一小段" iconAfter="arrow-right" variant="primary" size="lg" onClick={() => piece.next(true, () => setS(fresh(newCookieCount(), s.frogs)))} />
+        ) : (
+          <Button label="新的一局" icon="replay" onClick={() => piece.next(finished, () => setS(fresh(newCookieCount(), s.frogs)))} />
+        )}
       </div>
     </Stage>
   );

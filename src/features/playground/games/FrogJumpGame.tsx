@@ -6,6 +6,9 @@ import { Zh } from '../../../components/zhuyin/ZhuyinText';
 import { playChime } from '../../../components/speech/sfx';
 import { useSettings } from '../../settings/SettingsContext';
 import { Stage, usePersistentState } from '../../toolbox/activityKit';
+import { usePieces } from '../../world/usePieces';
+import { PieceEnd } from '../../world/PieceEnd';
+import { FROG_JUMP_FINDING } from '../../world/pieceFindings';
 import { canJump, demoJump, JUMP_MAX, JUMP_MIN, JUMP_STEPS, jumpExpression, jumpHintAt, jumpPath, newJumpRound, positionAfter } from './logic';
 
 interface JumpState {
@@ -24,6 +27,7 @@ const INITIAL: JumpState = { start: 3, target: 10, jumps: [], hint: 0 };
 export default function FrogJumpGame() {
   const { settings } = useSettings();
   const [s, setS] = usePersistentState<JumpState>('play:frogjump', INITIAL);
+  const piece = usePieces('classic', 'frogjump');
   const pos = positionAfter(s.start, s.jumps);
   const landed = pos === s.target;
   const hint = s.hint ?? 0;
@@ -49,6 +53,7 @@ export default function FrogJumpGame() {
         ? `小青蛙在 ${pos}，跳過荷葉了，可以往回跳。`
         : `小青蛙在 ${pos}，荷葉在 ${s.target}。`;
 
+  if (piece.ended) return <PieceEnd piece={piece} finding={FROG_JUMP_FINDING} />;
   return (
     <Stage label="青蛙跳格子" className="game game--jump">
       <p className="game-goal">
@@ -85,7 +90,11 @@ export default function FrogJumpGame() {
       <div className="tool-actions">
         {!landed && <Button label="提示" icon="hint" disabled={hint >= 5} onClick={showHint} />}
         <Button label="收回一跳" icon="undo" disabled={s.jumps.length === 0} onClick={() => setS({ ...s, jumps: s.jumps.slice(0, -1) })} />
-        <Button label="新的一局" icon="replay" onClick={() => setS({ ...newJumpRound(), jumps: [], hint: 0 })} />
+        {landed && piece.last ? (
+          <Button label="完成這一小段" iconAfter="arrow-right" variant="primary" size="lg" onClick={() => piece.next(true, () => setS({ ...newJumpRound(), jumps: [], hint: 0 }))} />
+        ) : (
+          <Button label="新的一局" icon="replay" onClick={() => piece.next(landed, () => setS({ ...newJumpRound(), jumps: [], hint: 0 }))} />
+        )}
       </div>
     </Stage>
   );

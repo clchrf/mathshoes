@@ -9,6 +9,9 @@ import { Zh } from '../../../components/zhuyin/ZhuyinText';
 import { playChime } from '../../../components/speech/sfx';
 import { useSettings } from '../../settings/SettingsContext';
 import { Stage, usePersistentState } from '../../toolbox/activityKit';
+import { usePieces } from '../../world/usePieces';
+import { PieceEnd } from '../../world/PieceEnd';
+import { MAKE_TEN_FINDING } from '../../world/pieceFindings';
 import { makesTen, pairExpression, tenPairs, TEN_CARDS } from './logic';
 
 interface PairState {
@@ -26,10 +29,13 @@ const PAIR_COUNT = tenPairs().length;
 /**
  * 數字拼圖（湊十配對）: choose two cards that make ten (select → 確定).
  * Cards stay in fixed order, small → large, left → right.
+ * One board (five pairs) is already a short piece of its own, so in short
+ * pieces (一小段) every finished board ends with the piece end.
  */
 export default function MakeTenGame() {
   const { settings } = useSettings();
   const [s, setS] = usePersistentState<PairState>('play:maketen', INITIAL);
+  const piece = usePieces('classic', 'maketen', 1);
   const used = new Set(s.found.flat());
   const sel = s.selected.map((i) => TEN_CARDS[i]);
   const allFound = s.found.length === PAIR_COUNT;
@@ -63,6 +69,7 @@ export default function MakeTenGame() {
           ? `${pairExpression(TEN_CARDS[last[0]], TEN_CARDS[last[1]])}，剛好 10！`
           : '選兩張合起來是 10 的數字卡。';
 
+  if (piece.ended) return <PieceEnd piece={piece} finding={MAKE_TEN_FINDING} />;
   return (
     <Stage label="數字拼圖" className="game game--pairs">
       <div className="num-cards" role="group" aria-label="數字卡">
@@ -137,7 +144,11 @@ export default function MakeTenGame() {
       </section>
 
       <div className="tool-actions">
-        <Button label="再玩一次" icon="replay" onClick={() => setS({ ...INITIAL, frameHelp: s.frameHelp })} />
+        {allFound && piece.last ? (
+          <Button label="完成這一小段" iconAfter="arrow-right" variant="primary" size="lg" onClick={() => piece.next(true, () => setS({ ...INITIAL, frameHelp: s.frameHelp }))} />
+        ) : (
+          <Button label="再玩一次" icon="replay" onClick={() => piece.next(allFound, () => setS({ ...INITIAL, frameHelp: s.frameHelp }))} />
+        )}
       </div>
     </Stage>
   );

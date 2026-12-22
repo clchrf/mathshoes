@@ -31,6 +31,9 @@ import {
   type FlightMode,
   type FuelMode,
 } from './spaceLogic';
+import { usePieces } from '../world/usePieces';
+import { PieceEnd } from '../world/PieceEnd';
+import { SPACE_FINDING } from '../world/pieceFindings';
 import './space.css';
 
 type Mission = 'fuel' | 'flight';
@@ -100,12 +103,16 @@ export default function SpaceMission() {
   const { settings } = useSettings();
   const motion = useMotionAllowed();
   const [s, setS] = usePersistentState<SpaceState>('play:space', INITIAL);
+  const piece = usePieces('classic', 'space');
+  // 下一個任務 after a trip that reached its goal counts for the short piece; 換一個任務 does not
+  const nextTrip = (completed: boolean) => piece.next(completed, () => setS(newRound(s)));
 
   const arrive = (next: SpaceState): SpaceState => {
     playChime(settings.soundEffects);
     return { ...next, visited: next.visited + 1 };
   };
 
+  if (piece.ended) return <PieceEnd piece={piece} finding={SPACE_FINDING[s.mission]} />;
   return (
     <Stage label="太空任務" className="space-game">
       <Segmented<Mission>
@@ -119,7 +126,11 @@ export default function SpaceMission() {
         ]}
       />
       <PlanetLog visited={s.visited} />
-      {s.mission === 'fuel' ? <FuelMission s={s} setS={setS} arrive={arrive} motion={motion} /> : <FlightMission s={s} setS={setS} arrive={arrive} motion={motion} />}
+      {s.mission === 'fuel' ? (
+        <FuelMission s={s} setS={setS} arrive={arrive} motion={motion} next={nextTrip} last={piece.last} />
+      ) : (
+        <FlightMission s={s} setS={setS} arrive={arrive} motion={motion} next={nextTrip} last={piece.last} />
+      )}
     </Stage>
   );
 }
@@ -129,10 +140,14 @@ interface MissionProps {
   setS: (s: SpaceState) => void;
   arrive: (s: SpaceState) => SpaceState;
   motion: boolean;
+  /** go on to a new trip; completed = this one reached its goal */
+  next: (completed: boolean) => void;
+  /** reaching the goal finishes the short piece */
+  last: boolean;
 }
 
 // ── 加燃料 ──────────────────────────────────────────────────
-function FuelMission({ s, setS, arrive, motion }: MissionProps) {
+function FuelMission({ s, setS, arrive, motion, next, last }: MissionProps) {
   const launchedOk = s.tried !== null && fuelStatus(s.have, s.tried) === 'exact';
   // what the tank shows: live in 看著加, only after launching in 先想再加
   const shown = s.fuelMode === 'see' ? s.have + s.add : s.have + (s.tried ?? 0);
@@ -183,7 +198,8 @@ function FuelMission({ s, setS, arrive, motion }: MissionProps) {
         goDisabled={s.add === 0 || s.tried === s.add}
         onHint={() => setS({ ...s, hint: true })}
         hintShown={s.hint}
-        onNext={() => setS(newRound(s))}
+        onNext={() => next(launchedOk)}
+        nextLabel={last ? '完成這一小段' : '下一個任務'}
       />
     </>
   );
@@ -247,7 +263,7 @@ function Rocket({ launched = false, motion, small = false }: { launched?: boolea
 }
 
 // ── 飛到星球 ────────────────────────────────────────────────
-function FlightMission({ s, setS, arrive, motion }: MissionProps) {
+function FlightMission({ s, setS, arrive, motion, next, last }: MissionProps) {
   const pos = positionAfter(s.flight.start, s.jumps);
   const arrived = pos === s.flight.target;
   const planned = planJumps(s.tens, s.ones);
@@ -312,7 +328,8 @@ function FlightMission({ s, setS, arrive, motion }: MissionProps) {
         goDisabled={planned.length === 0}
         onHint={() => setS({ ...s, hint: true })}
         hintShown={s.hint}
-        onNext={() => setS(newRound(s))}
+        onNext={() => next(arrived)}
+        nextLabel={last ? '完成這一小段' : '下一個任務'}
         extra={!arrived && s.jumps.length > 0 ? <Button label="回到起點" icon="replay" variant="secondary" onClick={() => setS({ ...s, jumps: [], offMap: false })} /> : null}
       />
     </>
@@ -363,6 +380,7 @@ function MissionButtons({
   onHint,
   hintShown,
   onNext,
+  nextLabel,
   extra,
 }: {
   done: boolean;
@@ -374,12 +392,14 @@ function MissionButtons({
   onHint: () => void;
   hintShown: boolean;
   onNext: () => void;
+  /** the label of the button after a reached goal: 下一個任務 (or 完成這一小段) */
+  nextLabel: string;
   extra?: React.ReactNode;
 }) {
   if (done) {
     return (
       <div className="tool-actions">
-        <Button label="下一個任務" iconAfter="arrow-right" variant="primary" size="lg" onClick={onNext} />
+        <Button label={nextLabel} iconAfter="arrow-right" variant="primary" size="lg" onClick={onNext} />
       </div>
     );
   }

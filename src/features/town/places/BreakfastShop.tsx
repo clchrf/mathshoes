@@ -10,6 +10,9 @@ import { Coin } from '../../playground/games/ShopGame';
 import { describePayment } from '../../playground/games/logic';
 import { MENU, breakfastHint, breakfastMessage, customerLine, newOrder, type BreakfastLevel, type Order } from '../townLogic';
 import { useTown } from '../townProgress';
+import { usePieces } from '../../world/usePieces';
+import { PieceEnd } from '../../world/PieceEnd';
+import { BREAKFAST_FINDING } from '../../world/pieceFindings';
 import '../../playground/playground.css';
 
 interface ShopState {
@@ -26,11 +29,13 @@ const fresh = (level: BreakfastLevel): ShopState => ({ level, order: newOrder(le
  * 早餐店: the child is the clerk. Three ways to help, chosen by the child:
  * take payment for one item, for two items (adding), or give change
  * (counting up from the price). Every customer served lights up the shop.
+ * In short pieces (一小段): after a few customers, a clear end (usePieces).
  */
 export default function BreakfastShop() {
   const { settings } = useSettings();
   const { helpOut } = useTown();
   const [s, setS] = usePersistentState<ShopState>('town:breakfast', () => fresh('one'));
+  const piece = usePieces('town', 'breakfast');
   const { text, status } = breakfastMessage(s.order, s.tens, s.ones);
   const isChange = s.order.level === 'change';
 
@@ -45,6 +50,7 @@ export default function BreakfastShop() {
     setS(next);
   };
 
+  if (piece.ended) return <PieceEnd piece={piece} finding={BREAKFAST_FINDING[s.level]} />;
   return (
     <Stage label="早餐店" className="town-scene town-breakfast">
       <Segmented<BreakfastLevel>
@@ -131,7 +137,7 @@ export default function BreakfastShop() {
       )}
       <div className="tool-actions">
         {s.served ? (
-          <Button label="下一位客人" iconAfter="arrow-right" variant="primary" size="lg" onClick={() => setS(fresh(s.level))} />
+          <Button label={piece.last ? '完成這一小段' : '下一位客人'} iconAfter="arrow-right" variant="primary" size="lg" onClick={() => piece.next(true, () => setS(fresh(s.level)))} />
         ) : (
           <>
             <Button label="提示" icon="hint" variant="secondary" disabled={s.hint} onClick={() => setS({ ...s, hint: true })} />

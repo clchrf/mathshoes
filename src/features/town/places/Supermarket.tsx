@@ -10,6 +10,9 @@ import { Stage, usePersistentState } from '../../toolbox/activityKit';
 import { GOODS, basketWords, cheaperSide, compareHintAt, compareReason, compareRetryHint, eggFeedback, eggHintAt, newEggOrder, newPricePair, type MarketLevel, type PricePair, type Side } from '../marketLogic';
 import { useTown } from '../townProgress';
 import { EggBox, LooseEgg } from '../art';
+import { usePieces } from '../../world/usePieces';
+import { PieceEnd } from '../../world/PieceEnd';
+import { MARKET_FINDING } from '../../world/pieceFindings';
 
 interface MarketState {
   level: MarketLevel;
@@ -74,12 +77,13 @@ const fresh = (level: MarketLevel): MarketState => ({
  *   in a box) and loose. Boxes and loose eggs ARE tens and ones.
  * - 比價錢: which of two price tags is cheaper? Look at the tens first.
  * Choose, then confirm (交給客人／確定); helping lights the shop up
- * (participation only).
+ * (participation only). In short pieces (一小段): a clear end after a few customers.
  */
 export default function Supermarket() {
   const { settings } = useSettings();
   const { helpOut } = useTown();
   const [s, setS] = usePersistentState<MarketState>('town:market', () => fresh('eggs'));
+  const piece = usePieces('town', 'market');
 
   const finish = (next: MarketState) => {
     if (!s.done) {
@@ -99,6 +103,7 @@ export default function Supermarket() {
   const answer = cheaperSide(s.pair);
   const goodsName = (i: number) => GOODS[i].name;
 
+  if (piece.ended) return <PieceEnd piece={piece} finding={MARKET_FINDING[s.level]} />;
   return (
     <Stage label="超市" className="town-scene town-market">
       <Segmented<MarketLevel>
@@ -174,7 +179,7 @@ export default function Supermarket() {
           )}
           <div className="tool-actions">
             {s.done ? (
-              <Button label="下一位客人" iconAfter="arrow-right" variant="primary" size="lg" onClick={() => setS(fresh(s.level))} />
+              <Button label={piece.last ? '完成這一小段' : '下一位客人'} iconAfter="arrow-right" variant="primary" size="lg" onClick={() => piece.next(true, () => setS(fresh(s.level)))} />
             ) : (
               <>
                 <Button label="提示" icon="hint" disabled={s.hint >= 5} onClick={() => setS({ ...s, hint: s.hint + 1 })} />
@@ -251,7 +256,7 @@ export default function Supermarket() {
           )}
           <div className="tool-actions">
             {s.done ? (
-              <Button label="下一位客人" iconAfter="arrow-right" variant="primary" size="lg" onClick={() => setS(fresh(s.level))} />
+              <Button label={piece.last ? '完成這一小段' : '下一位客人'} iconAfter="arrow-right" variant="primary" size="lg" onClick={() => piece.next(true, () => setS(fresh(s.level)))} />
             ) : (
               <>
                 <Button label="提示" icon="hint" disabled={s.hint >= 5} onClick={() => setS({ ...s, hint: s.hint + 1 })} />

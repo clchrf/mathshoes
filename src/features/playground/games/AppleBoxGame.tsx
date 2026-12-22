@@ -9,6 +9,9 @@ import { playChime } from '../../../components/speech/sfx';
 import { packTens } from '../../../engine/math/operations';
 import { useSettings } from '../../settings/SettingsContext';
 import { Stage, usePersistentState } from '../../toolbox/activityKit';
+import { usePieces } from '../../world/usePieces';
+import { PieceEnd } from '../../world/PieceEnd';
+import { APPLE_BOX_FINDING } from '../../world/pieceFindings';
 import { appleHintAt, checkPacking, describeTensOnes, newAppleCount, packOneBox, packingDone, unpackOneBox } from './logic';
 
 interface AppleState {
@@ -31,6 +34,7 @@ const INITIAL = fresh(34);
 export default function AppleBoxGame() {
   const { settings } = useSettings();
   const [s, setS] = usePersistentState<AppleState>('play:applebox', INITIAL);
+  const piece = usePieces('classic', 'applebox');
   const done = packingDone(s);
   const size = settings.largeButtons ? 30 : 26;
 
@@ -46,6 +50,7 @@ export default function AppleBoxGame() {
   // "幾箱" is part of the question once packing is done: the heading and the picture
   // name say the number only while packing (it is the child's own action) or after answering
   const tellBoxes = !done || right;
+  if (piece.ended) return <PieceEnd piece={piece} finding={APPLE_BOX_FINDING} />;
   return (
     <Stage label="蘋果裝箱" className="game game--apples">
       <p className="game-goal" data-speak={`一共有 ${s.total} 顆蘋果，一箱裝 10 顆`} data-speak-kind="content">
@@ -143,7 +148,12 @@ export default function AppleBoxGame() {
         </section>
       )}
       <div className="tool-actions">
-        <Button label="新的一局" icon="replay" onClick={() => setS(fresh(newAppleCount()))} />
+        {/* the round after a right answer; the last one of a short piece ends it */}
+        {right && piece.last ? (
+          <Button label="完成這一小段" iconAfter="arrow-right" variant="primary" size="lg" onClick={() => piece.next(true, () => setS(fresh(newAppleCount())))} />
+        ) : (
+          <Button label="新的一局" icon="replay" onClick={() => piece.next(right, () => setS(fresh(newAppleCount())))} />
+        )}
       </div>
     </Stage>
   );
