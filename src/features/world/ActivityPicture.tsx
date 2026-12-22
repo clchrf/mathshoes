@@ -96,6 +96,13 @@ const PICTURES: Partial<Record<string, () => ReactNode>> = {
   ),
   // 小鎮
   'how-think': () => <TenFrame double a={8} b={7} unit={U - 6} />,
+  // a story's structure: the whole, and the same whole as a part and the rest
+  'story-problems': () => (
+    <span className="activity-picture__col">
+      <DotGroup a={5} layout="line" unit={U - 4} />
+      <DotGroup a={3} b={2} layout="line" unit={U - 4} />
+    </span>
+  ),
   'town-bus': () => <TenFrame double a={12} unit={U - 6} />,
   'town-shoes': () => <ShoeStairs sizes={[2, 2, 2]} stepPx={26} showNumbers={false} />,
   'town-party': () => (

@@ -3,7 +3,7 @@ import { fresh } from './helpers';
 
 // Every visible button / link-button on every page is at least 48×48 CSS px
 // (CLAUDE.md §6), at the narrowest and a desktop width.
-const ROUTES = ['/', '/start', '/explore', '/learn', '/map', '/lab', '/place/town', '/go/number-match', '/go/fact-friends', '/tools', '/print', '/settings', '/about',
+const ROUTES = ['/', '/start', '/explore', '/learn', '/map', '/lab', '/place/town', '/go/number-match', '/go/fact-friends', '/go/story-problems', '/tools', '/print', '/settings', '/about',
   '/learn/balls-explore', '/learn/dot-cards', '/learn/compare', '/learn/conservation', '/learn/number-line-frog',
   '/learn/part-whole', '/learn/fair-share', '/learn/make-ten', '/learn/base-ten', '/learn/column-add', '/learn/column-sub',
   '/learn/hundred-chart', '/tools/hundredchart', '/tools/hands', '/tools/beats',
