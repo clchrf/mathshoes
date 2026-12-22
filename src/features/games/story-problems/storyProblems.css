@@ -132,3 +132,8 @@
   margin: 0;
   font-weight: 700;
 }
+
+/* forward is always on the right (CLAUDE.md §5) */
+.sp__found > .btn {
+  justify-self: end;
+}
