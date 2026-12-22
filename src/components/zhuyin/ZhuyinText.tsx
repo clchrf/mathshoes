@@ -19,8 +19,27 @@ export interface ZhProps {
   /** The text marks its words with spaces ('裝成 一箱'): each word stays whole on one line, so a
    *  narrow box breaks only between words. The spaces are not shown, spoken or read out. */
   words?: boolean;
+  /** Draw a ring around each number written in digits (一題一頁's 幫我把數字圈起來). Only the
+   *  look changes: the text, the zhuyin, the line breaks and what is read stay the same. */
+  markNumbers?: boolean;
   id?: string;
   tabIndex?: number;
+}
+
+/** Numbers in digits: 23, ２３, 1.5, 1,200. */
+const DIGIT_RUN = /([0-9０-９]+(?:[.,．][0-9０-９]+)*)/;
+
+/** Text with each digit run wrapped in a ring (an outline, so nothing moves). */
+function ringNumbers(text: string) {
+  return text.split(DIGIT_RUN).map((p, i) =>
+    i % 2 === 1 ? (
+      <span key={i} className="zy-ring">
+        {p}
+      </span>
+    ) : (
+      p
+    ),
+  );
 }
 
 function ZhuyinColumn({ reading }: { reading: string }) {
@@ -43,7 +62,7 @@ function ZhuyinColumn({ reading }: { reading: string }) {
   );
 }
 
-function renderTokens(tokens: Token[], showFor: (t: Extract<Token, { kind: 'han' }>) => boolean) {
+function renderTokens(tokens: Token[], showFor: (t: Extract<Token, { kind: 'han' }>) => boolean, markNumbers = false) {
   return tokens.map((t, i) => {
     if (t.kind === 'text') {
       const parts = t.text.split(/(\s+)/).filter((p) => p.length > 0 && !/^\s+$/.test(p));
@@ -51,7 +70,7 @@ function renderTokens(tokens: Token[], showFor: (t: Extract<Token, { kind: 'han'
         <Fragment key={i}>
           {parts.map((p, j) => (
             <span key={j} className={/\d/.test(p) ? 'zy-plain num' : 'zy-plain'}>
-              {p}
+              {markNumbers ? ringNumbers(p) : p}
             </span>
           ))}
         </Fragment>
@@ -72,7 +91,7 @@ function renderTokens(tokens: Token[], showFor: (t: Extract<Token, { kind: 'han'
  * Screen readers get the original text once (sr-only); the visual zhuyin
  * layout is aria-hidden so hanzi + bopomofo are never read twice.
  */
-export const Zh = memo(function Zh({ children, speak, speakKind = 'content', as, className, center, noZhuyin, words, id, tabIndex }: ZhProps) {
+export const Zh = memo(function Zh({ children, speak, speakKind = 'content', as, className, center, noZhuyin, words, markNumbers, id, tabIndex }: ZhProps) {
   const { settings } = useSettings();
   const Tag = (as ?? 'span') as ElementType;
   const groups = words ? String(children).split(/\s+/).filter(Boolean) : null;
@@ -96,6 +115,8 @@ export const Zh = memo(function Zh({ children, speak, speakKind = 'content', as,
               ))}
             </span>
           </>
+        ) : markNumbers ? (
+          ringNumbers(text)
         ) : (
           text
         )}
@@ -111,10 +132,10 @@ export const Zh = memo(function Zh({ children, speak, speakKind = 'content', as,
         {groups
           ? groups.map((g, i) => (
               <span key={i} className="zy-word">
-                {renderTokens(annotate(g), showFor)}
+                {renderTokens(annotate(g), showFor, markNumbers)}
               </span>
             ))
-          : renderTokens(annotate(text), showFor)}
+          : renderTokens(annotate(text), showFor, markNumbers)}
       </span>
     </Tag>
   );

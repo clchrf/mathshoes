@@ -12,6 +12,8 @@ import { GrownupsLayout } from './GrownupsLayout';
 import { GrownupsHome } from './GrownupsHome';
 import { TogetherPage } from './TogetherPage';
 import { StoriesPage } from './StoriesPage';
+import { OnePageAdmin } from '../onepage/OnePageAdmin';
+import { OnePagePrint } from '../onepage/OnePagePrint';
 import { isGatePassed, rememberGate } from './gate';
 import { GROWNUPS_BASE } from './sections';
 
@@ -32,6 +34,8 @@ export function GrownupsRoutes() {
         <Route path="stories/:storyId" element={<StoriesPage />} />
         <Route path="print" element={<PrintablesPage />} />
         <Route path="print/:sheetId" element={<PrintablesPage />} />
+        <Route path="one-page" element={<OnePageAdmin />} />
+        <Route path="one-page/print" element={<OnePagePrint />} />
         <Route path="*" element={<GrownupsNotFound />} />
       </Route>
     </Routes>

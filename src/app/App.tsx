@@ -32,6 +32,12 @@ const GrownupsRoutes = lazy(() =>
     default: m.GrownupsRoutes,
   })),
 );
+// 一題一頁 (a grown-up's worksheet, one problem per screen): its own small chunk too.
+const OnePageChild = lazy(() =>
+  import("../features/onepage/OnePageChild").then((m) => ({
+    default: m.OnePageChild,
+  })),
+);
 
 export function App() {
   return (
@@ -74,6 +80,14 @@ export function App() {
                     <Route
                       path="theater/:episodeId"
                       element={<TheaterPage />}
+                    />
+                    <Route
+                      path="one-page"
+                      element={
+                        <Suspense fallback={null}>
+                          <OnePageChild />
+                        </Suspense>
+                      }
                     />
                     <Route
                       path="grownups/*"

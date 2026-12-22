@@ -1,4 +1,6 @@
 /// <reference types="vitest/config" />
+import { readdirSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 
@@ -29,10 +31,38 @@ function securityMeta(): Plugin {
   };
 }
 
+// 一題一頁 reads PDFs in the browser with pdf.js. Chinese PDFs whose fonts use
+// Adobe's predefined character maps need those maps to extract text. They
+// are served from the site itself (pdfjs/cmaps/), never from another host:
+// copied into the build, and served from node_modules by the dev server.
+const CMAPS_DIR = fileURLToPath(new URL('./node_modules/pdfjs-dist/cmaps/', import.meta.url));
+const CMAPS_PATH = 'pdfjs/cmaps/';
+
+function pdfjsCmaps(): Plugin {
+  const files = () => readdirSync(CMAPS_DIR).filter((f) => /^[\w.-]+$/.test(f));
+  return {
+    name: 'mathshoes-pdfjs-cmaps',
+    configureServer(server) {
+      server.middlewares.use(`${server.config.base}${CMAPS_PATH}`, (req, res, next) => {
+        const name = (req.url ?? '').split('?')[0].replace(/^\//, '');
+        if (!files().includes(name)) return next();
+        res.setHeader('Content-Type', name.endsWith('.bcmap') ? 'application/octet-stream' : 'text/plain');
+        res.end(readFileSync(CMAPS_DIR + name));
+      });
+    },
+    generateBundle() {
+      for (const name of files()) this.emitFile({ type: 'asset', fileName: CMAPS_PATH + name, source: readFileSync(CMAPS_DIR + name) });
+    },
+  };
+}
+
 // base: set VITE_BASE=/repo-name/ when deploying to a sub-path (e.g. GitHub Pages)
 export default defineConfig({
   base: process.env.VITE_BASE ?? '/',
-  plugins: [react(), securityMeta()],
+  plugins: [react(), securityMeta(), pdfjsCmaps()],
+  // pdf.js is imported only when a PDF is opened; prebundle it at start so the
+  // dev server does not reload the page the first time that happens.
+  optimizeDeps: { include: ['pdfjs-dist/legacy/build/pdf.mjs'] },
   test: {
     environment: 'jsdom',
     include: ['src/**/*.test.{ts,tsx}'],
