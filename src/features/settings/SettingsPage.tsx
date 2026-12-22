@@ -8,6 +8,7 @@ import { useSpeech } from '../../components/speech/SpeechProvider';
 import { useProgress } from '../progress/ProgressContext';
 import { clearExploreRun } from '../assessment/exploreRun';
 import { useSettings } from './SettingsContext';
+import { VOICE_SAMPLE, VoicePicker } from './VoicePicker';
 import { LIMITS, type MotionMode, type PieceSize, type ScanKeys, type ScanMode, type SpeechMode, type ZhuyinMode } from './settingsModel';
 import '../progress/pages.css';
 
@@ -119,9 +120,11 @@ export function SettingsPage() {
             />
             <Stepper label="朗讀速度" value={s.speechRate} {...LIMITS.speechRate} format={pct} onChange={(v) => update({ speechRate: v })} decreaseLabel="變慢" increaseLabel="變快" />
             <Stepper label="朗讀音量" value={s.speechVolume} {...LIMITS.speechVolume} format={pct} onChange={(v) => update({ speechVolume: v })} decreaseLabel="變小聲" increaseLabel="變大聲" />
-            {s.speechMode !== 'off' && snapshot.support !== 'unsupported' && (
+            <VoicePicker />
+            {/* the voice list has its own 試聽 buttons; this one is for devices without a list */}
+            {s.speechMode !== 'off' && snapshot.support !== 'unsupported' && snapshot.voices.length === 0 && (
               <div>
-                <Button label="試聽" icon="speaker" speak={false} onClick={() => say('你好，我是小青蛙。三加四等於七。', 'manual')} />
+                <Button label="試聽" icon="speaker" speak={false} onClick={() => say(VOICE_SAMPLE, 'manual')} />
               </div>
             )}
             <Switch label="輕柔的音效" checked={s.soundEffects} onChange={(v) => update({ soundEffects: v })} description="按確定時有一聲輕輕的「收到了」，對或不對都一樣；完成時再一聲。沒有答錯的聲音。" />
