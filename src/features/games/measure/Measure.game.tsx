@@ -22,7 +22,6 @@ import { Button } from '../../../components/accessibility/Button';
 import { Equation } from '../../../components/math/Equation';
 import { Zh } from '../../../components/zhuyin/ZhuyinText';
 import { SpeechScope, useSpeech } from '../../../components/speech/SpeechProvider';
-import type { SkillStatus } from '../../../engine/assessment/skillStatus';
 import { shoeName } from '../../../engine/math/shoeTrains';
 import {
   CHANGE_OPTIONS,
@@ -306,14 +305,18 @@ function Measure({ state, setState, level, record, say, finishPiece }: GameApi) 
   );
 }
 
-const shows = (st: SkillStatus) => st === 'independent' || st === 'emerging';
+/** Right answers with no math hint needed before the next rung (owner decision 2026-12-22). */
+export const MEASURE_STEP_UP = 2;
 
 export const game: GameDef = {
   id: 'measure',
   Component: Measure,
   levels: MEASURE_LEVELS,
   // B7–B9 are observed only here for now, so "independent" (two days AND two
-  // activities) cannot happen yet: move up once a rung's skill is shown
-  // (emerging or independent), and back when it needs more practice.
-  pickLevel: (statusOf) => (shows(statusOf('B9')) ? 3 : shows(statusOf('B8')) ? 2 : shows(statusOf('B7')) ? 1 : 0),
+  // activities) cannot happen yet: move up once the rung's skill was answered
+  // right twice with no math hint, and back when it needs more practice.
+  pickLevel: (statusOf, independentOf) => {
+    const ready = (id: string) => (independentOf?.(id) ?? 0) >= MEASURE_STEP_UP && statusOf(id) !== 'practice';
+    return ready('B9') ? 3 : ready('B8') ? 2 : ready('B7') ? 1 : 0;
+  },
 };

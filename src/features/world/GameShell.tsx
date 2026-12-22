@@ -42,7 +42,8 @@ export function GameShell({ activity, game }: { activity: Activity; game: GameDe
   // The rung is chosen when a piece starts, not on every record.
   const pickLevel = () => {
     const statusOf = (id: string) => skillStatus(progress.skills[id]);
-    return Math.max(0, Math.min(game.levels.length - 1, game.pickLevel?.(statusOf) ?? 0));
+    const independentOf = (id: string) => progress.skills[id]?.independent ?? 0;
+    return Math.max(0, Math.min(game.levels.length - 1, game.pickLevel?.(statusOf, independentOf) ?? 0));
   };
   const [level, setLevel] = useState(pickLevel);
 

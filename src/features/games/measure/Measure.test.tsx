@@ -5,6 +5,7 @@ import { SettingsProvider } from '../../settings/SettingsContext';
 import { SpeechProvider } from '../../../components/speech/SpeechProvider';
 import { CHANGE_OPTIONS, MEASURE_PIECE, MEASURE_SKILLS, answerLabel, compareOptions, measureTask, startsApart, type MeasureTask } from '../../../engine/math/measure';
 import type { GameApi } from '../types';
+import type { SkillStatus } from '../../../engine/assessment/skillStatus';
 import { game, maxPlaced, newMeasurePiece, readMeasureState, type MeasureState } from './Measure.game';
 
 type State = Record<string, unknown> | undefined;
@@ -90,10 +91,16 @@ describe('量一量 (measure)', () => {
   it('registers with four rungs and picks the rung from skill records', () => {
     expect(game.id).toBe('measure');
     expect(game.levels).toHaveLength(4);
-    expect(game.pickLevel?.(() => 'unexplored')).toBe(0);
-    expect(game.pickLevel?.((id) => (id === 'B7' ? 'emerging' : 'unexplored'))).toBe(1);
-    expect(game.pickLevel?.((id) => (id === 'B9' ? 'unexplored' : 'emerging'))).toBe(2);
-    expect(game.pickLevel?.(() => 'independent')).toBe(3);
+    const pick = (counts: Record<string, number>, status: (id: string) => SkillStatus = () => 'emerging') => game.pickLevel?.(status, (id) => counts[id] ?? 0);
+    expect(pick({})).toBe(0);
+    // one right answer is not enough to move up; two are (owner decision)
+    expect(pick({ B7: 1 })).toBe(0);
+    expect(pick({ B7: 2 })).toBe(1);
+    expect(pick({ B7: 2, B8: 1 })).toBe(1);
+    expect(pick({ B7: 2, B8: 2 })).toBe(2);
+    expect(pick({ B7: 2, B8: 2, B9: 2 })).toBe(3);
+    // back down when the record says it needs more practice
+    expect(pick({ B7: 2, B8: 2 }, (id) => (id === 'B8' ? 'practice' : 'emerging'))).toBe(1);
   });
 
   it('not lined up: no answers until 對齊左邊, then 上面｜一樣長｜下面 in that order', () => {
