@@ -9,6 +9,8 @@ const ROUTES = ['/', '/start', '/explore', '/learn', '/map', '/lab', '/place/tow
 
 for (const width of WIDTHS) {
   test(`no horizontal scroll at ${width}px`, async ({ page }) => {
+    // one test walks every route: give it room as the route list grows
+    test.setTimeout(ROUTES.length * 5_000);
     await fresh(page);
     await page.setViewportSize({ width, height: 900 });
     const bad: string[] = [];
