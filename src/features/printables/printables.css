@@ -28,6 +28,9 @@
   border: var(--bw) solid var(--hairline);
   border-radius: var(--r-md);
 }
+.print-paper + .print-paper {
+  margin-top: var(--s-5);
+}
 .print-paper--portrait {
   max-width: 820px;
 }
@@ -305,6 +308,11 @@
     border: 0;
     border-radius: 0;
     max-width: none;
+  }
+  /* several papers: each starts a new sheet of A4 */
+  .print-paper + .print-paper {
+    margin: 0;
+    break-before: page;
   }
   .print-sheet--landscape {
     page: landscape;
