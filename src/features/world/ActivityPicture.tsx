@@ -114,6 +114,8 @@ const PICTURES: Partial<Record<string, () => ReactNode>> = {
   'garden-patterns': () => <Pattern />,
   // 花園時鐘: the play clock (short thick hand, long thin hand); decorative, not a question
   'garden-clock': () => <ClockFace minutes={120} size={84} />,
+  // 幾點幾分: 2:45, the long hand on 9 and the short hand almost at 3 (decorative, not a question)
+  'clock-minutes': () => <ClockFace minutes={165} size={84} />,
   'balls-explore': () => <DotGroup a={5} layout="scatter" seed={3} unit={U} counted={[0, 1]} />,
   conservation: () => (
     <span className="activity-picture__col">

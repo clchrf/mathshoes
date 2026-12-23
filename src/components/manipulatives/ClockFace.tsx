@@ -23,6 +23,12 @@ import { r2, svgA11y } from './geometry';
 //   ringNumber a dashed ring around one numeral
 //   jumps      one-hour arcs outside the rim (needs `outer`), planned dashed or
 //              done solid, each with an optional number
+//   minuteLabels  the minutes the long hand shows at a numeral ('5', '10' …),
+//              outside the rim (needs `outer`); '?' is a dashed ring with a ?,
+//              `ring` circles one label (a number to look at)
+//   tickDots   small dots just outside the rim at minute ticks (0–59): the
+//              small steps to count
+//   ghostMinute a dashed long hand at a minute (0–59): where it should go
 
 export interface ClockJump {
   /** the hour the jump starts at (any whole number; 12 → 1 is from 12) */
@@ -33,6 +39,15 @@ export interface ClockJump {
   planned?: boolean;
 }
 
+export interface ClockMinuteLabel {
+  /** the numeral (1–12) the label sits outside */
+  at: number;
+  /** '5', '10' … or '?' */
+  text: string;
+  /** a solid ring around it */
+  ring?: boolean;
+}
+
 export interface ClockMarks {
   hourHalo?: boolean;
   pointer?: boolean;
@@ -40,6 +55,9 @@ export interface ClockMarks {
   ghostHour?: number | null;
   ringNumber?: number | null;
   jumps?: ClockJump[];
+  minuteLabels?: ClockMinuteLabel[];
+  tickDots?: number[];
+  ghostMinute?: number | null;
 }
 
 export interface ClockFaceProps {
@@ -60,6 +78,8 @@ export interface ClockFaceProps {
 const R = 100;
 const NUM_R = 77;
 const JUMP_R = 114;
+const LABEL_R = 116;
+const DOT_R = 106;
 
 /** A point at `deg` clockwise from 12 o'clock, radius r. */
 function clockPoint(deg: number, r: number): { x: number; y: number } {
@@ -133,9 +153,28 @@ export function ClockFace({ minutes, size = 260, outer = false, marks = {}, anim
       {marks.ringNumber != null && (
         <circle data-mark="ring" cx={clockPoint(marks.ringNumber * 30, NUM_R).x} cy={clockPoint(marks.ringNumber * 30, NUM_R).y} r={15} fill="none" stroke={ink} strokeWidth={2.4} strokeDasharray="4 3" />
       )}
+      {marks.ghostMinute != null && (
+        <path data-mark="ghost-minute" d={MINUTE_HAND} fill="none" stroke={ink} strokeWidth={1.8} strokeDasharray="4 3" strokeLinejoin="round" transform={`rotate(${r2(marks.ghostMinute * 6)})`} />
+      )}
       {marks.ghostHour != null && (
         <path data-mark="ghost" d={HOUR_HAND} fill="none" stroke={ink} strokeWidth={2} strokeDasharray="4 3" strokeLinejoin="round" transform={`rotate(${r2(marks.ghostHour * 30)})`} />
       )}
+      {(marks.tickDots ?? []).map((m) => {
+        const p = clockPoint(m * 6, DOT_R);
+        return <circle key={`d${m}`} data-mark="tick-dot" cx={p.x} cy={p.y} r={3.2} fill={ink} />;
+      })}
+      {(marks.minuteLabels ?? []).map((l) => {
+        const p = clockPoint(l.at * 30, LABEL_R);
+        const query = l.text === '?';
+        return (
+          <g key={`m${l.at}`} data-mark="minute-label">
+            {(query || l.ring) && <circle cx={p.x} cy={p.y} r={12.5} fill={NEUTRAL.surface} stroke={ink} strokeWidth={2.2} strokeDasharray={query ? '4 3' : undefined} />}
+            <text x={p.x} y={p.y} data-minute-label={l.text} textAnchor="middle" dominantBaseline="central" fontSize={16} fontWeight={800} fill={ink} stroke={NEUTRAL.surface} strokeWidth={4} strokeLinejoin="round" paintOrder="stroke" style={{ fontFamily: 'var(--font-num)', letterSpacing: l.text.length > 1 ? '-0.04em' : undefined }}>
+              {l.text}
+            </text>
+          </g>
+        );
+      })}
       {(marks.jumps ?? []).map((j, i) => {
         const a0 = j.from * 30 + 3;
         const a1 = (j.from + 1) * 30 - 3;

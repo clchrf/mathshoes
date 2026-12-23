@@ -75,6 +75,11 @@ export const SKILLS: Skill[] = [
   { id: 'G7', stage: 'G', name: '整點', description: '短針指著幾，就是幾點。', prerequisites: ['G6', 'A6', 'B4'] },
   { id: 'G8', stage: 'G', name: '半點', description: '三點半的短針在三和四中間。', prerequisites: ['G7'] },
   { id: 'G9', stage: 'G', name: '過了幾個小時', description: '數短針跳了幾次，不是數有幾個數字。', prerequisites: ['G7', 'B6'] },
+  // 幾時幾分 (N-2-13): observed by 幾點幾分 (clock-minutes); one skill per rung, so stepUpLevel never skips one
+  { id: 'G10', stage: 'G', name: '長針和幾分', description: '長針走一大格是 5 分：長針指著 3，是 15 分。', prerequisites: ['G7', 'G8'] },
+  { id: 'G11', stage: 'G', name: '幾點幾分', description: '短針說幾點，長針說幾分；2 點 50 分的短針快到 3 了。', prerequisites: ['G10'] },
+  { id: 'G12', stage: 'G', name: '數到 1 分', description: '先五個五個數，再一格一格數小格子。', prerequisites: ['G11'] },
+  { id: 'G13', stage: 'G', name: '撥到幾點幾分', description: '用按鈕撥時鐘，長針走，短針也跟著走。', prerequisites: ['G11'] },
   // H 空間 (v2)
   { id: 'H1', stage: 'H', name: '在哪裡', description: '上面、下面、前面、後面、裡面、外面。', prerequisites: [] },
   { id: 'H2', stage: 'H', name: '照樣子拼', description: '看著樣子，把形狀拼出來。', prerequisites: ['H1'] },
