@@ -10,8 +10,10 @@ export interface LazyRegistry<T> {
   has(id: string): boolean;
   /**
    * The item, loading its file the first time. The same promise is returned on
-   * every call (React's `use()` needs that); a failed load is forgotten so the
-   * next call tries again.
+   * every call (React's `use()` needs that), a failed one too: the error then
+   * reaches the ErrorBoundary, whose 再試一次 reloads the page. (Forgetting a
+   * failed load made every render start a new download: an endless loop of
+   * requests behind 準備中…….)
    */
   load(id: string): Promise<T | undefined>;
   /** Load everything (tests, checks). */
@@ -38,27 +40,24 @@ export function lazyRegistry<M, T>(
     const known = loading.get(id);
     if (known) return known;
     const p = has(id)
-      ? byId[id]().then(
-          (mod) => {
-            // no module: the page is reloading itself (app/chunkLoad.ts); keep waiting quietly
-            if (!mod) return new Promise<never>(() => {});
-            return pick(mod);
-          },
-          (err: unknown) => {
-            loading.delete(id);
-            throw err;
-          },
-        )
+      ? byId[id]().then((mod) => {
+          // no module: the page is reloading itself (app/chunkLoad.ts); keep waiting quietly
+          if (!mod) return new Promise<never>(() => {});
+          return pick(mod);
+        })
       : Promise.resolve(undefined);
     // React's use() reads a settled promise's `status`/`value` without suspending
     // again: mark ours, so a file that is already here renders at once
-    const tracked = p as Promise<T | undefined> & { status?: string; value?: T | undefined };
+    const tracked = p as Promise<T | undefined> & { status?: string; value?: T | undefined; reason?: unknown };
     p.then(
       (value) => {
         tracked.status = 'fulfilled';
         tracked.value = value;
       },
-      () => {},
+      (reason: unknown) => {
+        tracked.status = 'rejected';
+        tracked.reason = reason;
+      },
     );
     loading.set(id, p);
     return p;
