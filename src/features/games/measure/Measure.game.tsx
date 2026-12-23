@@ -257,7 +257,7 @@ function Measure({ state, setState, level, record, say, finishPiece }: GameApi) 
           )}
         </div>
 
-        <section className="msr__card" aria-labelledby={askId}>
+        <section className={`msr__card${task.kind === 'compare' ? ' msr__card--compare' : ''}`} aria-labelledby={askId}>
           {given && (
             <p className="msr__given">
               <Zh speak>{given}</Zh>
@@ -274,7 +274,7 @@ function Measure({ state, setState, level, record, say, finishPiece }: GameApi) 
               confirmed={s.confirmed}
               correct={s.correct}
               locked={correct}
-              columns={3}
+              columns={task.kind === 'compare' ? undefined : 3}
               onSelect={(v) => commit({ selected: v })}
               onReset={() => commit({ selected: null })}
               onConfirm={confirm}

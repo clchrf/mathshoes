@@ -131,6 +131,14 @@
   justify-self: end;
 }
 
+/* 比長短 on a phone: three answers with zhuyin do not fit side by side, so
+   they stack like the picture: 上面… on top, 一樣長 in the middle, 下面… below. */
+@media (max-width: 600px) {
+  .msr__card--compare .choices__grid {
+    grid-auto-flow: row;
+  }
+}
+
 @media (max-width: 420px) {
   .msr__stage {
     padding: var(--s-3) var(--s-2) var(--s-2);

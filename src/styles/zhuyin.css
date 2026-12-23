@@ -21,11 +21,17 @@
   justify-content: center;
 }
 
-/* <Zh words>: a word stays whole on one line; lines break only between words */
+/* <Zh words>: a word stays whole on one line; lines break only between words.
+   A word wider than its whole box (a narrow phone) breaks inside instead of
+   spilling over the edge. */
 .zy-word {
   display: inline-flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
+  max-width: 100%;
   align-items: center;
+}
+.zy-center .zy-word {
+  justify-content: center;
 }
 .zy-unit {
   display: inline-flex;

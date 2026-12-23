@@ -187,3 +187,21 @@ test('量一量: the tile is on the 數鞋步道 page', async ({ page }) => {
   await tile.locator('a[href^="/go/measure"]').click();
   await page.locator('.msr').waitFor();
 });
+
+test('量一量 on a 320px phone: every answer stays inside its button (比長短 answers stack, 上面 on top)', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await start(page, []);
+  await page.getByRole('radio').first().waitFor();
+  const boxes = await page.locator('.choice').evaluateAll((els) =>
+    els.map((c) => {
+      const label = c.querySelector('.choice__label') as HTMLElement;
+      const cs = getComputedStyle(c);
+      const r = c.getBoundingClientRect();
+      return { fits: label.scrollWidth <= c.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) + 1, top: r.top };
+    }),
+  );
+  expect(boxes.every((b) => b.fits)).toBe(true);
+  // stacked like the picture: 上面… above 一樣長 above 下面…
+  expect(boxes[0].top).toBeLessThan(boxes[1].top);
+  expect(boxes[1].top).toBeLessThan(boxes[2].top);
+});

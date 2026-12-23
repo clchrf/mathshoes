@@ -384,9 +384,9 @@ export function compareOptions(ask: CompareTask['ask']) {
   ];
 }
 export const CHANGE_OPTIONS = [
-  { value: 'fewer', label: '比較少' },
-  { value: 'same', label: '一樣多' },
-  { value: 'more', label: '比較多' },
+  { value: 'fewer', label: '比較少', display: '比較 少' },
+  { value: 'same', label: '一樣多', display: '一樣 多' },
+  { value: 'more', label: '比較多', display: '比較 多' },
 ];
 /** The words of a non-number answer (上面比較長, 比較少 …); a number answer as digits. */
 export function answerLabel(t: MeasureTask, value: string = answerValue(t)): string {
