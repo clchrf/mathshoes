@@ -174,7 +174,8 @@ function CoinPurse({ state, setState, level, record, say, finishPiece }: GameApi
   const full = s.tray.length >= TRAY_MAX;
 
   // 換一換 does the exchange for the child (the math C8 asks about), so an
-  // answer after it is "with help", like a hint; it still counts as right.
+  // answer after it is "with help", like a hint (owner agreed 2026-12-23);
+  // it still counts as right, and toward the next rung (levels.ts).
   const right = () => {
     record(skills, s.wrongs > 0 || s.hint > 0 || s.swaps > 0 ? 'supported' : 'independent');
   };
