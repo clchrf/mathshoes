@@ -176,5 +176,15 @@ describe('speech text', () => {
     ['12 個', '十二 個'],
     ['2＋2＝4', '二加二等於四'],
     ['22 顆', '二十二 顆'],
+    // clock times: 兩點, 兩點半 (Taiwan Mandarin); other hours keep their numeral
+    ['2 點', '兩點'],
+    ['2 點半', '兩點半'],
+    ['12 點', '十二 點'],
+    ['從 2 點到 5 點', '從 兩點到 五 點'],
+    ['3 個小時', '三 個小時'],
+    ['2 個小時', '兩個小時'],
+    ['第 2 點', '第 二 點'],
+    ['給 2 點點', '給 二 點點'], // 點點 is the leopard cat, not a time
+    ['短針指著 2，長針指著 12。', '短針指著 二，長針指著 十二。'],
   ])('%s → %s', (input, out) => expect(toSpeechText(input)).toBe(out));
 });

@@ -75,6 +75,7 @@ export const ACTIVITIES: Activity[] = [
   { id: 'balls-explore', placeId: 'garden', kind: 'lesson', ref: 'balls-explore', name: '數一數', invite: '一個一個慢慢數，每個只數一次。', purpose: '一個對一個、最後數到的就是全部、零。', skillIds: lessonSkills('balls-explore'), ages: [3, 5] },
   { id: 'lab-oddeven', placeId: 'garden', kind: 'lab', ref: 'oddeven', name: '奇數和偶數', invite: '兩個兩個配成一對，每一顆都有伴嗎？', purpose: '奇數和偶數：兩個兩個配對，看有沒有落單（自由探索，沒有分數）。', skillIds: [], ages: [6, 8] },
   { id: 'conservation', placeId: 'garden', kind: 'lesson', ref: 'conservation', name: '排開還一樣多', invite: '排開了，數量有沒有變？', purpose: '數量守恆：排法變了，數量不變。', skillIds: lessonSkills('conservation'), ages: [4, 6] },
+  { id: 'garden-clock', placeId: 'garden', kind: 'game', ref: 'garden-clock', name: '花園時鐘', invite: '太陽走到哪裡了？時鐘上是幾點？我們一起看時間！', purpose: '時間（108 課綱 N-1-6、N-2-13）：上午、中午、下午、晚上照順序走，過完了又是新的一天；看時鐘的整點和半點（3 點半的短針在 3 和 4 中間），用按鈕撥時鐘；從一個整點到另一個整點，數短針跳了幾次，就是過了幾個小時。', skillIds: ['G6', 'G7', 'G8', 'G9'], ages: [6, 8] },
 
   // 小鎮 · 藍鵲查查
   { id: 'how-think', placeId: 'town', kind: 'game', ref: 'how-think', name: '你怎麼想', invite: '同一題，大家想法不一樣，你怎麼想？', purpose: '多種策略：湊十、雙倍再加一、往上數；比較不同的想法。', skillIds: ['C6', 'D6'], ages: [6, 8] },

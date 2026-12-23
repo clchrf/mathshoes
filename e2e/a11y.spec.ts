@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 import { fresh, pick } from './helpers';
 
 // Automated checks catch only part of WCAG; manual checks are listed in ACCESSIBILITY.md.
-const ROUTES = ['/', '/start', '/explore', '/learn', '/map', '/lab', '/place/town', '/go/number-match', '/go/fact-friends', '/go/story-problems', '/tools', '/print', '/settings', '/about', '/learn/balls-explore', '/learn/column-add', '/learn/make-ten', '/town/breakfast', '/town/shoes', '/play/space', '/play/fossil', '/learn/hundred-chart', '/tools/hundredchart', '/tools/hands', '/tools/beats', '/town/market', '/town/bus', '/town/party', '/town/lift', '/one-page', '/go/measure', '/go/coin-purse'];
+const ROUTES = ['/', '/start', '/explore', '/learn', '/map', '/lab', '/place/town', '/go/number-match', '/go/fact-friends', '/go/story-problems', '/tools', '/print', '/settings', '/about', '/learn/balls-explore', '/learn/column-add', '/learn/make-ten', '/town/breakfast', '/town/shoes', '/play/space', '/play/fossil', '/learn/hundred-chart', '/tools/hundredchart', '/tools/hands', '/tools/beats', '/town/market', '/town/bus', '/town/party', '/town/lift', '/one-page', '/go/measure', '/go/coin-purse', '/go/garden-clock'];
 
 for (const route of ROUTES) {
   test(`axe: ${route}`, async ({ page }) => {
