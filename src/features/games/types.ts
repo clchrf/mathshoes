@@ -60,9 +60,10 @@ export interface GameDef {
   levels: string[];
   /**
    * pick the starting rung from skill records; default 0.
-   * `independentOf(id)`: how many times the child answered right with no math hint.
+   * `rightOf(id)`: how many times the child answered right, with or without a
+   * math hint (independent + supported; owner decision 2026-12-23).
    */
-  pickLevel?: (statusOf: (skillId: string) => SkillStatus, independentOf?: (skillId: string) => number) => number;
+  pickLevel?: (statusOf: (skillId: string) => SkillStatus, rightOf?: (skillId: string) => number) => number;
 }
 
 /** What a *.game.tsx module exports. */
