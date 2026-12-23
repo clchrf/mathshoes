@@ -25,6 +25,15 @@ export interface TimerState {
 export type TimerPhase = 'play' | 'soon' | 'break' | 'resting' | 'rested';
 
 export const INITIAL_TIMER: TimerState = { activeMs: 0, lastTick: null, restStartedAt: null, remindAtMs: null };
+
+const timeOrNull = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : null);
+
+/** A saved timer in any shape (half-cleared storage, an older version) → a timer the reminder can use. */
+export function readTimer(raw: unknown): TimerState {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return INITIAL_TIMER;
+  const o = raw as Record<string, unknown>;
+  return { activeMs: timeOrNull(o.activeMs) ?? 0, lastTick: timeOrNull(o.lastTick), restStartedAt: timeOrNull(o.restStartedAt), remindAtMs: timeOrNull(o.remindAtMs) };
+}
 /** the longest gap between ticks that still counts as continuous play */
 export const TICK_GAP_MAX = 60_000;
 /** the gentle "almost time" note appears this long before the break */

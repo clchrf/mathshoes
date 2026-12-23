@@ -45,6 +45,7 @@ export const ACTIVITIES: Activity[] = [
   // 數鞋步道 · 小青蛙
   { id: 'shoe-path', placeId: 'path', kind: 'game', ref: 'shoe-path', name: '走步道', invite: '擲骰子，看我們走到哪一格！', purpose: '線性數字桌遊：擲骰子、一步一步走、從現在的位置往上數；1～10、1～20、1～100。', skillIds: ['A3', 'B4', 'B5'], ages: [3, 7] },
   { id: 'lily-pad', placeId: 'path', kind: 'game', ref: 'lily-pad', name: '跳到荷葉', invite: '荷葉在數線的哪裡？猜猜看再跳！', purpose: '數線估計：在 0～10、0～20、0～100 的數線上找到一個數的位置，看見差多遠。', skillIds: ['B5', 'B6', 'E6'], ages: [5, 8] },
+  { id: 'number-match', placeId: 'path', kind: 'game', ref: 'number-match', name: '同一個數', invite: '數字、十格板、數線，哪一個是同一個數？', purpose: '同一個數的三種樣子：數字、數量（十格板）和數線上的位置，互相配對。', skillIds: ['A6', 'B5'], ages: [4, 7] },
   { id: 'number-line-frog', placeId: 'path', kind: 'lesson', ref: 'number-line-frog', name: '數字小青蛙', invite: '我在數線上跳，往右變大，往左變小。', purpose: '數線上的位置、往前跳和往回跳。', skillIds: lessonSkills('number-line-frog'), ages: [5, 7] },
   { id: 'frog-jump', placeId: 'path', kind: 'classic', ref: 'frogjump', name: '青蛙跳格子', invite: '跳 1、跳 2、跳 5，剛好跳到荷葉上！', purpose: '用數線上的跳躍做加法和減法，跳法寫成算式。', skillIds: ['D1', 'D3', 'B6'], ages: [5, 8] },
   { id: 'space-mission', placeId: 'path', kind: 'classic', ref: 'space', name: '太空任務', invite: '幫火箭裝滿燃料，再飛到星球！', purpose: '湊十和數線：加剛好 10 格燃料，再用大引擎和小引擎在數線上飛。', skillIds: ['C5', 'B6'], ages: [5, 8] },

@@ -13,7 +13,7 @@ const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
  * keypad buttons are silent too. Digits run small → large, left → right, in
  * two rows of five. A wrong order shows a calm note and a new set of words.
  */
-export function AdultGate({ onPass }: { onPass: () => void }) {
+export function AdultGate({ onPass, back }: { onPass: () => void; back?: { label: string; onClick: () => void } }) {
   const [challenge, setChallenge] = useState<number[]>(() => makeChallenge());
   const [entered, setEntered] = useState<number[]>([]);
   const [wrong, setWrong] = useState(false);
@@ -48,7 +48,11 @@ export function AdultGate({ onPass }: { onPass: () => void }) {
   return (
     <main id="main" className="page gu-gate">
       <div className="gu-gate__back">
-        <LinkButton to="/" label="回到孩子的世界" icon="arrow-left" variant="quiet" />
+        {back ? (
+          <Button label={back.label} icon="arrow-left" variant="quiet" onClick={back.onClick} />
+        ) : (
+          <LinkButton to="/" label="回到孩子的世界" icon="arrow-left" variant="quiet" />
+        )}
       </div>
       <section className="gu-gate__card" aria-labelledby="gate-title">
         <FrogMascot size={64} />

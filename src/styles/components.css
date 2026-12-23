@@ -753,3 +753,49 @@ button.tile:hover {
 :root[data-button-spacing='true'] :has(> .btn + .btn) {
   gap: var(--s-6);
 }
+
+/* ErrorBoundary: a calm note when a page cannot be shown */
+.oops {
+  display: grid;
+  gap: var(--s-4);
+  max-width: 40rem;
+}
+.oops__grownups {
+  margin-top: var(--s-6);
+  color: var(--text-muted);
+}
+.oops__grownups summary {
+  cursor: pointer;
+  font-weight: 700;
+  min-height: var(--btn-min);
+  display: flex;
+  align-items: center;
+}
+
+/* 動一動 (MoveBreak): one movement idea at the end of a short piece */
+.move-break {
+  display: grid;
+  gap: var(--s-3);
+  width: 100%;
+  max-width: 32rem;
+  padding: var(--s-4);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-lg, 24px);
+  background: var(--surface, #fff);
+  text-align: start;
+}
+.move-break__idea {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+.move-break__note {
+  margin: 0;
+  color: var(--text-muted);
+}
+.move-break__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--s-3);
+}

@@ -41,6 +41,12 @@ const PICTURES: Partial<Record<string, () => ReactNode>> = {
   'hundred-chart': () => <NumberPath layout="hundred" from={1} to={30} stepPx={18} current={13} title="" />,
   // 螢火蟲夜空
   'firefly-glance': () => <FireflyGroup lit={7} total={10} unit={U} night />,
+  'number-match': () => (
+    <Row gap={12}>
+      <TenFrame a={6} unit={U - 8} />
+      <NumberPath from={0} to={4} stepPx={22} frogAt={3} title="" />
+    </Row>
+  ),
   'dot-cards': () => (
     <Row gap={14}>
       <DotGroup a={5} layout="dice" unit={U - 4} />

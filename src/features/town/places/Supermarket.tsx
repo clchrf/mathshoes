@@ -182,7 +182,7 @@ export default function Supermarket() {
                   <Button label="小青蛙放一盒" icon="eye" variant="ghost" onClick={() => setS({ ...s, boxes: s.boxes + 1, given: null, demoUsed: true })} />
                 )}
                 <Button label="全部拿回來" icon="undo" disabled={s.boxes === 0 && s.loose === 0} onClick={() => setS({ ...s, boxes: 0, loose: 0, given: null })} />
-                <Button label="交給客人" icon="check" variant="primary" size="lg" disabled={(s.boxes === 0 && s.loose === 0) || s.given !== null} onClick={giveEggs} />
+                <Button label="交給客人" receive icon="check" variant="primary" size="lg" disabled={(s.boxes === 0 && s.loose === 0) || s.given !== null} onClick={giveEggs} />
               </>
             )}
           </div>

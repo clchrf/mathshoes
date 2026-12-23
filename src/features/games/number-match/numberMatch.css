@@ -1,0 +1,125 @@
+/* 同一個數 — the shown look on top, the cards below (side by side on wide screens). */
+.nm {
+  display: grid;
+  gap: var(--s-4);
+  width: 100%;
+  max-width: 760px;
+  margin-inline: auto;
+  align-items: start;
+}
+@media (min-width: 1024px) {
+  .nm {
+    max-width: 1040px;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  }
+}
+.nm__shown {
+  margin: 0;
+  display: grid;
+  place-items: center;
+  min-height: 200px;
+  padding: var(--s-5);
+  background: var(--c-white, #fff);
+  border: 1px solid var(--hairline, #dde3e0);
+  border-radius: var(--r-xl, 32px);
+}
+.nm__card {
+  display: grid;
+  gap: var(--s-4);
+}
+.nm__ask {
+  margin: 0;
+  font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem);
+}
+
+/* pictures */
+.nm-frame {
+  position: relative;
+  display: inline-block;
+  line-height: 0;
+}
+.nm-frame svg {
+  max-width: 100%;
+  height: auto;
+}
+/* hint 3: a dashed outline around the top row (the full five), shape not colour */
+.nm-frame.is-five::after {
+  content: '';
+  position: absolute;
+  inset: -4px -4px 50% -4px;
+  border: 2px dashed var(--c-ink, #1d2522);
+  border-radius: 8px;
+  pointer-events: none;
+}
+.nm-line--lg {
+  width: min(100%, 520px);
+}
+.nm-line--md {
+  width: min(100%, 360px);
+}
+.nm-line__num {
+  font-family: var(--font-num);
+  font-weight: var(--fw-math, 800);
+  font-size: 15px;
+}
+.nm-numeral {
+  font-weight: var(--fw-math, 800);
+  line-height: 1;
+}
+.nm-numeral--lg {
+  font-size: clamp(5rem, 4rem + 4vw, 8rem);
+}
+.nm-numeral--md {
+  font-size: 2.6rem;
+}
+
+/* picture cards: the label under the picture is empty (the picture is the option) */
+.nm .choice {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-2);
+}
+.nm .choice__label:empty,
+.nm[data-to='frame'] .choice__label,
+.nm[data-to='line'] .choice__label {
+  display: none;
+}
+
+/* after the match: the three looks of the number */
+.nm__found {
+  display: grid;
+  gap: var(--s-3);
+  justify-items: start;
+}
+.nm__three {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-4);
+}
+.nm__three-item {
+  display: grid;
+  place-items: center;
+  min-height: 72px;
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--hairline, #dde3e0);
+  border-radius: var(--r-md, 16px);
+  background: var(--c-white, #fff);
+}
+.nm__found-line {
+  margin: 0;
+  font-weight: 800;
+}
+
+/* number-line cards are wide: one per row, so the frog and the ticks stay big */
+.nm[data-to='line'] .choices__grid {
+  grid-auto-flow: row;
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+/* narrow screens: ten-frame cards one per row too (the dots keep a size a child can see) */
+@media (max-width: 560px) {
+  .nm[data-to='frame'] .choices__grid {
+    grid-auto-flow: row;
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
