@@ -771,6 +771,17 @@ button.tile:hover {
   gap: var(--s-6);
 }
 
+/* Suspense fallback while a page, game or tool loads (app/lazyPage.tsx):
+   nothing moves; the note appears only after a moment. The page version keeps
+   roughly a page of height so the footer does not jump up and down. */
+.preparing {
+  min-height: 3em;
+  margin: 0;
+}
+.preparing-page {
+  min-height: 60vh;
+}
+
 /* ErrorBoundary: a calm note when a page cannot be shown */
 .oops {
   display: grid;

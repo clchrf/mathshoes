@@ -1,43 +1,39 @@
-import { lazy, Suspense } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { SettingsProvider } from "../features/settings/SettingsContext";
 import { SpeechProvider } from "../components/speech/SpeechProvider";
 import { ProgressProvider } from "../features/progress/ProgressContext";
 import { Layout } from "./Layout";
 import { ErrorBoundary } from "./ErrorBoundary";
-import { HomePage } from "../features/onboarding/HomePage";
-import { ExplorePage } from "../features/assessment/ExplorePage";
-import { MyLearningPage } from "../features/learning/MyLearningPage";
-import { SkillMapPage } from "../features/progress/SkillMapPage";
-import { LessonPage } from "../features/learning/LessonPage";
-import { LabPage } from "../features/laboratory/LabPage";
-import { PlaygroundPage } from "../features/playground/PlaygroundPage";
-import { TownPage } from "../features/town/TownPage";
-import { ToolboxPage } from "../features/toolbox/ToolboxPage";
-import { WorksheetPage } from "../features/printables/WorksheetPage";
-import { SettingsPage } from "../features/settings/SettingsPage";
-import { AboutPage } from "../features/onboarding/AboutPage";
 import { NotFoundPage } from "./NotFoundPage";
-import { DesignShowcasePage } from "./DesignShowcasePage";
+import { lazyNamed } from "./lazyPage";
 import { PondShell } from "../features/pond/PondShell";
 import { PondHomePage } from "../features/pond/PondHomePage";
-import { ActivityPage } from "../features/world/ActivityPage";
-import { PlacePage } from "../features/world/PlacePage";
-import { TodayPage } from "../features/world/TodayPage";
-import { TheaterPage } from "../features/theater/TheaterPage";
 
-// 家長角落 is its own chunk: children never download it unless someone opens it.
-const GrownupsRoutes = lazy(() =>
-  import("../features/grownups/GrownupsRoutes").then((m) => ({
-    default: m.GrownupsRoutes,
-  })),
-);
-// 一題一頁 (a grown-up's worksheet, one problem per screen): its own small chunk too.
-const OnePageChild = lazy(() =>
-  import("../features/onepage/OnePageChild").then((m) => ({
-    default: m.OnePageChild,
-  })),
-);
+// Only the pond home (the child's first page) is in the first download. Every
+// other page is its own file, loaded the first time it is opened; after that
+// the service worker keeps them all on this device (offline).
+// Suspense fallbacks: Layout (whole pages) and PondShell (pond pages).
+const HomePage = lazyNamed(() => import("../features/onboarding/HomePage"), "HomePage");
+const ExplorePage = lazyNamed(() => import("../features/assessment/ExplorePage"), "ExplorePage");
+const MyLearningPage = lazyNamed(() => import("../features/learning/MyLearningPage"), "MyLearningPage");
+const SkillMapPage = lazyNamed(() => import("../features/progress/SkillMapPage"), "SkillMapPage");
+const LessonPage = lazyNamed(() => import("../features/learning/LessonPage"), "LessonPage");
+const LabPage = lazyNamed(() => import("../features/laboratory/LabPage"), "LabPage");
+const PlaygroundPage = lazyNamed(() => import("../features/playground/PlaygroundPage"), "PlaygroundPage");
+const TownPage = lazyNamed(() => import("../features/town/TownPage"), "TownPage");
+const ToolboxPage = lazyNamed(() => import("../features/toolbox/ToolboxPage"), "ToolboxPage");
+const WorksheetPage = lazyNamed(() => import("../features/printables/WorksheetPage"), "WorksheetPage");
+const SettingsPage = lazyNamed(() => import("../features/settings/SettingsPage"), "SettingsPage");
+const AboutPage = lazyNamed(() => import("../features/onboarding/AboutPage"), "AboutPage");
+const DesignShowcasePage = lazyNamed(() => import("./DesignShowcasePage"), "DesignShowcasePage");
+const ActivityPage = lazyNamed(() => import("../features/world/ActivityPage"), "ActivityPage");
+const PlacePage = lazyNamed(() => import("../features/world/PlacePage"), "PlacePage");
+const TodayPage = lazyNamed(() => import("../features/world/TodayPage"), "TodayPage");
+const TheaterPage = lazyNamed(() => import("../features/theater/TheaterPage"), "TheaterPage");
+// 家長角落: children never download it unless someone opens it.
+const GrownupsRoutes = lazyNamed(() => import("../features/grownups/GrownupsRoutes"), "GrownupsRoutes");
+// 一題一頁 (a grown-up's worksheet, one problem per screen).
+const OnePageChild = lazyNamed(() => import("../features/onepage/OnePageChild"), "OnePageChild");
 
 export function App() {
   return (
@@ -81,22 +77,8 @@ export function App() {
                       path="theater/:episodeId"
                       element={<TheaterPage />}
                     />
-                    <Route
-                      path="one-page"
-                      element={
-                        <Suspense fallback={null}>
-                          <OnePageChild />
-                        </Suspense>
-                      }
-                    />
-                    <Route
-                      path="grownups/*"
-                      element={
-                        <Suspense fallback={null}>
-                          <GrownupsRoutes />
-                        </Suspense>
-                      }
-                    />
+                    <Route path="one-page" element={<OnePageChild />} />
+                    <Route path="grownups/*" element={<GrownupsRoutes />} />
                   </Route>
                   <Route path="*" element={<NotFoundPage />} />
                 </Route>

@@ -1,0 +1,152 @@
+/* 量一量 — the picture on top (with its buttons), then the question and the answers. */
+.msr {
+  display: grid;
+  gap: var(--s-4);
+  width: 100%;
+  max-width: 860px;
+  margin-inline: auto;
+  min-width: 0;
+}
+
+/* ---------- the picture ---------- */
+.msr__stage {
+  display: grid;
+  gap: var(--s-3);
+  min-width: 0;
+  padding: var(--s-4) var(--s-3) var(--s-3);
+  border-radius: 24px;
+  background: var(--surface-sunken, #f3f6f4);
+}
+.msr-board {
+  width: 100%;
+  margin-inline: auto;
+  min-width: 0;
+}
+.msr-board__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* 對齊左邊: the things slide to the start line once (instantly when motion is off: --dur is 0) */
+.msr-slide {
+  transition: transform calc(var(--dur, 180ms) * 3) var(--ease, ease-out);
+}
+/* a new shoe slides in from the left once (only when motion is allowed) */
+@media (prefers-reduced-motion: no-preference) {
+  .msr-shoe-in {
+    animation: msr-shoe-in calc(var(--dur, 180ms) * 1.6) var(--ease, ease-out) both;
+    transform-box: fill-box;
+  }
+}
+@keyframes msr-shoe-in {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- buttons under the picture ---------- */
+.msr__tools {
+  display: grid;
+  gap: var(--s-2);
+}
+.msr__tools--align {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-3);
+}
+.msr__note,
+.msr__status {
+  margin: 0;
+  font-weight: 700;
+}
+/* the lane's state is words in a frame (not colour): dashed until the shoes reach the end */
+.msr__status {
+  justify-self: start;
+  padding: 2px 14px;
+  border: 2.5px dashed var(--grid-line, #86908b);
+  border-radius: 999px;
+  background: var(--surface, #fff);
+}
+.msr__status[data-lane='exact'] {
+  border-style: solid;
+  border-color: var(--c-ink, #1d2522);
+}
+/* 拿走一隻 on the left, 放一隻鞋 on the right (減少在左，增加在右); on a narrow
+   phone 放一隻鞋 wraps to its own row, still on the right */
+.msr__lane-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-3);
+}
+.msr__lane-buttons > .btn {
+  flex: none;
+  white-space: nowrap;
+}
+.msr__lane-buttons > .btn:last-child {
+  margin-left: auto;
+}
+
+/* ---------- the question ---------- */
+.msr__card {
+  display: grid;
+  gap: var(--s-4);
+  min-width: 0;
+}
+.msr__given {
+  margin: 0;
+  font-size: clamp(1.1rem, 1rem + 0.4vw, 1.3rem);
+  font-weight: 700;
+}
+.msr__ask {
+  margin: 0;
+  font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem);
+}
+.msr__ask:focus {
+  outline: none;
+}
+.msr__found {
+  display: grid;
+  gap: var(--s-3);
+  justify-items: start;
+}
+.msr__equation,
+.msr__found-line {
+  margin: 0;
+}
+.msr__found-line {
+  font-weight: 700;
+}
+/* forward is always on the right (CLAUDE.md §5) */
+.msr__found > .btn {
+  justify-self: end;
+}
+
+/* 比長短 on a phone: three answers with zhuyin do not fit side by side, so
+   they stack like the picture: 上面… on top, 一樣長 in the middle, 下面… below. */
+@media (max-width: 600px) {
+  .msr__card--compare .choices__grid {
+    grid-auto-flow: row;
+  }
+}
+
+@media (max-width: 420px) {
+  .msr__stage {
+    padding: var(--s-3) var(--s-2) var(--s-2);
+  }
+  .msr__lane-buttons {
+    gap: var(--s-2);
+  }
+  .msr__lane-buttons > .btn {
+    padding-inline: var(--s-3);
+  }
+}

@@ -3,6 +3,9 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
+import { leanFonts } from './vite-plugins/fonts.ts';
+import { offline } from './vite-plugins/offline.ts';
+import { shellChunk } from './vite-plugins/chunks.ts';
 
 // Content Security Policy for the published site. GitHub Pages cannot send
 // headers, so it goes in a <meta> tag, and only in the production build (the
@@ -59,7 +62,14 @@ function pdfjsCmaps(): Plugin {
 // base: set VITE_BASE=/repo-name/ when deploying to a sub-path (e.g. GitHub Pages)
 export default defineConfig({
   base: process.env.VITE_BASE ?? '/',
-  plugins: [react(), securityMeta(), pdfjsCmaps()],
+  plugins: [react(), securityMeta(), pdfjsCmaps(), leanFonts(), offline()],
+  build: {
+    // Never inline font files into the CSS: a page downloads only the font
+    // slices it shows (see vite-plugins/fonts.ts). Other small assets as usual.
+    assetsInlineLimit: (file) => (/\.woff2?$/.test(file) ? false : undefined),
+    // stable file names across deploys: an update downloads only what changed (vite-plugins/chunks.ts)
+    rolldownOptions: { output: { codeSplitting: { groups: [{ name: shellChunk() }] } } },
+  },
   // pdf.js is imported only when a PDF is opened; prebundle it at start so the
   // dev server does not reload the page the first time that happens.
   optimizeDeps: { include: ['pdfjs-dist/legacy/build/pdf.mjs'] },

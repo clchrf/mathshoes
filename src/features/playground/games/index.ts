@@ -1,13 +1,17 @@
 // Playground games as data: the page renders the index and /play/:gameId
 // from this list. Order = order on the index page.
+// Each game's component is its own file, downloaded the first time the game
+// is opened (PlaygroundPage wraps it in <Suspense>).
 import type { ComponentType } from 'react';
-import FrogJumpGame from './FrogJumpGame';
-import AppleBoxGame from './AppleBoxGame';
-import ShopGame from './ShopGame';
-import FairShareGame from './FairShareGame';
-import MakeTenGame from './MakeTenGame';
-import SpaceMission from '../../space/SpaceMission';
-import FossilDig from '../../fossil/FossilDig';
+import { lazyDefault } from '../../../app/lazyPage';
+
+const FrogJumpGame = lazyDefault(() => import('./FrogJumpGame'));
+const AppleBoxGame = lazyDefault(() => import('./AppleBoxGame'));
+const ShopGame = lazyDefault(() => import('./ShopGame'));
+const FairShareGame = lazyDefault(() => import('./FairShareGame'));
+const MakeTenGame = lazyDefault(() => import('./MakeTenGame'));
+const SpaceMission = lazyDefault(() => import('../../space/SpaceMission'));
+const FossilDig = lazyDefault(() => import('../../fossil/FossilDig'));
 
 export interface GameDef {
   id: string;

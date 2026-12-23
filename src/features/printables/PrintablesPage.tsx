@@ -7,6 +7,7 @@ import { LinkButton } from '../../components/accessibility/Button';
 import { UiIcon, type UiIconName } from '../../components/icons/UiIcon';
 import { BoardGameSheet } from './BoardGameSheet';
 import { ShoeCardsSheet } from './ShoeCardsSheet';
+import { StorySheetPage } from './StorySheetPage';
 import { TenFrameSheet } from './TenFrameSheet';
 import { WorksheetPage } from './WorksheetPage';
 import '../grownups/grownups.css';
@@ -25,6 +26,7 @@ const PRINTABLES: Printable[] = [
   { id: 'shoe-cards', title: '數鞋卡', description: '一號鞋到十號鞋，剪下來排一排、比長短、玩接龍。', icon: 'shoe', Component: ShoeCardsSheet },
   { id: 'ten-frames', title: '十格板', description: '放豆子、瓶蓋或硬幣，一起看出五和十。', icon: 'box', Component: TenFrameSheet },
   { id: 'worksheet', title: '直式學習單', description: '兩位數的直式加法和減法，大方格、可以選提示和答案頁。', icon: 'print', Component: WorksheetPage },
+  { id: 'story-problems', title: '故事題學習單', description: '小鎮故事題的紙本版：生活小故事，有長條圖的格子可以畫，再寫算式和答案；可以附答案頁。', icon: 'story', Component: StorySheetPage },
 ];
 
 export function PrintablesPage() {

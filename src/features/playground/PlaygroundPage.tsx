@@ -23,6 +23,7 @@ export function PlaygroundPage() {
       {game ? (
         <>
           <ActivityHeader backTo={back.to} backLabel={back.label} title={game.title} purpose={game.purpose} />
+          {/* its own file, loaded on first use: the whole page waits for it (app/Layout.tsx), so nothing jumps */}
           <game.Component key={game.id} />
           <DoneBar activity={activityFor('classic', game.id)} />
         </>

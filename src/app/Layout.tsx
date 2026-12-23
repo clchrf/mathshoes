@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { ErrorBoundary } from './ErrorBoundary';
+import { Preparing } from './Preparing';
 import { Logo, BRAND } from '../components/branding/Brand';
 import { Zh } from '../components/zhuyin/ZhuyinText';
 import { Icon, type IconName } from '../components/accessibility/Icon';
@@ -121,7 +122,10 @@ export function Layout() {
       </header>
       <BreakReminder />
       <ErrorBoundary scope="page" resetKey={location.pathname}>
-        <Outlet />
+        {/* pages load the first time they are opened (App.tsx) */}
+        <Suspense fallback={<Preparing page />}>
+          <Outlet />
+        </Suspense>
       </ErrorBoundary>
       <ScanController />
       <TapGuard />

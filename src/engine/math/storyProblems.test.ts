@@ -5,6 +5,7 @@ import {
   STORY_KINDS,
   STORY_LEVELS,
   STORY_PIECE,
+  STORY_SHEET_SIZES,
   answerOf,
   answerSentence,
   clampStoryLevel,
@@ -30,9 +31,11 @@ import {
   storyPicture,
   storyQuestion,
   storyRangeOf,
+  storySheet,
   storySkills,
   storyTask,
   storyText,
+  storyUnit,
   type StoryKind,
   type StoryTask,
 } from './storyProblems';
@@ -283,5 +286,91 @@ describe('故事題 words never give the answer away early', () => {
       expect(numbersIn(findingLine(t))).toEqual([]);
     }
     expect(STORY_PIECE).toBe(4);
+  });
+});
+
+describe('故事題學習單 (the printed sheet)', () => {
+  it('asking for a kind the seed would draw anyway changes nothing; a kind from another rung is ignored', () => {
+    for (const level of LEVELS) {
+      for (let seed = 1; seed <= 100; seed++) {
+        const t = storyTask(level, seed);
+        expect(storyTask(level, seed, undefined, t.kind)).toEqual(t);
+        const other = STORY_KINDS.find((k) => !storyKindsOf(level).includes(k));
+        if (other) expect(storyTask(level, seed, undefined, other)).toEqual(t);
+        // a wanted kind keeps the seed's place and numbers
+        for (const kind of storyKindsOf(level)) {
+          const w = storyTask(level, seed, undefined, kind);
+          expect(w.kind).toBe(kind);
+          expect([w.context, w.p, w.q]).toEqual([t.context, t.p, t.q]);
+        }
+      }
+    }
+  });
+
+  it('gives the asked number of right problems in the rung’s numbers, each with its measure word', () => {
+    const { bad, check } = collector();
+    for (const level of LEVELS) {
+      const [lo, hi] = storyRangeOf(level);
+      for (const count of STORY_SHEET_SIZES) {
+        for (let seed = 1; seed <= 300; seed++) {
+          const sheet = storySheet(level, count, seed);
+          const where = `rung ${level} ×${count} #${seed}`;
+          check(sheet.length === count, `${where} has ${sheet.length}`);
+          for (const t of sheet) {
+            const c = STORY_CONTEXTS.find((x) => x.id === t.context)!;
+            const unit = storyUnit(t);
+            check(storyKindsOf(level).includes(t.kind), `${where} kind ${t.kind}`);
+            check(t.big === t.p + t.q && t.answer > 0 && t.answer === answerOf(t.kind, t.p, t.q), `${where} answer ${t.answer}`);
+            check(holds(equationText(t), t.answer) && solvedText(t) === equationText(t).replace('?', String(t.answer)), `${where} ${equationText(t)}`);
+            check(fitsRung(level, t.p, t.q, c.max) && t.big >= lo && t.big <= hi, `${where} numbers ${t.p}+${t.q}`);
+            if (level === 3) check(noRegrouping(t.p, t.q), `${where} regroups ${t.p}+${t.q}`);
+            check(unit === c.unit && storyQuestion(t).includes(`幾${unit}`), `${where} unit ${unit}: ${storyQuestion(t)}`);
+            check(answerSentence(t).includes(` ${t.answer} ${unit}`), `${where} ${answerSentence(t)}`);
+          }
+        }
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it('mixes the rung’s kinds in turn and never puts the same place twice (so never side by side)', () => {
+    const { bad, check } = collector();
+    for (const level of LEVELS) {
+      const kinds = storyKindsOf(level);
+      for (const count of STORY_SHEET_SIZES) {
+        for (let seed = 1; seed <= 300; seed++) {
+          const sheet = storySheet(level, count, seed);
+          const where = `rung ${level} ×${count} #${seed}`;
+          const places = sheet.map((t) => t.context);
+          check(new Set(places).size === count, `${where} places ${places}`);
+          check(places.every((p, i) => i === 0 || p !== places[i - 1]), `${where} neighbours ${places}`);
+          // as many kinds as fit; no kind more than once more than another
+          const tally = new Map<string, number>();
+          for (const t of sheet) tally.set(t.kind, (tally.get(t.kind) ?? 0) + 1);
+          check(tally.size === Math.min(count, kinds.length), `${where} kinds ${[...tally.keys()]}`);
+          check(Math.max(...tally.values()) - Math.min(...tally.values()) <= 1, `${where} uneven ${[...tally.entries()]}`);
+        }
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it('is the same for the same seed, and the next seed (換一批) gives another sheet', () => {
+    for (const level of LEVELS) {
+      for (const count of STORY_SHEET_SIZES) {
+        const seen = new Set<string>();
+        for (let seed = 1; seed <= 200; seed++) {
+          const sheet = storySheet(level, count, seed);
+          expect(storySheet(level, count, seed)).toEqual(sheet);
+          const key = JSON.stringify(sheet);
+          expect(key).not.toBe(JSON.stringify(storySheet(level, count, seed + 1)));
+          seen.add(key);
+        }
+        expect(seen.size).toBe(200);
+      }
+    }
+    // the rung and the count are clamped and rounded
+    expect(storySheet(9, 4.2, 7)).toEqual(storySheet(3, 4, 7));
+    expect(storySheet(0, 0, 7)).toHaveLength(1);
   });
 });

@@ -652,12 +652,18 @@ export function makeStoryTask(kind: StoryKind, context: string, p: number, q: nu
 type Prev = { kind: string; context: string; p: number; q: number };
 const sameTask = (a: Prev, b?: Prev) => !!b && a.kind === b.kind && a.context === b.context && a.p === b.p && a.q === b.q;
 
-/** A new problem for `level`, never the same (nor the same story place) as the one just played. */
-export function storyTask(level: number, seed: number, prev?: Prev): StoryTask {
+/**
+ * A new problem for `level`, never the same (nor the same story place) as the
+ * one just played. `want` asks for one of the rung's kinds (the printed sheet
+ * takes turns); the seed's draw is made either way, so a seed gives the same
+ * place and numbers as before.
+ */
+export function storyTask(level: number, seed: number, prev?: Prev, want?: StoryKind): StoryTask {
   const rung = clampStoryLevel(level);
   const rand = seededRandom(seed);
   const kinds = RUNG_KINDS[rung];
-  const kind = kinds[Math.floor(rand() * kinds.length)];
+  const drawn = kinds[Math.floor(rand() * kinds.length)];
+  const kind = want && kinds.includes(want) ? want : drawn;
   const all = contextsFor(rung);
   const places = all.filter((c) => c.id !== prev?.context);
   const ctx = (places.length ? places : all)[Math.floor(rand() * (places.length || all.length))];
@@ -968,4 +974,45 @@ export function storyPicture(t: StoryTask): { top: BarPart[]; bottom: BarPart[] 
     case 'compare':
       return { top: [part('big', c.compare.tags[0])], bottom: [part('p', c.compare.tags[1]), part('q', '相差', true)] };
   }
+}
+
+/* ------------------------------------------------------------ paper sheet */
+
+/** The measure word of a problem, the one right after 幾 in its question (個, 條, 元 …). */
+export const storyUnit = (t: StoryTask) => contextOf(t).unit;
+
+/** Problems on one printed page (故事題學習單). */
+export const STORY_SHEET_SIZES = [4, 6] as const;
+
+/** Problem `i`'s seed on sheet `seed`, try `k`: a hash, so neighbouring sheets share nothing. */
+const sheetSeed = (seed: number, i: number, k: number) => Math.imul(seed ^ 0x5bd1e995, 0x2c1b3c6d) ^ Math.imul(i + 1, 0x297a2d39) ^ Math.imul(k + 1, 0x7feb352d);
+
+/**
+ * A printed sheet (故事題學習單): `count` problems of rung `level`, the same
+ * for the same seed (so the preview is what prints, and a reload shows the
+ * same sheet). The rung's kinds take turns, in an order the seed picks, so a
+ * sheet mixes them; each problem comes from a place not used yet on the sheet
+ * (there are always enough), and never from the place of the problem before it.
+ */
+export function storySheet(level: number, count: number, seed: number): StoryTask[] {
+  const rung = clampStoryLevel(level);
+  const n = Math.max(1, Math.min(12, Math.round(count) || 1));
+  const rand = seededRandom(seed);
+  // the rung's kinds in a seeded order (Fisher–Yates), then taken in turn
+  const kinds = [...RUNG_KINDS[rung]];
+  for (let i = kinds.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [kinds[i], kinds[j]] = [kinds[j], kinds[i]];
+  }
+  const places = contextsFor(rung).length;
+  const out: StoryTask[] = [];
+  for (let i = 0; i < n; i++) {
+    const kind = kinds[i % kinds.length];
+    const prev = out[i - 1];
+    const used = (t: StoryTask) => out.length < places && out.some((o) => o.context === t.context);
+    let t = storyTask(rung, sheetSeed(seed, i, 0), prev, kind);
+    for (let k = 1; k < 60 && used(t); k++) t = storyTask(rung, sheetSeed(seed, i, k), prev, kind);
+    out.push(t);
+  }
+  return out;
 }

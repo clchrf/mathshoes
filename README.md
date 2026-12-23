@@ -153,6 +153,31 @@ VITE_BASE=/mathshoes/ npm run build
 
 推到 `main` 時，`.github/workflows/deploy-pages.yml` 會自動：執行 `npm test` → 用 `VITE_BASE=/mathshoes/` 建置 → 把 `index.html` 複製成 `404.html`（GitHub Pages 沒有前端路由的導回，靠它讓 `/mathshoes/town/lift` 這類網址直接打開或重新整理也能用）→ 發布。測試沒過就不會發布。
 
+## 沒有網路也能用、第一次打開比較輕
+
+給舊手機、網路慢、要算流量或常常沒有網路的孩子。
+
+**第一次打開只下載首頁需要的東西**
+- 池塘首頁以外的每一頁、每個遊戲、小鎮的每個地方、遊樂場的每個遊戲、小劇場的每一集、每段動畫說明，都是第一次打開時才下載（`src/app/App.tsx` 的 `lazyNamed`、`src/app/lazyRegistry.ts`）。選單和今天的冒險要用的名稱、說明這些資料仍然一開始就有。
+- 下載中的畫面：0.4 秒內什麼都不顯示，之後是一行安靜的「準備中……」（不轉圈、不閃爍，`src/app/Preparing.tsx`）。在網站裡換頁時，舊的一頁會留著，直到新的一頁準備好。
+- 如果某一頁的檔案下載失敗（網路斷了，或剛好發布了新版），網站自己重新整理一次（同一次瀏覽只會一次，`src/app/chunkLoad.ts`）；再失敗就顯示「不是你的錯，可能是網路不太穩」，按「再試一次」會重新整理。
+- 字型只放用到的粗細，不再另外附舊瀏覽器用的 `.woff`，也不把字型塞進 CSS 裡（`vite-plugins/fonts.ts`）。
+- 新增遊戲、動畫說明、小劇場時要遵守的命名（單元測試會檢查）：遊戲資料夾名稱＝遊戲 id（`src/features/games/<id>/*.game.tsx`）；動畫說明、小劇場的檔名＝id（`<id>.explainer.tsx`、`<id>.episode.tsx`）。這樣不用先下載內容，就知道有哪些。
+
+**沒有網路也能用（service worker）**
+- 正式網站第一次打開後，瀏覽器會在背景把網站的程式、樣式和圖片存在這台裝置（約 2.1 MB，壓縮後下載約 0.6 MB）。之後沒有網路也能打開任何一頁。學習紀錄本來就只存在這台裝置，所以離線也照常記錄。
+- 字型不先存：整套中文字型有好幾 MB，對要算流量的裝置太重。只存這台裝置真的用過的字型檔；離線時遇到沒用過的字，會用裝置內建的字型顯示。
+- 大人的 PDF 讀取器（pdf.js）不先存，第一次用到時才存。
+- 程式在 `src/offline/serviceWorker.js`，建置時由 `vite-plugins/offline.ts` 填入這一版的檔案清單，輸出成 `dist/sw.js`；只在正式版、而且瀏覽器支援時註冊（`src/offline/registerOffline.ts`），範圍就是網站的路徑（`VITE_BASE`）。開發伺服器（`npm run dev`）沒有 service worker。
+- 也可以「加到主畫面」（`public/manifest.webmanifest`，圖示在 `public/icons/`，用 `node scripts/make-icons.mjs` 從 favicon 的青蛙產生）。
+
+**發布新版以後**
+- 照平常發布就好，不用改版本號：檔案清單的內容一變，`sw.js` 就不一樣，瀏覽器下次檢查（打開網站時，或開著網站超過一小時後再回到這個分頁）會在背景下載新版。
+- 新版**不會**讓正在玩的畫面突然重新整理；下一次打開或重新整理時才用新版。已經開著的舊畫面可以繼續用：上一版的檔案會留到再下一版。
+- 檔名沒變的檔案（內容一樣）不會重新下載；網站共用的程式放在 `shell` 檔案裡（`vite-plugins/chunks.ts`），改一個遊戲只會換掉那個遊戲和很小的入口檔。
+- 測試離線：`npm run build && npx vite preview --port 5216`，再用 `PREVIEW_URL=http://localhost:5216` 跑 `e2e/offline.spec.ts`（設定檔的 `baseURL` 要指向預覽；平常的 E2E 會跳過這個測試）。也可以在 Chrome 開發者工具 › Application › Service workers 勾「Offline」試。
+- 萬一 service worker 本身有錯：修好再發布就好。瀏覽器檢查 `sw.js` 時不經過一般的快取，所以裝置會在下一次打開網站時拿到修好的版本；新版啟用時會刪掉舊版存的檔案（只留上一版）。
+
 ## 授權與素材
 
 青蛙吉祥物、圖示與數學圖像都是本專案自行繪製的 SVG。字型為 Noto Sans TC 與 Poppins（SIL Open Font License）。教材內容為原創，未複製教科書或其他網站的內容。
