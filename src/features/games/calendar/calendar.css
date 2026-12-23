@@ -1,0 +1,419 @@
+/* 月曆 — the strip of days or the month page on top, then the question and the answers. */
+.cal {
+  display: grid;
+  gap: var(--s-4);
+  width: 100%;
+  max-width: 860px;
+  margin-inline: auto;
+  min-width: 0;
+}
+
+/* ---------- the picture ---------- */
+.cal__stage {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-3);
+  min-width: 0;
+  padding: var(--s-4) var(--s-3);
+  border-radius: 24px;
+  background: var(--surface-sunken, #f3f6f4);
+}
+
+/* a day card: the weekday, the day, and 今天 under the frog's day */
+.cal-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--s-2);
+  width: 100%;
+  max-width: 560px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cal-day,
+.cal__card--cards .choice {
+  min-width: 0;
+  border: 2.5px solid var(--grid-line, #86908b);
+  border-radius: 16px;
+  background: var(--c-white, #fff);
+}
+.cal-day__face {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 2px;
+  padding: var(--s-2) 4px;
+}
+.cal-day--today {
+  border: 3.5px solid var(--c-ink, #1d2522);
+}
+.cal-day__wd {
+  font-weight: 800;
+  font-size: 1rem;
+  text-align: center;
+}
+.cal-day__num {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  font-weight: 800;
+  font-size: 1.15rem;
+  white-space: nowrap;
+}
+.cal-day__num .num {
+  font-size: 1.9rem;
+  line-height: 1.1;
+}
+.cal-day__tag {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 26px;
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+.cal-day__tag[data-found] {
+  padding: 0 8px;
+  border: 2px dashed var(--c-ink, #1d2522);
+  border-radius: 999px;
+}
+.cal-day__tag .zy-run,
+.cal-day__wd .zy-word .zy-run {
+  flex-wrap: nowrap;
+}
+.cal-sticker {
+  display: inline-flex;
+  line-height: 0;
+}
+
+/* hint 3 of rung 0: the arrow of time, 比較早 → 比較晚 */
+.cal-arrow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 560px;
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+.cal-arrow__line {
+  flex: 1;
+  margin-right: -10px;
+  border-top: 2.6px solid var(--c-ink, #1d2522);
+}
+.cal-arrow__end .zy-run {
+  flex-wrap: nowrap;
+}
+
+/* ---------- the month page ---------- */
+.cal-page {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-2);
+  width: 100%;
+  max-width: 560px;
+  min-width: 0;
+}
+.cal-month {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  background: var(--c-white, #fff);
+  border: 2.5px solid var(--c-ink, #1d2522);
+}
+.cal-month__caption {
+  padding-bottom: var(--s-2);
+}
+.cal-month__caption > [aria-hidden],
+.cal-month__title,
+.cal-month__sample {
+  vertical-align: middle;
+}
+.cal-month__title {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 2px 12px;
+  border: 3px solid transparent;
+  border-radius: 14px;
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+.cal-month__title .num {
+  font-size: 2.1rem;
+  line-height: 1.1;
+}
+/* hint 3 of 幾月幾日: a dashed box around the month */
+.cal-month__title[data-mark='title'] {
+  border-style: dashed;
+  border-color: var(--c-ink, #1d2522);
+}
+.cal-month__sample {
+  display: inline-block;
+  margin-inline-start: var(--s-2);
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--pill, #eceeea);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.cal-month__sample .zy-run {
+  flex-wrap: nowrap;
+}
+.cal-month th,
+.cal-month td {
+  position: relative;
+  padding: 0;
+  border: 1.5px solid var(--grid-line, #86908b);
+  text-align: center;
+  vertical-align: top;
+}
+.cal-month th {
+  height: 40px;
+  vertical-align: middle;
+  background: var(--c-bg, #f5f6f3);
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+.cal-month th .zy-run {
+  justify-content: center;
+}
+.cal-cell {
+  height: 58px;
+}
+.cal-cell__num {
+  display: inline-grid;
+  place-items: center;
+  width: 2em;
+  height: 2em;
+  margin-top: 3px;
+  border: 3px solid transparent;
+  border-radius: 50%;
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1;
+}
+/* the circled day (rung 1) and the found day (rung 2): a ring, not colour */
+.cal-cell[data-ring] .cal-cell__num {
+  border-color: var(--c-ink, #1d2522);
+}
+/* the frog's day: the sticker under the number, and a thicker frame */
+.cal-cell[data-today] {
+  box-shadow: inset 0 0 0 3px var(--c-ink, #1d2522);
+}
+.cal-cell[data-today] .cal-sticker {
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  transform: translateX(-50%);
+}
+/* a cell to look at (hint 3 of the week): a dashed box */
+.cal-cell[data-focus]::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 3px dashed var(--c-ink, #1d2522);
+  border-radius: 8px;
+  pointer-events: none;
+}
+/* a column lit up to its header: dashed sides and a pale fill (shape and colour) */
+.cal-month [data-col] {
+  border-left: 3px dashed var(--c-ink, #1d2522);
+  border-right: 3px dashed var(--c-ink, #1d2522);
+  background: var(--accent-soft, #eaf5db);
+}
+.cal-month th[data-col] {
+  border-top: 3px dashed var(--c-ink, #1d2522);
+}
+.cal-month td[data-col='end'] {
+  border-bottom: 3px dashed var(--c-ink, #1d2522);
+}
+/* counting days: one dot in each */
+.cal-cell__dot {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--c-ink, #1d2522);
+}
+.cal-page__legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-weight: 700;
+}
+
+/* ---------- the question ---------- */
+.cal__card {
+  display: grid;
+  gap: var(--s-4);
+  min-width: 0;
+}
+.cal__ask {
+  margin: 0;
+  font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem);
+}
+.cal__ask:focus {
+  outline: none;
+}
+.cal__found {
+  display: grid;
+  gap: var(--s-3);
+  justify-items: start;
+}
+.cal__found-line {
+  margin: 0;
+  font-weight: 700;
+}
+/* forward is always on the right (CLAUDE.md §5) */
+.cal__found > .btn {
+  justify-self: end;
+}
+
+/* each answer's words on one line */
+.cal .choice__label .zy-run {
+  flex-wrap: nowrap;
+}
+/* 7 日｜8 日｜9 日｜10 日 and 星期日｜星期一｜星期五｜星期六: four across; two by two on a phone (left → right, then the next row) */
+.cal__card--words .choices__grid {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+/* 5 月 8 日｜8 月 5 日…: one row, earlier → later */
+.cal__card--dates .choices__grid {
+  grid-auto-columns: minmax(min-content, 1fr);
+}
+/* 哪一張是明天？ the four cards are the options, in one row, earlier → later */
+.cal__card--cards .choices__grid {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--s-2);
+}
+.cal__card--cards .choice {
+  justify-content: flex-start;
+  gap: 2px;
+  min-height: 0;
+  padding: var(--s-2) 4px;
+}
+.cal__card--cards .choice.is-selected {
+  border-color: var(--c-ink, #1d2522);
+}
+.cal__card--cards .cal-day__wd {
+  order: 0;
+}
+.cal__card--cards .choice__label {
+  order: 1;
+  font-size: 1.15rem;
+  white-space: nowrap;
+}
+.cal__card--cards .choice__label .num {
+  font-size: 1.9rem;
+  line-height: 1.1;
+}
+.cal__card--cards .cal-day__tag {
+  order: 2;
+}
+.cal__card--cards .choice__mark {
+  order: 3;
+}
+
+@media (max-width: 600px) {
+  /* three dates do not fit a row: they stack, earlier on top */
+  .cal__card--dates .choices__grid {
+    grid-auto-flow: row;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cal__card--dates .choice {
+    flex-direction: row;
+    flex-wrap: wrap;
+    min-height: calc(var(--btn-min) + 12px);
+    padding-block: var(--s-2);
+  }
+}
+@media (max-width: 560px) {
+  .cal__card--words .choices__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cal-day__wd {
+    font-size: 0.9rem;
+  }
+}
+@media (max-width: 420px) {
+  /* the page reaches into the card's margin, so seven columns stay about 40px wide at 320px */
+  .cal__stage {
+    margin-inline: calc(-1 * var(--s-4) + 2px);
+    padding: var(--s-3) 0 var(--s-2);
+    border-radius: 16px;
+  }
+  .cal__card--cards .choices__grid {
+    margin-inline: calc(-1 * var(--s-4) + 4px);
+    gap: 4px;
+  }
+  .cal .cal__card--cards .choice {
+    padding-inline: 2px;
+  }
+  .cal-strip {
+    gap: 4px;
+  }
+  .cal-day__face {
+    padding-inline: 2px;
+  }
+  .cal-month th {
+    font-size: 0.95rem;
+  }
+  .cal-cell {
+    height: 52px;
+  }
+  .cal-cell__num {
+    font-size: 0.95rem;
+  }
+  .cal-day__wd {
+    font-size: 0.82rem;
+  }
+  .cal-day__num,
+  .cal__card--cards .choice__label {
+    font-size: 0.9rem;
+  }
+  .cal-day__num .num,
+  .cal__card--cards .choice__label .num {
+    font-size: 1.2rem;
+  }
+  .cal-day__tag {
+    font-size: 0.8rem;
+  }
+  /* 昨天／明天 inside a 60px card: a thinner frame, no side padding */
+  .cal-day__tag[data-found] {
+    padding: 0 2px;
+    border-width: 1.5px;
+    max-width: 100%;
+  }
+  /* 星期二｜星期三: two by two, each on one line */
+  .cal__card--words .choice__label {
+    font-size: 1.1rem;
+  }
+  .cal .choice {
+    padding-inline: 4px;
+  }
+  /* 答對了／再想想: the check above the words, the words on one line */
+  .cal .choice__mark {
+    flex-wrap: wrap;
+    justify-content: center;
+    font-size: 0.8rem;
+  }
+  .cal .choice__mark .zy-run {
+    flex-wrap: nowrap;
+  }
+}
+@media (max-width: 360px) {
+  .cal__card--words .choice__label {
+    font-size: 1rem;
+  }
+  .cal .choice__mark {
+    font-size: 0.72rem;
+  }
+}

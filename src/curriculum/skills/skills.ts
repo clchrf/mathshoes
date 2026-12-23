@@ -80,6 +80,12 @@ export const SKILLS: Skill[] = [
   { id: 'G11', stage: 'G', name: '幾點幾分', description: '短針說幾點，長針說幾分；2 點 50 分的短針快到 3 了。', prerequisites: ['G10'] },
   { id: 'G12', stage: 'G', name: '數到 1 分', description: '先五個五個數，再一格一格數小格子。', prerequisites: ['G11'] },
   { id: 'G13', stage: 'G', name: '撥到幾點幾分', description: '用按鈕撥時鐘，長針走，短針也跟著走。', prerequisites: ['G11'] },
+  // dates and the week (N-1-6 幾月幾日、明天今天昨天; N-2-14 星期、日): observed by 月曆 (calendar),
+  // on a sample month, never the real date; one skill per rung, so stepUpLevel never skips one
+  { id: 'G14', stage: 'G', name: '昨天、今天、明天', description: '昨天在今天的左邊，明天在今天的右邊。', prerequisites: ['G6'] },
+  { id: 'G15', stage: 'G', name: '幾月幾日', description: '月曆最上面是幾月，格子裡是幾日：先說月，再說日。', prerequisites: ['G14'] },
+  { id: 'G16', stage: 'G', name: '星期幾', description: '找到那一天的格子，往上看最上面一排。', prerequisites: ['G15'] },
+  { id: 'G17', stage: 'G', name: '一個星期有 7 天', description: '再過一個星期，是同一個星期幾；星期六的明天是星期日。', prerequisites: ['G16', 'G2'] },
   // H 空間 (v2)
   { id: 'H1', stage: 'H', name: '在哪裡', description: '上面、下面、前面、後面、裡面、外面。', prerequisites: [] },
   { id: 'H2', stage: 'H', name: '照樣子拼', description: '看著樣子，把形狀拼出來。', prerequisites: ['H1'] },
