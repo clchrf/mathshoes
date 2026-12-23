@@ -27,6 +27,7 @@ test('breakfast shop: giving the right change lights up the shop', async ({ page
 test('shoe cabinet: the total is not shown before answering', async ({ page }) => {
   await fresh(page);
   await page.goto('/town/shoes');
+  await page.locator('main button[data-speak="放進一雙"]').waitFor(); // the place's own file has loaded
   const shoes = (await page.evaluate(() => JSON.parse(localStorage.getItem('mathshoes:v1:town:shoes')!))).shoes as number;
   for (let i = 0; i < Math.floor(shoes / 2); i++) await page.locator('main button[data-speak="放進一雙"]').click();
   await expect(page.locator('.shoe-slot__count')).toHaveCount(0);
@@ -56,6 +57,7 @@ test('break reminder: reminds after 30 minutes of play and lets the child keep p
 test('space mission: exactly ten fuel launches the rocket and lights a planet', async ({ page }) => {
   await fresh(page);
   await page.goto('/play/space');
+  await page.getByRole('button', { name: '多一格', exact: true }).waitFor(); // the game's own file has loaded
   const have = (await page.evaluate(() => JSON.parse(localStorage.getItem('mathshoes:v1:play:space')!))).have as number;
   for (let i = 0; i < 10 - have; i++) await page.getByRole('button', { name: '多一格', exact: true }).click();
   await page.getByRole('button', { name: '發射', exact: true }).click();
@@ -94,6 +96,7 @@ test('header: the menu is a hamburger at every width and Esc closes it', async (
 test('supermarket: boxes of ten and loose eggs; the total is told only after 交給客人', async ({ page }) => {
   await fresh(page);
   await page.goto('/town/market');
+  await page.getByRole('button', { name: '放一盒' }).waitFor(); // the place's own file has loaded
   const want = (await page.evaluate(() => JSON.parse(localStorage.getItem('mathshoes:v1:town:market')!))).want as number;
   const boxes = Math.floor(want / 10);
   // one box too few first: nothing is judged until the child hands it over

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { SettingsProvider } from '../../settings/SettingsContext';
 import { SpeechProvider } from '../../../components/speech/SpeechProvider';
 import type { GameApi } from '../types';
-import { GAMES } from '../registry';
+import { loadGame } from '../registry';
 import { ShoeTrainsGame } from './ShoeTrainsGame';
 import { readTrains } from './state';
 import { annotate } from '../../../components/zhuyin/annotate';
@@ -51,9 +51,11 @@ afterEach(() => {
 });
 
 describe('registration', () => {
-  it('is registered under its activity id with three rungs', () => {
-    expect(GAMES['shoe-trains']?.levels).toHaveLength(3);
-    const pick = GAMES['shoe-trains'].pickLevel!;
+  it('is registered under its activity id with three rungs', async () => {
+    const g = (await loadGame('shoe-trains'))!;
+    expect(g.Component).toBe(ShoeTrainsGame);
+    expect(g.levels).toHaveLength(3);
+    const pick = g.pickLevel!;
     expect(pick(() => 'unexplored')).toBe(0);
     expect(pick((id) => (id === 'C1' ? 'independent' : 'emerging'))).toBe(1);
     expect(pick((id) => (id === 'C2' ? 'independent' : 'emerging'))).toBe(2);

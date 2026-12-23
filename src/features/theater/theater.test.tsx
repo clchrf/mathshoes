@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { Suspense } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { SettingsProvider } from '../settings/SettingsContext';
@@ -8,7 +9,7 @@ import { ProgressProvider } from '../progress/ProgressContext';
 import { ACTIVITIES } from '../../world/activities';
 import { missingReadings } from '../../components/zhuyin/annotate';
 import { StageSvg } from './stage/Stage';
-import { EPISODES, SEASON_ONE, getEpisode } from './episodes/registry';
+import { EPISODE_REGISTRY, SEASON_ONE } from './episodes/registry';
 import { EpisodePlayer, type EpisodeSave } from './EpisodePlayer';
 import { TheaterPage, episodeKey } from './TheaterPage';
 import { textOf, type Episode, type EpisodeFrame, type FrameCtx } from './types';
@@ -17,6 +18,10 @@ afterEach(() => {
   cleanup();
   localStorage.clear();
 });
+
+// Episodes load on first use; the checks below look at all of them.
+const EPISODES = await EPISODE_REGISTRY.loadAll();
+const getEpisode = (id: string): Episode | undefined => EPISODES[id];
 
 const sceneHtml = (f: EpisodeFrame, ctx: FrameCtx = { picks: {} }) =>
   renderToStaticMarkup(
@@ -41,6 +46,8 @@ describe('season one episodes', () => {
     for (const a of episodeActivities) expect(EPISODES[a.ref], a.ref).toBeDefined();
     for (const id of SEASON_ONE) expect(episodeActivities.map((a) => a.ref)).toContain(id);
     expect(Object.keys(EPISODES).sort()).toEqual([...SEASON_ONE].sort());
+    // the file name is the episode id (the registry finds episodes by file name)
+    for (const [id, ep] of Object.entries(EPISODES)) expect(ep.id).toBe(id);
   });
 
   for (const id of SEASON_ONE) {
@@ -193,7 +200,7 @@ describe('EpisodePlayer', () => {
 });
 
 describe('TheaterPage', () => {
-  it('reads :episodeId, saves under episode:<id>, and logs the activity at the end', () => {
+  it('reads :episodeId, saves under episode:<id>, and logs the activity at the end', async () => {
     const ep = getEpisode('ep-ifthen')!;
     const picks = Object.fromEntries(ep.frames.filter((f) => f.pause).map((f) => [f.pause!.id, f.pause!.options[0].value]));
     localStorage.clear();
@@ -202,16 +209,18 @@ describe('TheaterPage', () => {
         <SpeechProvider>
           <ProgressProvider>
             <MemoryRouter initialEntries={['/theater/ep-ifthen']}>
-              <Routes>
-                <Route path="/theater/:episodeId" element={<TheaterPage />} />
-                <Route path="/place/shop" element={<p>shop</p>} />
-              </Routes>
+              <Suspense fallback={null}>
+                <Routes>
+                  <Route path="/theater/:episodeId" element={<TheaterPage />} />
+                  <Route path="/place/shop" element={<p>shop</p>} />
+                </Routes>
+              </Suspense>
             </MemoryRouter>
           </ProgressProvider>
         </SpeechProvider>
       </SettingsProvider>,
     );
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toContain('如');
+    expect((await screen.findByRole('heading', { level: 1 })).textContent).toContain('如');
     expect(document.querySelector('[data-episode="ep-ifthen"]')).not.toBeNull();
     // walk to the end: confirm each pause with its first option
     for (let guard = 0; guard < 40 && frameId() !== ep.frames[ep.frames.length - 1].id; guard++) {

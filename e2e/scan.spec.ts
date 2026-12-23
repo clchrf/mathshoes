@@ -162,6 +162,7 @@ test('one key: the tools moved after the task are still reached — after the ta
   });
   await page.goto('/town/party');
   await page.locator('h1').first().waitFor();
+  await page.locator('.town-party').waitFor(); // the place's own file has loaded
   const seen: string[] = [];
   for (let i = 0; i < 40; i++) {
     await page.keyboard.press(' ');
@@ -187,6 +188,7 @@ test('fewer presses per answer: a new question starts on the answers, and pickin
   await openAt(page, { scanMode: 'keys' });
   await page.goto('/learn/balls-explore');
   await expect(page.locator('html')).toHaveAttribute('data-scan', 'keys');
+  await page.locator('.lesson__stage').waitFor(); // the lesson's own file has loaded
   // the first press lights something in the task area, not 聽題目 or 看動畫說明
   await page.keyboard.press(' ');
   await expect(page.locator('.lesson__stage [data-scan-current], .lesson__stage[data-scan-current]')).toHaveCount(1);

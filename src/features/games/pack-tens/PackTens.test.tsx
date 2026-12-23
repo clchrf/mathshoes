@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { SettingsProvider } from '../../settings/SettingsContext';
 import { SpeechProvider } from '../../../components/speech/SpeechProvider';
 import type { GameApi } from '../types';
-import { GAMES } from '../registry';
+import { loadGame } from '../registry';
 import { PackTensGame } from './PackTensGame';
 import { readPack } from './state';
 import { annotate } from '../../../components/zhuyin/annotate';
@@ -53,9 +53,10 @@ afterEach(() => {
 });
 
 describe('registration', () => {
-  it('is registered with three rungs and climbs on E3, then E4', () => {
-    const g = GAMES['pack-tens'];
-    expect(g?.levels).toHaveLength(3);
+  it('is registered with three rungs and climbs on E3, then E4', async () => {
+    const g = (await loadGame('pack-tens'))!;
+    expect(g.Component).toBe(PackTensGame);
+    expect(g.levels).toHaveLength(3);
     expect(g.pickLevel!(() => 'unexplored')).toBe(0);
     expect(g.pickLevel!((id) => (id === 'E3' ? 'independent' : 'emerging'))).toBe(1);
     expect(g.pickLevel!((id) => (id === 'E4' ? 'independent' : 'emerging'))).toBe(2);

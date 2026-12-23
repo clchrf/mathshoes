@@ -1,12 +1,16 @@
 // Places in 數鞋小鎮, as data. Order = order on the town street.
+// Each place's component is its own file, downloaded the first time the place
+// is opened (TownPage wraps it in <Suspense>).
 import type { ComponentType } from 'react';
+import { lazyDefault } from '../../../app/lazyPage';
 import type { BuildingKind } from '../art';
-import BreakfastShop from './BreakfastShop';
-import ShoeCabinet from './ShoeCabinet';
-import Supermarket from './Supermarket';
-import BusStop from './BusStop';
-import Party from './Party';
-import Elevator from './Elevator';
+
+const BreakfastShop = lazyDefault(() => import('./BreakfastShop'));
+const ShoeCabinet = lazyDefault(() => import('./ShoeCabinet'));
+const Supermarket = lazyDefault(() => import('./Supermarket'));
+const BusStop = lazyDefault(() => import('./BusStop'));
+const Party = lazyDefault(() => import('./Party'));
+const Elevator = lazyDefault(() => import('./Elevator'));
 
 export interface PlaceDef {
   id: string;

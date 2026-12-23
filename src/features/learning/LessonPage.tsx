@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { LESSONS, LESSON_BY_ID } from '../../curriculum/lessons';
 import { PHASE_LABELS, type Hint, type Lesson, type LessonStep } from '../../curriculum/types';
@@ -12,8 +12,9 @@ import { SpeakButton } from '../../components/accessibility/Controls';
 import { FrogSays } from '../../components/branding/Brand';
 import { FrogMascot } from '../../components/branding/FrogMascot';
 import { getWidget } from './widgets/registry';
-import { getExplainer } from './explainers/registry';
-import { ExplainerPlayer } from '../../components/motion/Explainer';
+import { hasExplainer, loadExplainer } from './explainers/registry';
+import { LazyExplainerPlayer } from './explainers/LazyExplainerPlayer';
+import { Preparing } from '../../app/Preparing';
 import { hasGoal, isGoalMet, readChoice, stateKeyFor } from './lessonEngine';
 import { ChoiceTask } from './ChoiceTask';
 import { ZhuyinToggle } from '../settings/ZhuyinToggle';
@@ -83,7 +84,11 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
     }
   }, [pieceEnd]);
   // An explainer marked explainerAfter is a summary: only after the goal is met.
-  const explainer = step.explainer && (!step.explainerAfter || met || done) ? getExplainer(step.explainer) : undefined;
+  const explainer = step.explainer && (!step.explainerAfter || met || done) && hasExplainer(step.explainer) ? step.explainer : undefined;
+  // Its file loads while the button is shown, so pressing it rarely waits.
+  useEffect(() => {
+    if (explainer) loadExplainer(explainer).catch(() => {});
+  }, [explainer]);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const feedbackRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -300,7 +305,9 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
         {explainer && (
           <div className="lesson__explainer">
             {explainerOpen ? (
-              <ExplainerPlayer def={explainer} onClose={() => setExplainerOpen(false)} />
+              <Suspense fallback={<Preparing />}>
+                <LazyExplainerPlayer id={explainer} onClose={() => setExplainerOpen(false)} />
+              </Suspense>
             ) : (
               <Button label="看動畫說明" icon="play" variant="secondary" onClick={() => setExplainerOpen(true)} />
             )}

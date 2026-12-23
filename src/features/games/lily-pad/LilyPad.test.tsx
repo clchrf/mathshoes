@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { SettingsProvider } from '../../settings/SettingsContext';
 import { SpeechProvider } from '../../../components/speech/SpeechProvider';
 import type { GameApi } from '../types';
-import { GAMES } from '../registry';
+import { loadGame } from '../registry';
 import { game } from './LilyPad.game';
 import { taskState } from './lilyPadState';
 import { lilySkills, type LilyTask } from '../../../engine/math/lilyPad';
@@ -71,9 +71,11 @@ afterEach(() => {
 });
 
 describe('registration', () => {
-  it('is registered with three rungs', () => {
-    expect(GAMES['lily-pad']?.levels).toHaveLength(3);
-    const pick = GAMES['lily-pad'].pickLevel!;
+  it('is registered with three rungs', async () => {
+    const g = (await loadGame('lily-pad'))!;
+    expect(g).toBe(game);
+    expect(g.levels).toHaveLength(3);
+    const pick = g.pickLevel!;
     expect(pick(() => 'unexplored')).toBe(0);
     expect(pick((id) => (id === 'B5' ? 'independent' : 'emerging'))).toBe(1);
   });

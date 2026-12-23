@@ -229,6 +229,7 @@ test('one key: the end of a town piece is reached by scanning, and 再一小段 
   await townAt(page, { 'town:bus': { ...BUS_THINK, selected: '13', confirmed: '13', done: true }, 'town:bus:piece': { done: 2, ended: false } }, { scanMode: 'keys', shortPieces: true });
   await page.goto('/town/bus');
   await expect(page.locator('html')).toHaveAttribute('data-scan', 'keys');
+  await page.locator('main button[data-speak="完成這一小段"]').waitFor(); // the place's own file has loaded
   const lit = () => page.evaluate(() => document.querySelector('[data-scan-current]')?.getAttribute('data-speak') ?? '');
   const scanTo = async (name: string) => {
     for (let i = 0; i < 30; i++) {
