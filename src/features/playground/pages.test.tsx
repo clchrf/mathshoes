@@ -83,6 +83,31 @@ describe('playground pages', () => {
     expect(screen.getByText('34＝30＋4')).toBeTruthy();
   });
 
+  it('數字拼圖: one finished board is a short piece; its end says what was found', () => {
+    // all five pairs found (card indexes of 1+9, 2+8, 3+7, 4+6, 5+5)
+    const board = { selected: [], found: [[0, 9], [1, 8], [2, 7], [3, 6], [4, 5]], miss: null, frameHelp: false };
+    localStorage.setItem('mathshoes:v1:play:maketen', JSON.stringify(board));
+    renderAt('/play/maketen');
+    expect(screen.queryByRole('button', { name: '再玩一次' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: '完成這一小段' }));
+    expect(screen.getByRole('heading', { name: '這一小段做完了' })).toBeTruthy();
+    expect(document.querySelector('.chunk-end__finding')?.textContent).toContain('合起來都是');
+    fireEvent.click(screen.getByRole('button', { name: '再一小段' }));
+    // a new board, nothing found yet
+    expect(document.body.textContent).toContain('找到的配對：0 對');
+  });
+
+  it('數字拼圖 with 一小段一小段學 off: 再玩一次 starts a new board, as before', () => {
+    localStorage.setItem('mathshoes:v1:settings', JSON.stringify({ shortPieces: false }));
+    const board = { selected: [], found: [[0, 9], [1, 8], [2, 7], [3, 6], [4, 5]], miss: null, frameHelp: false };
+    localStorage.setItem('mathshoes:v1:play:maketen', JSON.stringify(board));
+    renderAt('/play/maketen');
+    expect(screen.queryByRole('button', { name: '完成這一小段' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: '再玩一次' }));
+    expect(screen.queryByRole('heading', { name: '這一小段做完了' })).toBeNull();
+    expect(document.body.textContent).toContain('找到的配對：0 對');
+  });
+
   it('shop describes the payment', () => {
     renderAt('/play/shop');
     fireEvent.click(screen.getByRole('button', { name: '放一個十元' }));

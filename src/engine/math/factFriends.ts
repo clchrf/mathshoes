@@ -167,8 +167,8 @@ export function foundLine(t: FriendTask): string {
 
 /** The finding at the end of a piece (a math idea, not praise). */
 export function findingLine(t: FriendTask): string {
-  if (t.kind === 'double-up') return '剛剛你發現了：知道雙倍，多 1 個的算式也想得出來。';
-  if (t.kind === 'double-down') return '剛剛你發現了：知道雙倍，少 1 個的算式也想得出來。';
-  if (t.kind === 'make-ten') return '剛剛你發現了：先湊成 10，再加剩下的，就不用一個一個數。';
-  return '剛剛你發現了：知道一個加法，就知道它的減法。';
+  if (t.kind === 'double-up') return '知道雙倍，多 1 個的算式也想得出來。';
+  if (t.kind === 'double-down') return '知道雙倍，少 1 個的算式也想得出來。';
+  if (t.kind === 'make-ten') return '先湊成 10，再加剩下的，就不用一個一個數。';
+  return '知道一個加法，就知道它的減法。';
 }

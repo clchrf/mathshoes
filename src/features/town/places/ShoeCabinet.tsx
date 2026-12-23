@@ -7,6 +7,9 @@ import { Stage, usePersistentState } from '../../toolbox/activityKit';
 import { PAIRS_PER_SHELF, describeShoes, newShoeCount, shelvesFor, shoeOptions, type ShoeSize } from '../townLogic';
 import { useTown } from '../townProgress';
 import { Shoe } from '../art';
+import { usePieces } from '../../world/usePieces';
+import { PieceEnd } from '../../world/PieceEnd';
+import { SHOES_FINDING } from '../../world/pieceFindings';
 
 interface CabinetState {
   size: ShoeSize;
@@ -31,6 +34,7 @@ export default function ShoeCabinet() {
   const { settings } = useSettings();
   const { helpOut } = useTown();
   const [s, setS] = usePersistentState<CabinetState>('town:shoes', () => fresh('small'));
+  const piece = usePieces('town', 'shoes');
   const floor = s.shoes - s.placed * 2;
   const asking = floor < 2;
   const correct = s.confirmed !== null && s.confirmed === String(s.shoes);
@@ -59,6 +63,7 @@ export default function ShoeCabinet() {
           ? '地上好亂！一次拿一雙，把鞋子放進鞋櫃。'
           : '一雙一雙放進去。';
 
+  if (piece.ended) return <PieceEnd piece={piece} finding={SHOES_FINDING} />;
   return (
     <Stage label="鞋櫃整理" className="town-scene town-shoes">
       <Segmented<ShoeSize>
@@ -136,7 +141,7 @@ export default function ShoeCabinet() {
 
       <div className="tool-actions">
         {correct ? (
-          <Button label="下一個鞋櫃" iconAfter="arrow-right" variant="primary" size="lg" onClick={() => setS(fresh(s.size))} />
+          <Button label={piece.last ? '完成這一小段' : '下一個鞋櫃'} iconAfter="arrow-right" variant="primary" size="lg" onClick={() => piece.next(true, () => setS(fresh(s.size)))} />
         ) : (
           <>
             {s.placed > 0 && <Button label="提示" icon="hint" variant="secondary" disabled={s.hint} onClick={() => setS({ ...s, hint: true })} />}

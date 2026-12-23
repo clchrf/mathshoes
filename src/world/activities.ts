@@ -77,6 +77,7 @@ export const ACTIVITIES: Activity[] = [
 
   // 小鎮 · 藍鵲查查
   { id: 'how-think', placeId: 'town', kind: 'game', ref: 'how-think', name: '你怎麼想', invite: '同一題，大家想法不一樣，你怎麼想？', purpose: '多種策略：湊十、雙倍再加一、往上數；比較不同的想法。', skillIds: ['C6', 'D6'], ages: [6, 8] },
+  { id: 'story-problems', placeId: 'town', kind: 'game', ref: 'story-problems', name: '小鎮故事題', invite: '小鎮裡天天有故事，聽一聽，想一想！', purpose: '生活故事題：加入、拿走、部分和整體、比一比，要找的數有時在最後、有時在中間或一開始；先想故事，找到答案後再寫成算式。', skillIds: ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'F6'], ages: [6, 8] },
   { id: 'town-bus', placeId: 'town', kind: 'town', ref: 'bus', name: '公車站', invite: '有人上車，有人下車，車上現在有幾位？', purpose: '加入和拿走；二十個座位是兩個十格板。', skillIds: ['D1', 'D3'], ages: [4, 7] },
   { id: 'town-shoes', placeId: 'town', kind: 'town', ref: 'shoes', name: '鞋櫃', invite: '鞋子兩隻兩隻放好，有沒有一隻沒有伴？', purpose: '兩個兩個數、單數和雙數。', skillIds: ['A3', 'D2'], ages: [4, 7] },
   { id: 'town-party', placeId: 'town', kind: 'town', ref: 'party', name: '生日派對', invite: '糖果分給大家，每個人一樣多。', purpose: '公平分配、兩個兩個數。', skillIds: ['B2', 'D5'], ages: [4, 7] },

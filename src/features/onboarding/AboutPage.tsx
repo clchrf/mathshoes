@@ -19,7 +19,7 @@ const SECTIONS: Array<{ title: string; items: string[] }> = [
       '注音、朗讀、大按鈕和簡單畫面都是學習偏好，每個人都可以用，不會影響任何紀錄。',
       '網站不顯示分數、排名，也不跟別人比較；沒有計時、生命值或排行榜。',
       '探險小任務只是幫忙找一個開始的地方，不是測驗，也不能用來判斷能力。',
-      '課程設計參考的研究整理在專案的 EVIDENCE.md 文件裡。尚未驗證的地方會寫成假設。',
+      '題目怎麼來、參考了哪些文件，寫在最下面的「資料來源」。',
     ],
   },
   {
@@ -29,6 +29,38 @@ const SECTIONS: Array<{ title: string; items: string[] }> = [
       '學習紀錄只存在這台裝置的瀏覽器裡，可以在「學習設定」清除。',
       '沒有廣告，也沒有第三方追蹤。',
     ],
+  },
+];
+
+const REPO = 'https://github.com/clchrf/mathshoes/blob/main';
+
+/** 資料來源: where the content comes from, with links for grown-ups. */
+const SOURCES: Array<{ text: string; links?: Array<{ label: string; href: string }> }> = [
+  {
+    text: '每一題都是程式照規則出的，題目的文字是數鞋自己寫的，答案由程式計算。我們沒有複製教科書、考試或其他網站的題目。',
+  },
+  {
+    text: '題目的範圍和順序，參考教育部的《十二年國民基本教育課程綱要 數學領域》（第一學習階段）和《幼兒園教保活動課程大綱》（認知領域）。',
+    links: [
+      { label: '數學領域課綱（國家教育研究院）', href: 'https://www.naer.edu.tw/upload/1/16/doc/815/十二年國民基本教育課程綱要國民中小學暨普通型高級中等學校-數學領域.pdf' },
+      { label: '數學領域課綱（教育部主管法規查詢系統）', href: 'https://edu.law.moe.gov.tw/LawContent.aspx?id=GL001788' },
+      { label: '幼兒園教保活動課程大綱（教育部主管法規查詢系統）', href: 'https://edu.law.moe.gov.tw/LawContent.aspx?id=GL001586' },
+      { label: '數鞋的能力和課綱對照表', href: `${REPO}/docs/CURRICULUM_MAP.md` },
+    ],
+  },
+  {
+    text: '注音是數鞋自己整理的，讀音參照教育部《國語辭典》的台灣讀音，「一」「不」標本調。讀音還在請人校對，如果發現讀錯，是數鞋的錯，歡迎告訴我們。',
+  },
+  {
+    text: '課程設計參考的研究整理在研究依據文件裡；還沒有驗證的地方寫成假設。',
+    links: [{ label: '研究依據（EVIDENCE.md）', href: `${REPO}/EVIDENCE.md` }],
+  },
+  {
+    text: '青蛙、角色、圖示和數學圖像都是數鞋自己畫的。字型是開放字型授權（SIL Open Font License）的 Noto Sans TC、Poppins 等，放在數鞋自己的網站上。',
+  },
+  {
+    text: '數鞋不代表教育部、國家教育研究院或任何機關。如果發現題目、讀音或出處有錯，請到 GitHub 告訴我們。',
+    links: [{ label: '回報問題（GitHub）', href: 'https://github.com/clchrf/mathshoes/issues' }],
   },
 ];
 
@@ -60,6 +92,29 @@ export function AboutPage() {
           </ul>
         </section>
       ))}
+      <section className="panel stack" aria-labelledby="about-sources">
+        <h2 id="about-sources">
+          <Zh>資料來源</Zh>
+        </h2>
+        <ul className="about-list">
+          {SOURCES.map((src) => (
+            <li key={src.text}>
+              <Zh speak>{src.text}</Zh>
+              {src.links && (
+                <ul className="about-links list-plain">
+                  {src.links.map((l) => (
+                    <li key={l.href}>
+                      <a href={l.href} rel="noreferrer" data-speak={l.label} data-speak-kind="ui">
+                        <Zh>{l.label}</Zh>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
     </main>
   );
 }

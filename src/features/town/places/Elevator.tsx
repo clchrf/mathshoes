@@ -22,6 +22,9 @@ import {
   type Ride,
 } from '../elevatorLogic';
 import { useTown } from '../townProgress';
+import { usePieces } from '../../world/usePieces';
+import { PieceEnd } from '../../world/PieceEnd';
+import { LIFT_FINDING } from '../../world/pieceFindings';
 import './elevator.css';
 
 interface LiftState {
@@ -97,6 +100,7 @@ export default function Elevator() {
   const { settings } = useSettings();
   const { helpOut } = useTown();
   const [saved, setS] = usePersistentState<LiftState>('town:lift', () => fresh('drive'));
+  const piece = usePieces('town', 'lift');
   const r = saved.ride;
   const end = rideEnd(r);
   // saved state is merged over a fresh ride: keep options only if they hold this ride's answer
@@ -122,6 +126,7 @@ export default function Elevator() {
     if (to !== null) setS({ ...s, at: to, confirmed: null });
   };
 
+  if (piece.ended) return <PieceEnd piece={piece} finding={LIFT_FINDING} />;
   return (
     <Stage label="電梯" className="town-scene town-lift">
       <Segmented<LiftLevel>
@@ -201,7 +206,7 @@ export default function Elevator() {
 
       <div className="tool-actions">
         {s.done ? (
-          <Button label="下一位客人" iconAfter="arrow-right" variant="primary" size="lg" onClick={() => setS(fresh(s.level))} />
+          <Button label={piece.last ? '完成這一小段' : '下一位客人'} iconAfter="arrow-right" variant="primary" size="lg" onClick={() => piece.next(true, () => setS(fresh(s.level)))} />
         ) : (
           <>
             <Button label="提示" icon="hint" disabled={s.hint >= 5} onClick={() => setS({ ...s, hint: s.hint + 1 })} />

@@ -595,6 +595,23 @@ button.tile:hover {
   gap: var(--s-3);
   margin-top: var(--s-4);
 }
+/* 重新選｜確定 keep their labels on one line; on a narrow card 確定 moves to
+   its own row, still on the right (forward is always on the right). */
+:is(.choice-task__actions, .pick-confirm__actions) {
+  flex-wrap: wrap;
+}
+:is(.choice-task__actions, .pick-confirm__actions) > .btn {
+  flex: none;
+  max-width: 100%;
+}
+:is(.choice-task__actions, .pick-confirm__actions) > .btn:last-child {
+  margin-inline-start: auto;
+}
+@media (max-width: 420px) {
+  :is(.choice-task__actions, .pick-confirm__actions) > .btn {
+    padding-inline: var(--s-3);
+  }
+}
 
 /* ---------- Dialog ---------- */
 .pause-dialog {

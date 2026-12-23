@@ -7,6 +7,9 @@ import { useSettings } from '../../settings/SettingsContext';
 import { Stage, usePersistentState } from '../../toolbox/activityKit';
 import { describePayment, paymentStatus, shopDemoTens, shopHintAt } from './logic';
 import { SHOP_ITEMS } from './shopItems';
+import { usePieces } from '../../world/usePieces';
+import { PieceEnd } from '../../world/PieceEnd';
+import { SHOP_FINDING } from '../../world/pieceFindings';
 
 /** Simple flat coin: a circle with its value. 10 is bigger and has a double ring. */
 export function Coin({ value, size }: { value: 10 | 1; size?: number }) {
@@ -38,6 +41,7 @@ const INITIAL: ShopState = { item: 2, tens: 0, ones: 0, hint: 0 };
 export default function ShopGame() {
   const { settings } = useSettings();
   const [s, setS] = usePersistentState<ShopState>('play:shop', INITIAL);
+  const piece = usePieces('classic', 'shop');
   const item = SHOP_ITEMS[s.item % SHOP_ITEMS.length];
   const status = paymentStatus(item.price, s.tens, s.ones);
   const paid = describePayment(s.tens, s.ones);
@@ -65,6 +69,8 @@ export default function ShopGame() {
           ? `${paid}。還不夠 ${item.price} 元。`
           : `${paid}。比 ${item.price} 元多了。`;
 
+  const nextItem = () => setS({ item: (s.item + 1) % SHOP_ITEMS.length, tens: 0, ones: 0, hint: 0 });
+  if (piece.ended) return <PieceEnd piece={piece} finding={SHOP_FINDING} />;
   return (
     <Stage label="小小商店" className="game game--shop">
       <div className="shop-item" data-speak={`${item.name}，${item.price} 元`} data-speak-kind="content">
@@ -115,7 +121,11 @@ export default function ShopGame() {
       <div className="tool-actions">
         {status !== 'exact' && <Button label="提示" icon="hint" disabled={hint >= 5} onClick={showHint} />}
         <Button label="把錢拿回來" icon="undo" disabled={s.tens === 0 && s.ones === 0} onClick={() => setS({ ...s, tens: 0, ones: 0 })} />
-        <Button label="換一樣東西" icon="swap" onClick={() => setS({ item: (s.item + 1) % SHOP_ITEMS.length, tens: 0, ones: 0, hint: 0 })} />
+        {status === 'exact' && piece.last ? (
+          <Button label="完成這一小段" iconAfter="arrow-right" variant="primary" size="lg" onClick={() => piece.next(true, nextItem)} />
+        ) : (
+          <Button label="換一樣東西" icon="swap" onClick={() => piece.next(status === 'exact', nextItem)} />
+        )}
       </div>
     </Stage>
   );
