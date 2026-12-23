@@ -15,9 +15,17 @@ import './styles/math.css';
 import './styles/lesson.css';
 import './styles/motion.css';
 import { App } from './app/App';
+import { installChunkReload } from './app/chunkLoad';
+import { registerOffline } from './offline/registerOffline';
+
+// a page's file that fails to load (flaky network, new version) reloads once
+installChunkReload();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />
   </StrictMode>,
 );
+
+// the offline copy (published site only)
+registerOffline();

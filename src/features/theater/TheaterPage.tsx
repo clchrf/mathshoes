@@ -1,13 +1,15 @@
 // /theater/:episodeId — 小劇場. A short story the child moves frame by frame,
 // with 想想看 pauses. Watching to the last frame logs the activity (same id as
 // the episode); the frame and picks are saved in progress as `episode:<id>`.
+// The episode's file is loaded the first time it is opened (PondShell's Suspense).
 import { useCallback } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { Button } from '../../components/accessibility/Button';
 import { Zh } from '../../components/zhuyin/ZhuyinText';
 import { useProgress } from '../progress/ProgressContext';
 import { EpisodePlayer, type EpisodeSave } from './EpisodePlayer';
-import { getEpisode } from './episodes/registry';
+import { useLazyItem } from '../../app/lazyRegistry';
+import { EPISODE_REGISTRY } from './episodes/registry';
 
 export const episodeKey = (id: string) => `episode:${id}`;
 
@@ -20,7 +22,7 @@ export function TheaterPage() {
 export function TheaterEpisode({ episodeId }: { episodeId: string }) {
   const navigate = useNavigate();
   const { progress, setGameState, recordSkills, logActivity } = useProgress();
-  const episode = getEpisode(episodeId);
+  const episode = useLazyItem(EPISODE_REGISTRY, episodeId);
   const key = episodeKey(episodeId);
   const onSave = useCallback((s: EpisodeSave) => setGameState(key, s as unknown as Record<string, unknown>), [key, setGameState]);
   const onRecord = useCallback((skills: string[], fits: boolean) => recordSkills(skills, fits ? 'independent' : 'incorrect', `theater:${episodeId}`), [episodeId, recordSkills]);

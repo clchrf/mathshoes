@@ -1,0 +1,79 @@
+/* 算式好朋友 — the known fact and the new fact stacked, then the answers. */
+.ff {
+  display: grid;
+  gap: var(--s-4);
+  width: 100%;
+  max-width: 760px;
+  margin-inline: auto;
+  align-items: start;
+}
+@media (min-width: 1024px) {
+  .ff {
+    max-width: 1040px;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  }
+}
+.ff__facts {
+  margin: 0;
+  display: grid;
+  gap: var(--s-3);
+  padding: var(--s-5);
+  background: var(--c-white, #fff);
+  border: 1px solid var(--hairline, #dde3e0);
+  border-radius: var(--r-xl, 32px);
+}
+.ff__fact {
+  display: grid;
+  gap: var(--s-1);
+  justify-items: center;
+  margin: 0;
+}
+/* the known fact: a quiet well, labelled 你知道 (shape + words, not colour alone) */
+.ff__fact--known {
+  padding: var(--s-3) var(--s-4);
+  border: 2px dashed var(--grid-line);
+  border-radius: var(--r-lg, 20px);
+}
+.ff__fact-label {
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
+.ff__arrow {
+  justify-self: center;
+  line-height: 0;
+}
+.ff__card {
+  display: grid;
+  gap: var(--s-4);
+}
+.ff__ask {
+  margin: 0;
+  font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem);
+}
+/* hint 3: the two groups as ten-frames, one row each */
+.ff__picture {
+  margin: 0;
+  display: grid;
+  gap: var(--s-2);
+  justify-items: start;
+}
+.ff__picture-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+.ff__found {
+  display: grid;
+  gap: var(--s-3);
+  justify-items: start;
+}
+.ff__found-line {
+  margin: 0;
+  font-weight: 700;
+}
+
+/* forward is always on the right (CLAUDE.md §5) */
+.ff__found > .btn {
+  justify-self: end;
+}

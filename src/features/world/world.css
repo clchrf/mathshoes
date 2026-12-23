@@ -248,6 +248,16 @@
   margin-top: var(--s-6);
 }
 
+/* The end of a short piece in a town place or playground game (PieceEnd):
+   its 再一小段 is in the fixed bar at the bottom right, so 我做完了 steps
+   aside (換一個 does the same now), and the page leaves room for the bar. */
+.activity:has(.chunk-end) .done-bar {
+  display: none;
+}
+.activity:has(.chunk-end) {
+  padding-bottom: calc(var(--btn-min) + 64px);
+}
+
 /* White cards on a dark backdrop (the night sky) keep dark ink: the dark
    tone flips --text to light for text drawn straight on the sky only. */
 [data-tone='dark'] :is(.host-line__bubble, .place__title, .game-shell__stage, .game-shell__exit, .world-tile, .today-card) {

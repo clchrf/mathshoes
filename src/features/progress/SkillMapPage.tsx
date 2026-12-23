@@ -38,7 +38,7 @@ export function SkillMapPage() {
         const skills = SKILLS.filter((s) => s.stage === stage.id);
         const lessons = LESSONS.filter((l) => l.skillIds.some((id) => id.startsWith(stage.id)));
         return (
-          <section key={stage.id} className="panel stack" aria-labelledby={`stage-${stage.id}`}>
+          <section key={stage.id} className="panel stack" aria-labelledby={`stage-${stage.id}`} data-scan-block={stage.title}>
             <div className="stage-head">
               <span className="stage-head__badge num" aria-hidden="true">
                 {stage.id}

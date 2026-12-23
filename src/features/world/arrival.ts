@@ -14,12 +14,17 @@ export type ArriveMode = boolean | 'once';
 const HEARD_KEY = 'heard-lines';
 const HEARD_MAX = 200;
 
+function heardList(): string[] {
+  const list = loadJSON<unknown>(HEARD_KEY, []);
+  return Array.isArray(list) ? list.filter((t): t is string => typeof t === 'string') : [];
+}
+
 export function alreadyHeard(text: string): boolean {
-  return loadJSON<string[]>(HEARD_KEY, []).includes(text);
+  return heardList().includes(text);
 }
 
 export function rememberHeard(text: string): void {
-  const list = loadJSON<string[]>(HEARD_KEY, []).filter((t) => t !== text);
+  const list = heardList().filter((t) => t !== text);
   list.push(text);
   saveJSON(HEARD_KEY, list.slice(-HEARD_MAX));
 }

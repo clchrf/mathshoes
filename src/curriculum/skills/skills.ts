@@ -2,7 +2,7 @@ import type { Skill, Stage } from '../types';
 
 export const STAGES: Stage[] = [
   { id: 'A', title: '認識數量', description: '看見數量，一個對一個，把數字和數量連起來。' },
-  { id: 'B', title: '數量關係', description: '比較多和少，知道數量不會因為排法改變。' },
+  { id: 'B', title: '數量關係', description: '比較多和少、長和短，知道數量不會因為排法改變。' },
   { id: 'C', title: '組成與拆解', description: '把數字拆開、合起來，用五和十當作好幫手。' },
   { id: 'D', title: '加減法概念', description: '加入、拿走、合起來，了解等號的意思。' },
   { id: 'E', title: '十進位與位值', description: '十個一是一個十，認識個位和十位。' },
@@ -26,6 +26,10 @@ export const SKILLS: Skill[] = [
   { id: 'B4', stage: 'B', name: '數字的順序', description: '知道哪個數字在前面、在後面。', prerequisites: ['A3'] },
   { id: 'B5', stage: 'B', name: '數線上的位置', description: '在數線上找到數字的位置。', prerequisites: ['B4'] },
   { id: 'B6', stage: 'B', name: '數字之間的距離', description: '知道兩個數字相差幾步。', prerequisites: ['B5'] },
+  // length (108 課綱 N-1-5／S-1-1, N-2-11, S-2-3; docs/CURRICULUM_MAP.md): observed by 量一量 (measure)
+  { id: 'B7', stage: 'B', name: '比長短', description: '左邊對齊，看出哪一個比較長。', prerequisites: ['B1'] },
+  { id: 'B8', stage: 'B', name: '用鞋子量長度', description: '一隻接一隻排好，數一數有幾隻長。', prerequisites: ['B7', 'A4'] },
+  { id: 'B9', stage: 'B', name: '用尺量長度', description: '一格一格一樣大，數中間有幾格。', prerequisites: ['B8', 'B5'] },
   // C 組成與拆解
   { id: 'C1', stage: 'C', name: '五以內的組合', description: '五可以拆成二和三。', prerequisites: ['A4'] },
   { id: 'C2', stage: 'C', name: '十以內的組合', description: '七可以拆成三和四。', prerequisites: ['C1'] },

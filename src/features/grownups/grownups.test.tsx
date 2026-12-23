@@ -176,7 +176,7 @@ describe('grown-ups corner', () => {
 
   it('opens every printable and every story', () => {
     rememberGate();
-    for (const id of ['path-game', 'shoe-cards', 'ten-frames', 'worksheet']) {
+    for (const id of ['path-game', 'shoe-cards', 'ten-frames', 'worksheet', 'story-problems']) {
       renderCorner(`/grownups/print/${id}`);
       expect(screen.getAllByRole('heading', { level: 1 }).length, id).toBe(1);
       expect(screen.queryByRole('heading', { level: 1, name: /找不到/ }), id).toBeNull();

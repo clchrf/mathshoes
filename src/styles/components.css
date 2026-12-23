@@ -595,6 +595,23 @@ button.tile:hover {
   gap: var(--s-3);
   margin-top: var(--s-4);
 }
+/* 重新選｜確定 keep their labels on one line; on a narrow card 確定 moves to
+   its own row, still on the right (forward is always on the right). */
+:is(.choice-task__actions, .pick-confirm__actions) {
+  flex-wrap: wrap;
+}
+:is(.choice-task__actions, .pick-confirm__actions) > .btn {
+  flex: none;
+  max-width: 100%;
+}
+:is(.choice-task__actions, .pick-confirm__actions) > .btn:last-child {
+  margin-inline-start: auto;
+}
+@media (max-width: 420px) {
+  :is(.choice-task__actions, .pick-confirm__actions) > .btn {
+    padding-inline: var(--s-3);
+  }
+}
 
 /* ---------- Dialog ---------- */
 .pause-dialog {
@@ -752,4 +769,61 @@ button.tile:hover {
 :root[data-button-spacing='true'] :is(.choices__grid, .choice-task__actions, .pick-confirm__actions, .lesson__tools, .lesson__nav, .pref-chips__list, .row),
 :root[data-button-spacing='true'] :has(> .btn + .btn) {
   gap: var(--s-6);
+}
+
+/* Suspense fallback while a page, game or tool loads (app/lazyPage.tsx):
+   nothing moves; the note appears only after a moment. The page version keeps
+   roughly a page of height so the footer does not jump up and down. */
+.preparing {
+  min-height: 3em;
+  margin: 0;
+}
+.preparing-page {
+  min-height: 60vh;
+}
+
+/* ErrorBoundary: a calm note when a page cannot be shown */
+.oops {
+  display: grid;
+  gap: var(--s-4);
+  max-width: 40rem;
+}
+.oops__grownups {
+  margin-top: var(--s-6);
+  color: var(--text-muted);
+}
+.oops__grownups summary {
+  cursor: pointer;
+  font-weight: 700;
+  min-height: var(--btn-min);
+  display: flex;
+  align-items: center;
+}
+
+/* 動一動 (MoveBreak): one movement idea at the end of a short piece */
+.move-break {
+  display: grid;
+  gap: var(--s-3);
+  width: 100%;
+  max-width: 32rem;
+  padding: var(--s-4);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-lg, 24px);
+  background: var(--surface, #fff);
+  text-align: start;
+}
+.move-break__idea {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+.move-break__note {
+  margin: 0;
+  color: var(--text-muted);
+}
+.move-break__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--s-3);
 }

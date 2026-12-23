@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { SettingsProvider } from '../../settings/SettingsContext';
 import { SpeechProvider } from '../../../components/speech/SpeechProvider';
 import type { GameApi } from '../types';
-import { GAMES } from '../registry';
+import { loadGame } from '../registry';
 import { game } from './ShoePath.game';
 import { boardGeometry } from './boardGeometry';
 
@@ -72,9 +72,11 @@ afterEach(() => {
 });
 
 describe('registration', () => {
-  it('is registered with three rungs and climbs with B4 / B5', () => {
-    expect(GAMES['shoe-path']?.levels).toHaveLength(3);
-    const pick = GAMES['shoe-path'].pickLevel!;
+  it('is registered with three rungs and climbs with B4 / B5', async () => {
+    const g = (await loadGame('shoe-path'))!;
+    expect(g).toBe(game);
+    expect(g.levels).toHaveLength(3);
+    const pick = g.pickLevel!;
     expect(pick(() => 'unexplored')).toBe(0);
     expect(pick((id) => (id === 'B5' ? 'independent' : 'emerging'))).toBe(1);
     expect(pick(() => 'independent')).toBe(2);

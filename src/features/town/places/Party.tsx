@@ -28,6 +28,9 @@ import {
 } from '../partyLogic';
 import { useTown } from '../townProgress';
 import { Balloon, Candy } from '../art';
+import { usePieces } from '../../world/usePieces';
+import { PieceEnd } from '../../world/PieceEnd';
+import { PARTY_FINDING } from '../../world/pieceFindings';
 import './party.css';
 
 interface PartyState {
@@ -59,6 +62,7 @@ export default function Party() {
   const { settings } = useSettings();
   const { helpOut } = useTown();
   const [saved, setS] = usePersistentState<PartyState>('town:party', () => fresh('share'));
+  const piece = usePieces('town', 'party');
   // Saved state is merged over a fresh party, so options may belong to another
   // task: keep them only if they still hold this task's answer.
   const answer0 = saved.level === 'share' ? shareEach(saved.share) : balloonTotal(saved.balloons);
@@ -84,6 +88,7 @@ export default function Party() {
     } else setS(next);
   };
 
+  if (piece.ended) return <PieceEnd piece={piece} finding={PARTY_FINDING[s.level]} />;
   return (
     <Stage label="生日派對" className="town-scene town-party">
       <Segmented<PartyLevel>
@@ -205,7 +210,7 @@ export default function Party() {
 
       <div className="tool-actions">
         {s.done ? (
-          <Button label="下一個派對" iconAfter="arrow-right" variant="primary" size="lg" onClick={() => setS(fresh(s.level))} />
+          <Button label={piece.last ? '完成這一小段' : '下一個派對'} iconAfter="arrow-right" variant="primary" size="lg" onClick={() => piece.next(true, () => setS(fresh(s.level)))} />
         ) : (
           <>
             <Button label="提示" icon="hint" disabled={s.hint >= 5} onClick={() => setS({ ...s, hint: s.hint + 1 })} />

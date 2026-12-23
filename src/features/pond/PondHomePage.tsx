@@ -16,7 +16,8 @@ import { HOME_PLACES, WORLD_PLACE_BY_ID } from '../../world/places';
 import { dailyCap, dayTimeUp } from '../../world/journey';
 import { useSettings } from '../settings/SettingsContext';
 import { HostFigure, HostLine } from '../world/HostLine';
-import { loadDayClock, loadJourneyDay } from '../world/dayStore';
+// dayRecord, not dayStore: the home must not load the activity list (and every lesson)
+import { loadDayClock, readJourneyDay } from '../world/dayRecord';
 import { loadExploreRun } from '../assessment/exploreRun';
 import '../world/world.css';
 import './pond-home.css';
@@ -49,7 +50,7 @@ export function PondHomePage() {
     return !!run && run.phase !== 'intro' && run.phase !== 'done';
   });
 
-  const ended = !!loadJourneyDay(now)?.endedAt;
+  const ended = !!readJourneyDay(now)?.endedAt;
   const timeUp = settings.breakReminder !== false && dayTimeUp(loadDayClock(), now, dailyCap(settings));
   const line =
     timeUp || ended ? '今天先到這裡，明天見！' : exploring ? '歡迎回來！要繼續我們的探險嗎？' : '嗨！今天想去哪裡？按出發，我帶你走。';

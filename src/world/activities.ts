@@ -45,6 +45,8 @@ export const ACTIVITIES: Activity[] = [
   // 數鞋步道 · 小青蛙
   { id: 'shoe-path', placeId: 'path', kind: 'game', ref: 'shoe-path', name: '走步道', invite: '擲骰子，看我們走到哪一格！', purpose: '線性數字桌遊：擲骰子、一步一步走、從現在的位置往上數；1～10、1～20、1～100。', skillIds: ['A3', 'B4', 'B5'], ages: [3, 7] },
   { id: 'lily-pad', placeId: 'path', kind: 'game', ref: 'lily-pad', name: '跳到荷葉', invite: '荷葉在數線的哪裡？猜猜看再跳！', purpose: '數線估計：在 0～10、0～20、0～100 的數線上找到一個數的位置，看見差多遠。', skillIds: ['B5', 'B6', 'E6'], ages: [5, 8] },
+  { id: 'number-match', placeId: 'path', kind: 'game', ref: 'number-match', name: '同一個數', invite: '數字、十格板、數線，哪一個是同一個數？', purpose: '同一個數的三種樣子：數字、數量（十格板）和數線上的位置，互相配對。', skillIds: ['A6', 'B5'], ages: [4, 7] },
+  { id: 'measure', placeId: 'path', kind: 'game', ref: 'measure', name: '量一量', invite: '這個有多長？我們一起量一量！', purpose: '長度（108 課綱 N-1-5／S-1-1、N-2-11、S-2-3）：左邊對齊再比長短，用同一號鞋一隻接一隻量，換成一樣大的步，再用尺量公分，也量不從 0 開始的。', skillIds: ['B7', 'B8', 'B9'], ages: [5, 8] },
   { id: 'number-line-frog', placeId: 'path', kind: 'lesson', ref: 'number-line-frog', name: '數字小青蛙', invite: '我在數線上跳，往右變大，往左變小。', purpose: '數線上的位置、往前跳和往回跳。', skillIds: lessonSkills('number-line-frog'), ages: [5, 7] },
   { id: 'frog-jump', placeId: 'path', kind: 'classic', ref: 'frogjump', name: '青蛙跳格子', invite: '跳 1、跳 2、跳 5，剛好跳到荷葉上！', purpose: '用數線上的跳躍做加法和減法，跳法寫成算式。', skillIds: ['D1', 'D3', 'B6'], ages: [5, 8] },
   { id: 'space-mission', placeId: 'path', kind: 'classic', ref: 'space', name: '太空任務', invite: '幫火箭裝滿燃料，再飛到星球！', purpose: '湊十和數線：加剛好 10 格燃料，再用大引擎和小引擎在數線上飛。', skillIds: ['C5', 'B6'], ages: [5, 8] },
@@ -54,6 +56,7 @@ export const ACTIVITIES: Activity[] = [
   { id: 'firefly-glance', placeId: 'night', kind: 'game', ref: 'firefly-glance', name: '一眼看', invite: '螢火蟲排好了，一眼看看有幾隻？', purpose: '速認：照十格板排的螢火蟲一眼看出幾隻，再想還差幾隻到十。', skillIds: ['A1', 'C3', 'C4', 'C5'], ages: [3, 6] },
   { id: 'dot-cards', placeId: 'night', kind: 'lesson', ref: 'dot-cards', name: '點點卡', invite: '這些點點排得很整齊，你看出來了嗎？', purpose: '點數卡、五和十當好幫手。', skillIds: lessonSkills('dot-cards'), ages: [4, 6] },
   { id: 'compare', placeId: 'night', kind: 'lesson', ref: 'compare', name: '比一比', invite: '哪一邊比較多？還是一樣多？', purpose: '比較多和少、一樣多、相差幾個。', skillIds: lessonSkills('compare'), ages: [4, 6] },
+  { id: 'fact-friends', placeId: 'night', kind: 'game', ref: 'fact-friends', name: '算式好朋友', invite: '知道一個算式，就能想出它的好朋友。', purpose: '從知道的算式想出新的算式：雙倍多 1、少 1，先湊十，加法變減法。', skillIds: ['D2', 'C6', 'D6'], ages: [6, 8] },
 
   // 熊熊倉庫 · 黑熊包包
   { id: 'shoe-trains', placeId: 'warehouse', kind: 'game', ref: 'shoe-trains', name: '鞋子接龍', invite: '用幾雙鞋接起來，和這雙一樣長！', purpose: '部分與整體：用數鞋接出一樣長，找出所有接法；接太短看得見缺口。', skillIds: ['C1', 'C2', 'D5'], ages: [4, 7] },
@@ -75,6 +78,7 @@ export const ACTIVITIES: Activity[] = [
 
   // 小鎮 · 藍鵲查查
   { id: 'how-think', placeId: 'town', kind: 'game', ref: 'how-think', name: '你怎麼想', invite: '同一題，大家想法不一樣，你怎麼想？', purpose: '多種策略：湊十、雙倍再加一、往上數；比較不同的想法。', skillIds: ['C6', 'D6'], ages: [6, 8] },
+  { id: 'story-problems', placeId: 'town', kind: 'game', ref: 'story-problems', name: '小鎮故事題', invite: '小鎮裡天天有故事，聽一聽，想一想！', purpose: '生活故事題：加入、拿走、部分和整體、比一比，要找的數有時在最後、有時在中間或一開始；先想故事，找到答案後再寫成算式。', skillIds: ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'F6'], ages: [6, 8] },
   { id: 'town-bus', placeId: 'town', kind: 'town', ref: 'bus', name: '公車站', invite: '有人上車，有人下車，車上現在有幾位？', purpose: '加入和拿走；二十個座位是兩個十格板。', skillIds: ['D1', 'D3'], ages: [4, 7] },
   { id: 'town-shoes', placeId: 'town', kind: 'town', ref: 'shoes', name: '鞋櫃', invite: '鞋子兩隻兩隻放好，有沒有一隻沒有伴？', purpose: '兩個兩個數、單數和雙數。', skillIds: ['A3', 'D2'], ages: [4, 7] },
   { id: 'town-party', placeId: 'town', kind: 'town', ref: 'party', name: '生日派對', invite: '糖果分給大家，每個人一樣多。', purpose: '公平分配、兩個兩個數。', skillIds: ['B2', 'D5'], ages: [4, 7] },

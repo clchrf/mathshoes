@@ -58,8 +58,11 @@ export interface GameDef {
   Component: ComponentType<GameApi>;
   /** the difficulty ladder, for grown-ups (e.g. ['1～10', '1～20', '1～100']) */
   levels: string[];
-  /** pick the starting rung from skill statuses; default 0 */
-  pickLevel?: (statusOf: (skillId: string) => SkillStatus) => number;
+  /**
+   * pick the starting rung from skill records; default 0.
+   * `independentOf(id)`: how many times the child answered right with no math hint.
+   */
+  pickLevel?: (statusOf: (skillId: string) => SkillStatus, independentOf?: (skillId: string) => number) => number;
 }
 
 /** What a *.game.tsx module exports. */

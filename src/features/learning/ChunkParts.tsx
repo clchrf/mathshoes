@@ -2,6 +2,7 @@ import type { Ref } from 'react';
 import { Button, LinkButton } from '../../components/accessibility/Button';
 import { FrogMascot } from '../../components/branding/FrogMascot';
 import { Zh } from '../../components/zhuyin/ZhuyinText';
+import { MoveBreak } from '../wellbeing/MoveBreak';
 
 /**
  * 一小段的開頭：「這一小段要做 3 件事」and three small marks showing which
@@ -30,21 +31,28 @@ export function ChunkStart({ length, within }: { length: number; within: number 
  * the steps the child finished (nothing is said when they were skipped — that
  * is not a finding), and three choices. 再一小段 (forward) is on the RIGHT,
  * 上一步 stays at the bottom left; nothing counts down.
+ * Also the end of a piece in the town places and older playground games
+ * (features/world/PieceEnd): there is no 上一步 there, and 換一個 goes back
+ * to the activity's place instead of the lesson list.
  */
 export function ChunkEnd({
   finding,
   onMore,
   onBack,
   onRest,
-  isLastBeforeEnd,
+  isLastBeforeEnd = false,
   headingRef,
+  switchTo = '/learn',
 }: {
   finding: string | null;
   onMore: () => void;
-  onBack: () => void;
+  /** 上一步 (lessons); without it the bottom left stays empty */
+  onBack?: () => void;
   onRest: () => void;
-  isLastBeforeEnd: boolean;
+  isLastBeforeEnd?: boolean;
   headingRef?: Ref<HTMLHeadingElement>;
+  /** where 換一個 goes */
+  switchTo?: string;
 }) {
   return (
     <>
@@ -63,12 +71,13 @@ export function ChunkEnd({
         </p>
         <div className="chunk-end__choices">
           <Button label="休息一下" icon="pause" size="lg" onClick={onRest} />
-          <LinkButton to="/learn" label="換一個" icon="swap" size="lg" />
+          <MoveBreak />
+          <LinkButton to={switchTo} label="換一個" icon="swap" size="lg" />
         </div>
       </section>
       {/* 再一小段 goes forward, so it sits where 下一步 always is: bottom right */}
       <nav className="lesson__nav" aria-label="步驟">
-        <Button label="上一步" icon="arrow-left" onClick={onBack} size="lg" />
+        {onBack ? <Button label="上一步" icon="arrow-left" onClick={onBack} size="lg" /> : <span aria-hidden="true" />}
         <span aria-hidden="true" />
         <Button label="再一小段" iconAfter="arrow-right" variant="primary" size="lg" onClick={onMore} />
       </nav>

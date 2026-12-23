@@ -1,0 +1,267 @@
+/* 故事題學習單 — inside .print-sheet (A4 minus margins, sized in cqw:
+   100cqw = 186 mm on paper). Black lines only, nothing that needs colour, so
+   a black-and-white printer keeps every box. Each problem is one box, a
+   full-width row: the story on the left, the bar frame and the lines to
+   write on at the right; it never breaks across pages. */
+
+.ss-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+
+/* The paper keeps A4's shape; if a larger zhuyin setting makes the problems
+   taller than that, the paper grows instead of cutting them off, and the
+   problems that do not fit go on to the next page whole. */
+.print-sheet:has(> .ss) {
+  overflow: visible;
+}
+.ss {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+.ss-head {
+  align-items: flex-end;
+  margin-bottom: 1.6cqw;
+}
+.ss-head > div:first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.ss-head__side {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.6cqw;
+}
+.ss-seed {
+  margin: 0;
+  font-size: 1.4cqw;
+}
+.ss .ss-title {
+  font-size: 3.6cqw;
+  line-height: 1.35;
+}
+.ss .ss-sub {
+  font-size: 1.9cqw;
+}
+.ss-name > span,
+.ss-write > span {
+  flex-shrink: 0;
+}
+.ss-name {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  align-items: flex-end;
+  gap: 1cqw;
+  margin: 0;
+  font-size: 2.2cqw;
+  font-weight: 700;
+  white-space: nowrap;
+}
+/* a line to write on: a border, so it prints even with backgrounds off */
+.ss-blank {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 12cqw;
+  height: 1.2em;
+  border-bottom: 0.3cqw solid #000;
+}
+
+.ss-problems {
+  flex: 1 1 auto;
+  display: grid;
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 1.6cqw;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.ss-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 35cqw;
+  column-gap: 2.5cqw;
+  min-height: 0;
+  padding: 1.5cqw 2cqw;
+  border: 0.25cqw solid #000;
+  border-radius: 1.6cqw;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.ss-item p {
+  margin: 0;
+  max-width: none;
+}
+
+/* the story: large type (zhuyin beside it), the question in bold on its own line */
+.ss-story {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5cqw;
+  font-size: 2.7cqw;
+  line-height: 1.45;
+}
+.ss-place {
+  display: flex;
+  align-items: center;
+  gap: 1cqw;
+  font-size: 2cqw;
+  font-weight: 800;
+}
+.ss-no {
+  font-size: 2.4cqw;
+}
+.ss-ask {
+  font-weight: 800;
+}
+
+.ss-work {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6cqw;
+  min-width: 0;
+}
+
+/* 畫畫看 / 看看圖: the whole (or the larger) on top, its two parts below */
+.ss-bars {
+  display: grid;
+  gap: 0.6cqw;
+}
+.ss-bars__cap {
+  font-size: 1.9cqw;
+  font-weight: 800;
+}
+.ss-bar {
+  display: flex;
+  gap: 0.7cqw;
+}
+.ss-seg {
+  /* no explicit min-width: a box is never narrower than its name (below) */
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 5.8cqw;
+  padding: 0.3cqw 0.6cqw;
+  border: 0.3cqw solid #000;
+  border-radius: 0.8cqw;
+}
+.ss-seg.is-gap {
+  border-style: dotted;
+}
+.ss-seg.is-unknown {
+  border-style: dashed;
+}
+.ss-seg__label {
+  align-self: flex-start;
+  font-size: 1.6cqw;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+/* the name stays on one line (a box gets at least that wide) */
+.ss-seg__label .zy-run {
+  flex-wrap: nowrap;
+}
+.ss-seg__num {
+  font-size: 3cqw;
+  font-weight: 800;
+  line-height: 1;
+}
+/* 不要長條圖: a dashed space to draw in instead */
+.ss-draw {
+  flex: 1 1 auto;
+  min-height: 12cqw;
+  padding: 0.6cqw 1cqw;
+  border: 0.3cqw dashed #000;
+  border-radius: 1cqw;
+  font-size: 1.9cqw;
+  font-weight: 800;
+}
+
+/* room to work, then 算式 and 答 at the bottom of the box */
+.ss-space {
+  flex: 1 1 auto;
+  min-height: 0.5cqw;
+}
+/* with no bars the space to draw takes all the room */
+.ss-draw + .ss-space {
+  flex: 0 0 0.5cqw;
+}
+.ss-write {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.8cqw;
+  font-size: 2.3cqw;
+  font-weight: 800;
+}
+.ss-write .ss-blank {
+  width: 12cqw;
+}
+.ss-write .ss-blank--long {
+  flex: 1 1 auto;
+}
+
+/* ---- 給大人：答案 ---- */
+.ss-key__note {
+  margin: 0 0 2cqw;
+  max-width: none;
+  font-size: 2cqw;
+  line-height: 1.6;
+}
+.ss-key__list {
+  display: grid;
+  gap: 1.4cqw;
+  margin: 0;
+  padding: 0;
+}
+.ss-key__item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 40cqw;
+  align-items: center;
+  gap: 3cqw;
+  padding: 1.2cqw 2cqw;
+  border: 0.2cqw solid #000;
+  border-radius: 1.2cqw;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+.ss-key__item p {
+  margin: 0;
+  max-width: none;
+}
+.ss-key__title {
+  font-size: 2cqw;
+  font-weight: 700;
+}
+.ss-key__eq {
+  font-size: 2.8cqw;
+  font-weight: 800;
+}
+.ss-key__alt {
+  font-size: 2.2cqw;
+  font-weight: 700;
+}
+.ss-key__ans {
+  font-size: 2.2cqw;
+  font-weight: 800;
+}
+.ss-key .ss-seg {
+  height: 4.8cqw;
+}
+.ss-key .ss-seg__label {
+  font-size: 1.5cqw;
+}
+.ss-key .ss-seg__num {
+  font-size: 2.4cqw;
+}
+
+@media print {
+  .ss * {
+    background: transparent !important;
+  }
+}

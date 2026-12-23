@@ -2,13 +2,15 @@ import { expect, test } from '@playwright/test';
 import { fresh } from './helpers';
 
 const WIDTHS = [320, 390, 430, 768, 1024, 1440];
-const ROUTES = ['/', '/start', '/explore', '/learn', '/map', '/lab', '/place/town', '/tools', '/print', '/settings', '/about',
+const ROUTES = ['/', '/start', '/explore', '/learn', '/map', '/lab', '/place/town', '/go/number-match', '/go/fact-friends', '/go/story-problems', '/tools', '/print', '/settings', '/about',
   '/learn/balls-explore', '/learn/dot-cards', '/learn/compare', '/learn/conservation', '/learn/number-line-frog',
   '/learn/part-whole', '/learn/fair-share', '/learn/make-ten', '/learn/base-ten', '/learn/column-add', '/learn/column-sub',
-  '/learn/hundred-chart', '/tools/hundredchart', '/tools/hands', '/tools/beats', '/town/market', '/town/bus', '/town/party', '/town/lift'];
+  '/learn/hundred-chart', '/tools/hundredchart', '/tools/hands', '/tools/beats', '/town/market', '/town/bus', '/town/party', '/town/lift', '/one-page', '/go/measure'];
 
 for (const width of WIDTHS) {
   test(`no horizontal scroll at ${width}px`, async ({ page }) => {
+    // one test walks every route: give it room as the route list grows
+    test.setTimeout(ROUTES.length * 5_000);
     await fresh(page);
     await page.setViewportSize({ width, height: 900 });
     const bad: string[] = [];

@@ -4,9 +4,9 @@ import { useState } from 'react';
 import { SettingsProvider } from '../../settings/SettingsContext';
 import { SpeechProvider } from '../../../components/speech/SpeechProvider';
 import type { GameApi } from '../types';
-import { GAMES } from '../registry';
+import { loadGame } from '../registry';
 import { answerOf, ideaSteps, problemAt, strategiesFor, TASKS_PER_PIECE } from '../../../engine/math/howThink';
-import { readState } from './HowThink.game';
+import { game, readState } from './HowThink.game';
 
 type State = Record<string, unknown> | undefined;
 
@@ -15,7 +15,7 @@ function mount(level = 0, initial: State = undefined) {
   const record = vi.fn();
   const say = vi.fn();
   const finishPiece = vi.fn();
-  const Game = GAMES['how-think'].Component;
+  const Game = game.Component;
   function Harness() {
     const [state, set] = useState<State>(store.state);
     const api: GameApi = {
@@ -51,9 +51,10 @@ afterEach(() => {
 });
 
 describe('how-think registration', () => {
-  it('is registered with three levels', () => {
-    const g = GAMES['how-think'];
-    expect(g?.levels).toHaveLength(3);
+  it('is registered with three levels', async () => {
+    const g = (await loadGame('how-think'))!;
+    expect(g).toBe(game);
+    expect(g.levels).toHaveLength(3);
     expect(g.pickLevel!(() => 'unexplored')).toBe(0);
   });
 });

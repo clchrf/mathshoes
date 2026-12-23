@@ -19,11 +19,29 @@ import './toolbox.css';
 export function usePersistentState<T>(key: string, initial: T | (() => T)) {
   const [value, setValue] = useState<T>(() => {
     const fallback = typeof initial === 'function' ? (initial as () => T)() : initial;
-    const loaded = loadJSON<T>(key, fallback);
-    if (fallback && typeof fallback === 'object' && !Array.isArray(fallback) && loaded && typeof loaded === 'object') {
-      return { ...fallback, ...loaded };
+    const loaded = loadJSON<unknown>(key, fallback);
+    // a saved value of another shape (an older version, half-cleared storage) is not used
+    if (fallback && typeof fallback === 'object' && !Array.isArray(fallback)) {
+      if (!loaded || typeof loaded !== 'object' || Array.isArray(loaded)) return fallback;
+      // keep only saved fields whose type matches the starting value's field
+      const merged: Record<string, unknown> = { ...(fallback as Record<string, unknown>) };
+      for (const [k, v] of Object.entries(loaded as Record<string, unknown>)) {
+        if (!Object.hasOwn(merged, k)) continue;
+        const want = merged[k];
+        const same =
+          want === null || want === undefined
+            ? true // an empty starting field ("nothing picked yet") can hold any saved value
+            : v === null
+              ? false
+              : Array.isArray(want)
+                ? Array.isArray(v)
+                : typeof want === typeof v && (typeof v !== 'number' || Number.isFinite(v));
+        if (same) merged[k] = v;
+      }
+      return merged as T;
     }
-    return loaded;
+    if (Array.isArray(fallback)) return Array.isArray(loaded) ? (loaded as T) : fallback;
+    return typeof loaded === typeof fallback ? (loaded as T) : fallback;
   });
   useEffect(() => {
     saveJSON(key, value);

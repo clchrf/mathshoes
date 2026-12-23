@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Zh } from '../../components/zhuyin/ZhuyinText';
 import { Button } from '../../components/accessibility/Button';
 import { Segmented, Stepper, Switch } from '../../components/accessibility/Controls';
@@ -9,6 +9,8 @@ import { useProgress } from '../progress/ProgressContext';
 import { clearExploreRun } from '../assessment/exploreRun';
 import { useSettings } from './SettingsContext';
 import { VOICE_SAMPLE, VoicePicker } from './VoicePicker';
+import { AdultGate } from '../grownups/AdultGate';
+import { isGatePassed, rememberGate } from '../grownups/gate';
 import { LIMITS, type MotionMode, type PieceSize, type ScanKeys, type ScanMode, type SpeechMode, type ZhuyinMode } from './settingsModel';
 import '../progress/pages.css';
 
@@ -48,9 +50,11 @@ function Preview() {
  * until needed — except a group that already holds a changed setting, which
  * opens by itself so nothing that is turned on is hidden.
  */
+type GrownupGroup = 'set-rest' | 'set-data';
+
 function SettingsGroup({ id, title, open, children }: { id: string; title: string; open: boolean; children: ReactNode }) {
   return (
-    <details className="panel settings-group" open={open || undefined}>
+    <details className="panel settings-group" open={open || undefined} data-scan-block={title}>
       <summary data-speak={title} data-speak-kind="ui">
         <h2 id={id}>
           <Zh>{title}</Zh>
@@ -67,6 +71,47 @@ export function SettingsPage() {
   const { clearProgress } = useProgress();
   const [confirmClear, setConfirmClear] = useState(false);
   const [cleared, setCleared] = useState(false);
+  // 休息提醒 and clearing records are for grown-ups (owner decision 2026-12-20);
+  // every other setting is a child's own preference and stays open to them.
+  const [grownup, setGrownup] = useState(isGatePassed);
+  const [asking, setAsking] = useState<GrownupGroup | null>(null);
+  const [backTo, setBackTo] = useState<GrownupGroup | null>(null);
+  useEffect(() => {
+    if (!backTo || asking) return;
+    const summary = document.getElementById(backTo)?.closest('summary');
+    summary?.scrollIntoView?.({ block: 'start' });
+    summary?.focus();
+  }, [backTo, asking]);
+
+  // 設定改回預設 is the child's choice too, so it keeps the grown-up rest settings
+  const resetOwn = () => {
+    const { breakReminder, playMinutes, restMinutes } = s;
+    reset();
+    if (!grownup) update({ breakReminder, playMinutes, restMinutes });
+  };
+
+  if (asking) {
+    const leave = (passed: boolean) => {
+      if (passed) {
+        rememberGate();
+        setGrownup(true);
+      }
+      setBackTo(asking);
+      setAsking(null);
+    };
+    return <AdultGate back={{ label: '回到學習設定', onClick: () => leave(false) }} onPass={() => leave(true)} />;
+  }
+
+  const askGrownup = (group: GrownupGroup) => (
+    <>
+      <p>
+        <Zh>這裡請大人來設定。</Zh>
+      </p>
+      <div className="row">
+        <Button label="請大人確認" icon="parent" onClick={() => setAsking(group)} />
+      </div>
+    </>
+  );
 
   return (
     <main id="main" className="page stack-lg">
@@ -255,12 +300,18 @@ export function SettingsPage() {
             />
           </SettingsGroup>
 
-          <SettingsGroup id="set-rest" title="休息提醒" open={false}>
+          <SettingsGroup id="set-rest" title="休息提醒" open={backTo === 'set-rest'}>
             <p className="muted">
-              <Zh>玩一段時間後，小青蛙會提醒休息。只是提醒，孩子可以選擇再玩一下。這裡適合由大人一起決定。</Zh>
+              <Zh>玩一段時間後，小青蛙會提醒休息。只是提醒，孩子可以選擇再玩一下。</Zh>
             </p>
-            <Switch label="提醒休息" checked={s.breakReminder} onChange={(v) => update({ breakReminder: v })} />
-            {s.breakReminder && (
+            {!grownup && (
+              <p>
+                <Zh>{s.breakReminder ? `現在：玩 ${s.playMinutes} 分鐘提醒休息。` : '現在：不提醒休息。'}</Zh>
+              </p>
+            )}
+            {!grownup && askGrownup('set-rest')}
+            {grownup && <Switch label="提醒休息" checked={s.breakReminder} onChange={(v) => update({ breakReminder: v })} />}
+            {grownup && s.breakReminder && (
               <>
                 <Stepper label="玩多久提醒" value={s.playMinutes} {...LIMITS.playMinutes} format={(v) => `${v} 分鐘`} onChange={(v) => update({ playMinutes: v })} decreaseLabel="少一點" increaseLabel="多一點" />
                 <Stepper label="建議休息多久" value={s.restMinutes} {...LIMITS.restMinutes} format={(v) => `${v} 分鐘`} onChange={(v) => update({ restMinutes: v })} decreaseLabel="少一點" increaseLabel="多一點" />
@@ -268,13 +319,13 @@ export function SettingsPage() {
             )}
           </SettingsGroup>
 
-          <SettingsGroup id="set-data" title="學習紀錄" open={false}>
+          <SettingsGroup id="set-data" title="學習紀錄" open={backTo === 'set-data'}>
             <p className="muted">
               <Zh>學習紀錄只存在這台裝置的瀏覽器裡，不會傳到網路上。</Zh>
             </p>
             <div className="row">
-              <Button label="設定改回預設" icon="replay" onClick={reset} />
-              {!confirmClear ? (
+              <Button label="設定改回預設" icon="replay" onClick={resetOwn} />
+              {grownup && !confirmClear ? (
                 <Button
                   label="清除學習紀錄"
                   icon="close"
@@ -286,7 +337,8 @@ export function SettingsPage() {
                 />
               ) : null}
             </div>
-            {confirmClear && (
+            {!grownup && askGrownup('set-data')}
+            {grownup && confirmClear && (
               <div className="confirm-box" role="alert">
                 <p>
                   <Zh>確定要清除嗎？上過的課程、探險結果和能力地圖都會刪掉，不能復原。設定會保留。</Zh>

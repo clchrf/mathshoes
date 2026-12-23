@@ -21,11 +21,17 @@
   justify-content: center;
 }
 
-/* <Zh words>: a word stays whole on one line; lines break only between words */
+/* <Zh words>: a word stays whole on one line; lines break only between words.
+   A word wider than its whole box (a narrow phone) breaks inside instead of
+   spilling over the edge. */
 .zy-word {
   display: inline-flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
+  max-width: 100%;
   align-items: center;
+}
+.zy-center .zy-word {
+  justify-content: center;
 }
 .zy-unit {
   display: inline-flex;
@@ -108,4 +114,15 @@
   /* numbers inside a sentence match the sentence (big math stays in <Equation>) */
   font-size: 1em;
   font-weight: inherit;
+}
+
+/* <Zh markNumbers> (一題一頁 幫我把數字圈起來): a ring around each number.
+   An outline with equal negative margins, so no character moves. A shape,
+   in the text colour, not a colour change. */
+.zy-ring {
+  padding-inline: 0.14em;
+  margin-inline: -0.14em;
+  border-radius: 999px;
+  outline: max(2px, 0.08em) solid currentColor;
+  outline-offset: 0;
 }

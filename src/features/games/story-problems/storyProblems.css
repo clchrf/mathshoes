@@ -1,0 +1,139 @@
+/* 小鎮故事題 — the story card, then the question and the answers. */
+.sp {
+  display: grid;
+  gap: var(--s-4);
+  width: 100%;
+  max-width: 760px;
+  margin-inline: auto;
+  align-items: start;
+}
+@media (min-width: 1024px) {
+  .sp {
+    max-width: 1040px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+.sp__story {
+  display: grid;
+  gap: var(--s-3);
+  padding: var(--s-5);
+  background: var(--c-white, #fff);
+  border: 1px solid var(--hairline, #dde3e0);
+  border-radius: var(--r-xl, 32px);
+}
+@media (max-width: 480px) {
+  .sp__story {
+    padding: var(--s-4);
+  }
+}
+.sp__story-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-3);
+}
+.sp__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+.sp__lines {
+  display: grid;
+  gap: var(--s-2);
+}
+.sp__line {
+  margin: 0;
+  font-size: clamp(1.15rem, 1.05rem + 0.5vw, 1.45rem);
+  line-height: 1.5;
+}
+.sp__card {
+  display: grid;
+  gap: var(--s-4);
+  min-width: 0;
+}
+.sp__ask {
+  margin: 0;
+  font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem);
+}
+
+/* hint 3: the structure as two bars. Shape tells known from unknown, not colour:
+   a known part has a solid edge and its number; the unknown a dashed edge and ?;
+   the difference of a comparison is a dotted, empty-backed segment. */
+.sp-picture {
+  margin: 0;
+}
+.sp-bars {
+  display: grid;
+  gap: 6px;
+}
+.sp-bar {
+  display: flex;
+  gap: 4px;
+}
+.sp-seg {
+  flex: 1 1 0;
+  min-width: 4.75rem;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 2px;
+  padding: 6px 4px 8px;
+  background: var(--c-white, #fff);
+  border: 2px solid var(--c-ink, #171a16);
+  border-radius: var(--r-md, 12px);
+}
+.sp-seg.is-unknown {
+  border-style: dashed;
+  background: var(--surface-sunken, #f5f6f3);
+}
+.sp-seg.is-gap {
+  border-style: dotted;
+  background: transparent;
+}
+.sp-seg.is-gap.is-unknown {
+  border-style: dashed;
+}
+.sp-seg__label {
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-align: center;
+}
+.sp-seg__num {
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.sp-seg__pic {
+  line-height: 0;
+  max-width: 100%;
+}
+.sp-seg__pic svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* hint 4 and the solved state: the equation */
+.sp__model,
+.sp__solved,
+.sp__inverse {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+.sp__found {
+  display: grid;
+  gap: var(--s-3);
+  justify-items: start;
+}
+.sp__found-line {
+  margin: 0;
+  font-weight: 700;
+}
+
+/* forward is always on the right (CLAUDE.md §5) */
+.sp__found > .btn {
+  justify-self: end;
+}

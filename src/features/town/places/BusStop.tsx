@@ -10,6 +10,9 @@ import { useSettings } from '../../settings/SettingsContext';
 import { Stage, usePersistentState } from '../../toolbox/activityKit';
 import { busFeedback, busHintAt, newTrip, tripLine, tripOptions, type BusLevel, type BusTrip } from '../busLogic';
 import { useTown } from '../townProgress';
+import { usePieces } from '../../world/usePieces';
+import { PieceEnd } from '../../world/PieceEnd';
+import { BUS_FINDING } from '../../world/pieceFindings';
 import './busStop.css';
 
 interface BusState {
@@ -62,6 +65,7 @@ export default function BusStop() {
   const { settings } = useSettings();
   const { helpOut } = useTown();
   const [saved, setS] = usePersistentState<BusState>('town:bus', () => fresh('watch'));
+  const piece = usePieces('town', 'bus');
   const s: BusState = { ...saved, options: saved.options?.length ? saved.options : tripOptions(saved.trip), hint: saved.hint ?? 0 };
   const t = s.trip;
   const sign = t.change === 'on' ? 1 : -1;
@@ -75,6 +79,7 @@ export default function BusStop() {
   const before = t.change === 'on' ? t.start : riders;
   const joined = t.change === 'on' ? riders - t.start : 0;
 
+  if (piece.ended) return <PieceEnd piece={piece} finding={BUS_FINDING} />;
   return (
     <Stage label="公車站" className="town-scene town-bus">
       <Segmented<BusLevel>
@@ -177,7 +182,7 @@ export default function BusStop() {
 
       <div className="tool-actions">
         {s.done ? (
-          <Button label="下一班公車" iconAfter="arrow-right" variant="primary" size="lg" onClick={() => setS(fresh(s.level))} />
+          <Button label={piece.last ? '完成這一小段' : '下一班公車'} iconAfter="arrow-right" variant="primary" size="lg" onClick={() => piece.next(true, () => setS(fresh(s.level)))} />
         ) : (
           <>
             <Button label="提示" icon="hint" disabled={s.hint >= 5} onClick={() => setS({ ...s, hint: s.hint + 1 })} />

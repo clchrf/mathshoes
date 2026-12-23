@@ -5,7 +5,7 @@
 //   - top band: the place's host and ONE line (spoken; 聽／再聽一次);
 //   - the stage: a white card with the game (also on the dark night sky);
 //   - the end of a short piece: the host happy, the finding in one
-//     sentence, and 休息一下｜換一個｜再一小段;
+//     sentence, and 休息一下｜動一動｜換一個｜再一小段;
 //   - exit at the bottom left (to the place, or to 今天的冒險).
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -20,6 +20,7 @@ import { WORLD_PLACE_BY_ID } from '../../world/places';
 import type { Activity } from '../../world/activities';
 import type { GameApi, GameDef } from '../games/types';
 import { HostFigure, HostLine } from './HostLine';
+import { MoveBreak } from '../wellbeing/MoveBreak';
 import { backdropOf, exitFor, useFromToday } from './worldNav';
 import './world.css';
 import './gameShell.css';
@@ -41,7 +42,8 @@ export function GameShell({ activity, game }: { activity: Activity; game: GameDe
   // The rung is chosen when a piece starts, not on every record.
   const pickLevel = () => {
     const statusOf = (id: string) => skillStatus(progress.skills[id]);
-    return Math.max(0, Math.min(game.levels.length - 1, game.pickLevel?.(statusOf) ?? 0));
+    const independentOf = (id: string) => progress.skills[id]?.independent ?? 0;
+    return Math.max(0, Math.min(game.levels.length - 1, game.pickLevel?.(statusOf, independentOf) ?? 0));
   };
   const [level, setLevel] = useState(pickLevel);
 
@@ -88,6 +90,7 @@ export function GameShell({ activity, game }: { activity: Activity; game: GameDe
             </h2>
             <div className="game-shell__choices">
               <Button label="休息一下" icon="pause" size="lg" onClick={() => navigate('/')} />
+              <MoveBreak />
               <Button label="換一個" icon="swap" size="lg" onClick={() => navigate(exit.to)} />
               <Button
                 label="再一小段"

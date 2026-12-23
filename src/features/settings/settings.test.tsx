@@ -6,7 +6,7 @@ import { shouldSpeak } from '../../components/speech/SpeechProvider';
 import { SpeechManager, voiceLabel } from '../../components/speech/speechManager';
 import { LESSONS } from '../../curriculum/lessons';
 import { WIDGETS } from '../learning/widgets/registry';
-import { EXPLAINERS } from '../learning/explainers/registry';
+import { EXPLAINER_REGISTRY } from '../learning/explainers/registry';
 import { SKILLS } from '../../curriculum/skills/skills';
 import { validateLesson } from '../learning/lessonEngine';
 import { REFERENCE_BY_ID } from '../../curriculum/references/references';
@@ -183,9 +183,14 @@ describe('lesson data', () => {
     const widgets = Object.keys(WIDGETS);
     const skills = SKILLS.map((s) => s.id);
     for (const lesson of LESSONS) {
-      expect(validateLesson(lesson, widgets, skills, Object.keys(EXPLAINERS)), lesson.id).toEqual([]);
+      expect(validateLesson(lesson, widgets, skills, EXPLAINER_REGISTRY.ids), lesson.id).toEqual([]);
       lesson.evidenceReferences.forEach((r) => expect(REFERENCE_BY_ID[r], `${lesson.id} → ${r}`).toBeTruthy());
     }
+  });
+  it('every animated explanation file is named after its id (lessons find them by file name)', async () => {
+    const all = await EXPLAINER_REGISTRY.loadAll();
+    expect(Object.keys(all).length).toBe(EXPLAINER_REGISTRY.ids.length);
+    for (const [id, def] of Object.entries(all)) expect(def.id).toBe(id);
   });
   it('comparison questions keep 左邊｜一樣多｜右邊 order', () => {
     for (const lesson of LESSONS)
