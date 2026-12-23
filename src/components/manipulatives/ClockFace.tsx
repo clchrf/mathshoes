@@ -130,15 +130,6 @@ export function ClockFace({ minutes, size = 260, outer = false, marks = {}, anim
         const b = clockPoint(i * 6, 96);
         return <line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={hourTick ? ink : NEUTRAL.grid} strokeWidth={hourTick ? 3.5 : 1.6} strokeLinecap="round" />;
       })}
-      {Array.from({ length: 12 }, (_, i) => {
-        const n = i + 1;
-        const p = clockPoint(n * 30, NUM_R);
-        return (
-          <text key={n} x={p.x} y={p.y} data-numeral={n} textAnchor="middle" dominantBaseline="central" fontSize={21} fontWeight={800} fill={ink} style={{ fontFamily: 'var(--font-num)', letterSpacing: n > 9 ? '-0.04em' : undefined }}>
-            {n}
-          </text>
-        );
-      })}
       {marks.ringNumber != null && (
         <circle data-mark="ring" cx={clockPoint(marks.ringNumber * 30, NUM_R).x} cy={clockPoint(marks.ringNumber * 30, NUM_R).y} r={15} fill="none" stroke={ink} strokeWidth={2.4} strokeDasharray="4 3" />
       )}
@@ -172,6 +163,17 @@ export function ClockFace({ minutes, size = 260, outer = false, marks = {}, anim
       <g data-hand="minute" style={turn(minuteDeg, animate)}>
         <path d={MINUTE_HAND} fill={ink} stroke={ink} strokeWidth={1} strokeLinejoin="round" />
       </g>
+      {/* the numerals over the hands, with a thin outline in the face colour: the long
+          hand passes under a numeral instead of hiding it (6 at half past, 12 on the hour) */}
+      {Array.from({ length: 12 }, (_, i) => {
+        const n = i + 1;
+        const p = clockPoint(n * 30, NUM_R);
+        return (
+          <text key={n} x={p.x} y={p.y} data-numeral={n} textAnchor="middle" dominantBaseline="central" fontSize={21} fontWeight={800} fill={ink} stroke={NEUTRAL.surface} strokeWidth={5} strokeLinejoin="round" paintOrder="stroke" style={{ fontFamily: 'var(--font-num)', letterSpacing: n > 9 ? '-0.04em' : undefined }}>
+            {n}
+          </text>
+        );
+      })}
       <circle cx={0} cy={0} r={7.5} fill={ink} />
       <circle cx={0} cy={0} r={2.6} fill={NEUTRAL.surface} />
     </svg>
