@@ -30,6 +30,9 @@ export function toSpeechText(text: string): string {
   // decision 2026-12-23). Not the words 時候、時間、時鐘、時刻, and not after an operator
   // ("3＋2 時" is "when adding 2"); ordinals and 12 時 keep their numerals.
   out = out.replace(/(^|[^\d第\s＋+－−×÷＝=-]|[^\d第＋+－−×÷＝=-]\s|^\s)2(?!\d)(\s*)(?=時(?![候間鐘刻]))/g, (_m, before: string) => `${before}兩`);
+  // One-digit minutes on a clock read with 零: "2 點 2 分" → 兩點零二分, "12 時 5 分" → 十二時零五分
+  // (owner decision 2026-12-23). Only right after a clock 點 or 時, so 點點, 小時 and a lone "5 分" stay.
+  out = out.replace(/((?<!點)點|(?<!小)時)(\s*)([1-9])(?!\d)(?=\s*分)/g, (_m, word: string, gap: string, d: string) => `${word}${gap}零${d}`);
   out = out.replace(/\d+/g, (m) => numberToChinese(parseInt(m, 10)));
   out = out.replace(/[+＋=＝×÷＜＞<>]/g, (op) => OPERATOR_WORDS[op] ?? op);
   out = out.replace(/([零一二三四五六七八九十百千\s])[-−－](?=[\s零一二三四五六七八九十百千])/g, (_m, before: string) => `${before}減`);
