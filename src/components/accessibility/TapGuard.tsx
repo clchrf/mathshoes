@@ -18,6 +18,9 @@ const PRESSABLE = 'button, a[href], input, label, select, summary, [role="button
  * Tested with simulated clicks only — not with real users.
  * Buttons marked data-tap-repeat (the 咚 button: pressing it many times IS the
  * activity) are never guarded.
+ * A press that is ignored gets a calm sign so the child does not think the
+ * button is broken: the button shows a dotted outline (data-tap-held) until
+ * the waiting time is over. One still change — no blinking, no sound.
  */
 
 /** The thing a press is "on": a label stands for the control it points at. */
@@ -36,6 +39,21 @@ export function TapGuard() {
 
   useEffect(() => {
     if (ms <= 0) return;
+    let held: Element | null = null;
+    let heldTimer: number | undefined;
+    const release = () => {
+      held?.removeAttribute('data-tap-held');
+      held = null;
+      if (heldTimer !== undefined) window.clearTimeout(heldTimer);
+      heldTimer = undefined;
+    };
+    const hold = (el: Element, wait: number) => {
+      if (held !== el) release();
+      held = el;
+      el.setAttribute('data-tap-held', '');
+      if (heldTimer !== undefined) window.clearTimeout(heldTimer);
+      heldTimer = window.setTimeout(release, Math.max(400, wait));
+    };
     const onClick = (e: MouseEvent) => {
       // Only presses from a mouse, pen or finger. Keyboard (arrow keys in a
       // radio group, Enter, Space) and the scanning preference make clicks with
@@ -57,6 +75,7 @@ export function TapGuard() {
       if (target === lastEl.current && shouldIgnorePress(last.current, e.timeStamp, ms)) {
         e.preventDefault();
         e.stopPropagation();
+        hold(t.closest('label') ?? target ?? t, ms - (e.timeStamp - (last.current ?? e.timeStamp)));
         return;
       }
       last.current = e.timeStamp;
@@ -64,7 +83,10 @@ export function TapGuard() {
       lastLabel.current = t instanceof HTMLInputElement ? null : t.closest('label');
     };
     document.addEventListener('click', onClick, true);
-    return () => document.removeEventListener('click', onClick, true);
+    return () => {
+      document.removeEventListener('click', onClick, true);
+      release();
+    };
   }, [ms]);
 
   return null;

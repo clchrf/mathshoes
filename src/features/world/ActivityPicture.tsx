@@ -47,6 +47,12 @@ const PICTURES: Partial<Record<string, () => ReactNode>> = {
       <NumberPath from={0} to={4} stepPx={22} frogAt={3} title="" />
     </Row>
   ),
+  'fact-friends': () => (
+    <Row gap={12}>
+      <TenFrame a={5} unit={U - 8} />
+      <TenFrame a={6} unit={U - 8} />
+    </Row>
+  ),
   'dot-cards': () => (
     <Row gap={14}>
       <DotGroup a={5} layout="dice" unit={U - 4} />

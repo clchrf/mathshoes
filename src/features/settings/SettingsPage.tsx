@@ -53,7 +53,7 @@ type GrownupGroup = 'set-rest' | 'set-data';
 
 function SettingsGroup({ id, title, open, children }: { id: string; title: string; open: boolean; children: ReactNode }) {
   return (
-    <details className="panel settings-group" open={open || undefined}>
+    <details className="panel settings-group" open={open || undefined} data-scan-block={title}>
       <summary data-speak={title} data-speak-kind="ui">
         <h2 id={id}>
           <Zh>{title}</Zh>

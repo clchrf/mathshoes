@@ -220,3 +220,23 @@ html[data-scan] [data-scan-current] {
   border-radius: var(--r-pill);
   max-width: calc(100vw - 32px);
 }
+/* 分組掃描: while the light is inside a group, the way out stays in one place;
+   the page gets room at the bottom so nothing has to stay under it */
+body:has(.scan-exit) {
+  padding-bottom: 96px;
+}
+/* 分組掃描: while the light is inside a group, the way out stays in one place */
+.scan-exit {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: 24px;
+  z-index: 50;
+  border: var(--bw-strong) solid var(--c-ink);
+}
+
+/* 誤觸保護: a press that came too soon is ignored; the button shows it is
+   waiting with a dotted outline (shape, not colour alone), then goes back */
+[data-tap-held] {
+  outline: 3px dotted var(--c-ink);
+  outline-offset: 3px;
+}

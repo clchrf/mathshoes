@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { fresh } from './helpers';
 
 const WIDTHS = [320, 390, 430, 768, 1024, 1440];
-const ROUTES = ['/', '/start', '/explore', '/learn', '/map', '/lab', '/place/town', '/go/number-match', '/tools', '/print', '/settings', '/about',
+const ROUTES = ['/', '/start', '/explore', '/learn', '/map', '/lab', '/place/town', '/go/number-match', '/go/fact-friends', '/tools', '/print', '/settings', '/about',
   '/learn/balls-explore', '/learn/dot-cards', '/learn/compare', '/learn/conservation', '/learn/number-line-frog',
   '/learn/part-whole', '/learn/fair-share', '/learn/make-ten', '/learn/base-ten', '/learn/column-add', '/learn/column-sub',
   '/learn/hundred-chart', '/tools/hundredchart', '/tools/hands', '/tools/beats', '/town/market', '/town/bus', '/town/party', '/town/lift'];
