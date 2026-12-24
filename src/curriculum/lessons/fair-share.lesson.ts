@@ -13,7 +13,8 @@ const lesson: Lesson = {
     '分到不能再分的時候，多出來的就是剩下的',
     '分給兩個人剛剛好、不會剩下的數是偶數；會剩下一個的數是奇數',
   ],
-  skillIds: ['B2', 'C2', 'D5'],
+  // I5 平分 too (owner decision 2026-12-24)
+  skillIds: ['B2', 'C2', 'D5', 'I5'],
   prerequisiteSkills: ['A4', 'B1'],
   representations: ['objects', 'balls', 'speech'],
   instructionSteps: [
@@ -33,7 +34,7 @@ const lesson: Lesson = {
       goal: { kind: 'flag', key: 'fairDone' },
       required: true,
       doneFeedback: '兩隻青蛙一樣多，每隻三片。6 = 3 + 3，每一份都一樣多，這就是平均分配。',
-      skillIds: ['B2', 'C2', 'D5'],
+      skillIds: ['B2', 'C2', 'D5', 'I5'],
       hints: [
         { level: 1, text: '看看兩隻青蛙的盤子，哪一隻比較多？' },
         { level: 2, text: '輪流給：左邊一片、右邊一片，再左邊一片、右邊一片……' },
@@ -50,7 +51,7 @@ const lesson: Lesson = {
       goal: { kind: 'flag', key: 'fairDone' },
       required: true,
       doneFeedback: '每隻三片，還剩下一片。這一片不能再平均分給兩隻青蛙了。',
-      skillIds: ['B2', 'D5'],
+      skillIds: ['B2', 'D5', 'I5'],
       hints: [
         { level: 1, text: '看看還沒分的餅乾還有幾片。' },
         { level: 2, text: '按「兩隻各給一片」，一次給兩隻青蛙各一片。' },
@@ -114,7 +115,7 @@ const lesson: Lesson = {
       goal: { kind: 'flag', key: 'fairDone' },
       required: true,
       doneFeedback: '三隻青蛙一樣多，每隻三片，沒有剩下。',
-      skillIds: ['B2', 'D5'],
+      skillIds: ['B2', 'D5', 'I5'],
       hints: [
         { level: 1, text: '看看三隻青蛙的盤子，有沒有哪一隻比較少？' },
         { level: 2, text: '可以按「三隻各給一片」，三隻青蛙一次各拿一片。' },
@@ -162,7 +163,7 @@ const lesson: Lesson = {
         correctFeedback: '對了！哥哥四顆，妹妹四顆，一樣多，沒有剩下。',
         retryFeedback: '可以把糖果想成餅乾：哥哥一顆、妹妹一顆，輪流分，分到沒有為止。',
       },
-      skillIds: ['B2', 'D5'],
+      skillIds: ['B2', 'D5', 'I5'],
       hints: [
         { level: 1, text: '要分給兩個人，兩個人要一樣多。' },
         { level: 2, text: '一次給哥哥一顆、妹妹一顆，一直分下去。' },
