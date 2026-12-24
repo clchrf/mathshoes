@@ -9,7 +9,7 @@ export const STAGES: Stage[] = [
   { id: 'F', title: '直式運算', description: '用直式算加法和減法，理解進位和退位。' },
   { id: 'G', title: '規律與排序', description: '照順序排一排，找出一再重複的規律；一天的時間和時鐘也是。' },
   { id: 'H', title: '空間', description: '說出東西在哪裡，照樣子拼出形狀。' },
-  { id: 'I', title: '乘法與倍', description: '一份一份一樣多，幾個幾個數；寫成乘法，認識幾倍；分裝與平分。' },
+  { id: 'I', title: '乘法與倍', description: '一份一份一樣多，幾個幾個數；寫成乘法，認識幾倍；分裝與平分；十十乘法。' },
 ];
 
 export const SKILLS: Skill[] = [
@@ -102,6 +102,12 @@ export const SKILLS: Skill[] = [
   { id: 'I6', stage: 'I', name: '分裝', description: '每袋裝一樣多：12 顆、每袋 3 顆，可以裝 4 袋。', prerequisites: ['I1'] },
   { id: 'I7', stage: 'I', name: '分完了嗎、剩下幾個', description: '14 顆、每袋 3 顆，裝 4 袋，剩下 2 顆不夠裝一袋。', prerequisites: ['I5', 'I6'] },
   { id: 'I8', stage: 'I', name: '用乘法想分裝', description: '每袋 4 顆，4 × 幾 = 20？4 × 5 = 20，可以裝 5 袋。', prerequisites: ['I2', 'I6'] },
+  // 十十乘法 (N-2-7 「以熟練為目標」; 熟練 = sure and able to work it out, never fast): observed by
+  // 乘法花圃 (times-tables), one skill per rung, so stepUpLevel never skips one
+  { id: 'I9', stage: 'I', name: '2、5、10 的乘法', description: '一排一排數：5 × 3 是 3 個 5，5、10、15。', prerequisites: ['I2'] },
+  { id: 'I10', stage: 'I', name: '用會的算不會的', description: '5 × 4 = 20，每排多 1 朵，6 × 4 就是 20 + 4。', prerequisites: ['I9'] },
+  { id: 'I11', stage: 'I', name: '乘法表的規律', description: '6 的乘法往下一格多 6；3 × 4 和 4 × 3 一樣多。', prerequisites: ['I9', 'I4'] },
+  { id: 'I12', stage: 'I', name: '十十乘法熟練', description: '說乘法很有把握，忘了也能自己算出來；不是比快。', prerequisites: ['I10', 'I11'] },
 ];
 
 export const SKILL_BY_ID: Record<string, Skill> = Object.fromEntries(SKILLS.map((s) => [s.id, s]));

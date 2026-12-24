@@ -7,7 +7,7 @@ const ROUTES = ['/', '/start', '/explore', '/learn', '/map', '/lab', '/place/tow
   '/learn/balls-explore', '/learn/dot-cards', '/learn/compare', '/learn/conservation', '/learn/number-line-frog',
   '/learn/part-whole', '/learn/fair-share', '/learn/make-ten', '/learn/base-ten', '/learn/column-add', '/learn/column-sub',
   '/learn/hundred-chart', '/tools/hundredchart', '/tools/hands', '/tools/beats',
-  '/town/breakfast', '/town/shoes', '/town/market', '/town/bus', '/town/party', '/town/lift', '/play/space', '/play/fossil', '/one-page', '/go/measure', '/go/coin-purse', '/go/garden-clock', '/go/clock-minutes', '/go/calendar', '/go/equal-groups', '/go/pack-and-share'];
+  '/town/breakfast', '/town/shoes', '/town/market', '/town/bus', '/town/party', '/town/lift', '/play/space', '/play/fossil', '/one-page', '/go/measure', '/go/coin-purse', '/go/garden-clock', '/go/clock-minutes', '/go/calendar', '/go/equal-groups', '/go/pack-and-share', '/go/times-tables'];
 
 for (const width of [320, 1024]) {
   test(`every button is at least 48×48 at ${width}px`, async ({ page }) => {
