@@ -26,7 +26,7 @@ export function usePersistentState<T>(key: string, initial: T | (() => T)) {
       // keep only saved fields whose type matches the starting value's field
       const merged: Record<string, unknown> = { ...(fallback as Record<string, unknown>) };
       for (const [k, v] of Object.entries(loaded as Record<string, unknown>)) {
-        if (!Object.hasOwn(merged, k)) continue;
+        if (!Object.prototype.hasOwnProperty.call(merged, k)) continue;
         const want = merged[k];
         const same =
           want === null || want === undefined

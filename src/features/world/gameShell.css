@@ -3,6 +3,7 @@
 .game-shell {
   position: relative;
   isolation: isolate;
+  min-height: 100vh; /* older browsers without dvh */
   min-height: 100dvh;
 }
 /* the backdrop stays the size of the screen; content scrolls over it */

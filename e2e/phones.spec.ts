@@ -1,0 +1,116 @@
+import { expect, test, devices, type Browser, type BrowserContext, type Page } from '@playwright/test';
+import { stubSpeech } from './helpers';
+
+// Phones, on the BUILT site (the build is what old phones get):
+//   npm run build && npx vite preview --port 5216
+//   PREVIEW_URL=http://localhost:5216 npx playwright test e2e/phones.spec.ts
+// Emulated phones (Safari's engine and Chrome's, narrow screens, touch, a slow
+// network) catch most layout and loading problems, but not everything an old
+// real phone does: see ACCESSIBILITY.md for the real-phone checklist.
+const PREVIEW_URL = process.env.PREVIEW_URL;
+test.skip(!PREVIEW_URL, 'needs the built site: set PREVIEW_URL (see the comment above)');
+
+const ROUTES = ['/', '/place/path', '/go/number-match', '/go/measure', '/go/story-problems', '/learn/balls-explore', '/learn/column-add', '/town/market', '/settings'];
+
+const PHONES = [
+  // a small iPhone (iPhone SE 1st gen size), Safari's engine
+  { name: 'small iPhone', engine: 'webkit', use: { ...devices['iPhone SE'], viewport: { width: 320, height: 568 } } },
+  // a small Android phone, Chrome's engine
+  { name: 'small Android', engine: 'chromium', use: { ...devices['Galaxy S5'] } },
+] as const;
+
+async function phoneContext(browser: Browser, use: object, settings?: Record<string, unknown>): Promise<BrowserContext> {
+  const context = await browser.newContext({ ...use, locale: 'zh-TW', reducedMotion: 'reduce' });
+  if (settings) {
+    await context.addInitScript((s) => {
+      if (!sessionStorage.getItem('phone-init')) {
+        sessionStorage.setItem('phone-init', '1');
+        localStorage.setItem('mathshoes:v1:settings', JSON.stringify(s));
+      }
+    }, settings);
+  }
+  return context;
+}
+
+/** every route opens, shows its title, fits the screen and throws no error */
+async function walk(page: Page) {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(`${page.url()}: ${e.message}`));
+  const wide: string[] = [];
+  for (const route of ROUTES) {
+    await page.goto(`${PREVIEW_URL}${route}`);
+    await page.locator('h1').first().waitFor({ state: 'attached', timeout: 30_000 });
+    await expect(page.locator('main').first()).toBeVisible();
+    const [sw, w] = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
+    if (sw > w) wide.push(`${route} (${sw}px > ${w}px)`);
+  }
+  expect(errors).toEqual([]);
+  expect(wide).toEqual([]);
+}
+
+for (const phone of PHONES) {
+  test.describe(phone.name, () => {
+    test.skip(({ browserName }) => browserName !== 'chromium', 'one run; each phone picks its own engine below');
+
+    test('every page opens and fits the screen', async ({ playwright }) => {
+      test.setTimeout(180_000);
+      const browser = await playwright[phone.engine].launch();
+      const context = await phoneContext(browser, phone.use);
+      const page = await context.newPage();
+      await stubSpeech(page);
+      await walk(page);
+      await browser.close();
+    });
+
+    test('with large buttons, every page still fits', async ({ playwright }) => {
+      test.setTimeout(180_000);
+      const browser = await playwright[phone.engine].launch();
+      const context = await phoneContext(browser, phone.use, { largeButtons: true });
+      const page = await context.newPage();
+      await stubSpeech(page);
+      await walk(page);
+      // the large-button size really is on
+      await page.goto(`${PREVIEW_URL}/go/number-match`);
+      const h = await page.getByRole('radio').first().evaluate((el) => (el.closest('label') ?? el).getBoundingClientRect().height);
+      expect(h).toBeGreaterThanOrEqual(64);
+      await browser.close();
+    });
+
+    test('a game can be played with taps', async ({ playwright }) => {
+      test.setTimeout(120_000);
+      const browser = await playwright[phone.engine].launch();
+      const context = await phoneContext(browser, phone.use);
+      const page = await context.newPage();
+      await stubSpeech(page);
+      await page.goto(`${PREVIEW_URL}/go/number-match`);
+      const first = page.getByRole('radio').first();
+      await expect(first).toBeAttached();
+      await (await first.evaluateHandle((el) => el.closest('label') ?? el)).asElement()!.tap();
+      await expect(first).toBeChecked();
+      await page.getByRole('button', { name: /確定/ }).first().tap();
+      // an answer was taken: the page shows feedback or the next step, and no error
+      await expect(page.locator('[role="status"], [aria-live]').first()).toBeAttached();
+      await browser.close();
+    });
+  });
+}
+
+test('first visit on a slow phone network', async ({ browser }) => {
+  test.setTimeout(240_000);
+  const context = await browser.newContext({ ...devices['Galaxy S5'], locale: 'zh-TW' });
+  const page = await context.newPage();
+  // "Slow 3G"-like: 400 kbit/s down, 400 ms latency
+  const cdp = await context.newCDPSession(page);
+  await cdp.send('Network.enable');
+  await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 400, downloadThroughput: 50_000, uploadThroughput: 50_000 });
+  const start = Date.now();
+  await page.goto(`${PREVIEW_URL}/`, { timeout: 180_000 });
+  await expect(page.getByRole('link', { name: '出發' })).toBeVisible({ timeout: 180_000 });
+  const seconds = (Date.now() - start) / 1000;
+  const kB = await page.evaluate(() =>
+    Math.round(performance.getEntriesByType('resource').reduce((n, e) => n + ((e as PerformanceResourceTiming).transferSize || 0), 0) / 1024),
+  );
+  console.log(`slow network: home ready in ${seconds.toFixed(1)} s, about ${kB} kB besides the page itself`);
+  expect(seconds).toBeLessThan(120);
+  await context.close();
+});
