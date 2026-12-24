@@ -1,0 +1,329 @@
+/* 裝一裝、分一分 — the basket and the frogs or bags on top, the buttons that act, then the question. */
+.pk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-4);
+  width: 100%;
+  max-width: 860px;
+  margin-inline: auto;
+  min-width: 0;
+}
+
+/* ---------- the picture ---------- */
+.pk__stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: var(--s-3);
+  min-width: 0;
+  padding: var(--s-4) var(--s-3) var(--s-3);
+  border-radius: 24px;
+  background: var(--surface-sunken, #f3f6f4);
+}
+.pk-pic {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: var(--s-3);
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+.pk-pic__caption {
+  font-weight: 800;
+  text-align: center;
+}
+.pk-thing {
+  display: block;
+}
+
+/* the basket: things in fives; a bucket shape with a handle, in basket brown (3.6:1 on white) */
+.pk-basket {
+  position: relative;
+  width: 100%;
+  max-width: 21rem;
+  margin-top: 14px;
+  padding: 10px 8px 12px;
+  border: 3px solid #a07a58;
+  border-radius: 10px 10px 26px 26px;
+  background: var(--c-white, #fff);
+}
+.pk-basket::before {
+  content: '';
+  position: absolute;
+  left: 30%;
+  right: 30%;
+  top: -17px;
+  height: 22px;
+  border: 3px solid #a07a58;
+  border-bottom: 0;
+  border-radius: 20px 20px 0 0;
+}
+.pk-basket__in {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: flex-start;
+  gap: 8px 12px;
+  /* as many rows of ten as the full basket */
+  min-height: calc(var(--rows, 1) * 30px - 4px);
+}
+.pk-group {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  gap: 2px;
+  padding: 2px;
+  border: 2px solid transparent;
+  border-radius: 14px;
+}
+/* hint 3: one dashed ring per round or bag; what is outside every ring is left */
+.pk-group--ring {
+  border: 2px dashed var(--c-ink, #1d2522);
+}
+.pk-item {
+  display: inline-flex;
+}
+
+/* the frogs and their plates */
+.pk-out {
+  width: 100%;
+  min-width: 0;
+}
+.pk-frogs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pk-frog {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  width: 62px;
+}
+.pk-plate {
+  display: grid;
+  grid-template-columns: repeat(2, 18px);
+  justify-content: center;
+  align-content: end;
+  gap: 2px 4px;
+  /* as many rows of two as the frog will get */
+  min-height: calc(var(--rows, 1) * 22px);
+}
+/* the plate under the things: a flat white dish */
+.pk-dish {
+  width: 58px;
+  height: 14px;
+  margin-top: -4px;
+  border: 2.5px solid var(--c-ink, #1d2522);
+  border-radius: 50%;
+  background: var(--c-white, #fff);
+}
+
+/* the bags packed so far: they wrap on a phone, in packing order */
+.pk-bags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-2) var(--s-3);
+  /* two rows of bags fit, so packing never moves the page much */
+  min-height: 74px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pk-bag {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+.pk-bag__body {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
+  gap: 2px;
+  width: 64px;
+  min-height: 52px;
+  padding: 12px 4px 4px;
+  border: 2.5px solid var(--c-ink, #1d2522);
+  border-radius: 6px 6px 12px 12px;
+  background: #f1dfbd;
+}
+/* the folded top of a paper bag */
+.pk-bag__body::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 7px;
+  border-bottom: 2px solid var(--c-ink, #1d2522);
+  background: #e3c99a;
+  border-radius: 4px 4px 0 0;
+}
+/* the running total under a bag (rung 3, hint 3, and after the answer) */
+.pk-bag__tag {
+  min-height: 1.5em;
+  min-width: 2.2em;
+  font-size: 1.1rem;
+  font-weight: 800;
+  line-height: 1.5;
+  text-align: center;
+}
+.pk-bag__tag:not(:empty) {
+  border-radius: 999px;
+  border: 2px dashed var(--c-ink, #1d2522);
+  padding-inline: 6px;
+}
+
+/* a new thing drops in once; --dur is 0 when motion is off, and fromStep is only set with motion */
+.pk-plate .pk-item[data-new],
+.pk-bag[data-new] {
+  animation: pk-drop calc(var(--dur) * 3) var(--ease-out, ease-out) 1 both;
+}
+@keyframes pk-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* what happened, and the two buttons that act */
+.pk__status {
+  margin: 0;
+  font-weight: 700;
+  text-align: center;
+}
+.pk__ops {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-3);
+  width: 100%;
+  max-width: 26rem;
+  justify-self: center;
+}
+.pk__ops .btn .zy-run {
+  flex-wrap: nowrap;
+}
+
+/* ---------- the question ---------- */
+.pk__card {
+  display: grid;
+  gap: var(--s-4);
+  min-width: 0;
+}
+.pk__ask {
+  margin: 0;
+  font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem);
+}
+.pk__ask:focus {
+  outline: none;
+}
+.pk__think {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+.pk__found {
+  display: grid;
+  gap: var(--s-3);
+  justify-items: start;
+}
+.pk__found-line {
+  margin: 0;
+  font-weight: 700;
+}
+/* forward is always on the right (CLAUDE.md §5) */
+.pk__found > .btn {
+  justify-self: end;
+}
+
+/* answers: one row, small → large, each label on one line */
+.pk .choices__grid {
+  grid-auto-columns: minmax(min-content, 1fr);
+}
+.pk .choice__label .zy-run {
+  flex-wrap: nowrap;
+}
+
+@media (max-width: 420px) {
+  .pk__stage {
+    padding: var(--s-3) var(--s-2) var(--s-2);
+  }
+  .pk-frogs {
+    gap: var(--s-2);
+  }
+  .pk__ops {
+    gap: var(--s-2);
+  }
+  .pk__ops .btn {
+    padding-inline: var(--s-3);
+  }
+  .pk .choices__grid {
+    gap: var(--s-2);
+  }
+  .pk .choice {
+    padding-inline: 4px;
+  }
+  /* 答對了／再想想: the check above the words, the words on one line */
+  .pk .choice__mark {
+    flex-wrap: wrap;
+    justify-content: center;
+    font-size: 0.8rem;
+  }
+  .pk .choice__mark .zy-run {
+    flex-wrap: nowrap;
+  }
+}
+@media (max-width: 360px) {
+  /* ten in a row still fit on a 320px phone */
+  .pk-basket {
+    padding-inline: 4px;
+  }
+  .pk-basket__in {
+    gap: 6px 6px;
+  }
+  .pk-basket .pk-thing {
+    width: 19px;
+    height: auto;
+  }
+  /* 拿回來｜發一圈 stay in one row on a 320px phone, each label on one line */
+  .pk__ops .btn {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-inline: 6px;
+    gap: 4px;
+    font-size: 1rem;
+  }
+  .pk .choice__mark {
+    font-size: 0.72rem;
+  }
+}
+/* the narrowest phones: the words alone, so each label stays on one line inside its button */
+@media (max-width: 340px) {
+  .pk__ops .btn .icon {
+    display: none;
+  }
+}
+/* four in a bag sit two by two, like an egg box */
+.pk-bag__body[data-per='4'] {
+  padding-inline: 12px;
+}
+
+/* an equation in the found line stays on one line */
+.pk-eq {
+  display: inline-block;
+  white-space: nowrap;
+}
+.pk-eq .zy-run {
+  white-space: nowrap;
+}

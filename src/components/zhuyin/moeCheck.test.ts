@@ -40,6 +40,8 @@ describe('國語辭典簡編本 check (2026-12-24)', () => {
       舒服: 'ㄕㄨ ㄈㄨˊ',
       熱鬧: 'ㄖㄜˋ ㄋㄠˋ',
       眼睛: 'ㄧㄢˇ ㄐㄧㄥ',
+      // 裝一裝、分一分 (added 2026-12-24): 回來 is not neutral either
+      拿回來: 'ㄋㄚˊ ㄏㄨㄟˊ ㄌㄞˊ',
     };
     for (const [text, r] of Object.entries(cases)) expect(read(text), text).toBe(r);
     expect(at('家長角落的地方', '方')).toEqual(['ㄈㄤ']);
@@ -71,6 +73,10 @@ describe('國語辭典簡編本 check (2026-12-24)', () => {
       娃娃: 'ㄨㄚˊ ˙ㄨㄚ',
       星星: 'ㄒㄧㄥ ˙ㄒㄧㄥ',
       手指頭: 'ㄕㄡˇ ㄓˇ ˙ㄊㄡ',
+      // 裝一裝、分一分 (added 2026-12-24)
+      籃子: 'ㄌㄢˊ ˙ㄗ',
+      袋子: 'ㄉㄞˋ ˙ㄗ',
+      盤子: 'ㄆㄢˊ ˙ㄗ',
     };
     for (const [text, r] of Object.entries(cases)) expect(read(text), text).toBe(r);
     // 個位 (ones place) must not take 位 from 位子
