@@ -73,7 +73,7 @@ export function boneOptions(n: number, level: DigLevel): number[] {
 export function describeBones(n: number): string {
   if (n === BOX) return `剛好裝滿一箱，一共 ${BOX} 根。`;
   if (n === BOX * 2) return `裝滿兩箱，10 根和 10 根，一共 20 根。`;
-  if (n < BOX) return `一箱有 ${BOX} 格，空了 ${BOX - n} 格，所以是 ${n} 根。`;
+  if (n < BOX) return `一箱有 ${BOX} 格，有 ${BOX - n} 個空格，所以是 ${n} 根。`;
   return `滿滿一箱是 ${BOX} 根，再加 ${n - BOX} 根，一共 ${n} 根。${BOX}＋${n - BOX}＝${n}。`;
 }
 

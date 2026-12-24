@@ -101,7 +101,7 @@ export const CHARS: Record<string, string> = {
 export const PHRASES: Record<string, string> = {
   // 待 "to stay" is ㄉㄞ (待在家裡); "to wait / treat" is ㄉㄞˋ.
   待在: 'ㄉㄞ ㄗㄞˋ',
-  阿嬤: 'ㄚ ㄇㄚˋ', // not in 簡編本 (嬤 is only ㄇㄚ there); kept for the owner to decide, see docs/ZHUYIN_CHECK.md
+  阿嬤: 'ㄚ ㄇㄚˋ', // not in 簡編本 (嬤 is only ㄇㄚ there); owner decision 2026-12-24: keep ㄚ ㄇㄚˋ. Was: kept for the owner to decide, see docs/ZHUYIN_CHECK.md
   // 量 the verb (measure) is ㄌㄧㄤˊ: 一支接一支量桌子邊，量了 3 次
   量桌子: 'ㄌㄧㄤˊ ㄓㄨㄛ ˙ㄗ',
   量了: 'ㄌㄧㄤˊ ˙ㄌㄜ',

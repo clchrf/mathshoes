@@ -10,6 +10,8 @@
 // - 和 is ㄏㄜˊ (also for 「我和你」「3 和 4」): owner decision 2026-12-24, following
 //   the dictionary (it lists ㄏㄢˋ only as the 語音 of that sense).
 // - 播 ㄅㄛˋ and 耶 ㄧㄝˊ: the only readings the dictionary lists.
+// - 囉 at the end of a sentence (開始囉) stays ˙ㄌㄨㄛ, the way it is said, although the
+//   dictionary has no sentence-final 囉: owner decision 2026-12-24.
 // STATUS: drafted with AI assistance and checked against the dictionary by
 // script, which is not a proofread of meaning in context — still to be
 // proofread by a person who teaches zhuyin (see README.md → 注音校對).
@@ -117,6 +119,12 @@ export const CORE_PHRASES: Record<string, string> = {
   空格: 'ㄎㄨㄥˋ ㄍㄜˊ',
   空位: 'ㄎㄨㄥˋ ㄨㄟˋ',
   空白: 'ㄎㄨㄥˋ ㄅㄞˊ',
+  // 空 for "cells left empty" reads ㄎㄨㄥˋ like 空格 (owner decision 2026-12-24);
+  // 是空的、還空著 keep the default ㄎㄨㄥ
+  空了幾格: 'ㄎㄨㄥˋ ˙ㄌㄜ ㄐㄧˇ ㄍㄜˊ',
+  空幾格: 'ㄎㄨㄥˋ ㄐㄧˇ ㄍㄜˊ',
+  空一格: 'ㄎㄨㄥˋ ㄧ ㄍㄜˊ',
+  還空著: 'ㄏㄞˊ ㄎㄨㄥ ˙ㄓㄜ',
   // -子 suffix is neutral
   骰子: 'ㄊㄡˊ ˙ㄗ',
   箱子: 'ㄒㄧㄤ ˙ㄗ',
