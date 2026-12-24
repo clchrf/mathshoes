@@ -187,19 +187,17 @@
     padding-block: var(--s-2);
   }
 }
-/* 變少了｜一樣多｜變多了 with zhuyin do not fit side by side below about 520px:
-   they stack in the same order, 變少了 on top, 一樣多 in the middle, 變多了 below
-   (as 量一量's 比長短 answers do) */
+/* 變少｜一樣多｜變多 stay in one row on every screen, less on the left (owner decision
+   2026-12-24): on a narrow phone the buttons sit closer and the words are a little smaller */
 @media (max-width: 520px) {
   .eg__card--words .choices__grid {
-    grid-auto-flow: row;
-    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-2);
   }
   .eg__card--words .choice {
-    flex-direction: row;
-    flex-wrap: wrap;
-    min-height: calc(var(--btn-min) + 12px);
-    padding-block: var(--s-2);
+    padding-inline: var(--s-2);
+  }
+  .eg__card--words .choice__label {
+    font-size: 0.9em;
   }
 }
 /* four totals: two by two on a phone, left → right, then top → bottom */

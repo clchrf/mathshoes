@@ -9,7 +9,7 @@
 // Not covered: 十十乘法 drill (N-2-7; this game is about meaning, never speed),
 // two-step problems (N-2-8), sharing and grouping (N-2-9).
 //
-// TEXTBOOK ORDER (for the owner to confirm): Taiwanese grade-2 textbooks write
+// TEXTBOOK ORDER (owner confirmed 2026-12-24): Taiwanese grade-2 textbooks write
 // 每份的數量 × 份數 = 總數. 4 盒、每盒 3 顆 is 3 × 4 = 12, read 「3 的 4 倍」 or
 // 「4 個 3」. Every equation this game shows is in that order (eqText). The
 // swapped equation (4 × 3 for that picture) is mathematically equal, so it is
@@ -29,11 +29,11 @@
 //                  Misconception: t 倍 read as + t (always an option)
 //   3  轉一轉       an array of balls in rows (R 排、每排 C 顆), and a 轉一轉
 //                  button that turns it into C 排、每排 R 顆: did the total
-//                  change (變少了｜一樣多｜變多了)? and, knowing C × R, what is
+//                  change (變少｜一樣多｜變多)? and, knowing C × R, what is
 //                  R × C?
 //
 // No timers, nothing counts right answers. Number options small → large, left
-// → right (CLAUDE.md §5); 變少了｜一樣多｜變多了 in a fixed order (less on the
+// → right (CLAUDE.md §5); 變少｜一樣多｜變多 in a fixed order (less on the
 // left, like 比較少｜一樣多｜比較多 in 量一量). Hints 1–4, the pictures' names and
 // the retry lines never name the answer; only hint 5 and the lines said after
 // a right answer do. Numbers are digits with spaces (每雙 2 隻): the speech
@@ -380,11 +380,12 @@ export function answerValue(t: GroupsTask): string {
   }
 }
 
-/** 變少了｜一樣多｜變多了: less on the left, more on the right (fixed, never shuffled). */
+/** 變少｜一樣多｜變多: less on the left, more on the right (fixed, never shuffled); short so the
+ *  three stay in one row on a 320px phone (owner decision 2026-12-24). */
 export const TURN_OPTIONS = [
-  { value: 'fewer', label: '變少了' },
+  { value: 'fewer', label: '變少' },
   { value: 'same', label: '一樣多' },
-  { value: 'more', label: '變多了' },
+  { value: 'more', label: '變多' },
 ];
 
 /** The answer options as the child sees them. */
@@ -544,8 +545,8 @@ export function groupsHints(t: GroupsTask): string[] {
 export function retryLine(t: GroupsTask, chosen: string): string {
   if (t.kind === 'turn') {
     const turned = `轉一轉以後是 ${t.per} 排，每排 ${t.rows} 顆。`;
-    if (chosen === 'more') return `你選了變多了。轉一轉的時候，沒有放進新的圓球；${turned}`;
-    return `你選了變少了。轉一轉的時候，沒有拿走圓球；${turned}`;
+    if (chosen === 'more') return `你選了變多。轉一轉的時候，沒有放進新的圓球；${turned}`;
+    return `你選了變少。轉一轉的時候，沒有拿走圓球；${turned}`;
   }
   if (t.kind === 'write') {
     const e = eqParts(chosen);
