@@ -1,5 +1,5 @@
 // 孩子在學什麼 (家長角落 › learning). The skill map rewritten for parents:
-// eight strands A–H, each skill in plain words, what the RECORD says
+// nine strands A–I, each skill in plain words, what the RECORD says
 // (還沒玩到｜正在學｜已經能自己做), where it is practised in the child's
 // world, and what usually comes next. No scores, percents or comparisons.
 import { Fragment, useEffect, useState } from 'react';
@@ -241,7 +241,7 @@ export function LearningPage() {
           <Zh>孩子在學什麼</Zh>
         </h1>
         <p className="gu-lead">
-          <Zh>數鞋把 3～8 歲的數學分成八條學習路線。這一頁用孩子在這台裝置上的紀錄，說說他正在學什麼、接下來通常是什麼。</Zh>
+          <Zh>數鞋把 3～8 歲的數學分成九條學習路線。這一頁用孩子在這台裝置上的紀錄，說說他正在學什麼、接下來通常是什麼。</Zh>
         </p>
         <p className="muted">
           <Zh>這是紀錄，不是成績：答錯一次不代表不懂，答對一次也不代表已經學會，跳過只是還沒有資料。使用注音、朗讀或大按鈕都不會被記錄。</Zh>
@@ -270,7 +270,7 @@ export function LearningPage() {
         </section>
       )}
 
-      <nav className="gu-strand-index" aria-label="八條學習路線">
+      <nav className="gu-strand-index" aria-label="九條學習路線">
         <ul className="list-plain">
           {STAGES.map((st) => (
             <li key={st.id}>

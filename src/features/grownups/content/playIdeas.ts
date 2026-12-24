@@ -1,5 +1,5 @@
 // 這週一起玩: offline play ideas for a grown-up and a child, two or three per
-// strand A–H, with things every Taiwanese home has. Each idea is a plain
+// strand A–I, with things every Taiwanese home has. Each idea is a plain
 // activity a parent can start in a minute; the math is the game itself.
 // The page picks three a week from the child's current skills (../guide.ts).
 import type { StageId } from '../../../curriculum/types';
@@ -258,5 +258,36 @@ export const PLAY_IDEAS: PlayIdea[] = [
     say: '轉了方向，它還是同一個形狀。',
     skillIds: ['H2', 'H3'],
     ages: [4, 8],
+  },
+  // I 乘法與倍
+  {
+    id: 'i-sock-pairs',
+    strand: 'I',
+    title: '襪子一雙一雙',
+    materials: '洗好的襪子或門口的鞋子',
+    steps: ['一起把襪子一雙一雙配好，排成一排。', '兩隻兩隻數：2、4、6……', '問：「有幾雙？一共有幾隻？」再說說看：3 雙是 3 個 2。'],
+    say: '每一雙都一樣多，我們兩隻兩隻數。',
+    skillIds: ['I1', 'I2'],
+    ages: [6, 9],
+  },
+  {
+    id: 'i-turn-snacks',
+    strand: 'I',
+    title: '排一排，轉一轉',
+    materials: '一些餅乾、小番茄或積木',
+    steps: ['排成 3 排、每排 4 個。', '數一數，一共有幾個？', '把盤子轉個方向：現在是 4 排、每排 3 個。問：「變多了、一樣多，還是變少了？」'],
+    say: '轉一轉，沒有拿走，也沒有放進來。',
+    skillIds: ['I4'],
+    ages: [6, 9],
+  },
+  {
+    id: 'i-times-string',
+    strand: 'I',
+    title: '幾倍長',
+    materials: '一支筷子或一段繩子',
+    steps: ['把筷子當成一份。', '一支接一支量桌子邊，量了 3 次，就是筷子的 3 倍長。', '問：「3 倍是 3 支接起來，還是多 3 支？」'],
+    say: '3 倍，就是 3 個一樣長的接起來。',
+    skillIds: ['I3'],
+    ages: [7, 9],
   },
 ];

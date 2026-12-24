@@ -50,7 +50,7 @@ describe('stories', () => {
 });
 
 describe('play ideas', () => {
-  it('has unique ids and two or more ideas for every strand A–H', () => {
+  it('has unique ids and two or more ideas for every strand A–I', () => {
     expect(unique(PLAY_IDEAS.map((i) => i.id))).toBe(true);
     for (const stage of STAGES) expect(PLAY_IDEAS.filter((i) => i.strand === stage.id).length, stage.id).toBeGreaterThanOrEqual(2);
   });

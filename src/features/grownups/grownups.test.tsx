@@ -194,7 +194,7 @@ describe('grown-ups corner', () => {
     rememberGate();
     renderCorner('/grownups/learning');
     const all = [...document.querySelectorAll('details.gu-strand')] as HTMLDetailsElement[];
-    expect(all).toHaveLength(8);
+    expect(all).toHaveLength(9);
     expect(all.filter((d) => d.open)).toHaveLength(0);
     cleanup();
 

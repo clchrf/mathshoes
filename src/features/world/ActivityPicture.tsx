@@ -11,6 +11,7 @@ import { ShoeTrain } from '../../components/shoes/ShoeTrain';
 import { PlaceBadge } from '../../components/scenes/PlaceBadge';
 import { NEUTRAL } from '../../design/palette';
 import { PENCIL, RIBBON } from '../games/measure/colors';
+import { ShoeShape } from '../town/art';
 import type { Activity } from '../../world/activities';
 
 const U = 22; // one unit in a tile picture
@@ -46,6 +47,25 @@ function Pattern({ n = 6 }: { n?: number }) {
     <Row gap={4}>
       {Array.from({ length: n }, (_, i) => (
         <UnitDot key={i} size={U} variant={i % 2 ? 'ring' : 'solid'} />
+      ))}
+    </Row>
+  );
+}
+
+/** 一雙一雙: three boxes, a pair of shoes in each: equal groups. */
+function PairsTile() {
+  return (
+    <Row gap={6}>
+      {[0, 1, 2].map((i) => (
+        <svg key={i} viewBox="0 0 60 82" width={34} height={46} aria-hidden="true" focusable="false">
+          <rect x={1.5} y={1.5} width={57} height={79} rx={12} fill={NEUTRAL.surface} stroke={NEUTRAL.ink} strokeWidth={2.5} />
+          <g transform="translate(4 6)">
+            <ShoeShape />
+          </g>
+          <g transform="translate(4 42)">
+            <ShoeShape />
+          </g>
+        </svg>
       ))}
     </Row>
   );
@@ -173,6 +193,8 @@ const PICTURES: Partial<Record<string, () => ReactNode>> = {
       </Row>
     </span>
   ),
+  // 一雙一雙: three pairs of shoes, each pair in its own box (equal groups; decorative, not a question)
+  'equal-groups': () => <PairsTile />,
   'town-breakfast': () => (
     <Row gap={8}>
       <Coin value={10} size={52} />
