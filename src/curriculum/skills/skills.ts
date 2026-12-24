@@ -42,6 +42,10 @@ export const SKILLS: Skill[] = [
   { id: 'C7', stage: 'C', name: '數錢', description: '看錢幣上的數字數錢，一個五元是五元。', prerequisites: ['A4', 'C3'] },
   { id: 'C8', stage: 'C', name: '換錢', description: '五個一元和一個五元一樣多。', prerequisites: ['C7', 'B2'] },
   { id: 'C9', stage: 'C', name: '付錢和找錢', description: '用不同的錢幣湊出剛好的錢，從價錢往上數來找錢。', prerequisites: ['C8', 'E4'] },
+  // 100、500、1000 元 (108 課綱 N-2-5; also a first meeting with 百, N-2-1): observed by 皮夾 (big-bills)
+  { id: 'C10', stage: 'C', name: '數大錢', description: '先數紙鈔：一百、兩百、三百……，再接著數錢幣；一張紙鈔不是 1 元。', prerequisites: ['C7'] },
+  { id: 'C11', stage: 'C', name: '大鈔換錢', description: '一張五百元和五張一百元一樣多，一張一千元可以換兩張五百元或十張一百元。', prerequisites: ['C10', 'C8'] },
+  { id: 'C12', stage: 'C', name: '付大錢和找錢', description: '用一千元、五百元、一百元和錢幣湊出剛好的錢，從價錢往上數來找錢。', prerequisites: ['C11', 'C9'] },
   // D 加減法概念
   { id: 'D1', stage: 'D', name: '加入', description: '原來有一些，又來了一些。', prerequisites: ['A4'] },
   { id: 'D2', stage: 'D', name: '合起來', description: '兩堆合在一起。', prerequisites: ['A4'] },

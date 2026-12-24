@@ -247,6 +247,16 @@ const PICTURES: Partial<Record<string, () => ReactNode>> = {
       </Row>
     </span>
   ),
+  // 皮夾: a 1000, a 500 and a 100 元 play bill (longer with the value), and a 10 元 coin
+  'big-bills': () => (
+    <span className="activity-picture__col">
+      <PlayBill value={1000} height={30} />
+      <Row gap={6}>
+        <PlayBill value={500} height={30} />
+        <PlayBill value={100} height={30} />
+      </Row>
+    </span>
+  ),
   // 一雙一雙: three pairs of shoes, each pair in its own box (equal groups; decorative, not a question)
   'equal-groups': () => <PairsTile />,
   // 裝一裝、分一分: two paper bags, three strawberries in each (packing into equal bags; decorative, not a question)

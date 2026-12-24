@@ -133,4 +133,32 @@ describe('國語辭典簡編本 check (2026-12-24)', () => {
     expect(at('混在一起', '混')).toEqual(['ㄏㄨㄣˋ']);
     expect(at('個位圈起來', '圈')).toEqual(['ㄑㄩㄢ']);
   });
+
+  it('皮夾 words as in the dictionary', () => {
+    const cases: Record<string, string> = {
+      皮夾: 'ㄆㄧˊ ㄐㄧㄚˊ',
+      紙鈔: 'ㄓˇ ㄔㄠ',
+      大鈔: 'ㄉㄚˋ ㄔㄠ',
+      錢幣: 'ㄑㄧㄢˊ ㄅㄧˋ',
+      找錢: 'ㄓㄠˇ ㄑㄧㄢˊ',
+      換錢: 'ㄏㄨㄢˋ ㄑㄧㄢˊ',
+      價錢: 'ㄐㄧㄚˋ ㄑㄧㄢˊ',
+      客人: 'ㄎㄜˋ ㄖㄣˊ',
+      水壺: 'ㄕㄨㄟˇ ㄏㄨˊ',
+      雨傘: 'ㄩˇ ㄙㄢˇ',
+      書包: 'ㄕㄨ ㄅㄠ',
+      球鞋: 'ㄑㄧㄡˊ ㄒㄧㄝˊ',
+      玩具: 'ㄨㄢˊ ㄐㄩˋ',
+      故事: 'ㄍㄨˋ ㄕˋ',
+      回來: 'ㄏㄨㄟˊ ㄌㄞˊ',
+      部分: 'ㄅㄨˋ ㄈㄣˋ',
+    };
+    for (const [w, r] of Object.entries(cases)) expect(read(w), w).toBe(r);
+    // 百 ㄅㄞˇ (not the literary ㄅㄛˊ); 張 ㄓㄤ; 數 the verb ㄕㄨˇ
+    expect(at('一張一百元', '百')).toEqual(['ㄅㄞˇ']);
+    expect(at('一張一張數，看紙鈔上的數字', '數')).toEqual(['ㄕㄨˇ', 'ㄕㄨˋ']);
+    expect(at('數大錢', '數')).toEqual(['ㄕㄨˇ']);
+    expect(at('數紙鈔和錢幣時', '數')).toEqual(['ㄕㄨˇ']);
+    expect(at('再一百一百數。', '數')).toEqual(['ㄕㄨˇ']);
+  });
 });
