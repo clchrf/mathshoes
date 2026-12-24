@@ -50,7 +50,14 @@ const SOURCES: Array<{ text: string; links?: Array<{ label: string; href: string
     ],
   },
   {
-    text: '注音是數鞋自己整理的，讀音參照教育部《國語辭典》的台灣讀音，「一」「不」標本調。讀音還在請人校對，如果發現讀錯，是數鞋的錯，歡迎告訴我們。',
+    text: '注音是數鞋自己整理的，讀音參照教育部《國語辭典簡編本》，「一」「不」標本調。2026 年 12 月 24 日已用電腦和辭典比對過每一個讀音，但這不等於人工校對：讀音還在請人校對，如果發現讀錯，是數鞋的錯，歡迎告訴我們。',
+    links: [
+      {
+        label: '中華民國教育部（Ministry of Education, R.O.C.）。《國語辭典簡編本》（版本編號：2014_20260929）網址：https://dict.concised.moe.edu.tw/',
+        href: 'https://dict.concised.moe.edu.tw/',
+      },
+      { label: '注音比對紀錄（ZHUYIN_CHECK.md）', href: `${REPO}/docs/ZHUYIN_CHECK.md` },
+    ],
   },
   {
     text: '課程設計參考的研究整理在研究依據文件裡；還沒有驗證的地方寫成假設。',

@@ -84,9 +84,9 @@ describe('月曆: zhuyin', () => {
     expect(wrongly(lines, '一', (r) => r.reading === 'ㄧ')).toEqual([]);
   });
 
-  it('還 ㄏㄞˊ, 和 ㄏㄢˋ, 地 / 得 / 為 / 重 / 行 are not used in a reading that could go wrong', () => {
+  it('還 ㄏㄞˊ, 和 ㄏㄜˊ, 地 / 得 / 為 / 重 / 行 are not used in a reading that could go wrong', () => {
     expect(wrongly(lines, '還', (r) => r.reading === 'ㄏㄞˊ')).toEqual([]);
-    expect(wrongly(lines, '和', (r) => r.reading === 'ㄏㄢˋ')).toEqual([]);
+    expect(wrongly(lines, '和', (r) => r.reading === 'ㄏㄜˊ')).toEqual([]);
     expect(wrongly(lines, '只', (r) => r.reading === 'ㄓˇ')).toEqual([]);
     expect(wrongly(lines, '要', (r) => r.reading === 'ㄧㄠˋ')).toEqual([]);
     expect(wrongly(lines, '最', (r) => r.reading === 'ㄗㄨㄟˋ')).toEqual([]);

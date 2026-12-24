@@ -227,7 +227,7 @@ describe('cast text zhuyin', () => {
   });
   it('polyphones read by context', () => {
     expect(readings('角色')).toEqual(['ㄐㄩㄝˊ', 'ㄙㄜˋ']);
-    expect(readings('力氣大')).toEqual(['ㄌㄧˋ', '˙ㄑㄧ', 'ㄉㄚˋ']);
+    expect(readings('力氣大')).toEqual(['ㄌㄧˋ', 'ㄑㄧˋ', 'ㄉㄚˋ']); // 國語辭典簡編本: 力氣 is not neutral
     expect(readings('好奇')[0]).toBe('ㄏㄠˋ');
     expect(readings('成長點')[1]).toBe('ㄓㄤˇ');
     expect(readings('重複')[0]).toBe('ㄔㄨㄥˊ');

@@ -3,7 +3,7 @@
 // (same readings) so the games do not depend on another area's file.
 // Polyphones are fixed by context in PHRASES. To be proofread before release.
 export const CHARS: Record<string, string> = {
-  擲: 'ㄓˋ',
+  擲: 'ㄓˊ', // 簡編本 lists only ㄓˊ
   骰: 'ㄊㄡˊ',
   荷: 'ㄏㄜˊ',
   葉: 'ㄧㄝˋ',

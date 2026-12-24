@@ -21,5 +21,5 @@ export const CHARS: Record<string, string> = {
 export const PHRASES: Record<string, string> = {
   // 角 is ㄐㄩㄝˊ in 角色 (role), not ㄐㄧㄠˇ (corner)
   角色: 'ㄐㄩㄝˊ ㄙㄜˋ',
-  力氣: 'ㄌㄧˋ ˙ㄑㄧ',
+  力氣: 'ㄌㄧˋ ㄑㄧˋ', // 簡編本: not neutral
 };

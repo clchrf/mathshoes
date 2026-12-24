@@ -75,7 +75,7 @@ describe('一雙一雙: zhuyin', () => {
     for (const [ch, r] of Object.entries(want)) expect(wrongly(lines, ch, (x) => x.reading === r), ch).toEqual([]);
   });
 
-  it('polyphones by context: 數 the verb ㄕㄨˇ, the noun ㄕㄨˋ; 轉 ㄓㄨㄢˇ; 了 neutral; 少 ㄕㄠˇ; 一 keeps its own tone; 和 ㄏㄢˋ; 還 ㄏㄞˊ; 長 ㄔㄤˊ', () => {
+  it('polyphones by context: 數 the verb ㄕㄨˇ, the noun ㄕㄨˋ; 轉 ㄓㄨㄢˇ; 了 neutral; 少 ㄕㄠˇ; 一 keeps its own tone; 和 ㄏㄜˊ; 還 ㄏㄞˊ; 長 ㄔㄤˊ', () => {
     expect(lines.some((s) => s.includes('三個三個數'))).toBe(true);
     expect(lines.some((s) => s.includes('十個十個數'))).toBe(true);
     // 數 the noun is ㄕㄨˋ: after 的 (旁邊寫的數), in 數量 and 份數, and 兩個數交換 (the grown-ups' guide)
@@ -86,7 +86,7 @@ describe('一雙一雙: zhuyin', () => {
     expect(wrongly(lines, '了', (r) => r.reading === '˙ㄌㄜ')).toEqual([]);
     expect(wrongly(lines, '少', (r) => r.reading === 'ㄕㄠˇ')).toEqual([]);
     expect(wrongly(lines, '一', (r) => r.reading === 'ㄧ')).toEqual([]);
-    expect(wrongly(lines, '和', (r) => r.reading === 'ㄏㄢˋ')).toEqual([]);
+    expect(wrongly(lines, '和', (r) => r.reading === 'ㄏㄜˊ')).toEqual([]);
     expect(wrongly(lines, '還', (r) => r.reading === 'ㄏㄞˊ')).toEqual([]);
     expect(wrongly(lines, '長', (r) => r.reading === 'ㄔㄤˊ')).toEqual([]);
     expect(wrongly(lines, '著', (r) => r.reading === '˙ㄓㄜ')).toEqual([]);

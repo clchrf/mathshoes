@@ -9,5 +9,5 @@ export const CHARS: Record<string, string> = {
 
 export const PHRASES: Record<string, string> = {
   座位: 'ㄗㄨㄛˋ ㄨㄟˋ',
-  窗戶: 'ㄔㄨㄤ ˙ㄏㄨ',
+  窗戶: 'ㄔㄨㄤ ㄏㄨˋ', // 簡編本 main reading (˙ㄏㄨ is its 變 variant)
 };

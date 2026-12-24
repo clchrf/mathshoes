@@ -12,7 +12,7 @@ export const CHARS: Record<string, string> = {
 };
 
 export const PHRASES: Record<string, string> = {
-  耳朵: 'ㄦˇ ˙ㄉㄨㄛ',
+  耳朵: 'ㄦˇ ㄉㄨㄛˇ', // 簡編本 main reading (˙ㄉㄨㄛ is its 變 variant)
   仔細: 'ㄗˇ ㄒㄧˋ',
   拍拍手: 'ㄆㄞ ㄆㄞ ㄕㄡˇ',
   腳步: 'ㄐㄧㄠˇ ㄅㄨˋ',

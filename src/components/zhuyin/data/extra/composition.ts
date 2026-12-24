@@ -42,9 +42,9 @@ export const PHRASES: Record<string, string> = {
   看得見: 'ㄎㄢˋ ˙ㄉㄜ ㄐㄧㄢˋ',
   放得進: 'ㄈㄤˋ ˙ㄉㄜ ㄐㄧㄣˋ',
   分得: 'ㄈㄣ ˙ㄉㄜ',
-  // 地 as an adverbial particle; 地方 with neutral 方
+  // 地 as an adverbial particle; 地方 the noun
   順序地: 'ㄕㄨㄣˋ ㄒㄩˋ ˙ㄉㄜ',
-  地方: 'ㄉㄧˋ ˙ㄈㄤ',
+  地方: 'ㄉㄧˋ ㄈㄤ', // 簡編本: not neutral
   // 行 meaning a line of text is ㄏㄤˊ
   一行: 'ㄧ ㄏㄤˊ',
   兩行: 'ㄌㄧㄤˇ ㄏㄤˊ',

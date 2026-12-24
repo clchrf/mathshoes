@@ -95,20 +95,20 @@ describe('花園時鐘: zhuyin', () => {
     expect(wrongly(lines, '時', (r) => r.reading === 'ㄕˊ')).toEqual([]);
   });
 
-  it('上 is neutral only in 晚上; 上午, 往上 keep ㄕㄤˋ', () => {
-    expect(wrongly(lines, '上', (r) => r.reading === (r.before === '晚' ? '˙ㄕㄤ' : 'ㄕㄤˋ'))).toEqual([]);
+  it('上 is ㄕㄤˋ everywhere: 上午, 往上, and 晚上 ㄨㄢˇ ㄕㄤˋ (國語辭典簡編本 main reading)', () => {
+    expect(wrongly(lines, '上', (r) => r.reading === 'ㄕㄤˋ')).toEqual([]);
   });
 
-  it('候 is neutral in 時候, 方 in 地方; 著 in 指著 is neutral; 還 is ㄏㄞˊ; 一 keeps its own tone', () => {
-    expect(wrongly(lines, '候', (r) => r.reading === '˙ㄏㄡ')).toEqual([]);
+  it('時候 ㄕˊ ㄏㄡˋ and 地方 ㄉㄧˋ ㄈㄤ are not neutral (國語辭典簡編本); 著 in 指著 is neutral; 還 is ㄏㄞˊ; 一 keeps its own tone', () => {
+    expect(wrongly(lines, '候', (r) => r.reading === 'ㄏㄡˋ')).toEqual([]);
     expect(wrongly(lines, '著', (r) => r.reading === '˙ㄓㄜ')).toEqual([]);
     expect(wrongly(lines, '還', (r) => r.reading === 'ㄏㄞˊ')).toEqual([]);
     expect(wrongly(lines, '一', (r) => r.reading === 'ㄧ')).toEqual([]);
-    expect(wrongly(lines, '方', (r) => r.reading === (r.before === '地' ? '˙ㄈㄤ' : 'ㄈㄤ'))).toEqual([]);
+    expect(wrongly(lines, '方', (r) => r.reading === 'ㄈㄤ')).toEqual([]);
   });
 
-  it('中 ㄓㄨㄥ, 和 ㄏㄢˋ, 圈 ㄑㄩㄢ, 差 ㄔㄚ, 只 ㄓˇ, 頭 ㄊㄡˊ', () => {
-    const want: Record<string, string> = { 中: 'ㄓㄨㄥ', 和: 'ㄏㄢˋ', 圈: 'ㄑㄩㄢ', 差: 'ㄔㄚ', 只: 'ㄓˇ', 頭: 'ㄊㄡˊ' };
+  it('中 ㄓㄨㄥ, 和 ㄏㄜˊ, 圈 ㄑㄩㄢ, 差 ㄔㄚ, 只 ㄓˇ, 頭 ㄊㄡˊ', () => {
+    const want: Record<string, string> = { 中: 'ㄓㄨㄥ', 和: 'ㄏㄜˊ', 圈: 'ㄑㄩㄢ', 差: 'ㄔㄚ', 只: 'ㄓˇ', 頭: 'ㄊㄡˊ' };
     for (const [ch, r] of Object.entries(want)) expect(wrongly(lines, ch, (x) => x.reading === r), ch).toEqual([]);
   });
 });

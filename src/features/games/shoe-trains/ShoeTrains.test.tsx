@@ -205,7 +205,7 @@ describe('keyboard and labels', () => {
 
   it('polyphones read by context', () => {
     const readings = (t: string) => annotate(t).flatMap((x) => (x.kind === 'han' ? [x.reading] : []));
-    expect(readings('還差兩步')[1]).toBe('ㄔㄚˋ');
+    expect(readings('還差兩步')[1]).toBe('ㄔㄚ'); // 國語辭典簡編本: 差 (lacking) is ㄔㄚ
     expect(readings('鞋架')[1]).toBe('ㄐㄧㄚˋ');
     expect(readings('一樣長')[2]).toBe('ㄔㄤˊ');
   });

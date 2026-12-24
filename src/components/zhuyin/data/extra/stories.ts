@@ -26,6 +26,5 @@ export const PHRASES: Record<string, string> = {
   攤子: 'ㄊㄢ ˙ㄗ',
   橘子: 'ㄐㄩˊ ˙ㄗ',
   鴿子: 'ㄍㄜ ˙ㄗ',
-  // 國語辭典: 早上 ㄗㄠˇ ˙ㄕㄤ
-  早上: 'ㄗㄠˇ ˙ㄕㄤ',
+  早上: 'ㄗㄠˇ ㄕㄤˋ', // 簡編本 main reading (˙ㄕㄤ is its 變 variant)
 };

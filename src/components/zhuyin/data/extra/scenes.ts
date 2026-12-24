@@ -41,8 +41,8 @@ export const PHRASES: Record<string, string> = {
   一樣重: 'ㄧ ㄧㄤˋ ㄓㄨㄥˋ',
   留白: 'ㄌㄧㄡˊ ㄅㄞˊ',
   叉叉: 'ㄔㄚ ㄔㄚ',
-  // 地方 = a place (neutral 方, as in composition.ts); beats core 個地 (adverbial ˙ㄉㄜ)
-  個地方: 'ㄍㄜˋ ㄉㄧˋ ˙ㄈㄤ',
+  // 地方 = a place; beats core 個地 (adverbial ˙ㄉㄜ)
+  個地方: 'ㄍㄜˋ ㄉㄧˋ ㄈㄤ', // 簡編本: 地方 is not neutral
   // 得 as a complement particle is neutral
   找得到: 'ㄓㄠˇ ˙ㄉㄜ ㄉㄠˋ',
 };

@@ -21,6 +21,8 @@ export const CHARS: Record<string, string> = {
 };
 
 export const PHRASES: Record<string, string> = {
+  // 簡編本 main reading of 哎呀 (ㄞ ˙ㄧㄚ is its 變 variant)
+  哎呀: 'ㄞ ㄧㄚ',
   // 露 in everyday speech (露出) is ㄌㄡˋ
   露出: 'ㄌㄡˋ ㄔㄨ',
   // 到處 ㄔㄨˋ (place)

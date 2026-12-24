@@ -79,11 +79,11 @@ describe('幾點幾分: zhuyin', () => {
     expect(wrongly(lines, '上', (r) => r.reading === 'ㄕㄤˋ')).toEqual([]);
   });
 
-  it('中 ㄓㄨㄥ, 和 ㄏㄢˋ, 好 ㄏㄠˇ, 過 ㄍㄨㄛˋ, 後 ㄏㄡˋ, 色 ㄙㄜˋ, 號 ㄏㄠˋ, 地 ㄉㄧˋ, 大 ㄉㄚˋ', () => {
-    const want: Record<string, string> = { 中: 'ㄓㄨㄥ', 和: 'ㄏㄢˋ', 好: 'ㄏㄠˇ', 過: 'ㄍㄨㄛˋ', 後: 'ㄏㄡˋ', 色: 'ㄙㄜˋ', 號: 'ㄏㄠˋ', 大: 'ㄉㄚˋ' };
+  it('中 ㄓㄨㄥ, 和 ㄏㄜˊ, 好 ㄏㄠˇ, 過 ㄍㄨㄛˋ, 後 ㄏㄡˋ, 色 ㄙㄜˋ, 號 ㄏㄠˋ, 地 ㄉㄧˋ, 大 ㄉㄚˋ', () => {
+    const want: Record<string, string> = { 中: 'ㄓㄨㄥ', 和: 'ㄏㄜˊ', 好: 'ㄏㄠˇ', 過: 'ㄍㄨㄛˋ', 後: 'ㄏㄡˋ', 色: 'ㄙㄜˋ', 號: 'ㄏㄠˋ', 大: 'ㄉㄚˋ' };
     for (const [ch, r] of Object.entries(want)) expect(wrongly(lines, ch, (x) => x.reading === r), ch).toEqual([]);
-    // 地方 has a neutral 方; 地 is ㄉㄧˋ
+    // 地方 is ㄉㄧˋ ㄈㄤ (國語辭典簡編本: not neutral)
     expect(wrongly(lines, '地', (r) => r.reading === 'ㄉㄧˋ')).toEqual([]);
-    expect(wrongly(lines, '方', (r) => r.reading === (r.before === '地' ? '˙ㄈㄤ' : 'ㄈㄤ'))).toEqual([]);
+    expect(wrongly(lines, '方', (r) => r.reading === 'ㄈㄤ')).toEqual([]);
   });
 });

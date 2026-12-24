@@ -1,8 +1,18 @@
-// Core zhuyin readings (Taiwan Mandarin, 教育部《國語辭典》 conventions):
-// - 一、不 are written with their original tones (本調), as in Taiwan textbooks.
+// Core zhuyin readings (Taiwan Mandarin). Readings follow (參照) the Ministry of
+// Education's 《國語辭典簡編本》, version 2014_20260929, whose readings follow the
+// 《國語一字多音審訂表》. Every entry was compared with that dictionary by script on
+// 2026-12-24 (docs/ZHUYIN_CHECK.md). Only readings are compared; no dictionary
+// text is copied here.
+// 中華民國教育部（Ministry of Education, R.O.C.）。《國語辭典簡編本》（版本編號：2014_20260929）網址：https://dict.concised.moe.edu.tw/
+// - 一、不 are written with their original tones (本調), as in Taiwan textbooks
+//   and as the dictionary's main readings.
 // - neutral tone is written with a leading ˙ (e.g. ˙ㄉㄜ).
-// STATUS: drafted with AI assistance — must be proofread by a person who
-// teaches zhuyin before public release (see README.md → 注音校對).
+// - 和 is ㄏㄜˊ (also for 「我和你」「3 和 4」): owner decision 2026-12-24, following
+//   the dictionary (it lists ㄏㄢˋ only as the 語音 of that sense).
+// - 播 ㄅㄛˋ and 耶 ㄧㄝˊ: the only readings the dictionary lists.
+// STATUS: drafted with AI assistance and checked against the dictionary by
+// script, which is not a proofread of meaning in context — still to be
+// proofread by a person who teaches zhuyin (see README.md → 注音校對).
 //
 // Compact format: each entry is HANZI immediately followed by its reading.
 
@@ -12,7 +22,7 @@ const RAW = `
 關ㄍㄨㄢ 於ㄩˊ 鞋ㄒㄧㄝˊ 紀ㄐㄧˋ 錄ㄌㄨˋ 只ㄓˇ 存ㄘㄨㄣˊ 在ㄗㄞˋ 這ㄓㄜˋ 台ㄊㄞˊ 裝ㄓㄨㄤ 置ㄓˋ 不ㄅㄨˋ 需ㄒㄩ
 帳ㄓㄤˋ 號ㄏㄠˋ 找ㄓㄠˇ 一ㄧ 咦ㄧˊ 裡ㄌㄧˇ 沒ㄇㄟˊ 有ㄧㄡˇ 東ㄉㄨㄥ 西ㄒㄧ 們˙ㄇㄣ 吧˙ㄅㄚ 減ㄐㄧㄢˇ 少ㄕㄠˇ
 增ㄗㄥ 加ㄐㄧㄚ 開ㄎㄞ 聽ㄊㄧㄥ 次ㄘˋ 答ㄉㄚˊ 對ㄉㄨㄟˋ 了˙ㄌㄜ 再ㄗㄞˋ 想ㄒㄧㄤˇ 已ㄧˇ 小ㄒㄧㄠˇ 步ㄅㄨˋ
-點ㄉㄧㄢˇ 過ㄍㄨㄛˋ 十ㄕˊ 進ㄐㄧㄣˋ 位ㄨㄟˋ 積ㄐㄧ 木ㄇㄨˋ 個ㄍㄜˋ 和ㄏㄢˋ 多ㄉㄨㄛ 圓ㄩㄢˊ 球ㄑㄧㄡˊ 顆ㄎㄜ
+點ㄉㄧㄢˇ 過ㄍㄨㄛˋ 十ㄕˊ 進ㄐㄧㄣˋ 位ㄨㄟˋ 積ㄐㄧ 木ㄇㄨˋ 個ㄍㄜˋ 和ㄏㄜˊ 多ㄉㄨㄛ 圓ㄩㄢˊ 球ㄑㄧㄡˊ 顆ㄎㄜ
 蘋ㄆㄧㄥˊ 果ㄍㄨㄛˇ 荷ㄏㄜˊ 葉ㄧㄝˋ 片ㄆㄧㄢˋ 餅ㄅㄧㄥˇ 乾ㄍㄢ 方ㄈㄤ 塊ㄎㄨㄞˋ 線ㄒㄧㄢˋ 從ㄘㄨㄥˊ 青ㄑㄧㄥ
 蛙ㄨㄚ 格ㄍㄜˊ 板ㄅㄢˇ 五ㄨˇ 還ㄏㄞˊ 是ㄕˋ 空ㄎㄨㄥ 子ㄗˇ 臺ㄊㄞˊ 灣ㄨㄢ 量ㄌㄧㄤˋ 探ㄊㄢˋ 索ㄙㄨㄛˇ
 放ㄈㄤˋ 拿ㄋㄚˊ 走ㄗㄡˇ 看ㄎㄢˋ 見ㄐㄧㄢˋ 字ㄗˋ 起ㄑㄧˇ 改ㄍㄞˇ 變ㄅㄧㄢˋ 來ㄌㄞˊ 玩ㄨㄢˊ 怎ㄗㄣˇ 麼˙ㄇㄜ
@@ -48,10 +58,10 @@ const RAW = `
 化ㄏㄨㄚˋ 專ㄓㄨㄢ 模ㄇㄛˊ 預ㄩˋ 恢ㄏㄨㄟ 復ㄈㄨˋ 資ㄗ 料ㄌㄧㄠˋ 刪ㄕㄢ 印ㄧㄣˋ 效ㄒㄧㄠˋ 調ㄊㄧㄠˊ 級ㄐㄧˊ
 層ㄘㄥˊ 安ㄢ 私ㄙ 隱ㄧㄣˇ 登ㄉㄥ 免ㄇㄧㄢˇ 費ㄈㄟˋ 孩ㄏㄞˊ 童ㄊㄨㄥˊ 朋ㄆㄥˊ 友ㄧㄡˇ 老ㄌㄠˇ 師ㄕ
 爸ㄅㄚˋ 媽ㄇㄚ 世ㄕˋ 界ㄐㄧㄝˋ 懂ㄉㄨㄥˇ 覺ㄐㄩㄝˊ 規ㄍㄨㄟ 律ㄌㄩˋ 秘ㄇㄧˋ 密ㄇㄧˋ 寶ㄅㄠˇ 冒ㄇㄠˋ 迎ㄧㄥˊ
-嗨ㄏㄞ 哇ㄨㄚ 喔ㄛ 呢˙ㄋㄜ 嗎˙ㄇㄚ 啊˙ㄚ 呀˙ㄧㄚ 囉˙ㄌㄨㄛ 啦˙ㄌㄚ 耶ㄧㄝ 總ㄗㄨㄥˇ 餘ㄩˊ 份ㄈㄣˋ 各ㄍㄜˋ
+嗨ㄏㄞ 哇ㄨㄚ 喔ㄛ 呢˙ㄋㄜ 嗎˙ㄇㄚ 啊˙ㄚ 呀˙ㄧㄚ 囉˙ㄌㄨㄛ 啦˙ㄌㄚ 耶ㄧㄝˊ 總ㄗㄨㄥˇ 餘ㄩˊ 份ㄈㄣˋ 各ㄍㄜˋ
 狗ㄍㄡˇ 貓ㄇㄠ 兔ㄊㄨˋ 熊ㄒㄩㄥˊ 雞ㄐㄧ 蛋ㄉㄢˋ 莓ㄇㄟˊ 橘ㄐㄩˊ 香ㄒㄧㄤ 蕉ㄐㄧㄠ 瓜ㄍㄨㄚ 汁ㄓ 衣ㄧ
 服ㄈㄨˊ 襪ㄨㄚˋ 帽ㄇㄠˋ 鉛ㄑㄧㄢ 尺ㄔˇ 書ㄕㄨ 唱ㄔㄤˋ 歌ㄍㄜ 舞ㄨˇ 睡ㄕㄨㄟˋ 床ㄔㄨㄤˊ 園ㄩㄢˊ 路ㄌㄨˋ
-車ㄔㄜ 樓ㄌㄡˊ 梯ㄊㄧ 房ㄈㄤˊ 窗ㄔㄨㄤ 椅ㄧˇ 燈ㄉㄥ 鐘ㄓㄨㄥ 秒ㄇㄧㄠˇ 教ㄐㄧㄠˋ 材ㄘㄞˊ 句ㄐㄩˋ 播ㄅㄛ
+車ㄔㄜ 樓ㄌㄡˊ 梯ㄊㄧ 房ㄈㄤˊ 窗ㄔㄨㄤ 椅ㄧˇ 燈ㄉㄥ 鐘ㄓㄨㄥ 秒ㄇㄧㄠˇ 教ㄐㄧㄠˋ 材ㄘㄞˊ 句ㄐㄩˋ 播ㄅㄛˋ
 反ㄈㄢˇ 適ㄕˋ 該ㄍㄞ 獲ㄏㄨㄛˋ 漂ㄆㄧㄠˋ 哥ㄍㄜ 姐ㄐㄧㄝˇ 弟ㄉㄧˋ 妹ㄇㄟˋ 誰ㄕㄟˊ 嗎˙ㄇㄚ 別ㄅㄧㄝˊ 再ㄗㄞˋ
 次ㄘˋ 幼ㄧㄡˋ 般ㄅㄢ 般ㄅㄢ 習ㄒㄧˊ 單ㄉㄢ 特ㄊㄜˋ 殊ㄕㄨ 標ㄅㄧㄠ 籤ㄑㄧㄢ 障ㄓㄤˋ 礙ㄞˋ 疾ㄐㄧˊ 病ㄅㄧㄥˋ
 績ㄐㄧ 考ㄎㄠˇ 參ㄘㄢ 與ㄩˇ 免ㄇㄧㄢˇ 信ㄒㄧㄣˋ 傳ㄔㄨㄢˊ 送ㄙㄨㄥˋ 廣ㄍㄨㄤˇ 告ㄍㄠˋ 追ㄓㄨㄟ 蹤ㄗㄨㄥ
@@ -100,7 +110,7 @@ export const CORE_PHRASES: Record<string, string> = {
   重複: 'ㄔㄨㄥˊ ㄈㄨˋ',
   重新: 'ㄔㄨㄥˊ ㄒㄧㄣ',
   重來: 'ㄔㄨㄥˊ ㄌㄞˊ',
-  重播: 'ㄔㄨㄥˊ ㄅㄛ',
+  重播: 'ㄔㄨㄥˊ ㄅㄛˋ',
   重做: 'ㄔㄨㄥˊ ㄗㄨㄛˋ',
   重選: 'ㄔㄨㄥˊ ㄒㄩㄢˇ',
   // 空
@@ -128,19 +138,20 @@ export const CORE_PHRASES: Record<string, string> = {
   房子: 'ㄈㄤˊ ˙ㄗ',
   罐子: 'ㄍㄨㄢˋ ˙ㄗ',
   瓶子: 'ㄆㄧㄥˊ ˙ㄗ',
+  // not neutral in 國語辭典簡編本 (checked 2026-12-24, docs/ZHUYIN_CHECK.md)
+  朋友: 'ㄆㄥˊ ㄧㄡˇ',
+  衣服: 'ㄧ ㄈㄨˊ',
+  時候: 'ㄕˊ ㄏㄡˋ',
+  休息: 'ㄒㄧㄡ ㄒㄧˊ',
+  漂亮: 'ㄆㄧㄠˋ ㄌㄧㄤˋ',
   // common neutral-tone words
-  東西: 'ㄉㄨㄥ ˙ㄒㄧ',
-  朋友: 'ㄆㄥˊ ˙ㄧㄡ',
-  衣服: 'ㄧ ˙ㄈㄨ',
-  時候: 'ㄕˊ ˙ㄏㄡ',
+  東西: 'ㄉㄨㄥ ˙ㄒㄧ', // 物品 (ㄉㄨㄥ ㄒㄧ is east and west)
   什麼: 'ㄕㄣˊ ˙ㄇㄜ',
   怎麼: 'ㄗㄣˇ ˙ㄇㄜ',
   這個: 'ㄓㄜˋ ˙ㄍㄜ',
   那個: 'ㄋㄚˋ ˙ㄍㄜ',
   哪個: 'ㄋㄚˇ ˙ㄍㄜ',
   意思: 'ㄧˋ ˙ㄙ',
-  休息: 'ㄒㄧㄡ ˙ㄒㄧ',
-  漂亮: 'ㄆㄧㄠˋ ˙ㄌㄧㄤ',
   媽媽: 'ㄇㄚ ˙ㄇㄚ',
   爸爸: 'ㄅㄚˋ ˙ㄅㄚ',
   哥哥: 'ㄍㄜ ˙ㄍㄜ',

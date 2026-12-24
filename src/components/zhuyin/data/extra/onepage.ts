@@ -5,7 +5,7 @@
 // the site's dictionary; the page lists the others (missingReadings).
 
 export const CHARS: Record<string, string> = {
-  檔: 'ㄉㄤˋ',
+  檔: 'ㄉㄤˇ', // 簡編本 lists only ㄉㄤˇ
   掃: 'ㄙㄠˇ',
   描: 'ㄇㄧㄠˊ',
   責: 'ㄗㄜˊ',

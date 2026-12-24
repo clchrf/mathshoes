@@ -101,7 +101,14 @@ export const CHARS: Record<string, string> = {
 export const PHRASES: Record<string, string> = {
   // 待 "to stay" is ㄉㄞ (待在家裡); "to wait / treat" is ㄉㄞˋ.
   待在: 'ㄉㄞ ㄗㄞˋ',
-  阿嬤: 'ㄚ ㄇㄚˋ',
+  阿嬤: 'ㄚ ㄇㄚˋ', // not in 簡編本 (嬤 is only ㄇㄚ there); kept for the owner to decide, see docs/ZHUYIN_CHECK.md
+  // 量 the verb (measure) is ㄌㄧㄤˊ: 一支接一支量桌子邊，量了 3 次
+  量桌子: 'ㄌㄧㄤˊ ㄓㄨㄛ ˙ㄗ',
+  量了: 'ㄌㄧㄤˊ ˙ㄌㄜ',
+  數量了: 'ㄕㄨˋ ㄌㄧㄤˋ ˙ㄌㄜ', // keeps 數量 the noun when 量了 follows
+  // 簡編本: 空隙 ㄎㄨㄥˋ ㄒㄧˋ; 地 after an adverbial phrase is ˙ㄉㄜ (不留空隙地排好)
+  空隙: 'ㄎㄨㄥˋ ㄒㄧˋ',
+  空隙地: 'ㄎㄨㄥˋ ㄒㄧˋ ˙ㄉㄜ',
   阿公: 'ㄚ ㄍㄨㄥ',
   垃圾: 'ㄌㄜˋ ㄙㄜˋ',
   傍晚: 'ㄅㄤ ㄨㄢˇ',
@@ -126,13 +133,15 @@ export const PHRASES: Record<string, string> = {
   看得: 'ㄎㄢˋ ˙ㄉㄜ',
   放得: 'ㄈㄤˋ ˙ㄉㄜ',
   玩得: 'ㄨㄢˊ ˙ㄉㄜ',
-  // 當 "to use as" is ㄉㄤˋ.
-  當公車: 'ㄉㄤˋ ㄍㄨㄥ ㄔㄜ',
-  當乘客: 'ㄉㄤˋ ㄔㄥˊ ㄎㄜˋ',
-  當商品: 'ㄉㄤˋ ㄕㄤ ㄆㄧㄣˇ',
-  當好幫手: 'ㄉㄤˋ ㄏㄠˇ ㄅㄤ ㄕㄡˇ',
-  當棋子: 'ㄉㄤˋ ㄑㄧˊ ㄗˇ',
-  當獎勵: 'ㄉㄤˋ ㄐㄧㄤˇ ㄌㄧˋ',
+  // 當 "to use as / serve as" (紙箱當公車、五和十當好幫手) is ㄉㄤ in 國語辭典簡編本;
+  // ㄉㄤˋ is "to regard as", and the words 當作／當成 stay ㄉㄤˋ.
+  // Changed from ㄉㄤˋ on 2026-12-24 (docs/ZHUYIN_CHECK.md).
+  當公車: 'ㄉㄤ ㄍㄨㄥ ㄔㄜ',
+  當乘客: 'ㄉㄤ ㄔㄥˊ ㄎㄜˋ',
+  當商品: 'ㄉㄤ ㄕㄤ ㄆㄧㄣˇ',
+  當好幫手: 'ㄉㄤ ㄏㄠˇ ㄅㄤ ㄕㄡˇ',
+  當棋子: 'ㄉㄤ ㄑㄧˊ ㄗˇ',
+  當獎勵: 'ㄉㄤ ㄐㄧㄤˇ ㄌㄧˋ',
   空出: 'ㄎㄨㄥˋ ㄔㄨ',
   背書包: 'ㄅㄟ ㄕㄨ ㄅㄠ',
   對調: 'ㄉㄨㄟˋ ㄉㄧㄠˋ',

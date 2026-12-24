@@ -124,8 +124,8 @@ describe('零錢包: zhuyin', () => {
     expect(wrongly(lines, '一', (r) => r.reading === 'ㄧ')).toEqual([]);
   });
 
-  it('擦 ㄘㄚ, 給 ㄍㄟˇ, 張 ㄓㄤ, 剛 ㄍㄤ, 夠 ㄍㄡˋ, 換 ㄏㄨㄢˋ, 找 ㄓㄠˇ, 錢 ㄑㄧㄢˊ, 和 ㄏㄢˋ', () => {
-    const want: Record<string, string> = { 擦: 'ㄘㄚ', 給: 'ㄍㄟˇ', 張: 'ㄓㄤ', 剛: 'ㄍㄤ', 夠: 'ㄍㄡˋ', 換: 'ㄏㄨㄢˋ', 找: 'ㄓㄠˇ', 錢: 'ㄑㄧㄢˊ', 和: 'ㄏㄢˋ' };
+  it('擦 ㄘㄚ, 給 ㄍㄟˇ, 張 ㄓㄤ, 剛 ㄍㄤ, 夠 ㄍㄡˋ, 換 ㄏㄨㄢˋ, 找 ㄓㄠˇ, 錢 ㄑㄧㄢˊ, 和 ㄏㄜˊ', () => {
+    const want: Record<string, string> = { 擦: 'ㄘㄚ', 給: 'ㄍㄟˇ', 張: 'ㄓㄤ', 剛: 'ㄍㄤ', 夠: 'ㄍㄡˋ', 換: 'ㄏㄨㄢˋ', 找: 'ㄓㄠˇ', 錢: 'ㄑㄧㄢˊ', 和: 'ㄏㄜˊ' };
     for (const [ch, r] of Object.entries(want)) expect(wrongly(lines, ch, (x) => x.reading === r), ch).toEqual([]);
   });
 });

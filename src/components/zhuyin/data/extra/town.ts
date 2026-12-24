@@ -41,12 +41,12 @@ export const CHARS: Record<string, string> = {
 
 export const PHRASES: Record<string, string> = {
   // 超市
-  葡萄: 'ㄆㄨˊ ˙ㄊㄠ',
+  葡萄: 'ㄆㄨˊ ㄊㄠˊ', // 簡編本 main reading (˙ㄊㄠ is its 變 variant)
   番茄: 'ㄈㄢ ㄑㄧㄝˊ',
   玉米: 'ㄩˋ ㄇㄧˇ',
   便宜: 'ㄆㄧㄢˊ ㄧˊ',
-  蘿蔔: 'ㄌㄨㄛˊ ˙ㄅㄛ',
-  熱鬧: 'ㄖㄜˋ ˙ㄋㄠ',
+  蘿蔔: 'ㄌㄨㄛˊ ㄅㄛˊ', // 簡編本 main reading (˙ㄅㄛ is its 變 variant)
+  熱鬧: 'ㄖㄜˋ ㄋㄠˋ', // 簡編本: not neutral
   // 數 as a verb (count): ㄕㄨˇ
   往上數: 'ㄨㄤˇ ㄕㄤˋ ㄕㄨˇ',
   往下數: 'ㄨㄤˇ ㄒㄧㄚˋ ㄕㄨˇ',
