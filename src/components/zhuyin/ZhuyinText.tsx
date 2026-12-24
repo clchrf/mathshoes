@@ -1,6 +1,6 @@
 import { Fragment, memo, type ElementType } from 'react';
 import { annotate, parseZhuyin, type Token } from './annotate';
-import { joinWords } from './words';
+import { joinWords, mathChunks } from './words';
 import { useSettings } from '../../features/settings/SettingsContext';
 
 export interface ZhProps {
@@ -65,14 +65,22 @@ function ZhuyinColumn({ reading }: { reading: string }) {
 function renderTokens(tokens: Token[], showFor: (t: Extract<Token, { kind: 'han' }>) => boolean, markNumbers = false) {
   return tokens.map((t, i) => {
     if (t.kind === 'text') {
-      const parts = t.text.split(/(\s+)/).filter((p) => p.length > 0 && !/^\s+$/.test(p));
+      const plain = (p: string, j: number) => (
+        <span key={j} className={/\d/.test(p) ? 'zy-plain num' : 'zy-plain'}>
+          {markNumbers ? ringNumbers(p) : p}
+        </span>
+      );
       return (
         <Fragment key={i}>
-          {parts.map((p, j) => (
-            <span key={j} className={/\d/.test(p) ? 'zy-plain num' : 'zy-plain'}>
-              {markNumbers ? ringNumbers(p) : p}
-            </span>
-          ))}
+          {mathChunks(t.text).map((chunk, j) =>
+            chunk.length === 1 ? plain(chunk[0], j) : (
+              // an equation (2 × 5 = 10) stays on one line, like a word; it breaks inside
+              // only if it is wider than its whole box
+              <span key={j} className="zy-word zy-math">
+                {chunk.map(plain)}
+              </span>
+            ),
+          )}
         </Fragment>
       );
     }

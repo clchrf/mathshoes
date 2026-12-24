@@ -8,3 +8,28 @@ export function joinWords(groups: string[]): string {
     return keepSpace ? `${acc} ${g}` : acc + g;
   }, '');
 }
+
+/** A piece of an equation: digits, operators, brackets (and the sentence mark after it). */
+const MATH_PART = /^[\d０-９.+＋\-−－×÷=＝<>＜＞()（）]+[，。、；：！？,]?$/;
+const ENDS_SENTENCE_PART = /[，。、；：！？,]$/;
+
+/**
+ * Split plain text at spaces, then keep each equation together: "2 × 5 = 10，10 + 1 = 11。"
+ * gives [["2","×","5","=","10，"], ["10","+","1","=","11。"]]. A line may still break after
+ * a comma, and around words that are not math.
+ */
+export function mathChunks(text: string): string[][] {
+  const parts = text
+    .split(/\s+/)
+    .flatMap((p) => p.split(/(?<=[，。、；：！？])(?=.)/))
+    .filter((p) => p.length > 0);
+  const chunks: string[][] = [];
+  let open = false;
+  for (const p of parts) {
+    const math = MATH_PART.test(p);
+    if (math && open) chunks[chunks.length - 1].push(p);
+    else chunks.push([p]);
+    open = math && !ENDS_SENTENCE_PART.test(p);
+  }
+  return chunks;
+}
