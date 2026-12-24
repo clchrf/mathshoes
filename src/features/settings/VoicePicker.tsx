@@ -39,20 +39,25 @@ export function VoicePicker() {
         </Zh>
       </p>
       <ul className="voice-picker__list">
-        {options.map((o) => {
+        {options.map((o, i) => {
           const on = o.id === chosen;
+          // voice ids can hold spaces, so the element id uses the row number
+          const nameId = `${name}-voice-${i}`;
           return (
             <li key={o.id || 'auto'} className="voice-picker__row" data-voice={o.id || 'auto'}>
               <label className="segmented__option" data-speak={o.label} data-speak-kind="ui">
                 <input type="radio" className="sr-only" name={name} value={o.id} checked={on} onChange={() => update({ speechVoice: o.id })} />
                 <span className="segmented__box">
                   {on && <Icon name="check" size={20} />}
-                  <Zh>{o.label}</Zh>
+                  <span id={nameId}>
+                    <Zh>{o.label}</Zh>
+                  </span>
                 </span>
               </label>
               {canListen && (
+                // the name stays the visible 試聽 (WCAG 2.5.3); which voice it plays is its description.
                 // automatic = the first voice offered (Taiwan voices come first)
-                <Button label="試聽" icon="speaker" speak={false} aria-label={`試聽 ${o.label}`} onClick={() => preview(VOICE_SAMPLE, o.id || voices[0].id)} />
+                <Button label="試聽" icon="speaker" speak={false} aria-describedby={nameId} onClick={() => preview(VOICE_SAMPLE, o.id || voices[0].id)} />
               )}
             </li>
           );
