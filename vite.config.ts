@@ -7,6 +7,7 @@ import { leanFonts } from './vite-plugins/fonts.ts';
 import { offline } from './vite-plugins/offline.ts';
 import { shellChunk } from './vite-plugins/chunks.ts';
 import { BROWSER_TARGET, containerFallback } from './vite-plugins/oldBrowsers.ts';
+import { bootScreen } from './vite-plugins/bootScreen.ts';
 
 // Content Security Policy for the published site. GitHub Pages cannot send
 // headers, so it goes in a <meta> tag, and only in the production build (the
@@ -63,7 +64,7 @@ function pdfjsCmaps(): Plugin {
 // base: set VITE_BASE=/repo-name/ when deploying to a sub-path (e.g. GitHub Pages)
 export default defineConfig({
   base: process.env.VITE_BASE ?? '/',
-  plugins: [react(), securityMeta(), pdfjsCmaps(), leanFonts(), offline()],
+  plugins: [react(), securityMeta(), pdfjsCmaps(), leanFonts(), offline(), bootScreen()],
   build: {
     // old phones (iOS 15, older Chrome): see vite-plugins/oldBrowsers.ts
     target: BROWSER_TARGET,

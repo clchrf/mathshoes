@@ -104,13 +104,75 @@ test('first visit on a slow phone network', async ({ browser }) => {
   await cdp.send('Network.enable');
   await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 400, downloadThroughput: 50_000, uploadThroughput: 50_000 });
   const start = Date.now();
-  await page.goto(`${PREVIEW_URL}/`, { timeout: 180_000 });
+  // time until the home can be used (not the page's load event: fonts for the text on screen keep arriving after)
+  await page.goto(`${PREVIEW_URL}/`, { waitUntil: 'commit', timeout: 180_000 });
   await expect(page.getByRole('link', { name: '出發' })).toBeVisible({ timeout: 180_000 });
   const seconds = (Date.now() - start) / 1000;
   const kB = await page.evaluate(() =>
     Math.round(performance.getEntriesByType('resource').reduce((n, e) => n + ((e as PerformanceResourceTiming).transferSize || 0), 0) / 1024),
   );
-  console.log(`slow network: home ready in ${seconds.toFixed(1)} s, about ${kB} kB besides the page itself`);
+  console.log(`slow network: home ready in ${seconds.toFixed(1)} s, about ${kB} kB so far besides the page itself`);
   expect(seconds).toBeLessThan(120);
   await context.close();
+});
+
+test.describe('the first screen (before the site has arrived)', () => {
+  test('on a slow network the frog and 準備中…… show quickly, then the site replaces them, styled', async ({ browser }) => {
+    test.setTimeout(240_000);
+    const context = await browser.newContext({ ...devices['Galaxy S5'], locale: 'zh-TW' });
+    const page = await context.newPage();
+    const cdp = await context.newCDPSession(page);
+    await cdp.send('Network.enable');
+    await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 400, downloadThroughput: 50_000, uploadThroughput: 50_000 });
+    const csp: string[] = [];
+    page.on('console', (m) => {
+      if (/Content Security Policy|Refused to/i.test(m.text())) csp.push(m.text());
+    });
+    const start = Date.now();
+    await page.goto(`${PREVIEW_URL}/`, { waitUntil: 'commit' });
+    await expect(page.locator('#boot-wait')).toBeVisible({ timeout: 30_000 });
+    const bootSeconds = (Date.now() - start) / 1000;
+    const firstPaint = await page.evaluate(() => performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? -1);
+    await expect(page.getByRole('link', { name: '出發' })).toBeVisible({ timeout: 180_000 });
+    const homeSeconds = (Date.now() - start) / 1000;
+    console.log(`slow network: first screen in ${bootSeconds.toFixed(1)} s (first paint ${Math.round(firstPaint)} ms), home in ${homeSeconds.toFixed(1)} s`);
+    await expect(page.locator('#boot')).toHaveCount(0);
+    // the site's styles are on when it shows (the page background is not the browser's white)
+    const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    expect(bg).not.toBe('rgba(0, 0, 0, 0)');
+    expect(await page.locator('link[data-main-css]').evaluateAll((ls) => ls.every((l) => (l as HTMLLinkElement).rel === 'stylesheet'))).toBe(true);
+    expect(csp).toEqual([]);
+    expect(bootSeconds).toBeLessThan(homeSeconds);
+    await context.close();
+  });
+
+  test('still loading after a while: it says the network is slow; nothing moves', async ({ browser }) => {
+    test.setTimeout(60_000);
+    const context = await browser.newContext({ ...devices['Galaxy S5'], locale: 'zh-TW' });
+    const page = await context.newPage();
+    // the site's code never arrives
+    await page.route(/\/assets\/.*\.js$/, (r) => r.abort());
+    await page.goto(`${PREVIEW_URL}/`);
+    await expect(page.locator('#boot-wait')).toBeVisible();
+    await expect(page.locator('#boot-slow')).toBeHidden();
+    await expect(page.locator('#boot-slow')).toBeVisible({ timeout: 15_000 });
+    const moving = await page.evaluate(() => document.getAnimations().length);
+    expect(moving).toBe(0);
+    await context.close();
+  });
+
+  test('a browser too old for the site says so at once', async ({ browser }) => {
+    const context = await browser.newContext({ ...devices['Galaxy S5'], locale: 'zh-TW' });
+    const page = await context.newPage();
+    // pretend this browser has no JavaScript modules (and so cannot run the site)
+    await page.addInitScript(() => {
+      delete (HTMLScriptElement.prototype as { noModule?: boolean }).noModule;
+    });
+    await page.route(/\/assets\/.*\.js$/, (r) => r.abort());
+    await page.goto(`${PREVIEW_URL}/`);
+    await expect(page.locator('#boot-old')).toBeVisible();
+    await expect(page.locator('#boot-wait')).toBeHidden();
+    await expect(page.getByRole('status')).toContainText('這個瀏覽器太舊了');
+    await context.close();
+  });
 });
