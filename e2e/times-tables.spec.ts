@@ -7,6 +7,12 @@ type State = { level: number; done: number; task: Task | null; row: number | 'mi
 
 const state = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('mathshoes:v1:progress')!).games['times-tables'].state as State);
 const task = async (page: Page) => (await state(page)).task!;
+/** The task on slot `i`, read only once the page shows it and has saved it (no race after 下一個). */
+async function taskAt(page: Page, i: number) {
+  await expect(page.locator(`main .tt[data-slot="${i}"][data-solved="false"]`)).toBeVisible();
+  await expect.poll(async () => (await state(page)).done).toBe(i);
+  return task(page);
+}
 const btn = (page: Page, text: string) => page.locator(`main button[data-speak="${text}"]`);
 const SKILL = { independent: 1, supported: 1, incorrect: 0, skipped: 0, indDays: ['2026-12-01'], indContexts: ['game:times-tables'] };
 const RUNG = [[], ['I9'], ['I9', 'I10'], ['I9', 'I10', 'I11']];
@@ -90,7 +96,7 @@ const fit = (page: Page) =>
 test('乘法花圃 2、5、10: a piece of four with the keyboard; nothing names the product before 確定; hint 3 writes the running totals but the last', async ({ page }) => {
   await start(page, 0, { speechMode: 'all' });
   for (let i = 0; i < 4; i++) {
-    const t = await task(page);
+    const t = await taskAt(page, i);
     expect(t.kind).toBe('skip');
     expect([2, 5, 10]).toContain(t.a);
     await expect(page.locator('.tt-bed [data-row]')).toHaveCount(t.b);
@@ -143,7 +149,7 @@ test('乘法花圃 用會的算不會的: the known fact is in the question; a w
 test('乘法花圃 乘法表的規律: a real table; the asked cell is 「?」 for a screen reader too; hint 3 marks the pattern; four tasks; axe finds nothing', async ({ page }) => {
   await start(page, 2);
   for (let i = 0; i < 4; i++) {
-    const t = await task(page);
+    const t = await taskAt(page, i);
     expect(t.kind).toBe(['step', 'five', 'nine', 'mirror'][i]);
     await expect(page.getByRole('table')).toBeVisible();
     await expect(page.getByRole('columnheader')).toHaveCount(t.kind === 'mirror' ? 2 : 1);
@@ -183,7 +189,7 @@ test('乘法花圃 自己選一排: 2 … 10 small → large and 混在一起; f
   await expect(page.locator('.tt__ask')).toBeFocused();
   const seen = new Set<number>();
   for (let i = 0; i < 4; i++) {
-    const t = await task(page);
+    const t = await taskAt(page, i);
     expect(t.kind).toBe('practice');
     expect(t.a).toBe(8);
     seen.add(t.b);
