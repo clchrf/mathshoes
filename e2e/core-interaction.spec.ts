@@ -115,9 +115,11 @@ test.describe('on a phone', () => {
       await page.locator('.game-shell__stage label.choice').first().waitFor();
       await page.waitForTimeout(500);
       let tested = false;
-      for (let attempt = 0; attempt < 3 && !tested; attempt++) {
+      // The answer is not known here: try a different option on each task (from
+      // the last one back), so a run of first-try right answers can't hide the test.
+      for (let attempt = 0; attempt < 6 && !tested; attempt++) {
         const values = await page.locator('main label.choice input:not([disabled])').evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value));
-        for (const v of values) {
+        for (const v of [values[(values.length - 1 - (attempt % values.length) + values.length) % values.length]]) {
           if (!(await page.locator(`main input[value="${v}"]`).isEnabled())) break;
           await tap(page, radio(v));
           await page.waitForTimeout(300);
@@ -136,8 +138,11 @@ test.describe('on a phone', () => {
             tested = true;
             break;
           }
-          // right at the first try: go on to another task and try again
-          await page.locator(NEXT).click();
+          // right at the first try: go on to another task and try again (a new
+          // visit if the piece ended here)
+          if (await page.locator(NEXT).count()) await page.locator(NEXT).click();
+          else await page.goto(`/go/${id}`);
+          await page.locator('.game-shell__stage label.choice').first().waitFor();
           await page.waitForTimeout(500);
           break;
         }
