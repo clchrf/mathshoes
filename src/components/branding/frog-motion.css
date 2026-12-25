@@ -1,109 +1,104 @@
 /*
  * The frog's idle motion (FrogMascot). Approved by the site owner as an
- * exception to CLAUDE.md §6 ("no looping"): while on screen the frog breathes,
- * tilts its head, blinks and now and then smiles; the full body also waves and
- * hops a little about every 9 seconds. Every movement is small and slow, with
- * no flashing.
+ * exception to CLAUDE.md §6 ("no looping"): while on screen the frog breathes
+ * with a slight sway, blinks and now and then smiles; the full body also hops
+ * and waves a little about every 9 seconds. Every movement is small and slow,
+ * with no flashing.
+ *
+ * Cheap on a slow phone (frogIdle.ts decides when):
+ * - only the largest frog on screen idles (it gets data-idle);
+ * - the only endless motion is the breath-and-sway of the full body on its
+ *   outer <svg>, a transform the compositor runs without repainting;
+ * - blinks, smiles, hops and waves play once each (data-frog-*), so the
+ *   drawing's parts are still between them; the full body hops or waves
+ *   about every 9 seconds, taking turns;
+ * - off screen, behind a dialog or in a hidden tab nothing runs.
  *
  * Off when: the animation setting is off, the device asks for reduced motion
  * (unless the setting forces animation on), or the "simpler screen" (focus)
  * preference is on. The hop and wave also stay off where a jump carries math
  * meaning (data-lively missing: jump pose, games, the theater stage).
+ *
+ * The times here are the frog's own slow rhythm, not --dur steps (see
+ * src/styles/motionScan.test.ts), and the selectors switch them off.
  */
 
+/* The full body breathes and sways around its feet: (100,146) in its 0 -8 200 168 box. */
+.frog--body.frog--alive {
+  transform-origin: 50% 91.7%;
+}
 /* Parts turn or scale around points of the frog's own drawing. */
 .frog--alive .frog__eyes {
   transform-box: fill-box;
   transform-origin: center;
 }
 .frog--alive .frog__wave,
-.frog--alive .frog__breathe,
-.frog--alive .frog__tilt,
 .frog--alive .frog__hop,
 .frog--alive .frog__shadow {
   transform-box: view-box;
-}
-.frog--alive .frog__breathe {
-  transform-origin: 100px 146px;
-}
-.frog--alive .frog__tilt {
-  transform-origin: 100px 80px;
 }
 .frog--alive .frog__shadow {
   transform-origin: 100px 150px;
 }
 
-:root:not([data-motion='off']):not([data-focus='true']) .frog--alive .frog__eyes {
-  animation: frog-blink 4.6s ease-in-out infinite;
+:root:not([data-motion='off']):not([data-focus='true']) .frog--body[data-idle] {
+  animation: frog-idle 6.4s ease-in-out infinite;
+  will-change: transform;
 }
-:root:not([data-motion='off']):not([data-focus='true']) .frog--alive .frog__mouth {
-  animation: frog-mouth 11s ease-in-out infinite;
+:root:not([data-motion='off']):not([data-focus='true']) .frog--alive[data-frog-blink] .frog__eyes {
+  animation: frog-blink 380ms ease-in-out 1;
 }
+/* the smile fades in and back; while it is held nothing animates */
+:root:not([data-motion='off']):not([data-focus='true']) .frog--alive .frog__mouth,
 :root:not([data-motion='off']):not([data-focus='true']) .frog--alive .frog__smile {
-  animation: frog-smile 11s ease-in-out infinite;
+  transition: opacity 330ms ease-in-out;
 }
-:root:not([data-motion='off']):not([data-focus='true']) .frog--alive .frog__breathe {
-  animation: frog-breathe 3.2s ease-in-out infinite;
+.frog--alive[data-frog-smile] .frog__mouth {
+  opacity: 0;
 }
-:root:not([data-motion='off']):not([data-focus='true']) .frog--alive .frog__tilt {
-  animation: frog-tilt 6.4s ease-in-out infinite;
+.frog--alive[data-frog-smile] .frog__smile {
+  opacity: 1;
 }
-:root:not([data-motion='off']):not([data-focus='true']) .frog--alive[data-lively='true'] .frog__wave {
-  animation: frog-wave 9s ease-in-out infinite;
+:root:not([data-motion='off']):not([data-focus='true']) .frog--alive[data-lively='true'][data-frog-hop] .frog__hop {
+  animation: frog-hop 900ms ease-out 1;
 }
-:root:not([data-motion='off']):not([data-focus='true']) .frog--alive[data-lively='true'] .frog__hop {
-  animation: frog-hop 9s ease-out infinite;
+:root:not([data-motion='off']):not([data-focus='true']) .frog--alive[data-lively='true'][data-frog-hop] .frog__shadow {
+  animation: frog-shadow 900ms ease-out 1;
 }
-:root:not([data-motion='off']):not([data-focus='true']) .frog--alive[data-lively='true'] .frog__shadow {
-  animation: frog-shadow 9s ease-out infinite;
+:root:not([data-motion='off']):not([data-focus='true']) .frog--alive[data-lively='true'][data-frog-wave] .frog__wave {
+  animation: frog-wave 2500ms ease-in-out 1;
 }
 
 /* The theater directs its own scenes: there the frog only breathes and blinks. */
+:root:not([data-motion='off']):not([data-focus='true']) .theater-stage .frog--body[data-idle] {
+  animation-name: frog-breathe;
+  animation-duration: 3.2s;
+}
 .theater-stage .frog--alive .frog__wave,
 .theater-stage .frog--alive .frog__hop,
-.theater-stage .frog--alive .frog__shadow,
-.theater-stage .frog--alive .frog__tilt {
+.theater-stage .frog--alive .frog__shadow {
   animation: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='on']) .frog--alive,
   :root:not([data-motion='on']) .frog--alive * {
     animation: none !important;
   }
 }
 
-@keyframes frog-blink {
+/* two slow breaths and one small sway per round */
+@keyframes frog-idle {
   0%,
-  92%,
+  50%,
   100% {
-    transform: scaleY(1);
+    transform: rotate(0deg) scale(1, 1);
   }
-  96% {
-    transform: scaleY(0.1);
+  25% {
+    transform: rotate(1.5deg) scale(1.02, 0.975);
   }
-}
-@keyframes frog-mouth {
-  0%,
-  70%,
-  86%,
-  100% {
-    opacity: 1;
-  }
-  73%,
-  83% {
-    opacity: 0;
-  }
-}
-@keyframes frog-smile {
-  0%,
-  70%,
-  86%,
-  100% {
-    opacity: 0;
-  }
-  73%,
-  83% {
-    opacity: 1;
+  75% {
+    transform: rotate(-1.5deg) scale(1.02, 0.975);
   }
 }
 @keyframes frog-breathe {
@@ -115,61 +110,51 @@
     transform: scale(1.02, 0.975);
   }
 }
-@keyframes frog-tilt {
+@keyframes frog-blink {
   0%,
   100% {
-    transform: rotate(0deg);
+    transform: scaleY(1);
   }
-  25% {
-    transform: rotate(2.5deg);
-  }
-  75% {
-    transform: rotate(-2.5deg);
-  }
-}
-@keyframes frog-wave {
-  0%,
-  62%,
-  90%,
-  100% {
-    transform: rotate(0deg);
-  }
-  66%,
-  74%,
-  82% {
-    transform: rotate(-28deg);
-  }
-  70%,
-  78%,
-  86% {
-    transform: rotate(0deg);
+  50% {
+    transform: scaleY(0.1);
   }
 }
 @keyframes frog-hop {
   0%,
-  30%,
-  40%,
   100% {
     transform: translateY(0);
   }
-  34% {
+  40% {
     transform: translateY(-14px);
   }
-  37% {
+  70% {
     transform: translateY(0);
   }
-  38.5% {
+  85% {
     transform: translateY(-3px);
   }
 }
 @keyframes frog-shadow {
   0%,
-  30%,
-  38%,
+  80%,
   100% {
     transform: scale(1);
   }
-  34% {
+  40% {
     transform: scale(0.78);
+  }
+}
+@keyframes frog-wave {
+  0%,
+  28.6%,
+  57.1%,
+  85.7%,
+  100% {
+    transform: rotate(0deg);
+  }
+  14.3%,
+  42.9%,
+  71.4% {
+    transform: rotate(-28deg);
   }
 }

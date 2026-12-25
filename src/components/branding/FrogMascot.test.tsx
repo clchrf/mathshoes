@@ -101,10 +101,12 @@ describe('FrogMascot', () => {
     rerender(<FrogMascot pose="stand" />);
     const svg = container.querySelector('svg')!;
     expect(svg.getAttribute('data-lively')).toBe('true');
-    for (const part of ['.frog__hop', '.frog__breathe', '.frog__tilt', '.frog__shadow']) {
-      // CSS animates these wrappers, so they must not carry a transform of their own
+    for (const part of ['.frog__hop', '.frog__shadow']) {
+      // CSS animates these parts, so they must not carry a transform of their own
       expect(container.querySelector(part)!.getAttribute('transform')).toBeNull();
     }
+    // breathing and the sway move the whole <svg> (composited), not inner groups
+    expect(container.querySelector('.frog__breathe, .frog__tilt')).toBeNull();
     expect(container.querySelectorAll('.frog__wave')).toHaveLength(1);
   });
 
