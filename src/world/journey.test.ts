@@ -10,6 +10,7 @@ import {
   dayKey,
   dayTimeUp,
   endingFinding,
+  revisitRank,
   homeTaskFor,
   metSkills,
   nextSkill,
@@ -124,6 +125,21 @@ describe('planDay', () => {
     // played today → not the warm-up
     const today = { ...activityLog, 'dot-cards': { pieces: 2, lastAt: NOW - HOUR } };
     expect(ids(planDay(input({ skills, activityLog: today })), 'warmup')).toEqual(['balls-explore']);
+  });
+
+  it('warm-up prefers an activity last played 2–7 days ago over yesterday or a month ago', () => {
+    const skills = { A1: shown, A2: shown, A3: shown, A4: shown, A5: shown, A6: shown, B3: shown, B2: shown, C3: shown, C4: shown, C1: shown };
+    const base = { 'dot-cards': { pieces: 1, lastAt: NOW - 30 * DAY } };
+    expect(revisitRank(NOW - 1 * DAY, NOW)).toBe(2);
+    expect(revisitRank(NOW - 2 * DAY, NOW)).toBe(0);
+    expect(revisitRank(NOW - 7 * DAY, NOW)).toBe(0);
+    expect(revisitRank(NOW - 8 * DAY, NOW)).toBe(1);
+    // a month ago beats yesterday, but 3 days ago beats both
+    const withYesterday = { ...base, 'balls-explore': { pieces: 1, lastAt: NOW - 1 * DAY } };
+    expect(ids(planDay(input({ skills, activityLog: withYesterday })), 'warmup')).toEqual(['dot-cards']);
+    // 3 days ago beats a month ago (by oldest-first alone, the month-old one would win)
+    const withThree = { 'dot-cards': { pieces: 1, lastAt: NOW - 3 * DAY }, 'balls-explore': { pieces: 1, lastAt: NOW - 30 * DAY } };
+    expect(ids(planDay(input({ skills, activityLog: withThree })), 'warmup')).toEqual(['dot-cards']);
   });
 
   it('only plans activities it is given (e.g. games that are not ready yet are left out)', () => {

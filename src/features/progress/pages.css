@@ -234,6 +234,24 @@
   margin-top: var(--s-3);
 }
 
+/* 設定 › 朗讀 › 選聲音: one row per voice, its 試聽 button beside it */
+.voice-picker__note {
+  margin: 0 0 var(--s-2);
+}
+.voice-picker__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-2);
+}
+.voice-picker__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+
 /* 關於數鞋 › 資料來源: links under a line, one per row */
 .about-links {
   display: grid;
