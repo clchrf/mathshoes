@@ -85,6 +85,7 @@ export const ACTIVITIES: Activity[] = [
   { id: 'make-ten-cards', placeId: 'warehouse', kind: 'classic', ref: 'maketen', name: '數字拼圖', invite: '哪兩張合起來剛好是十？', purpose: '找出合起來是十的兩個數。', skillIds: ['C5'], ages: [5, 7] },
   { id: 'column-add', placeId: 'warehouse', kind: 'lesson', ref: 'column-add', name: '直式加法', invite: '個位對個位，十位對十位。', purpose: '直式加法與進位。', skillIds: lessonSkills('column-add'), ages: [7, 8] },
   { id: 'column-sub', placeId: 'warehouse', kind: 'lesson', ref: 'column-sub', name: '直式減法', invite: '不夠減，就拆開一包十。', purpose: '直式減法與退位。', skillIds: lessonSkills('column-sub'), ages: [7, 8] },
+  { id: 'thousands', placeId: 'warehouse', kind: 'game', ref: 'thousands', name: '千的倉庫', invite: '倉庫裡的大方塊是一個千。我們一起拆開、裝箱、數一數！', purpose: '一萬以內的數（108 課綱 N-3-1，只到一萬）：用「十個百裝一箱」「拆開一個千」看出十個百是一千；在位值表（千位、百位、十位、個位）讀和寫四位數，沒有的位寫 0（三千零五寫成 3005）、中間的 0 念「零」；一千一千、一百一百、十個十個往前往後數，跨過整千（3990 再多 10 是 4000），比大小先看有幾位、再從千位比；十個千是一萬，9999 再多 1 是 10000。', skillIds: ['E7', 'E8', 'E9', 'E10'], ages: [8, 10], trial: true },
 
   // 規律花園 · 穿山甲排排
   { id: 'garden-patterns', placeId: 'garden', kind: 'game', ref: 'garden-patterns', name: '接著種花', invite: '花一排一排種，接下去要種什麼？', purpose: '重複的規律（AB、ABB、ABC）：接下去、補上缺的、找出一再重複的那一段。', skillIds: ['G2', 'G3', 'G4'], ages: [4, 8] },

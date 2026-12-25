@@ -5,7 +5,7 @@
 // a question will ask about. Every activity has its own picture (a test
 // checks it); an unknown id falls back to a neutral pair of units.
 import type { ReactNode } from 'react';
-import { BaseTenNumber, ClockFace, Coin, DotGroup, FireflyGroup, PlayBill, SteamerBasket, TenFrame, UnitDot } from '../../components/manipulatives';
+import { BaseTenNumber, ClockFace, Coin, DotGroup, FireflyGroup, HundredSquare, PlayBill, SteamerBasket, TenBar, TenFrame, ThousandCube, UnitDot } from '../../components/manipulatives';
 import { NumberPath } from '../../components/shoes/NumberPath';
 import { ShoeStairs } from '../../components/shoes/ShoeStairs';
 import { ShoeTrain } from '../../components/shoes/ShoeTrain';
@@ -368,6 +368,15 @@ const PICTURES: Partial<Record<string, () => ReactNode>> = {
         <PlayBill value={100} height={30} />
       </Row>
     </span>
+  ),
+  // 千的倉庫: the four place-value pieces, big → small (a thousand-cube, a hundred-square, a ten-bar, a one)
+  thousands: () => (
+    <Row gap={6}>
+      <ThousandCube unit={4} />
+      <HundredSquare unit={4} />
+      <TenBar orientation="vertical" unit={4} />
+      <UnitDot size={14} tone="place" />
+    </Row>
   ),
   // 一雙一雙: three pairs of shoes, each pair in its own box (equal groups; decorative, not a question)
   'equal-groups': () => <PairsTile />,

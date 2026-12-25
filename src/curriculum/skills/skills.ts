@@ -63,12 +63,12 @@ export const SKILLS: Skill[] = [
   { id: 'E4', stage: 'E', name: '兩位數的組成', description: '二十三是兩個十和三個一。', prerequisites: ['E3'] },
   { id: 'E5', stage: 'E', name: '數字位置的意思', description: '二十三和三十二不一樣。', prerequisites: ['E4'] },
   { id: 'E6', stage: 'E', name: '估一估、比一比', description: '比較兩位數的大小。', prerequisites: ['E4', 'B1'] },
-  // 千 and 一萬 (108 課綱 N-3-1; docs/ROADMAP.md batch 1, 千的倉庫): planned, no activity yet.
+  // 千 and 一萬 (108 課綱 N-3-1; docs/ROADMAP.md batch 1): observed in 千的倉庫 (試用中).
   // One skill per rung, so stepUpLevel(['E7', 'E8', 'E9']) never skips one.
-  { id: 'E7', stage: 'E', name: '十個百是一千', description: '十個百裝成一個千，一個千也能拆成十個百。', prerequisites: ['E1', 'C10'], planned: true },
-  { id: 'E8', stage: 'E', name: '四位數的讀和寫', description: '三千零五十是 3 個千、0 個百、5 個十，寫成 3050；沒有的位要寫 0。', prerequisites: ['E7', 'E5'], planned: true },
-  { id: 'E9', stage: 'E', name: '四位數的大小和順序', description: '一千一千、一百一百往前往後數；比大小先看有幾位，再從千位比。', prerequisites: ['E8', 'E6'], planned: true },
-  { id: 'E10', stage: 'E', name: '十個千是一萬', description: '9999 再多 1 是一萬；十張一千元是一萬元。', prerequisites: ['E9'], planned: true },
+  { id: 'E7', stage: 'E', name: '十個百是一千', description: '十個百裝成一個千，一個千也能拆成十個百。', prerequisites: ['E1', 'C10'] },
+  { id: 'E8', stage: 'E', name: '四位數的讀和寫', description: '三千零五十是 3 個千、0 個百、5 個十，寫成 3050；沒有的位要寫 0。', prerequisites: ['E7', 'E5'] },
+  { id: 'E9', stage: 'E', name: '四位數的大小和順序', description: '一千一千、一百一百往前往後數；比大小先看有幾位，再從千位比。', prerequisites: ['E8', 'E6'] },
+  { id: 'E10', stage: 'E', name: '十個千是一萬', description: '9999 再多 1 是一萬；十張一千元是一萬元。', prerequisites: ['E9'] },
   // F 直式運算
   { id: 'F1', stage: 'F', name: '不進位加法', description: '直式加法，不用進位。', prerequisites: ['E4', 'D2'] },
   { id: 'F2', stage: 'F', name: '進位加法', description: '十個一換成一個十，寫在十位。', prerequisites: ['F1', 'E1', 'C6'] },

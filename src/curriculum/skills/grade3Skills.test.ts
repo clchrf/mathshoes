@@ -1,6 +1,6 @@
 // The grade-3 skills written down in batch 0 (docs/ROADMAP.md): batches 1–3
 // need I13–I16, E7–E10, J1–J4, K1–K8 and G18–G21. They are planned until
-// their activity ships (I13–I16: 寫成除法, 試用中), have real prerequisites, a grown-up guide line, and every
+// their activity ships (batch 1: I13–I16 in 寫成除法, E7–E10 in 千的倉庫; 試用中), have real prerequisites, a grown-up guide line, and every
 // character reads the way 教育部《國語辭典簡編本》 has it.
 import { describe, expect, it } from 'vitest';
 import { annotate, missingReadings } from '../../components/zhuyin/annotate';
@@ -12,8 +12,8 @@ import { SKILLS, SKILL_BY_ID, STAGES } from './skills';
 
 const range = (p: string, a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => `${p}${a + i}`);
 const GRADE3 = [...range('I', 13, 16), ...range('E', 7, 10), ...range('J', 1, 4), ...range('K', 1, 8), ...range('G', 18, 21)];
-/** Shipped (no longer planned): batch 1's 寫成除法 observes I13–I16. */
-const SHIPPED = range('I', 13, 16);
+/** Shipped so far (batch 1): 寫成除法 observes I13–I16, 千的倉庫 E7–E10. */
+const SHIPPED = [...range('I', 13, 16), ...range('E', 7, 10)];
 
 /** reading of each hanzi in `text`, as the site shows it */
 const readings = (text: string) => annotate(text).flatMap((t) => (t.kind === 'han' ? [`${t.char}${t.reading}`] : []));

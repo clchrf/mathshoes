@@ -75,7 +75,7 @@ const NEXT = ['下一個', '完成這一小段'];
 
 // A right answer: the found text and the answer's own marks appear in room kept
 // for them, so the answers the child just pressed do not jump away.
-for (const game of ['big-bills', 'coin-purse', 'times-tables', 'equal-groups', 'number-match', 'write-division']) {
+for (const game of ['big-bills', 'coin-purse', 'times-tables', 'equal-groups', 'number-match', 'write-division', 'thousands']) {
   test(`${game}: a right answer does not move the answers`, async ({ page }) => {
     await fresh(page, { motion: 'off' });
     await stubSpeech(page);

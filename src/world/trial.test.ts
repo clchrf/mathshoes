@@ -16,9 +16,11 @@ function trialOf(id: string, patch: Partial<Activity> = {}): Activity {
 }
 
 describe('試用中: data', () => {
-  it('only the grade-3 activities are 試用中', () => {
-    // batch 1: 寫成除法 (I13–I16); the list grows as grade-3 activities ship and shrinks as they are reviewed
-    expect(ACTIVITIES.filter((a) => a.trial).map((a) => a.id)).toEqual(['write-division']);
+  it('the grade-3 activities ship 試用中 (batch 1: 寫成除法, 千的倉庫); none of the reviewed ones is', () => {
+    // each batch adds its activities with trial: true; the rest of the file still holds
+    const trial = ACTIVITIES.filter((a) => a.trial);
+    expect(trial.map((a) => a.id).sort()).toEqual(['thousands', 'write-division']);
+    for (const a of trial) expect(a.ages[0], a.id).toBeGreaterThanOrEqual(8);
   });
 
   it('recommendable keeps the reviewed ones, in order', () => {
