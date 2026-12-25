@@ -93,6 +93,32 @@ function BagsTile() {
   );
 }
 
+/** 寫成除法: a division sign, then six strawberries ringed three by three (sharing written as division; decorative, not a question). */
+function DivideTile() {
+  const ink = NEUTRAL.ink;
+  const berry = (x: number, y: number, k: string) => (
+    <g key={k} transform={`translate(${x} ${y})`}>
+      <path d="M7 3C3 3 1.2 5 1.7 7.6C2.3 10.4 4.9 13.6 7 13.6C9.1 13.6 11.7 10.4 12.3 7.6C12.8 5 11 3 7 3Z" fill={MATERIAL.strawberry} stroke={ink} strokeWidth={1.4} />
+      <path d="M3.6 3.6L5.6 1.6L7 3L8.4 1.6L10.4 3.6" fill={MATERIAL.stalk} stroke={ink} strokeWidth={1.1} strokeLinejoin="round" />
+    </g>
+  );
+  return (
+    <svg viewBox="0 0 120 50" width={120} height={50} aria-hidden="true" focusable="false">
+      <circle cx={14} cy={14} r={3.4} fill={ink} />
+      <rect x={3} y={23.2} width={22} height={3.6} rx={1.8} fill={ink} />
+      <circle cx={14} cy={36} r={3.4} fill={ink} />
+      {[0, 1].map((g) => (
+        <g key={g}>
+          <rect x={34 + g * 43} y={5} width={39} height={40} rx={13} fill="none" stroke={ink} strokeWidth={2} strokeDasharray="5 4" />
+          {berry(39 + g * 43, 9, `${g}a`)}
+          {berry(54 + g * 43, 9, `${g}b`)}
+          {berry(46.5 + g * 43, 25, `${g}c`)}
+        </g>
+      ))}
+    </svg>
+  );
+}
+
 /** 乘法花圃: a small flower bed, three rows of four flowers on strips of soil (equal rows; decorative, not a question). */
 function FlowerBedTile() {
   const p = 15;
@@ -347,6 +373,8 @@ const PICTURES: Partial<Record<string, () => ReactNode>> = {
   'equal-groups': () => <PairsTile />,
   // 裝一裝、分一分: two paper bags, three strawberries in each (packing into equal bags; decorative, not a question)
   'pack-and-share': () => <BagsTile />,
+  // 寫成除法: a ÷ and six strawberries ringed three by three (sharing written as division; decorative, not a question)
+  'write-division': () => <DivideTile />,
   'town-breakfast': () => (
     <Row gap={8}>
       <Coin value={10} size={52} />

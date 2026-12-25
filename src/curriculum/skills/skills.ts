@@ -126,12 +126,12 @@ export const SKILLS: Skill[] = [
   { id: 'I10', stage: 'I', name: '用會的算不會的', description: '5 × 4 = 20，每排多 1 朵，6 × 4 就是 20 + 4。', prerequisites: ['I9'] },
   { id: 'I11', stage: 'I', name: '乘法表的規律', description: '6 的乘法往下一格多 6；3 × 4 和 4 × 3 一樣多。', prerequisites: ['I9', 'I4'] },
   { id: 'I12', stage: 'I', name: '十十乘法熟練', description: '說乘法很有把握，忘了也能自己算出來；不是比快。', prerequisites: ['I10', 'I11'] },
-  // 除法 (N-3-4, R-3-1, part of N-3-6; docs/ROADMAP.md batch 1, 寫成除法): planned, no activity yet.
-  // Builds on 裝一裝、分一分 (I5–I8) without changing it; whole division first, then 餘數.
-  { id: 'I13', stage: 'I', name: '平分寫成除法', description: '18 顆平分給 3 隻青蛙，每隻 6 顆，寫成 18 ÷ 3 = 6。', prerequisites: ['I5', 'I8'], planned: true },
-  { id: 'I14', stage: 'I', name: '分裝寫成除法', description: '18 顆、每袋 3 顆，可以裝 6 袋，也寫成 18 ÷ 3 = 6。', prerequisites: ['I6', 'I13'], planned: true },
-  { id: 'I15', stage: 'I', name: '用乘法算除法', description: '24 ÷ 6 是多少？想一想：6 × 幾 = 24？3 的幾倍是 15，也用除法算。', prerequisites: ['I14', 'I12'], planned: true },
-  { id: 'I16', stage: 'I', name: '餘數', description: '17 ÷ 5 = 3 … 2：裝了 3 袋，剩下的 2 顆是餘數，餘數一定比 5 小。', prerequisites: ['I15', 'I7'], planned: true },
+  // 除法 (N-3-4, R-3-1, part of N-3-6; docs/ROADMAP.md batch 1): observed by 寫成除法 (write-division,
+  // 試用中), one skill per rung. Builds on 裝一裝、分一分 (I5–I8) without changing it; whole division first, then 餘數.
+  { id: 'I13', stage: 'I', name: '平分寫成除法', description: '18 顆平分給 3 隻青蛙，每隻 6 顆，寫成 18 ÷ 3 = 6。', prerequisites: ['I5', 'I8'] },
+  { id: 'I14', stage: 'I', name: '分裝寫成除法', description: '18 顆、每袋 3 顆，可以裝 6 袋，也寫成 18 ÷ 3 = 6。', prerequisites: ['I6', 'I13'] },
+  { id: 'I15', stage: 'I', name: '用乘法算除法', description: '24 ÷ 6 是多少？想一想：6 × 幾 = 24？3 的幾倍是 15，也用除法算。', prerequisites: ['I14', 'I12'] },
+  { id: 'I16', stage: 'I', name: '餘數', description: '17 ÷ 5 = 3 … 2：裝了 3 袋，剩下的 2 顆是餘數，餘數一定比 5 小。', prerequisites: ['I15', 'I7'] },
   // J 分數 (N-2-10, N-3-9; docs/ROADMAP.md batch 2, 切一切): planned, no activity yet.
   // Continuous quantities only (a bar, a round cake); no 真分數／假分數／帶分數 words in grade 3.
   { id: 'J1', stage: 'J', name: '幾分之一', description: '平分成 4 份，一份是四分之一；沒有平分，就不是四分之一。', prerequisites: ['I5'], planned: true },

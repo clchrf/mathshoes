@@ -16,9 +16,9 @@ function trialOf(id: string, patch: Partial<Activity> = {}): Activity {
 }
 
 describe('試用中: data', () => {
-  it('no activity is 試用中 until a grade-3 activity ships', () => {
-    // when batch 1 adds its activities with trial: true, this list grows; the rest of the file still holds
-    expect(ACTIVITIES.filter((a) => a.trial).map((a) => a.id)).toEqual([]);
+  it('only the grade-3 activities are 試用中', () => {
+    // batch 1: 寫成除法 (I13–I16); the list grows as grade-3 activities ship and shrinks as they are reviewed
+    expect(ACTIVITIES.filter((a) => a.trial).map((a) => a.id)).toEqual(['write-division']);
   });
 
   it('recommendable keeps the reviewed ones, in order', () => {
@@ -54,6 +54,12 @@ describe('試用中: 今天的冒險 never picks it', () => {
     const plan = planDay({ now: NOW, activities: [division, ...ACTIVITIES], skills, activityLog: {} });
     expect(plan.mainSkillId).not.toBe('I13');
     expect(plan.stops.flatMap((s) => s.activityIds)).not.toContain('write-division');
+    // the real one, shipped 試用中, is not picked either
+    for (let d = 0; d < 14; d++) {
+      const day = planDay({ now: NOW + d * DAY, activities: ACTIVITIES, skills: { ...skills, I12: shown, I7: shown }, activityLog: {} });
+      expect(day.mainSkillId).not.toMatch(/^I1[3-6]$/);
+      expect(day.stops.flatMap((s) => s.activityIds)).not.toContain('write-division');
+    }
   });
 });
 
