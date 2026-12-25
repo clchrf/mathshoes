@@ -2,7 +2,8 @@
 // (guide.ts › weeklyIdeas), and every idea grouped by strand below.
 import { useMemo, useState } from 'react';
 import { Zh } from '../../components/zhuyin/ZhuyinText';
-import { STAGES } from '../../curriculum/skills/skills';
+// strands with planned skills only (J, K) wait until their activities ship (skills.ts MAP_STAGES)
+import { MAP_STAGES as STAGES } from '../../curriculum/skills/skills';
 import { useProgress } from '../progress/ProgressContext';
 import { hasRecords, ideasIn, learningNow, strandTitle, weeklyIdeas } from './guide';
 import type { PlayIdea } from './content/playIdeas';

@@ -18,7 +18,7 @@
 import type { PlaceId } from '../components/scenes/places';
 import { SKILLS, SKILL_BY_ID } from '../curriculum/skills/skills';
 import { skillStatus, type SkillObservation } from '../engine/assessment/skillStatus';
-import type { Activity, ActivityKind } from './activities';
+import { recommendable, type Activity, type ActivityKind } from './activities';
 import { HOME_PLACES } from './places';
 
 export type StopKind = 'warmup' | 'main' | 'choice' | 'ending';
@@ -175,7 +175,9 @@ function best(list: Activity[], keys: (a: Activity, i: number) => number[]): Act
  * was recorded for it (e.g. a film that only shows the idea): the day moves
  * on instead of offering the same thing forever.
  */
-export function nextSkill(input: JourneyInput): string | null {
+export function nextSkill(raw: JourneyInput): string | null {
+  // 試用中 activities are never suggested, so a skill only they observe is not next yet
+  const input = { ...raw, activities: recommendable(raw.activities) };
   const met = metSkills(input.skills);
   const dayStart = startOfDay(input.now);
   const triedWithoutRecord = (id: string) => {
@@ -190,7 +192,9 @@ export function nextSkill(input: JourneyInput): string | null {
   return TRAJECTORY.find((id) => !met.has(id) && prereqsMet(id, met) && observed.has(id) && !triedWithoutRecord(id)) ?? null;
 }
 
-export function planDay(input: JourneyInput): DayPlan {
+export function planDay(raw: JourneyInput): DayPlan {
+  // 試用中 activities stay playable from their place but are never part of a day
+  const input = { ...raw, activities: recommendable(raw.activities) };
   const { now, activities, activityLog } = input;
   const met = metSkills(input.skills);
   const today = (a: Activity) => (playedToday(activityLog[a.id], now) ? 1 : 0);
@@ -254,14 +258,15 @@ export function planDay(input: JourneyInput): DayPlan {
 /**
  * A place's activities, best next first: ready for the child (prerequisites
  * met), something new to find in it, not played already today, then the
- * authored order (easiest first). Used to choose which cards come first;
- * every activity stays reachable.
+ * authored order (easiest first); 試用中 activities last. Used to choose
+ * which cards come first; every activity stays reachable.
  */
 export function rankActivities(input: JourneyInput): Activity[] {
   const met = metSkills(input.skills);
   const hasNext = (a: Activity) => (a.skillIds.some((id) => !met.has(id) && prereqsMet(id, met)) ? 0 : 1);
+  // 試用中 activities come after the reviewed ones (still listed, never first)
   return input.activities
-    .map((a, i) => ({ a, keys: [unready(a, met) >= 1 && a.skillIds.length ? 1 : 0, playedToday(input.activityLog[a.id], input.now) ? 1 : 0, hasNext(a), i] }))
+    .map((a, i) => ({ a, keys: [a.trial ? 1 : 0, unready(a, met) >= 1 && a.skillIds.length ? 1 : 0, playedToday(input.activityLog[a.id], input.now) ? 1 : 0, hasNext(a), i] }))
     .sort(byKeys)
     .map((r) => r.a);
 }

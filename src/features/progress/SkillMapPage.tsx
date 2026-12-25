@@ -1,7 +1,8 @@
 import { Zh } from '../../components/zhuyin/ZhuyinText';
 import { LinkButton } from '../../components/accessibility/Button';
 import { FrogSays } from '../../components/branding/Brand';
-import { SKILLS, STAGES } from '../../curriculum/skills/skills';
+// planned skills stay off the map until their activity ships (skills.ts MAP_SKILLS)
+import { MAP_SKILLS as SKILLS, MAP_STAGES as STAGES } from '../../curriculum/skills/skills';
 import { LESSONS } from '../../curriculum/lessons';
 import { skillStatus } from '../../engine/assessment/skillStatus';
 import { useProgress } from './ProgressContext';

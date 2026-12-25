@@ -6,9 +6,10 @@ import { Fragment, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Zh } from '../../components/zhuyin/ZhuyinText';
 import { LinkButton } from '../../components/accessibility/Button';
-import { SKILLS, STAGES } from '../../curriculum/skills/skills';
+// planned skills stay off the map until their activity ships (skills.ts MAP_SKILLS)
+import { MAP_SKILLS as SKILLS, MAP_STAGES as STAGES } from '../../curriculum/skills/skills';
 import type { Skill } from '../../curriculum/types';
-import { activityPath } from '../../world/activities';
+import { TRIAL_NOTE, activityPath, recommendable } from '../../world/activities';
 import { WORLD_PLACE_BY_ID } from '../../world/places';
 import { useProgress } from '../progress/ProgressContext';
 import { activitiesFor, comesNext, hasRecords, learningNow, parentStatus, readyNext, statusDetail, strandTitle } from './guide';
@@ -19,13 +20,19 @@ import './grownups.css';
 
 const LEGEND: ParentStatus[] = ['none', 'learning', 'can'];
 
-function ActivityLinks({ skillId, max = 4 }: { skillId: string; max?: number }) {
-  const acts = activitiesFor(skillId).slice(0, max);
+/**
+ * Where a skill is practised. A 試用中 activity (not reviewed yet) says so here,
+ * in the grown-ups corner only; `suggest` lists reviewed activities only, for
+ * the 最近正在學／接下來可以試 suggestions.
+ */
+function ActivityLinks({ skillId, max = 4, suggest = false }: { skillId: string; max?: number; suggest?: boolean }) {
+  const all = activitiesFor(skillId);
+  const acts = (suggest ? recommendable(all) : all).slice(0, max);
   if (!acts.length) return null;
   return (
     <>
       {acts.map((a, i) => {
-        const label = `${a.name}（${WORLD_PLACE_BY_ID[a.placeId]?.name ?? ''}）`;
+        const label = `${a.name}（${WORLD_PLACE_BY_ID[a.placeId]?.name ?? ''}${a.trial ? `，${TRIAL_NOTE}` : ''}）`;
         return (
           <Fragment key={a.id}>
             {/* The 、 goes inside this item's text, so <Zh> glues it to the last
@@ -100,7 +107,7 @@ function Summary({ records }: { records: ReturnType<typeof useProgress>['progres
                   <Zh>{s.name}</Zh>
                 </span>
                 <span className="gu-summary__meta">
-                  <ActivityLinks skillId={s.id} max={2} />
+                  <ActivityLinks skillId={s.id} max={2} suggest />
                 </span>
               </li>
             ))}
@@ -124,8 +131,8 @@ function Summary({ records }: { records: ReturnType<typeof useProgress>['progres
                   <Zh>{s.name}</Zh>
                 </span>
                 <span className="gu-summary__meta">
-                  {activitiesFor(s.id).length ? (
-                    <ActivityLinks skillId={s.id} max={2} />
+                  {recommendable(activitiesFor(s.id)).length ? (
+                    <ActivityLinks skillId={s.id} max={2} suggest />
                   ) : (
                     <Link className="gu-link" to="/grownups/together" data-speak="這週一起玩" data-speak-kind="ui">
                       <Zh>這週一起玩的點子</Zh>
