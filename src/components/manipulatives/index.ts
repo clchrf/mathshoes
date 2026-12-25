@@ -7,6 +7,8 @@ export { HundredSquare, HundredSquareShape } from './HundredSquare';
 export { BaseTenNumber, PlaceValueMat, baseTenLayout, splitValue, type Place, type PlaceCounts } from './PlaceValueMat';
 export { Dice, DiceShape } from './Dice';
 export { Coin, CoinShape, COIN_VALUES, coinDiameter, type CoinValue } from './Coin';
+export { PlayBill } from './PlayBill';
+export { ClockFace, type ClockJump, type ClockMarks } from './ClockFace';
 export { SteamerBasket, SteamerBasketShape, SteamerStack } from './SteamerBasket';
 export { Firefly, FireflyGroup, FireflyShape, FIREFLY_PITCH } from './Firefly';
 export { LilyPad, LilyPadShape } from './LilyPad';

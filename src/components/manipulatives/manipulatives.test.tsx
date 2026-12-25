@@ -4,6 +4,7 @@ import type { ReactElement } from 'react';
 import { SettingsProvider } from '../../features/settings/SettingsContext';
 import { MATH, NEUTRAL, FROG, SCENE } from '../../design/palette';
 import { COIN, FIREFLY, LEAF, STEAMER } from './colors';
+import { ClockFace } from './ClockFace';
 import { Coin, COIN_VALUES, coinDiameter } from './Coin';
 import { Dice } from './Dice';
 import { DotGroup, type DotLayout } from './DotGroup';
@@ -300,6 +301,7 @@ describe('every manipulative', () => {
     ['SteamerStack', <SteamerStack stack={3} />],
     ['FireflyGroup', <FireflyGroup lit={4} night />],
     ['LilyPad', <LilyPad a={4} b={3} />],
+    ['ClockFace', <ClockFace minutes={210} outer marks={{ sector: [3, 4], ghostHour: 3, jumps: [{ from: 3, label: 1 }, { from: 4, planned: true }] }} />],
   ];
   const ALLOWED = new Set<string>([
     'none',
@@ -355,5 +357,47 @@ describe('every manipulative', () => {
   it('five layout positions match the frame cells exactly (one grid for everything)', () => {
     const p = pitchOf(DEFAULT_UNIT);
     expect(fivePosition(7, { pitch: p, pad: 0 })).toEqual({ x: 2.5 * p, y: 1.5 * p });
+  });
+});
+
+describe('ClockFace (花園時鐘)', () => {
+  /** The longest reach of a hand: the smallest y in its path (it points up before turning). */
+  const reach = (svg: Element, hand: string) => Math.min(...(svg.querySelector(`[data-hand="${hand}"] path`)!.getAttribute('d')!.match(/-?\d+(\.\d+)?/g) ?? []).map(Number));
+  const width = (svg: Element, hand: string) => Math.max(...(svg.querySelector(`[data-hand="${hand}"] path`)!.getAttribute('d')!.match(/-?\d+(\.\d+)?/g) ?? []).map(Number).filter((_, i) => i % 2 === 0));
+
+  it('the short hand is short and thick, the long hand long and thin (not told apart by colour)', () => {
+    const { container } = render(<ClockFace minutes={3 * 60} />);
+    const svg = container.querySelector('svg')!;
+    expect(reach(svg, 'hour')).toBeGreaterThan(reach(svg, 'minute') + 20);
+    expect(width(svg, 'hour')).toBeGreaterThan(width(svg, 'minute') * 2);
+    expect(svg.querySelector('[data-hand="hour"] path')!.getAttribute('fill')).toBe(svg.querySelector('[data-hand="minute"] path')!.getAttribute('fill'));
+  });
+
+  it('places the hands from the minutes: 3 點 → 90° and 0°, 3 點半 → 105° and 180°, 12 numerals, no second hand', () => {
+    const at = (m: number) => {
+      const svg = render(<ClockFace minutes={m} />).container.querySelector('svg')!;
+      return [Number(svg.getAttribute('data-hour-angle')), Number(svg.getAttribute('data-minute-angle'))];
+    };
+    expect(at(180)).toEqual([90, 0]);
+    expect(at(210)).toEqual([105, 180]);
+    expect(at(14 * 60)).toEqual([60, 0]); // past 12 it goes round again
+    const { container } = render(<ClockFace minutes={0} />);
+    expect([...container.querySelectorAll('[data-numeral]')].map((n) => n.textContent)).toEqual(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12']);
+    expect(container.querySelectorAll('[data-hand]')).toHaveLength(2);
+  });
+
+  it('turns the hands once when motion is allowed, and jumps when it is not', () => {
+    const still = render(<ClockFace minutes={60} />).container;
+    expect(still.querySelector<SVGGElement>('[data-hand="hour"]')!.style.transition).toBe('');
+    const moving = render(<ClockFace minutes={60} animate />).container;
+    expect(moving.querySelector<SVGGElement>('[data-hand="minute"]')!.style.transition).toMatch(/transform/);
+    expect(moving.querySelector<SVGGElement>('[data-hand="minute"]')!.style.animation).toBe('');
+  });
+
+  it('is decorative unless it is given a name', () => {
+    expect(render(<ClockFace minutes={0} />).container.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true');
+    const named = render(<ClockFace minutes={0} title="時鐘" />).container.querySelector('svg')!;
+    expect(named.getAttribute('role')).toBe('img');
+    expect(named.getAttribute('aria-label')).toBe('時鐘');
   });
 });

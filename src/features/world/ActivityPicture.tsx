@@ -4,7 +4,7 @@
 // name next to it is the accessible name, and no picture shows a total that
 // a question will ask about. Unknown ids fall back to the place badge.
 import type { ReactNode } from 'react';
-import { BaseTenNumber, Coin, DotGroup, FireflyGroup, SteamerBasket, TenFrame, UnitDot } from '../../components/manipulatives';
+import { BaseTenNumber, ClockFace, Coin, DotGroup, FireflyGroup, PlayBill, SteamerBasket, TenFrame, UnitDot } from '../../components/manipulatives';
 import { NumberPath } from '../../components/shoes/NumberPath';
 import { ShoeStairs } from '../../components/shoes/ShoeStairs';
 import { ShoeTrain } from '../../components/shoes/ShoeTrain';
@@ -112,6 +112,8 @@ const PICTURES: Partial<Record<string, () => ReactNode>> = {
   'column-sub': () => <BaseTenNumber tens={3} ones={12} unit={U - 8} />,
   // 規律花園
   'garden-patterns': () => <Pattern />,
+  // 花園時鐘: the play clock (short thick hand, long thin hand); decorative, not a question
+  'garden-clock': () => <ClockFace minutes={120} size={84} />,
   'balls-explore': () => <DotGroup a={5} layout="scatter" seed={3} unit={U} counted={[0, 1]} />,
   conservation: () => (
     <span className="activity-picture__col">
@@ -138,6 +140,18 @@ const PICTURES: Partial<Record<string, () => ReactNode>> = {
     </Row>
   ),
   'town-market': () => <SteamerBasket count={10} unit={U} />,
+  // 零錢包: a play 100 元 bill over the coins (1, 5, 10, 50): money, not a total
+  'coin-purse': () => (
+    <span className="activity-picture__col">
+      <PlayBill height={34} />
+      <Row gap={6}>
+        <Coin value={50} size={44} />
+        <Coin value={10} size={44} />
+        <Coin value={5} size={44} />
+        <Coin value={1} size={44} />
+      </Row>
+    </span>
+  ),
   'town-breakfast': () => (
     <Row gap={8}>
       <Coin value={10} size={52} />

@@ -53,6 +53,7 @@ import {
 } from '../../../engine/math/measure';
 import { useMotionAllowed } from '../../settings/SettingsContext';
 import { HintHand, PickAndConfirm } from '../kit';
+import { STEP_UP, stepUpLevel } from '../levels';
 import type { GameApi, GameDef } from '../types';
 import { MeasureBoard } from './MeasureBoard';
 import './measure.css';
@@ -305,8 +306,8 @@ function Measure({ state, setState, level, record, say, finishPiece }: GameApi) 
   );
 }
 
-/** Right answers with no math hint needed before the next rung (owner decision 2026-12-22). */
-export const MEASURE_STEP_UP = 2;
+/** Right answers (a hint is fine) needed before the next rung (owner decisions 2026-12-22, 2026-12-23). */
+export const MEASURE_STEP_UP = STEP_UP;
 
 export const game: GameDef = {
   id: 'measure',
@@ -314,9 +315,6 @@ export const game: GameDef = {
   levels: MEASURE_LEVELS,
   // B7–B9 are observed only here for now, so "independent" (two days AND two
   // activities) cannot happen yet: move up once the rung's skill was answered
-  // right twice with no math hint, and back when it needs more practice.
-  pickLevel: (statusOf, independentOf) => {
-    const ready = (id: string) => (independentOf?.(id) ?? 0) >= MEASURE_STEP_UP && statusOf(id) !== 'practice';
-    return ready('B9') ? 3 : ready('B8') ? 2 : ready('B7') ? 1 : 0;
-  },
+  // right twice (with or without a hint), and back when it needs more practice.
+  pickLevel: stepUpLevel(['B7', 'B8', 'B9']),
 };

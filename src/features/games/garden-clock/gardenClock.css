@@ -1,0 +1,259 @@
+/* 花園時鐘 — the picture on top (with its buttons), then the question and the answers. */
+.gc {
+  display: grid;
+  gap: var(--s-4);
+  width: 100%;
+  max-width: 860px;
+  margin-inline: auto;
+  min-width: 0;
+}
+
+/* ---------- the picture ---------- */
+.gc__stage {
+  display: grid;
+  gap: var(--s-3);
+  min-width: 0;
+  padding: var(--s-4) var(--s-3) var(--s-3);
+  border-radius: 24px;
+  background: var(--surface-sunken, #f3f6f4);
+}
+.gc-board {
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+}
+.gc-board .gc-sky {
+  display: block;
+  width: min(100%, 440px);
+  height: auto;
+}
+/* the clock: as big as the phone allows, never so small that its numerals blur */
+.gc-board .gc-clock {
+  display: block;
+  width: min(100%, 300px);
+  height: auto;
+}
+.gc-board[data-kind='hours'] .gc-clock {
+  width: min(100%, 330px);
+}
+
+/* a row of skies, left → right, one hidden behind ? */
+.gc-strip {
+  display: grid;
+  gap: var(--s-2);
+  width: 100%;
+  max-width: 620px;
+}
+.gc-strip__cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gc-strip[data-n='5'] .gc-strip__cards {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.gc-card {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+  padding: 6px;
+  border: 2.5px solid var(--grid-line, #86908b);
+  border-radius: 16px;
+  background: var(--surface, #fff);
+}
+.gc-card .gc-sky {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.gc-card__word {
+  font-weight: 800;
+}
+.gc-card--gap {
+  align-content: center;
+  border-style: dashed;
+  border-color: var(--c-ink, #1d2522);
+}
+.gc-card__q {
+  font-size: 2.2rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.gc-card--found {
+  border-color: var(--c-ink, #1d2522);
+}
+/* hint 3: the arrow of time under the row */
+.gc-strip__time {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+.gc-strip__line {
+  flex: 1;
+  border-top: 2.6px solid var(--c-ink, #1d2522);
+  margin-right: -4px;
+}
+
+/* ---------- buttons under the picture ---------- */
+.gc__tools {
+  display: grid;
+  gap: var(--s-3);
+}
+.gc__note,
+.gc__status {
+  margin: 0;
+  font-weight: 700;
+}
+/* the clock's state is words in a frame (not colour): dashed until the short hand is there */
+.gc__status {
+  justify-self: center;
+  padding: 2px 14px;
+  border: 2.5px dashed var(--grid-line, #86908b);
+  border-radius: 999px;
+  background: var(--surface, #fff);
+}
+.gc__status[data-at='at'] {
+  border-style: solid;
+  border-color: var(--c-ink, #1d2522);
+}
+/* 往回 on the left, 往前 on the right (減少在左，增加在右), side by side even on a phone */
+.gc__turns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s-3);
+  max-width: 560px;
+  width: 100%;
+  justify-self: center;
+}
+
+/* ---------- the question ---------- */
+.gc__card {
+  display: grid;
+  gap: var(--s-4);
+  min-width: 0;
+}
+.gc__given {
+  margin: 0;
+  font-size: clamp(1.1rem, 1rem + 0.4vw, 1.3rem);
+  font-weight: 700;
+}
+.gc__ask {
+  margin: 0;
+  font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem);
+}
+.gc__ask:focus {
+  outline: none;
+}
+/* 上午｜中午｜下午｜晚上: four across; two rows of two on a phone (left → right, then the next row) */
+.gc__card--parts .choices__grid {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+/* 撥好了: forward, on the right */
+.gc__hand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--s-3);
+}
+.gc__hand .gc__note {
+  flex: 1 1 12em;
+}
+.gc__mark {
+  margin: 0;
+  padding: 2px 14px;
+  border: 2px dashed var(--c-ink, #1d2522);
+  border-radius: 999px;
+  font-weight: 800;
+}
+.gc__found {
+  display: grid;
+  gap: var(--s-3);
+  justify-items: start;
+}
+.gc__equation,
+.gc__found-line {
+  margin: 0;
+}
+.gc__found-line {
+  font-weight: 700;
+}
+/* forward is always on the right (CLAUDE.md §5) */
+.gc__found > .btn {
+  justify-self: end;
+}
+
+/* 3 點｜3 點半｜4 點半 and 2｜3｜4: one row, small → large, each label on one line */
+.gc__card--times .choices__grid {
+  grid-auto-columns: minmax(min-content, 1fr);
+}
+.gc .choice__label .zy-run {
+  flex-wrap: nowrap;
+}
+
+@media (max-width: 560px) {
+  .gc__card--parts .choices__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 420px) {
+  .gc__stage {
+    padding: var(--s-3) var(--s-2) var(--s-2);
+  }
+  .gc__turns {
+    gap: var(--s-2);
+  }
+  /* 往回 一小時｜往前 一小時: the arrow above the words, two lines, every word whole */
+  .gc__turns > .btn {
+    flex-direction: column;
+    padding-inline: 6px;
+    gap: 2px;
+    font-size: 0.95rem;
+  }
+  .gc__turns > .btn:last-child {
+    flex-direction: column-reverse;
+  }
+  .gc-strip[data-n='5'] .gc-card {
+    padding: 3px;
+    border-radius: 12px;
+  }
+  .gc-strip[data-n='5'] .gc-card__word {
+    font-size: 0.85rem;
+  }
+  .gc__status {
+    font-size: 0.95rem;
+  }
+  .gc .choice {
+    padding-inline: 2px;
+  }
+  .gc__card--times .choice__label {
+    font-size: 1.1rem;
+  }
+  /* 答對了／再想想: the check above the words, the words on one line */
+  .gc .choice__mark {
+    flex-wrap: wrap;
+    justify-content: center;
+    font-size: 0.8rem;
+  }
+  .gc .choice__mark .zy-run {
+    flex-wrap: nowrap;
+  }
+}
+@media (max-width: 360px) {
+  .gc__turns > .btn {
+    font-size: 0.9rem;
+  }
+  .gc__card--times .choice__label {
+    font-size: 0.95rem;
+  }
+  .gc .choice__mark {
+    font-size: 0.75rem;
+  }
+}

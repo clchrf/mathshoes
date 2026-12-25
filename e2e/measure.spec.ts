@@ -10,8 +10,9 @@ const state = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getIte
 const btn = (page: Page, text: string) => page.locator(`main button[data-speak="${text}"]`);
 
 /**
- * Start with empty storage, plus skills already answered right twice with no
- * hint, so the shell opens the rung after them: [] → 比長短, B7 → 用鞋子量, B7+B8 → 步數, B7–B9 → 尺.
+ * Start with empty storage, plus skills already answered right twice (right
+ * answers after a hint count too, owner decision 2026-12-23), so the shell
+ * opens the rung after them: [] → 比長短, B7 → 用鞋子量, B7+B8 → 步數, B7–B9 → 尺.
  */
 async function start(page: Page, shown: string[], settings: Record<string, unknown> = {}) {
   await page.addInitScript(([ids, set]) => {

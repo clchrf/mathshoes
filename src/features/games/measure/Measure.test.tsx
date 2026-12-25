@@ -7,6 +7,7 @@ import { CHANGE_OPTIONS, MEASURE_PIECE, MEASURE_SKILLS, answerLabel, compareOpti
 import type { GameApi } from '../types';
 import type { SkillStatus } from '../../../engine/assessment/skillStatus';
 import { game, maxPlaced, newMeasurePiece, readMeasureState, type MeasureState } from './Measure.game';
+import { rightAnswers } from '../levels';
 
 type State = Record<string, unknown> | undefined;
 
@@ -93,7 +94,8 @@ describe('量一量 (measure)', () => {
     expect(game.levels).toHaveLength(4);
     const pick = (counts: Record<string, number>, status: (id: string) => SkillStatus = () => 'emerging') => game.pickLevel?.(status, (id) => counts[id] ?? 0);
     expect(pick({})).toBe(0);
-    // one right answer is not enough to move up; two are (owner decision)
+    // one right answer is not enough to move up; two are (owner decision);
+    // rightOf counts right answers with or without a hint (owner decision 2026-12-23)
     expect(pick({ B7: 1 })).toBe(0);
     expect(pick({ B7: 2 })).toBe(1);
     expect(pick({ B7: 2, B8: 1 })).toBe(1);
@@ -101,6 +103,15 @@ describe('量一量 (measure)', () => {
     expect(pick({ B7: 2, B8: 2, B9: 2 })).toBe(3);
     // back down when the record says it needs more practice
     expect(pick({ B7: 2, B8: 2 }, (id) => (id === 'B8' ? 'practice' : 'emerging'))).toBe(1);
+  });
+
+  it('a right answer after a hint counts toward the next rung (owner decision 2026-12-23)', () => {
+    type Rec = { independent?: number; supported?: number };
+    const pick = (recs: Record<string, Rec>) => game.pickLevel?.(() => 'emerging', (id) => rightAnswers(recs[id]));
+    expect(pick({ B7: { supported: 1 } })).toBe(0);
+    expect(pick({ B7: { independent: 1, supported: 1 } })).toBe(1);
+    expect(pick({ B7: { supported: 2 } })).toBe(1);
+    expect(pick({ B7: { supported: 2 }, B8: { independent: 1, supported: 1 } })).toBe(2);
   });
 
   it('not lined up: no answers until 對齊左邊, then 上面｜一樣長｜下面 in that order', () => {

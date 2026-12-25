@@ -3,11 +3,11 @@ import type { Skill, Stage } from '../types';
 export const STAGES: Stage[] = [
   { id: 'A', title: '認識數量', description: '看見數量，一個對一個，把數字和數量連起來。' },
   { id: 'B', title: '數量關係', description: '比較多和少、長和短，知道數量不會因為排法改變。' },
-  { id: 'C', title: '組成與拆解', description: '把數字拆開、合起來，用五和十當作好幫手。' },
+  { id: 'C', title: '組成與拆解', description: '把數字拆開、合起來，用五和十當作好幫手；數錢、換錢也是。' },
   { id: 'D', title: '加減法概念', description: '加入、拿走、合起來，了解等號的意思。' },
   { id: 'E', title: '十進位與位值', description: '十個一是一個十，認識個位和十位。' },
   { id: 'F', title: '直式運算', description: '用直式算加法和減法，理解進位和退位。' },
-  { id: 'G', title: '規律與排序', description: '照順序排一排，找出一再重複的規律。' },
+  { id: 'G', title: '規律與排序', description: '照順序排一排，找出一再重複的規律；一天的時間和時鐘也是。' },
   { id: 'H', title: '空間', description: '說出東西在哪裡，照樣子拼出形狀。' },
 ];
 
@@ -37,6 +37,10 @@ export const SKILLS: Skill[] = [
   { id: 'C4', stage: 'C', name: '用十當好幫手', description: '十格板裝滿就是十。', prerequisites: ['C3'] },
   { id: 'C5', stage: 'C', name: '補數', description: '七再加三就是十。', prerequisites: ['C2', 'C4'] },
   { id: 'C6', stage: 'C', name: '湊十', description: '先湊成十，再加剩下的。', prerequisites: ['C5'] },
+  // money (108 課綱 N-1-4; docs/CURRICULUM_MAP.md): observed by 零錢包 (coin-purse)
+  { id: 'C7', stage: 'C', name: '數錢', description: '看錢幣上的數字數錢，一個五元是五元。', prerequisites: ['A4', 'C3'] },
+  { id: 'C8', stage: 'C', name: '換錢', description: '五個一元和一個五元一樣多。', prerequisites: ['C7', 'B2'] },
+  { id: 'C9', stage: 'C', name: '付錢和找錢', description: '用不同的錢幣湊出剛好的錢，從價錢往上數來找錢。', prerequisites: ['C8', 'E4'] },
   // D 加減法概念
   { id: 'D1', stage: 'D', name: '加入', description: '原來有一些，又來了一些。', prerequisites: ['A4'] },
   { id: 'D2', stage: 'D', name: '合起來', description: '兩堆合在一起。', prerequisites: ['A4'] },
@@ -65,6 +69,12 @@ export const SKILLS: Skill[] = [
   { id: 'G3', stage: 'G', name: '比較長的規律', description: '一個規律可以有三樣東西一再重複。', prerequisites: ['G2'] },
   { id: 'G4', stage: 'G', name: '找出缺的那一個', description: '規律中間少了一個，找出它是什麼。', prerequisites: ['G3'] },
   { id: 'G5', stage: 'G', name: '分類', description: '照一樣東西的特點分成兩堆。', prerequisites: [] },
+  // time (108 課綱 N-1-6, N-2-13; docs/CURRICULUM_MAP.md): observed by 花園時鐘 (garden-clock).
+  // In G because the day and the clock are an order that repeats (上午…晚上, then again; 12 → 1).
+  { id: 'G6', stage: 'G', name: '一天的時段', description: '上午、中午、下午、晚上照順序走。', prerequisites: ['G1'] },
+  { id: 'G7', stage: 'G', name: '整點', description: '短針指著幾，就是幾點。', prerequisites: ['G6', 'A6', 'B4'] },
+  { id: 'G8', stage: 'G', name: '半點', description: '三點半的短針在三和四中間。', prerequisites: ['G7'] },
+  { id: 'G9', stage: 'G', name: '過了幾個小時', description: '數短針跳了幾次，不是數有幾個數字。', prerequisites: ['G7', 'B6'] },
   // H 空間 (v2)
   { id: 'H1', stage: 'H', name: '在哪裡', description: '上面、下面、前面、後面、裡面、外面。', prerequisites: [] },
   { id: 'H2', stage: 'H', name: '照樣子拼', description: '看著樣子，把形狀拼出來。', prerequisites: ['H1'] },

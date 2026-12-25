@@ -19,6 +19,7 @@ import type { CharacterMood } from '../../components/characters/types';
 import { WORLD_PLACE_BY_ID } from '../../world/places';
 import type { Activity } from '../../world/activities';
 import type { GameApi, GameDef } from '../games/types';
+import { rightAnswers } from '../games/levels';
 import { HostFigure, HostLine } from './HostLine';
 import { MoveBreak } from '../wellbeing/MoveBreak';
 import { backdropOf, exitFor, useFromToday } from './worldNav';
@@ -42,8 +43,9 @@ export function GameShell({ activity, game }: { activity: Activity; game: GameDe
   // The rung is chosen when a piece starts, not on every record.
   const pickLevel = () => {
     const statusOf = (id: string) => skillStatus(progress.skills[id]);
-    const independentOf = (id: string) => progress.skills[id]?.independent ?? 0;
-    return Math.max(0, Math.min(game.levels.length - 1, game.pickLevel?.(statusOf, independentOf) ?? 0));
+    // right answers, with or without a hint (owner decision 2026-12-23)
+    const rightOf = (id: string) => rightAnswers(progress.skills[id]);
+    return Math.max(0, Math.min(game.levels.length - 1, game.pickLevel?.(statusOf, rightOf) ?? 0));
   };
   const [level, setLevel] = useState(pickLevel);
 
