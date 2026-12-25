@@ -37,7 +37,7 @@ function LabItemView({ item }: { item: LabItem }) {
   };
   return (
     <>
-      <ActivityHeader {...BACK} title={item.title} purpose={item.purpose} onReset={reset} />
+      <ActivityHeader {...BACK} title={item.title} purpose={item.purpose} onReset={reset} done={<DoneBar activity={activityFor('lab', item.id)} />} />
       <FrogSays mood="thinking" size={64}>
         {item.question}
       </FrogSays>
@@ -48,7 +48,6 @@ function LabItemView({ item }: { item: LabItem }) {
           <OddEvenView key={version} storageKey={stateKey(item.id)} />
         )}
       </Stage>
-      <DoneBar activity={activityFor('lab', item.id)} />
     </>
   );
 }

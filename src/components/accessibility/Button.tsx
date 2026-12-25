@@ -1,9 +1,11 @@
-import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { forwardRef, useCallback, useLayoutEffect, useRef, type ButtonHTMLAttributes, type ReactNode, type Ref } from 'react';
 import { Link, type LinkProps } from 'react-router-dom';
 import { Zh } from '../zhuyin/ZhuyinText';
 import { Icon, type IconName } from './Icon';
 import { playReceived } from '../speech/sfx';
 import { useSettings } from '../../features/settings/SettingsContext';
+import { settleRoleForLabel, type SettleRole } from '../../engine/input/settle';
+import { rescueFocus } from './focusRescue';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'quiet';
 
@@ -25,6 +27,18 @@ interface CommonProps {
   /** extra content after label (e.g. a number) */
   extra?: ReactNode;
   noZhuyin?: boolean;
+  /**
+   * What a stray second tap must never do here (engine/input/settle.ts):
+   * 'advance' moves along (下一個, 提示), 'leave' leaves, ends or restarts.
+   * Read from the label when not given; 'none' for ordinary buttons.
+   */
+  settle?: SettleRole;
+}
+
+/** data-settle for the settle guard, only when it matters. */
+function settleAttr(settle: SettleRole | undefined, label: string) {
+  const role = settle ?? settleRoleForLabel(label);
+  return role === 'none' ? undefined : role;
 }
 
 function classes(variant: ButtonVariant, size: string, block?: boolean, iconOnly?: boolean, extra?: string) {
@@ -66,23 +80,47 @@ export type ButtonProps = CommonProps &
      * Default: on for every 確定.
      */
     receive?: boolean;
+    /** where focus goes when this button turns itself off while it has focus
+     *  (default: the nearest sensible control, focusRescue.ts) */
+    focusFallback?: () => HTMLElement | null | undefined;
   };
 
 /** The standard button: ≥48×48px, text label (with zhuyin), click-to-speak. */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { label, display, icon, iconAfter, variant = 'secondary', size = 'md', speak, iconOnly, block, extra, noZhuyin, className, type = 'button', receive, onClick, ...rest },
+  { label, display, icon, iconAfter, variant = 'secondary', size = 'md', speak, iconOnly, block, extra, noZhuyin, className, type = 'button', receive, onClick, settle, focusFallback, ...rest },
   ref,
 ) {
   const { settings } = useSettings();
   const speakText = speak === false ? undefined : (speak ?? label);
   const received = receive ?? label === '確定';
+  const own = useRef<HTMLButtonElement | null>(null);
+  const setRef = useCallback(
+    (el: HTMLButtonElement | null) => {
+      own.current = el;
+      assignRef(ref, el);
+    },
+    [ref],
+  );
+  // A focused button that turns itself off hands focus on, so it never falls to the page.
+  const disabled = Boolean(rest.disabled);
+  const wasDisabled = useRef(disabled);
+  const fallback = useRef(focusFallback);
+  useLayoutEffect(() => {
+    fallback.current = focusFallback;
+  });
+  useLayoutEffect(() => {
+    const el = own.current;
+    if (disabled && !wasDisabled.current && el && el.ownerDocument.activeElement === el) rescueFocus(el, fallback.current);
+    wasDisabled.current = disabled;
+  }, [disabled]);
   return (
     <button
-      ref={ref}
+      ref={setRef}
       type={type}
       className={classes(variant, size, block, iconOnly, className)}
       data-speak={speakText}
       data-speak-kind="ui"
+      data-settle={settleAttr(settle, label)}
       title={iconOnly ? label : undefined}
       onClick={
         received && onClick
@@ -101,11 +139,16 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 
 export type LinkButtonProps = CommonProps & Omit<LinkProps, 'children'>;
 
-export function LinkButton({ label, display, icon, iconAfter, variant = 'secondary', size = 'md', speak, iconOnly, block, extra, noZhuyin, className, ...rest }: LinkButtonProps) {
+export function LinkButton({ label, display, icon, iconAfter, variant = 'secondary', size = 'md', speak, iconOnly, block, extra, noZhuyin, className, settle, ...rest }: LinkButtonProps) {
   const speakText = speak === false ? undefined : (speak ?? label);
   return (
-    <Link className={classes(variant, size, block, iconOnly, className)} data-speak={speakText} data-speak-kind="ui" {...rest}>
+    <Link className={classes(variant, size, block, iconOnly, className)} data-speak={speakText} data-speak-kind="ui" data-settle={settle} {...rest}>
       <Inner label={label} display={display} icon={icon} iconAfter={iconAfter} iconOnly={iconOnly} extra={extra} noZhuyin={noZhuyin} />
     </Link>
   );
+}
+
+function assignRef<T>(ref: Ref<T> | undefined, value: T | null) {
+  if (typeof ref === 'function') ref(value);
+  else if (ref) (ref as { current: T | null }).current = value;
 }

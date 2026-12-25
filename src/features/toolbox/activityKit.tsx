@@ -131,12 +131,16 @@ export function ActivityHeader({
   purpose,
   onReset,
   foldPurpose,
+  done,
 }: {
   backTo: string;
   backLabel: string;
   title: string;
   purpose: string;
   onReset?: () => void;
+  /** 我做完了 (world/DoneBar): at the top right, away from the activity's own
+   *  buttons, so a double tap on them can never end the activity */
+  done?: ReactNode;
   /** Children's pages: the math purpose (written for grown-ups) folds behind 「這裡在學什麼？」,
    *  so the activity — not a paragraph — is what the child sees first. */
   foldPurpose?: boolean;
@@ -146,6 +150,7 @@ export function ActivityHeader({
       <div className="activity-head__bar" data-scan-group="tools">
         <LinkButton to={backTo} label={backLabel} icon="arrow-left" variant="quiet" />
         {onReset && <Button label="重新開始" icon="replay" variant="secondary" onClick={onReset} />}
+        {done}
       </div>
       <h1 className="activity-head__title">
         <Zh>{title}</Zh>

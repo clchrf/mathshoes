@@ -11,6 +11,7 @@ import { SpeechQuickToggle } from '../features/settings/SpeechQuickToggle';
 import { BreakReminder } from '../features/wellbeing/BreakReminder';
 import { ScanController } from '../components/accessibility/ScanController';
 import { TapGuard } from '../components/accessibility/TapGuard';
+import { settleAfterScreenChange } from '../engine/input/settle';
 
 export const NAV_ITEMS: Array<{ to: string; label: string; icon: IconName }> = [
   { to: '/', label: '池塘冒險', icon: 'home' },
@@ -69,9 +70,11 @@ export function Layout() {
   const compact = inLesson && settings.focusMode;
 
   // Close the mobile menu on navigation; stop speech that belongs to the old page.
+  // A new page: for a moment a stray tap cannot leave or skip (TapGuard 不跳走).
   useEffect(() => {
     setMenuOpen(false);
     window.scrollTo?.(0, 0);
+    settleAfterScreenChange();
   }, [location.pathname]);
 
   return (

@@ -38,9 +38,13 @@
 .activity-head__bar {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: var(--s-3);
   margin-bottom: var(--s-3);
+}
+/* the way back on the left; 重新開始 and 我做完了 on the right */
+.activity-head__bar > :first-child {
+  margin-inline-end: auto;
 }
 .activity-frog {
   flex: none;

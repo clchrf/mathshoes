@@ -157,11 +157,12 @@ export function BreakReminder() {
             <p>
               <Zh speak>{`離開螢幕，休息 ${settings.restMinutes} 分鐘。休息好了，這裡會告訴你。`}</Zh>
             </p>
+            {/* near the top, far from where 我去休息了 was: a double tap on that never ends the rest */}
+            <Button label="我還想再玩一下" variant="ghost" settle="leave" onClick={more} />
             <div className="break-progress" role="progressbar" aria-label="休息了多久" aria-valuemin={0} aria-valuemax={settings.restMinutes} aria-valuenow={restedMin} aria-valuetext={`休息了 ${restedMin} 分鐘`}>
               <span style={{ width: `${Math.round(progress * 100)}%` }} />
             </div>
             <RestIdeas />
-            <Button label="我還想再玩一下" variant="ghost" onClick={more} />
           </div>
         ) : (
           <div className="stack break-dialog__body">
@@ -174,8 +175,8 @@ export function BreakReminder() {
             </p>
             <RestIdeas />
             <div className="break-dialog__actions">
-              <Button label="我還想再玩一下" variant="ghost" onClick={more} />
-              <Button label="我去休息了" icon="pause" variant="primary" size="lg" onClick={rest} />
+              <Button label="我還想再玩一下" variant="ghost" settle="leave" onClick={more} />
+              <Button label="我去休息了" icon="pause" variant="primary" size="lg" settle="leave" onClick={rest} />
             </div>
           </div>
         )}

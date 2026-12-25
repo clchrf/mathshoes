@@ -22,10 +22,9 @@ export function PlaygroundPage() {
     <main id="main" className="page activity activity--play">
       {game ? (
         <>
-          <ActivityHeader backTo={back.to} backLabel={back.label} title={game.title} purpose={game.purpose} />
+          <ActivityHeader backTo={back.to} backLabel={back.label} title={game.title} purpose={game.purpose} done={<DoneBar activity={activityFor('classic', game.id)} />} />
           {/* its own file, loaded on first use: the whole page waits for it (app/Layout.tsx), so nothing jumps */}
           <game.Component key={game.id} />
-          <DoneBar activity={activityFor('classic', game.id)} />
         </>
       ) : (
         <ItemNotFound backTo={back.to} backLabel={back.label} />

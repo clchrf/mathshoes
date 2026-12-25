@@ -231,10 +231,12 @@
   }
 }
 /* Phones: two short rows (logo + 選單, then the two toggles side by side), and the
-   header scrolls away with the page instead of covering a third of the screen. */
+   header scrolls away with the page instead of covering a third of the screen.
+   It stays positioned (relative, z-index 20), so a game's fixed backdrop never
+   paints over it. */
 @media (max-width: 520px) {
   .site-header {
-    position: static;
+    position: relative;
   }
   .site-header__inner {
     padding-inline: var(--s-3);
@@ -274,8 +276,18 @@
 }
 
 .site-footer {
+  /* positioned above a game's fixed backdrop (gameShell.css), so it is seen and can be pressed */
+  position: relative;
+  z-index: 1;
   border-top: var(--bw) solid var(--hairline);
   background: var(--surface);
+}
+/* A short screen (a phone on its side, or 200% zoom: 640×400) keeps the whole
+   height for the page: the header scrolls away instead of covering a third of it. */
+@media (max-height: 500px) {
+  .site-header {
+    position: relative;
+  }
 }
 .site-footer__inner {
   max-width: var(--content-max);
@@ -779,7 +791,10 @@ button.tile:hover {
   margin: 0;
 }
 .preparing-page {
-  min-height: 60vh;
+  /* a whole screen: the footer stays below the fold while the page loads, so it
+     never flashes up and jumps away when the page arrives */
+  min-height: 100vh;
+  min-height: 100dvh;
 }
 
 /* ErrorBoundary: a calm note when a page cannot be shown */

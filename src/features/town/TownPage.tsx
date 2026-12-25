@@ -22,10 +22,9 @@ export function TownPage() {
     <main id="main" className="page activity activity--town">
       {place ? (
         <>
-          <ActivityHeader backTo={back.to} backLabel={back.label} title={place.title} purpose={place.purpose} />
+          <ActivityHeader backTo={back.to} backLabel={back.label} title={place.title} purpose={place.purpose} done={<DoneBar activity={activityFor('town', place.id)} />} />
           {/* its own file, loaded on first use: the whole page waits for it (app/Layout.tsx), so nothing jumps */}
           <place.Component key={place.id} />
-          <DoneBar activity={activityFor('town', place.id)} />
         </>
       ) : (
         <ItemNotFound backTo={back.to} backLabel={back.label} />

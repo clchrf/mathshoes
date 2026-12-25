@@ -274,16 +274,14 @@
   text-align: center;
 }
 
-/* ---------- 我玩好了 (bottom right) ---------- */
+/* ---------- 我做完了 (the top bar, at the right) ---------- */
 .done-bar {
   display: flex;
-  justify-content: flex-end;
-  margin-top: var(--s-6);
 }
 
 /* The end of a short piece in a town place or playground game (PieceEnd):
-   its 再一小段 is in the fixed bar at the bottom right, so 我做完了 steps
-   aside (換一個 does the same now), and the page leaves room for the bar. */
+   the end card has its own ways on (換一個, 再一小段), so 我做完了 steps
+   aside, and the page leaves room for the fixed bar at the bottom right. */
 .activity:has(.chunk-end) .done-bar {
   display: none;
 }
