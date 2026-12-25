@@ -191,8 +191,9 @@
   }
   /* the frog's words keep a readable line: the bubble's type stops growing
      where about seven characters still fit a line beside the frog's head */
-  .frog-says__bubble {
-    font-size: min(1.15rem, 6.5vw);
+  .frog-says__bubble,
+  .lesson__bubble .lesson__prompt-text {
+    font-size: min(clamp(1.15rem, 1rem + 0.6vw, 1.45rem), 6.5vw);
   }
   /* the words under an icon button (large buttons) */
   :root[data-large-buttons='true'] .btn--icon .btn__icon-label {

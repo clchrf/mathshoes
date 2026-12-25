@@ -1,4 +1,6 @@
 import type { CSSProperties } from 'react';
+import { FROG as FROG_PALETTE, NEUTRAL } from '../../../design/palette';
+
 import { BALL_EDGE } from '../../../components/math/Item';
 
 // Shared pieces for explainer pictures (not an explainer itself: the registry
@@ -12,16 +14,16 @@ export const step = (n: number, move?: { dx?: number; dy?: number }) =>
     ...(move?.dy !== undefined ? { '--dy': `${move.dy}px` } : {}),
   }) as CSSProperties;
 
-const FROG = '#91D63B';
-const DARK = '#41682B';
-const INK = '#171A16';
+const FROG = FROG_PALETTE.body;
+const DARK = FROG_PALETTE.deep;
+const INK = NEUTRAL.ink;
 
 /** A ball drawn inside an SVG scene: 'solid' for the first set, 'ring' (hollow
  *  with a dot) for the second, so the sets differ by more than colour. */
 export function SvgBall({ cx, cy, r, ring = false }: { cx: number; cy: number; r: number; ring?: boolean }) {
   return ring ? (
     <g>
-      <circle cx={cx} cy={cy} r={r} fill="#FFFFFF" stroke={DARK} strokeWidth={Math.max(2, r * 0.18)} />
+      <circle cx={cx} cy={cy} r={r} fill={NEUTRAL.surface} stroke={DARK} strokeWidth={Math.max(2, r * 0.18)} />
       <circle cx={cx} cy={cy} r={Math.max(2, r * 0.26)} fill={DARK} />
     </g>
   ) : (
@@ -41,7 +43,7 @@ export function MarkRing({ cx, cy, r, n = 0 }: { cx: number; cy: number; r: numb
   );
 }
 
-/** A number written into an SVG scene (Poppins, like other numerals). */
+/** A number written into an SVG scene (the number face, like other numerals). */
 export function SvgNum({ x, y, children, n = 0, size = 30 }: { x: number; y: number; children: number | string; n?: number; size?: number }) {
   return (
     <text className="ex-pop num" style={step(n)} x={x} y={y} textAnchor="middle" dominantBaseline="central" fontSize={size} fontWeight={800} fill={INK}>

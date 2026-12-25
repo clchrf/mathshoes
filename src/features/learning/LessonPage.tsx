@@ -311,11 +311,13 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
         {/* key: a new step replays the prompt's entrance */}
         <div className="lesson__prompt" key={step.id}>
           <FrogMascot size={64} mood={hint ? 'hint' : met && hasGoal(step) ? 'happy' : 'default'} className="lesson__frog" />
-          <h2 id="task-heading" ref={headingRef} tabIndex={-1} className="lesson__prompt-text">
-            <Zh speak={speechText}>{step.prompt}</Zh>
-          </h2>
-          <div className="lesson__listen">
-            <SpeakButton text={speechText} label="聽題目" />
+          <div className="lesson__bubble">
+            <h2 id="task-heading" ref={headingRef} tabIndex={-1} className="lesson__prompt-text">
+              <Zh speak={speechText}>{step.prompt}</Zh>
+            </h2>
+            <div className="lesson__listen">
+              <SpeakButton text={speechText} label="聽題目" />
+            </div>
           </div>
         </div>
 

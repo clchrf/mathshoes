@@ -60,7 +60,7 @@
 }
 /* a box of eggs looks like the market's egg box */
 .eg-group--egg .eg-group__box {
-  background: #eaf5db;
+  background: var(--accent-soft);
 }
 .eg-thing {
   display: block;

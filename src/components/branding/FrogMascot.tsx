@@ -28,7 +28,7 @@
 // flashing. It all stops when animation is off, reduced motion is asked for,
 // or the "simpler screen" preference is on. Pass `lively={false}` where a hop
 // would carry math meaning (a frog jumping along a number line).
-import { MATH, NEUTRAL, SHOE } from '../../design/palette';
+import { FROG as FROG_PALETTE, MATH, NEUTRAL, SHOE } from '../../design/palette';
 import './frog-motion.css';
 import type { CharacterMood } from '../characters/types';
 
@@ -41,10 +41,10 @@ type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : never) : never;
 const MOODS_MATCH: Same<FrogMood, CharacterMood> = true;
 void MOODS_MATCH;
 
-const INK = '#171A16';
-const FROG = '#91D63B';
-const BELLY = '#FFF1A8';
-const GROUND = '#ECEEE9';
+const INK = NEUTRAL.ink;
+const FROG = FROG_PALETTE.body;
+const BELLY = FROG_PALETTE.belly;
+const GROUND = NEUTRAL.shadow;
 // the shoes' side stripe: the palette's hairline grey (same as the number shoes)
 const NEUTRAL_LINE = NEUTRAL.line;
 // breathe cheeks: the frog's soft green wash, slightly lighter than the skin

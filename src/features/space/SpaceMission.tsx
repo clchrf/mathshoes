@@ -4,7 +4,7 @@ import { FrogSays } from '../../components/branding/Brand';
 import { Zh } from '../../components/zhuyin/ZhuyinText';
 import { playChime } from '../../components/speech/sfx';
 import { BALL_EDGE } from '../../components/math/Item';
-import { FROG, NEUTRAL, UI_V1 } from '../../design/palette';
+import { FROG, NEUTRAL } from '../../design/palette';
 import { useMotionAllowed, useSettings } from '../settings/SettingsContext';
 import { Stage, usePersistentState } from '../toolbox/activityKit';
 import {
@@ -255,10 +255,10 @@ function Rocket({ launched = false, motion, small = false }: { launched?: boolea
   return (
     <svg className={`space-rocket ${small ? 'space-rocket--small' : ''} ${launched ? 'is-launched' : ''} ${motion ? '' : 'no-motion'}`} viewBox="-18 -4 76 150" aria-hidden="true" focusable="false">
       {launched && <path className="space-rocket__flame" d="M12 120h16l-8 24Z" fill={FROG.body} stroke={NEUTRAL.surface} strokeWidth={2.5} strokeLinejoin="round" />}
-      <path d="M20 0C38 18 42 60 38 112H2C-2 60 2 18 20 0Z" fill={NEUTRAL.surface} stroke={UI_V1.ink} strokeWidth={3} />
-      <circle cx={20} cy={44} r={10} fill={FROG.body} stroke={UI_V1.ink} strokeWidth={3} />
-      <path d="M2 84L-14 116H2ZM38 84L54 116H38Z" fill={FROG.body} stroke={UI_V1.ink} strokeWidth={3} strokeLinejoin="round" />
-      <path d="M10 112h20l-3 10h-14Z" fill={UI_V1.ground} stroke={UI_V1.ink} strokeWidth={3} strokeLinejoin="round" />
+      <path d="M20 0C38 18 42 60 38 112H2C-2 60 2 18 20 0Z" fill={NEUTRAL.surface} stroke={NEUTRAL.ink} strokeWidth={3} />
+      <circle cx={20} cy={44} r={10} fill={FROG.body} stroke={NEUTRAL.ink} strokeWidth={3} />
+      <path d="M2 84L-14 116H2ZM38 84L54 116H38Z" fill={FROG.body} stroke={NEUTRAL.ink} strokeWidth={3} strokeLinejoin="round" />
+      <path d="M10 112h20l-3 10h-14Z" fill={NEUTRAL.sunken} stroke={NEUTRAL.ink} strokeWidth={3} strokeLinejoin="round" />
     </svg>
   );
 }

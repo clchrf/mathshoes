@@ -32,19 +32,19 @@ describe('FrogMascot', () => {
 
   it('stuck is puzzled (eyes of different sizes, wavy mouth), not upset', () => {
     const { container } = render(<FrogMascot mood="stuck" />);
-    const eyes = [...container.querySelectorAll('g[fill="#171A16"] ellipse')];
+    const eyes = [...container.querySelectorAll('g[fill="#1D2522"] ellipse')];
     expect(eyes).toHaveLength(2);
     expect(eyes[0].getAttribute('rx')).not.toBe(eyes[1].getAttribute('rx'));
     // the mouth is an open wavy stroke (quadratic + smooth quadratic), never a frown arc only
-    const mouth = [...container.querySelectorAll('path[stroke="#171A16"]')].find((p) => /t/.test(p.getAttribute('d') ?? ''));
+    const mouth = [...container.querySelectorAll('path[stroke="#1D2522"]')].find((p) => /t/.test(p.getAttribute('d') ?? ''));
     expect(mouth).toBeTruthy();
   });
 
   it('breathe closes the eyes and shows flat round cheeks', () => {
     const { container } = render(<FrogMascot mood="breathe" />);
     // closed eyes are strokes, not filled ovals; the only ink oval is the small round mouth
-    expect(container.querySelectorAll('g[fill="#171A16"] ellipse')).toHaveLength(0);
-    expect(container.querySelectorAll('ellipse[fill="#171A16"]')).toHaveLength(1);
+    expect(container.querySelectorAll('g[fill="#1D2522"] ellipse')).toHaveLength(0);
+    expect(container.querySelectorAll('ellipse[fill="#1D2522"]')).toHaveLength(1);
     expect(container.querySelectorAll('g[fill="#C3E78F"] ellipse')).toHaveLength(2);
   });
 

@@ -5,8 +5,12 @@ import '@fontsource/noto-sans-tc/600.css';
 import '@fontsource/noto-sans-tc/700.css';
 import '@fontsource/noto-sans-tc/800.css';
 import '@fontsource/noto-sans-tc/900.css';
-import '@fontsource/poppins/700.css';
-import '@fontsource/poppins/800.css';
+// one type system on every page (DESIGN_SYSTEM.md): Noto for text and
+// zhuyin, 粉圓 (Huninn) for display type, Nunito for numbers
+import '@fontsource/huninn/400.css';
+import '@fontsource/nunito/700.css';
+import '@fontsource/nunito/800.css';
+import '@fontsource/nunito/900.css';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/zhuyin.css';

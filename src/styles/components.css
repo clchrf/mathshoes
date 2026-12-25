@@ -334,15 +334,47 @@
     height: auto;
   }
 }
+/* One speech bubble for every speaker: the pond hosts (world.css
+   .host-line__bubble), the frog (FrogSays), the lesson's question and the
+   town's customers. White, a 1px control line, a tail toward the speaker,
+   the words in the host's size. */
 .frog-says__bubble {
   position: relative;
+  min-width: 0;
+  max-width: 100%;
+  margin-bottom: var(--s-3);
   background: var(--surface);
-  border: var(--bw) solid var(--hairline);
+  border: var(--bw) solid var(--line);
   border-radius: var(--r-lg);
   padding: var(--s-3) var(--s-4);
-  font-size: 1.15rem;
-  font-weight: 700;
-  max-width: 100%;
+  font-size: clamp(1.15rem, 1rem + 0.6vw, 1.45rem);
+  font-weight: var(--fw-title);
+  line-height: 1.55;
+}
+.frog-says__bubble::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  bottom: 18px;
+  width: 14px;
+  height: 14px;
+  background: var(--surface);
+  border-left: var(--bw) solid var(--line);
+  border-bottom: var(--bw) solid var(--line);
+  transform: rotate(45deg);
+}
+@media (max-width: 520px) {
+  /* the full-body frog stands above its bubble: the tail points up */
+  .frog-says--body .frog-says__bubble::before {
+    left: 40px;
+    top: -8px;
+    bottom: auto;
+    border-bottom: 0;
+    border-top: var(--bw) solid var(--line);
+  }
+}
+:root[data-focus='true'] .frog-says:has(.frog-says__frog.is-decorative) .frog-says__bubble::before {
+  display: none;
 }
 :root[data-focus='true'] .frog-says__frog.is-decorative {
   display: none;

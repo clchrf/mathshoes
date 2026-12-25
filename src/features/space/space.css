@@ -16,7 +16,7 @@
   gap: clamp(24px, 8vw, 72px);
   padding: var(--s-5) var(--s-4) var(--s-4);
   border-radius: var(--r-lg);
-  background-color: var(--c-ink);
+  background-color: var(--scene-dusk); /* the night sky, the same as the pond's firefly games */
   /* a few still stars (no twinkling) */
   background-image: radial-gradient(circle, #fff 1.4px, transparent 1.6px), radial-gradient(circle, #fff 1px, transparent 1.2px);
   background-size: 110px 90px, 70px 130px;

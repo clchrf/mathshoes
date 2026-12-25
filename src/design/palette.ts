@@ -189,10 +189,3 @@ export const MATERIAL = {
   dirt: '#5E4633',
   dirtDot: '#4A3727',
 } as const;
-
-/** The v1 interface colours a few older drawings still use (space rocket).
- *  Kept as they are until the owner decides on one ink (see DESIGN_SYSTEM.md). */
-export const UI_V1 = {
-  ink: '#171A16',
-  ground: '#ECEEE9',
-} as const;

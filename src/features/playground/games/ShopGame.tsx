@@ -1,3 +1,5 @@
+import { FROG, NEUTRAL } from '../../../design/palette';
+
 import { Button } from '../../../components/accessibility/Button';
 import { Stepper } from '../../../components/accessibility/Controls';
 import { FrogSays } from '../../../components/branding/Brand';
@@ -16,9 +18,9 @@ export function Coin({ value, size }: { value: 10 | 1; size?: number }) {
   const d = size ?? (value === 10 ? 52 : 40);
   return (
     <svg className={`coin coin--${value}`} width={d} height={d} viewBox="0 0 40 40" aria-hidden="true" focusable="false">
-      <circle cx={20} cy={20} r={18} fill={value === 10 ? '#EAF5DB' : '#FFFFFF'} stroke="#171A16" strokeWidth={2.5} />
-      {value === 10 && <circle cx={20} cy={20} r={14} fill="none" stroke="#171A16" strokeWidth={1.5} />}
-      <text x={20} y={value === 10 ? 25 : 26} textAnchor="middle" fontFamily="Poppins, sans-serif" fontWeight={800} fontSize={value === 10 ? 13 : 16} fill="#171A16">
+      <circle cx={20} cy={20} r={18} fill={value === 10 ? FROG.soft : NEUTRAL.surface} stroke={NEUTRAL.ink} strokeWidth={2.5} />
+      {value === 10 && <circle cx={20} cy={20} r={14} fill="none" stroke={NEUTRAL.ink} strokeWidth={1.5} />}
+      <text x={20} y={value === 10 ? 25 : 26} textAnchor="middle" fontFamily="Nunito, sans-serif" fontWeight={800} fontSize={value === 10 ? 13 : 16} fill={NEUTRAL.ink}>
         {value}
       </text>
     </svg>

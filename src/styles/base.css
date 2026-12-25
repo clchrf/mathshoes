@@ -23,7 +23,7 @@ body {
   color: var(--text);
   font-family: var(--font-zh);
   font-weight: var(--fw-body);
-  line-height: 1.7;
+  line-height: var(--lh-body);
   overflow-x: hidden;
 }
 
@@ -35,13 +35,29 @@ h3 {
   margin: 0 0 var(--s-3);
 }
 h1 {
-  font-size: 1.75rem;
+  font-size: var(--fs-title);
 }
 h2 {
-  font-size: 1.375rem;
+  font-size: var(--fs-h2);
 }
 h3 {
-  font-size: 1.125rem;
+  font-size: var(--fs-h3);
+}
+
+/* Display type, the same on every page: child-facing large text (titles,
+   big buttons, answer cards, tile names) in the one-weight 粉圓 plus a
+   hairline stroke. The zhuyin beside it keeps Noto (zhuyin.css). */
+h1,
+h2,
+.font-display,
+.btn--lg,
+.btn--xl,
+.choice__label,
+.tile__title {
+  font-family: var(--font-display);
+  font-synthesis: none;
+  -webkit-text-stroke: var(--display-stroke) currentColor;
+  paint-order: stroke fill;
 }
 p {
   margin: 0 0 var(--s-3);
@@ -70,6 +86,14 @@ textarea {
   font-family: var(--font-num);
   font-weight: var(--fw-math);
   font-variant-numeric: tabular-nums;
+}
+/* numbers keep the number face even inside display-type labels
+   (a numeric .choice__label is also .num): one weight everywhere */
+:is(h1, h2, .font-display, .btn--lg, .btn--xl, .choice__label, .tile__title) .num,
+.num:is(h1, h2, .font-display, .btn--lg, .btn--xl, .choice__label, .tile__title) {
+  font-family: var(--font-num);
+  font-synthesis: none;
+  -webkit-text-stroke-width: 0;
 }
 
 .muted {

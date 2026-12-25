@@ -176,32 +176,74 @@
   gap: var(--s-3);
   flex: 1;
 }
+/* The frog asks in the site's one speech bubble (the same look as a pond
+   host's line, components.css): the frog on the left, the question and
+   聽題目 in a white bubble whose tail points at the frog. */
 .lesson__prompt {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   gap: var(--s-3);
-}
-.lesson__prompt {
-  flex-wrap: wrap;
 }
 .lesson__frog {
   flex: none;
 }
+.lesson__bubble {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+  margin-bottom: var(--s-3);
+  padding: var(--s-3) var(--s-4);
+  background: var(--surface);
+  border: var(--bw) solid var(--line);
+  border-radius: var(--r-lg);
+}
+.lesson__bubble::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  bottom: 18px;
+  width: 14px;
+  height: 14px;
+  background: var(--surface);
+  border-left: var(--bw) solid var(--line);
+  border-bottom: var(--bw) solid var(--line);
+  transform: rotate(45deg);
+}
+:root[data-focus='true'] .lesson__bubble::before {
+  display: none;
+}
 .lesson__prompt-text {
-  flex: 1 1 14em;
+  flex: 1 1 10em;
 }
 .lesson__listen {
   margin-inline-start: auto;
   flex: none;
 }
+@media (max-width: 520px) {
+  .lesson__frog {
+    width: 48px;
+    height: auto;
+  }
+  .lesson__bubble {
+    padding-inline: var(--s-3);
+  }
+}
 /* the piece marks and "第 2 件，共 3 件" share one row */
 .lesson__progress .chunk-start {
   flex: 1;
 }
+/* the question reads like a host's line: body face, the host's size */
 .lesson__prompt-text {
-  font-size: 1.35rem;
+  font-family: var(--font-zh);
+  -webkit-text-stroke-width: 0;
+  font-size: clamp(1.15rem, 1rem + 0.6vw, 1.45rem);
+  line-height: 1.55;
   margin: 0;
-  font-weight: 800;
+  font-weight: var(--fw-title);
 }
 /* focus is moved here by code on every step (base.css: no frame for that);
    the controls keep their keyboard focus rings */
