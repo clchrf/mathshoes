@@ -29,22 +29,19 @@
 .btn:active:not(:disabled) {
   transform: translateY(1px);
 }
-.btn:disabled,
-.btn[aria-disabled='true'] {
-  cursor: not-allowed;
-  opacity: 0.45;
-}
 .btn--primary {
   background: var(--accent);
   color: var(--accent-ink);
 }
 .btn--primary:hover:not(:disabled) {
-  background: #a3df55;
+  background: var(--accent-hover);
 }
-.btn--primary:disabled,
-.btn--primary[aria-disabled='true'] {
-  /* "not yet", not "broken": an empty white button with a dashed edge and
-     readable text, instead of a washed-out green one */
+/* One "not yet" look for every button (primary, secondary, ghost): an empty
+   white button with a dashed edge and readable text (5.8:1 or more), not a
+   washed-out one. */
+.btn:disabled,
+.btn[aria-disabled='true'] {
+  cursor: not-allowed;
   opacity: 1;
   background: var(--c-white);
   color: var(--text-muted);
@@ -54,7 +51,7 @@
 }
 .confirm-hint {
   margin: var(--s-2) 0 0;
-  text-align: end;
+  text-align: start;
   color: var(--text-muted);
   font-weight: 700;
 }
@@ -101,8 +98,9 @@
   line-height: 1.2;
 }
 .btn[aria-pressed='true'] {
+  /* "on" / chosen: the same look as a chosen answer (soft green, ink frame) */
   background: var(--accent-soft);
-  box-shadow: inset 0 0 0 2px var(--accent-strong);
+  box-shadow: inset 0 0 0 2px var(--c-ink);
 }
 .toggle-state {
   display: inline-block;
@@ -431,7 +429,9 @@ button.tile:hover {
   background: var(--pill-hover);
 }
 .segmented__option input:checked + .segmented__box {
-  background: var(--accent);
+  /* chosen: soft green, ink frame and ✓, like a chosen answer; bright green
+     is kept for the one main action */
+  background: var(--accent-soft);
   box-shadow: inset 0 0 0 2px var(--c-ink);
 }
 .segmented__option input:focus-visible + .segmented__box {

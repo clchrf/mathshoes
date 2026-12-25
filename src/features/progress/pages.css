@@ -34,6 +34,49 @@
   margin: 0;
 }
 
+/* 能力探索地圖: each stage is a closed disclosure; the summary is its heading row */
+.skill-stage > summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'badge title mark' 'badge about mark';
+  align-items: center;
+  column-gap: var(--s-3);
+  row-gap: var(--s-1);
+  min-height: var(--btn-min);
+  cursor: pointer;
+  list-style: none;
+}
+.skill-stage > summary::-webkit-details-marker {
+  display: none;
+}
+.skill-stage > summary > .stage-head__badge {
+  grid-area: badge;
+  align-self: start;
+}
+.skill-stage > summary > h2 {
+  grid-area: title;
+}
+.skill-stage__about {
+  grid-area: about;
+}
+/* open/closed shown by a shape, not colour alone */
+.skill-stage > summary::after {
+  grid-area: mark;
+  content: '＋';
+  font-size: 1.4rem;
+  font-weight: var(--fw-title);
+}
+.skill-stage[open] > summary::after {
+  content: '－';
+}
+.skill-stage > summary:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: var(--r-md);
+}
+.skill-stage__body {
+  margin-top: var(--s-4);
+}
 .stage-head__badge {
   flex: none;
   display: inline-flex;

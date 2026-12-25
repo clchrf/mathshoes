@@ -107,3 +107,34 @@ test('公車站 opened directly: 請一位下車｜請一位上車 sit side by s
   expect(Math.abs(left.y - right.y)).toBeLessThan(2); // same row
   expect(right.x - (left.x + left.width)).toBeGreaterThanOrEqual(12); // a real gap (not touching)
 });
+
+test.describe('high contrast (forced colours)', () => {
+  test.use({ forcedColors: 'active' });
+
+  test('every button and answer has a visible border, and the chosen answer a thick outline', async ({ page }) => {
+    await fresh(page);
+    await page.setViewportSize({ width: 390, height: 900 });
+    for (const route of ['/go/coin-purse', '/learn/compare', '/settings']) {
+      await page.goto(route);
+      await page.locator('h1').first().waitFor();
+      const bare = await page.evaluate(() =>
+        [...document.querySelectorAll<HTMLElement>('main .btn, main .choice, main .segmented__box')]
+          .filter((el) => el.offsetParent !== null)
+          .filter((el) => {
+            const cs = getComputedStyle(el);
+            return cs.borderTopStyle === 'none' || parseFloat(cs.borderTopWidth) < 2;
+          })
+          .map((el) => (el.getAttribute('data-speak') ?? el.textContent ?? '').slice(0, 10)),
+      );
+      expect(bare, route).toEqual([]);
+    }
+    await page.goto('/go/coin-purse');
+    await page.getByRole('radio').nth(1).check({ force: true });
+    const outline = await page.locator('main .choice.is-selected').first().evaluate((el) => {
+      const cs = getComputedStyle(el);
+      return { style: cs.outlineStyle, width: parseFloat(cs.outlineWidth) };
+    });
+    expect(outline.style).not.toBe('none');
+    expect(outline.width).toBeGreaterThanOrEqual(4);
+  });
+});

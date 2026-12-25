@@ -15,6 +15,7 @@ import './styles/math.css';
 import './styles/shared.css';
 import './styles/lesson.css';
 import './styles/motion.css';
+import './styles/forced-colors.css';
 import { App } from './app/App';
 import { installChunkReload } from './app/chunkLoad';
 import { registerOffline } from './offline/registerOffline';

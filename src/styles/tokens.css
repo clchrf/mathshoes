@@ -21,6 +21,7 @@
   --accent-soft: var(--c-frog-light);
   --accent-ink: var(--c-ink); /* text on --accent */
   --accent-strong: var(--c-frog-dark); /* accent used as text/lines on white (contrast 6.4:1) */
+  --accent-hover: #a3df55; /* a primary button under the mouse (ink on it 9.9:1) */
   --focus: var(--c-ink);
   /* soft UI (reference style): grey pills, hairline borders */
   --pill: #eceeea;

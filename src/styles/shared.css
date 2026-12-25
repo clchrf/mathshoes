@@ -92,6 +92,24 @@
   margin-top: auto;
 }
 
+/* ---------- 404: one calm card in the middle of the page ---------- */
+.not-found {
+  flex: 1 0 auto;
+  display: grid;
+  place-items: center;
+}
+.not-found__card {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-5);
+  width: 100%;
+  max-width: 34rem;
+  padding: var(--s-6) var(--s-5);
+  background: var(--surface);
+  border: var(--bw) solid var(--hairline);
+  border-radius: var(--r-xl);
+}
+
 /* ---------- targets the large-button setting must reach ----------
    (the header logo is 44×40 in lessons; the footer links were 31px tall) */
 .site-header__logo {
