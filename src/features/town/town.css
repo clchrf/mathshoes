@@ -26,7 +26,9 @@
   border-radius: var(--r-lg);
   color: inherit;
   text-decoration: none;
-  transition: transform var(--dur) var(--ease), border-color var(--dur) var(--ease);
+  transition:
+    transform var(--t-press) var(--ease),
+    border-color var(--t-press) var(--ease);
 }
 a.town-place:hover {
   border-color: var(--grid-line);
@@ -87,24 +89,41 @@ a.town-place:hover {
 }
 .town-customer {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   gap: var(--s-3);
-  animation: town-walk-in calc(var(--dur) * 3) var(--ease) both;
+  animation: town-walk-in var(--t-move) var(--ease-out) both;
 }
+/* the customer's words: the site's one speech bubble (components.css) */
 .town-bubble {
   position: relative;
-  padding: var(--s-2) var(--s-4);
+  min-width: 0;
+  margin-bottom: var(--s-3);
+  padding: var(--s-3) var(--s-4);
   background: var(--surface);
-  border: var(--bw) solid var(--line-strong);
-  border-radius: var(--r-md);
-  font-size: 1.2rem;
-  font-weight: 800;
+  border: var(--bw) solid var(--line);
+  border-radius: var(--r-lg);
+  font-size: min(clamp(1.15rem, 1rem + 0.6vw, 1.45rem), 6.5vw);
+  font-weight: var(--fw-title);
+  line-height: 1.55;
+}
+.town-bubble::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  bottom: 18px;
+  width: 14px;
+  height: 14px;
+  background: var(--surface);
+  border-left: var(--bw) solid var(--line);
+  border-bottom: var(--bw) solid var(--line);
+  transform: rotate(45deg);
 }
 .town-receipt {
   display: flex;
   flex-direction: column;
   gap: var(--s-1);
-  min-width: 12rem;
+  min-width: min(12rem, 100%);
+  max-width: 100%;
   padding: var(--s-3) var(--s-4);
   background: var(--surface);
   border: 2px dashed var(--grid-line);
@@ -131,10 +150,6 @@ a.town-place:hover {
   border-radius: 6px;
   background: var(--accent-soft);
 }
-.town-coin {
-  display: inline-flex;
-  animation: m-pop calc(var(--dur) * 1.6) var(--ease) both;
-}
 .town-hint {
   margin: 0;
   max-width: 40rem;
@@ -142,7 +157,7 @@ a.town-place:hover {
   border-radius: var(--r-md);
   background: var(--accent-soft);
   font-weight: 700;
-  animation: m-rise calc(var(--dur) * 1.6) var(--ease);
+  animation: m-rise var(--t-enter) var(--ease-out);
 }
 @keyframes town-walk-in {
   from {
@@ -184,7 +199,7 @@ a.town-place:hover {
 .shoe-slot__pair {
   display: inline-flex;
   padding-bottom: 6px;
-  animation: m-pop calc(var(--dur) * 1.6) var(--ease) both;
+  animation: m-arrive var(--t-move) var(--ease-out) both;
 }
 .shoe-slot__pair {
   gap: 2px;
@@ -195,7 +210,7 @@ a.town-place:hover {
   left: 4px;
   font-weight: 800;
   font-size: 0.95rem;
-  animation: m-rise calc(var(--dur) * 1.6) var(--ease) both;
+  animation: m-rise var(--t-enter) var(--ease-out) both;
 }
 .shoe-floor {
   display: flex;

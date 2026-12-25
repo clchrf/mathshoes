@@ -5,6 +5,9 @@
   isolation: isolate;
   min-height: 100vh; /* older browsers without dvh */
   min-height: 100dvh;
+  /* the shell keeps the task still itself (GameShell.tsx); the browser's own
+     scroll anchoring would move it a second time */
+  overflow-anchor: none;
 }
 /* the backdrop stays the size of the screen; content scrolls over it */
 .game-shell__scene {
@@ -14,7 +17,9 @@
 }
 .game-shell__frame {
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  /* the stage is as tall as its game (never stretched to fill a tall screen);
+     the exit sits at the bottom of the screen */
+  grid-template-rows: auto auto 1fr;
   gap: var(--s-4);
   width: 100%;
   max-width: 1100px;
@@ -31,7 +36,15 @@
 .game-shell__host .host-line__figure svg {
   width: clamp(56px, 12vw, 80px);
 }
+/* room for three lines from the start: most of what a host says fits, so
+   feedback after 確定 rarely makes the band (and the task below it) move */
+@media (min-width: 521px) {
+  .game-shell__host .host-line__text {
+    min-height: 5.2em; /* three lines with zhuyin beside them */
+  }
+}
 .game-shell__stage {
+  align-self: start;
   min-width: 0;
   padding: var(--s-4);
   background: var(--surface);
@@ -70,8 +83,45 @@
   gap: var(--s-3);
 }
 .game-shell__bottom {
+  align-self: end;
   display: flex;
   justify-content: flex-start;
+}
+
+/* Phones: a compact host band, so the picture and the answers start higher.
+   The host, the zhuyin and 聽 all stay; 聽 stands beside the words (icon over
+   the word) instead of taking a row of its own. */
+@media (max-width: 520px) {
+  .game-shell__frame {
+    gap: var(--s-3);
+    padding-top: var(--s-3);
+  }
+  .game-shell__host {
+    gap: var(--s-2);
+  }
+  .game-shell__host .host-line__figure svg {
+    width: 44px;
+  }
+  .game-shell__host .host-line__bubble {
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    padding: var(--s-2) var(--s-2) var(--s-2) var(--s-3);
+    margin-bottom: var(--s-2);
+  }
+  .game-shell__host .host-line__text {
+    flex: 1 1 0;
+    align-self: center;
+  }
+  .game-shell__host .host-line__listen {
+    flex-direction: column;
+    gap: 0;
+    padding: var(--s-1) var(--s-2);
+    border-radius: var(--r-md);
+  }
+  /* at the bubble's end: when a longer line makes the bubble grow upward, 聽 stays in view */
+  .game-shell__host :is(.host-line__listen, .host-line__again) {
+    align-self: flex-end;
+  }
 }
 .game-shell[data-tone='dark'] .game-shell__exit:not(:hover) {
   background: var(--surface);

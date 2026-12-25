@@ -36,6 +36,9 @@
   width: 100%;
   max-width: 680px;
   margin: 0 auto;
+  /* the name tags sit at fixed points of the picture, so their size follows
+     the picture, not only the text size */
+  container-type: inline-size;
 }
 .pond-home-map__art {
   display: block;
@@ -71,7 +74,9 @@
   padding: 2px var(--s-3);
   border-radius: var(--r-pill);
   background: var(--surface);
-  font-size: 0.95rem;
+  /* with a large browser font or 150% text the tags stop growing where the
+     six names still fit their places on the picture without touching */
+  font-size: min(0.95rem, 3cqi);
   font-weight: var(--fw-title, 800);
   line-height: 1.4;
   white-space: nowrap;

@@ -21,14 +21,18 @@
 // The shoes point outward like a cartoon stance; head, body and arms are
 // unchanged.
 //
-// Idle motion (frog-motion.css, approved by the site owner as an exception to
-// CLAUDE.md §6): the frog keeps gently moving while it is on screen — it
-// breathes, tilts its head, blinks and now and then smiles; the full body also
-// waves and hops a little every few seconds (`lively`). Small and slow, never
-// flashing. It all stops when animation is off, reduced motion is asked for,
-// or the "simpler screen" preference is on. Pass `lively={false}` where a hop
-// would carry math meaning (a frog jumping along a number line).
-import { MATH, NEUTRAL, SHOE } from '../../design/palette';
+// Idle motion (frog-motion.css + frogIdle.ts, approved by the site owner as an
+// exception to CLAUDE.md §6): the frog keeps gently moving while it is on
+// screen — it breathes with a slight sway, blinks and now and then smiles; the
+// full body also waves and hops a little about every 9 seconds (`lively`).
+// Small and slow, never flashing. Only the largest frog on screen idles, and
+// it all stops when animation is off, reduced motion is asked for, or the
+// "simpler screen" preference is on. Pass `lively={false}` where a hop would
+// carry math meaning (a frog jumping along a number line).
+import { useEffect, useRef } from 'react';
+import { FROG as FROG_PALETTE, MATH, NEUTRAL, SHOE } from '../../design/palette';
+import { useMotionAllowed } from '../../features/settings/SettingsContext';
+import { registerFrog } from './frogIdle';
 import './frog-motion.css';
 import type { CharacterMood } from '../characters/types';
 
@@ -41,10 +45,10 @@ type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : never) : never;
 const MOODS_MATCH: Same<FrogMood, CharacterMood> = true;
 void MOODS_MATCH;
 
-const INK = '#171A16';
-const FROG = '#91D63B';
-const BELLY = '#FFF1A8';
-const GROUND = '#ECEEE9';
+const INK = NEUTRAL.ink;
+const FROG = FROG_PALETTE.body;
+const BELLY = FROG_PALETTE.belly;
+const GROUND = NEUTRAL.shadow;
 // the shoes' side stripe: the palette's hairline grey (same as the number shoes)
 const NEUTRAL_LINE = NEUTRAL.line;
 // breathe cheeks: the frog's soft green wash, slightly lighter than the skin
@@ -71,6 +75,8 @@ export interface FrogMascotProps {
   shoes?: boolean;
   /** full body only: also wave and hop now and then (default true); breathing, blinking and smiling always play */
   lively?: boolean;
+  /** never idle (the header logo: it is on every page and should not pull the eye) */
+  still?: boolean;
 }
 
 function Eyes({ mood }: { mood: FrogMood }) {
@@ -247,7 +253,13 @@ function Face({ mood, marks }: { mood: FrogMood; marks: boolean }) {
   );
 }
 
-export function FrogMascot({ mood = 'default', size = 96, title, className, marks = false, pose, shoes = false, lively = true }: FrogMascotProps) {
+export function FrogMascot({ mood = 'default', size = 96, title, className, marks = false, pose, shoes = false, lively = true, still = false }: FrogMascotProps) {
+  const ref = useRef<SVGSVGElement>(null);
+  const motion = useMotionAllowed();
+  // join the idle rhythm only while motion is allowed (the CSS is gated the same way)
+  // a body frog and a head are different <svg> roots: register again when it changes
+  const body = !!pose;
+  useEffect(() => (motion && !still && ref.current ? registerFrog(ref.current) : undefined), [motion, still, body]);
   const a11y = {
     role: title ? 'img' : undefined,
     'aria-label': title,
@@ -262,6 +274,7 @@ export function FrogMascot({ mood = 'default', size = 96, title, className, mark
     const ground = shoes ? 2 : 0;
     return (
       <svg
+        ref={ref}
         className={['frog', 'frog--body', 'frog--alive', className].filter(Boolean).join(' ')}
         width={size}
         height={(size * 168) / 200}
@@ -272,34 +285,30 @@ export function FrogMascot({ mood = 'default', size = 96, title, className, mark
         {...a11y}
       >
         <ellipse className="frog__shadow" cx={100} cy={(pose === 'jump' ? 158 : 150) + ground} rx={pose === 'jump' ? 34 : shoes ? 52 : 44} ry={4.5} fill={GROUND} />
-        {/* idle-motion wrappers carry no transform attribute, so a CSS animation never replaces the drawing's own */}
+        {/* the hop wrapper carries no transform attribute, so the CSS hop never replaces the drawing's own */}
         <g className="frog__hop">
-          <g className="frog__breathe">
-            {ARMS[pose].map(([x1, y1, x2, y2], i) => (
-              <Arm key={i} x1={x1} y1={y1} x2={x2} y2={y2} wave={i === 0} />
-            ))}
-            <g transform={`translate(0 ${lift})`}>
-              <path d={BODY} fill={FROG} />
-              <ellipse cx={100} cy={114} rx={15} ry={14} fill={BELLY} />
-              {shoes && (
-                <g transform={`translate(0 ${150 + ground - 1.5})`}>
-                  <FrogShoe x={96} flip />
-                  <FrogShoe x={104} />
-                </g>
-              )}
-            </g>
-            <g className="frog__tilt">
-              <g transform={`translate(31 ${lift - 4}) scale(1.15)`}>
-                <Face mood={mood} marks={marks} />
+          {ARMS[pose].map(([x1, y1, x2, y2], i) => (
+            <Arm key={i} x1={x1} y1={y1} x2={x2} y2={y2} wave={i === 0} />
+          ))}
+          <g transform={`translate(0 ${lift})`}>
+            <path d={BODY} fill={FROG} />
+            <ellipse cx={100} cy={114} rx={15} ry={14} fill={BELLY} />
+            {shoes && (
+              <g transform={`translate(0 ${150 + ground - 1.5})`}>
+                <FrogShoe x={96} flip />
+                <FrogShoe x={104} />
               </g>
-            </g>
+            )}
+          </g>
+          <g transform={`translate(31 ${lift - 4}) scale(1.15)`}>
+            <Face mood={mood} marks={marks} />
           </g>
         </g>
       </svg>
     );
   }
   return (
-    <svg className={['frog', 'frog--alive', className].filter(Boolean).join(' ')} width={size} height={(size * 92) / 124} viewBox="0 0 124 92" {...a11y}>
+    <svg ref={ref} className={['frog', 'frog--alive', className].filter(Boolean).join(' ')} width={size} height={(size * 92) / 124} viewBox="0 0 124 92" {...a11y}>
       <Face mood={mood} marks={marks} />
     </svg>
   );

@@ -1,3 +1,5 @@
+import { NEUTRAL } from '../../../design/palette';
+
 import type { ExplainerDef } from '../../../components/motion/Explainer';
 import { Equation } from '../../../components/math/Equation';
 import { SvgNum, step } from './parts';
@@ -14,11 +16,11 @@ function Scene({ five = false, rest = false }: { five?: boolean; rest?: boolean 
   return (
     <svg className="ex-svg" viewBox="0 0 340 170" role="img" aria-label="一排點">
       {Array.from({ length: N }, (_, i) => (
-        <circle key={i} cx={X(i)} cy={Y} r={12} fill="#171A16" />
+        <circle key={i} cx={X(i)} cy={Y} r={12} fill={NEUTRAL.ink} />
       ))}
       {five && (
         <>
-          <rect className="ex-draw" style={step(0)} x={X(0) - 16} y={Y - 22} width={X(4) - X(0) + 32} height={44} rx={22} pathLength={1} fill="none" stroke="#171A16" strokeWidth={3} />
+          <rect className="ex-draw" style={step(0)} x={X(0) - 16} y={Y - 22} width={X(4) - X(0) + 32} height={44} rx={22} pathLength={1} fill="none" stroke={NEUTRAL.ink} strokeWidth={3} />
           <SvgNum x={(X(0) + X(4)) / 2} y={Y - 50} n={0.8}>
             5
           </SvgNum>
@@ -26,7 +28,7 @@ function Scene({ five = false, rest = false }: { five?: boolean; rest?: boolean 
       )}
       {rest && (
         <>
-          <rect className="ex-draw" style={step(0)} x={X(5) - 16} y={Y - 22} width={X(6) - X(5) + 32} height={44} rx={22} pathLength={1} fill="none" stroke="#171A16" strokeWidth={3} strokeDasharray="8 6" />
+          <rect className="ex-draw" style={step(0)} x={X(5) - 16} y={Y - 22} width={X(6) - X(5) + 32} height={44} rx={22} pathLength={1} fill="none" stroke={NEUTRAL.ink} strokeWidth={3} strokeDasharray="8 6" />
           <SvgNum x={(X(5) + X(6)) / 2} y={Y - 50} n={0.8}>
             2
           </SvgNum>

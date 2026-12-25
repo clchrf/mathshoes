@@ -104,7 +104,7 @@ export function PackTensGame(api: GameApi) {
   useEffect(() => {
     const sel = focusSel.current;
     focusSel.current = null;
-    if (sel) stageRef.current?.querySelector<HTMLElement>(sel)?.focus();
+    if (sel) stageRef.current?.querySelector<HTMLElement>(sel)?.focus({ preventScroll: true });
   });
 
   // The bear says the task when the game opens (a microtask, so it comes

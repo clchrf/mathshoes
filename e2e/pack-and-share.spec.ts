@@ -85,8 +85,12 @@ const fit = (page: Page, selector: string, labelSel: string) =>
           if (q.top >= bottom - 2) lines++;
           bottom = Math.max(q.top >= bottom - 2 ? q.bottom : bottom, q.bottom);
         }
-        // everything shown in it (icon and words) stays inside its padding
-        const kids = [...c.children].filter((k) => getComputedStyle(k).display !== 'none').map((k) => k.getBoundingClientRect());
+        // everything shown in it (icon and words) stays inside its padding — except the
+        // selected / 答對了 badge and tag, which hang on the corner and the bottom edge
+        // on purpose (out of the flow, so nothing moves); they are checked on their own
+        const kids = [...c.children]
+          .filter((k) => getComputedStyle(k).display !== 'none' && !k.matches('.choice__badge, .choice__mark'))
+          .map((k) => k.getBoundingClientRect());
         const inside = kids.every((k) => k.left >= r.left + parseFloat(cs.paddingLeft) - 1 && k.right <= r.right - parseFloat(cs.paddingRight) + 1);
         return { fits: inside && label.scrollWidth <= c.clientWidth + 1, lines, top: Math.round(r.top), left: Math.round(r.left), right: r.right, w: r.width, h: r.height };
       }),
@@ -243,6 +247,14 @@ for (const [shown, name] of [
     await answerByKeyboard(page, answerOf(t));
     await expect(page.locator('.choice__mark')).toContainText('答對了');
     expect((await fit(page, '.choice', '.choice__label')).every((b) => b.fits && b.right <= 320)).toBe(true);
+    // the tag 答對了 is no wider than its answer, and the corner badge stays on the screen
+    const hung = await page.locator('.choice.is-right').evaluate((c) => {
+      const box = c.getBoundingClientRect();
+      const tag = c.querySelector('.choice__mark')!.getBoundingClientRect();
+      const badge = c.querySelector('.choice__badge')!.getBoundingClientRect();
+      return { tag: tag.left >= box.left && tag.right <= box.right, badge: badge.right <= 320 };
+    });
+    expect(hung).toEqual({ tag: true, badge: true });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   });
 

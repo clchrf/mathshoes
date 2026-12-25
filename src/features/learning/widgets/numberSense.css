@@ -95,7 +95,7 @@
 }
 .dot-card.can-animate .dot-card__cover,
 .dot-card.can-animate .dot-card__groups {
-  animation: ns-fade var(--dur) var(--ease);
+  animation: ns-fade var(--t-enter) var(--ease-out);
 }
 @keyframes ns-fade {
   from {
@@ -198,7 +198,7 @@
   background: var(--c-ink);
 }
 .pair-view.can-animate .pair-link__line {
-  animation: ns-grow calc(var(--dur) * 2) var(--ease);
+  animation: ns-grow var(--t-change) var(--ease-out);
   transform-origin: left center;
 }
 @keyframes ns-grow {
@@ -242,7 +242,7 @@
   overflow: visible;
 }
 .cons-ball.can-animate {
-  transition: transform calc(var(--dur) * 2) var(--ease);
+  transition: transform var(--t-move) var(--ease-out);
 }
 .cons-controls {
   display: flex;
@@ -307,28 +307,6 @@
 .nl-board.no-motion .number-line__frog {
   transition: none;
 }
-.nl-controls {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-3);
-  width: 100%;
-}
-.nl-controls__row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--s-3);
-}
-.nl-controls__row > :first-child {
-  justify-self: end;
-}
-.nl-controls__row > :last-child {
-  justify-self: start;
-}
-.nl-controls__row--center {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-}
 .hop-strip {
   display: flex;
   flex-wrap: wrap;
@@ -370,10 +348,6 @@
 @media (max-width: 420px) {
   .compare__items {
     min-height: 96px;
-  }
-  .nl-controls__row .btn--lg {
-    padding-left: var(--s-2);
-    padding-right: var(--s-2);
   }
 }
 

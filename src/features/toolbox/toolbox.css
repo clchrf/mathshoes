@@ -38,9 +38,15 @@
 .activity-head__bar {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: var(--s-3);
   margin-bottom: var(--s-3);
+}
+/* the way back: bottom left, under the activity (CLAUDE.md §5) */
+.activity-exit {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: var(--s-6);
 }
 .activity-frog {
   flex: none;
@@ -149,7 +155,7 @@
 /* ------------------------------------------------------------------ */
 /* 點數卡                                                              */
 /* ------------------------------------------------------------------ */
-.dot-card {
+.tool-dotcard {
   display: flex;
   align-items: center;
   justify-content: center;

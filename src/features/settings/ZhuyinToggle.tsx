@@ -1,9 +1,10 @@
 import { useRef } from 'react';
 import { useSettings } from './SettingsContext';
 import { Button } from '../../components/accessibility/Button';
+import { Zh } from '../../components/zhuyin/ZhuyinText';
 import type { ZhuyinMode } from './settingsModel';
 
-/** Quick zhuyin on/off. Fixed width so neighbouring buttons never move. */
+/** Quick zhuyin on/off. Its own words carry zhuyin like every label (they go when zhuyin is turned off). */
 export function ZhuyinToggle() {
   const { settings, update } = useSettings();
   const lastOn = useRef<ZhuyinMode>(settings.zhuyinMode === 'off' ? 'all' : settings.zhuyinMode);
@@ -13,13 +14,12 @@ export function ZhuyinToggle() {
       label="注音"
       extra={
         <span className="toggle-state" aria-hidden="true">
-          {on ? '開' : '關'}
+          <Zh>{on ? '開' : '關'}</Zh>
         </span>
       }
       className="zhuyin-toggle"
       aria-pressed={on}
       speak={on ? '關掉注音' : '打開注音'}
-      noZhuyin
       onClick={() => {
         if (on) {
           lastOn.current = settings.zhuyinMode;

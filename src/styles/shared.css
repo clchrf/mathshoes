@@ -1,0 +1,232 @@
+/* Styles used by more than one feature. A feature's own stylesheet is
+   downloaded only with that feature, so a class that two features share
+   lives here, where every page has it (src/styles/cssNames.test.ts keeps
+   each feature's class names to itself). */
+
+/* ---------- a column of sections ---------- */
+.stack-lg {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-6);
+}
+
+/* ---------- a pair of buttons: less on the left, more on the right ----------
+   (number line, hundred chart, 公車站, hands and beats tools) */
+.nl-controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  width: 100%;
+}
+.nl-controls__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s-3);
+}
+.nl-controls__row > :first-child {
+  justify-self: end;
+}
+.nl-controls__row > :last-child {
+  justify-self: start;
+}
+.nl-controls__row--center {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+@media (max-width: 420px) {
+  .nl-controls__row .btn--lg {
+    padding-left: var(--s-2);
+    padding-right: var(--s-2);
+  }
+}
+
+/* ---------- money on a tray: tens | ones (小小商店, 早餐店, 超市, 派對) ---------- */
+.coin-tray {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-3);
+  width: 100%;
+}
+.coin-tray__side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-3);
+  min-height: 120px;
+  border-radius: var(--r-md);
+  background: var(--surface-sunken);
+  min-width: 0;
+}
+.coin-tray__title {
+  font-weight: 800;
+}
+.coin-tray__coins {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+@media (max-width: 420px) {
+  .coin-tray__coins .coin--10 {
+    width: 40px;
+    height: 40px;
+  }
+  .coin-tray__coins .coin--1 {
+    width: 30px;
+    height: 30px;
+  }
+}
+
+/* ---------- page frame: the footer sits at the bottom of a short page ---------- */
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+.app > main,
+.app > .pond-theme {
+  width: 100%;
+}
+.app > .site-footer {
+  margin-top: auto;
+}
+
+/* ---------- 404: one calm card in the middle of the page ---------- */
+.not-found {
+  flex: 1 0 auto;
+  display: grid;
+  place-items: center;
+}
+.not-found__card {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-5);
+  width: 100%;
+  max-width: 34rem;
+  padding: var(--s-6) var(--s-5);
+  background: var(--surface);
+  border: var(--bw) solid var(--hairline);
+  border-radius: var(--r-xl);
+}
+
+/* ---------- targets the large-button setting must reach ----------
+   (the header logo is 44×40 in lessons; the footer links were 31px tall) */
+.site-header__logo {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--btn-min);
+  min-width: var(--btn-min);
+}
+.site-footer__inner a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--btn-min);
+}
+
+/* ---------- what the child found (after a right answer) ----------
+   One look for every game: a hairline above, the sentence in the host's
+   size, the way on at the right (CLAUDE.md §5). */
+.game-found {
+  display: grid;
+  gap: var(--s-4);
+  justify-items: start;
+  padding-top: var(--s-4);
+  border-top: var(--bw) solid var(--hairline);
+}
+.game-found__line {
+  justify-self: stretch;
+  margin: 0;
+  font-size: var(--fs-host, 1.3rem);
+  font-weight: 800;
+}
+.game-found > .btn {
+  justify-self: end;
+}
+
+/* ---------- room for the chosen ✓ ----------
+   The ✓ badge sits on a chosen card's top-right corner, partly outside it;
+   the answer grid leaves it room so it never touches the stage's edge. */
+.choices__grid {
+  padding: 10px 4px 0;
+}
+
+/* ---------- skipping to a new one ----------
+   換一個／新的一局／換一班公車… sit in their own row at the bottom left, under a
+   dashed line and a clear gap, never next to the button a child presses again and
+   again (刷一刷, 裝一箱, 下一格) or next to 提示. They also come last when scanning
+   (data-scan-group="tools"). */
+.skip-row {
+  align-self: stretch;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: var(--s-3);
+  margin-top: var(--s-4);
+  padding-top: var(--s-4);
+  border-top: var(--bw) dashed var(--hairline);
+}
+
+/* ---------- narrow phones with large text ----------
+   The site's 150% text makes labels about 27px tall. Below 520px a button
+   label stops growing where a pair of buttons or a row of answers still fits
+   side by side (320px: about 20px, 390px: about 24px), instead of spilling
+   out of its button or pushing the page sideways. With 100% text nothing
+   changes: these caps are above the normal sizes. */
+@media (max-width: 520px) {
+  .btn {
+    font-size: min(1rem, 6.2vw);
+  }
+  .btn--lg {
+    font-size: min(1.125rem, 6.6vw);
+  }
+  .btn--xl {
+    font-size: min(1.3rem, 7.4vw);
+  }
+  .choice__label {
+    font-size: min(1.25rem, 7.2vw);
+  }
+  .choice__label.num {
+    font-size: min(2rem, 11.5vw);
+  }
+  /* the frog's words keep a readable line: the bubble's type stops growing
+     where about seven characters still fit a line beside the frog's head */
+  .frog-says__bubble,
+  .lesson__bubble .lesson__prompt-text {
+    font-size: min(clamp(1.15rem, 1rem + 0.6vw, 1.45rem), 6.5vw);
+  }
+  /* the words under an icon button (large buttons) */
+  :root[data-large-buttons='true'] .btn--icon .btn__icon-label {
+    font-size: min(0.9rem, 5.4vw);
+  }
+}
+/* The narrowest phones: the frog's head beside a bubble is a little smaller,
+   so the words get the room. */
+@media (max-width: 400px) {
+  .frog-says:not(.frog-says--body) .frog-says__frog {
+    width: 44px;
+    height: auto;
+  }
+  .frog-says__bubble {
+    padding-inline: var(--s-3);
+  }
+}
+/* The narrowest phones: a stepper's −／＋ labels (少一格, 拿回一個十元) get
+   slightly smaller type and tighter spacing below 380px, whatever the text
+   size, so the row fits and a short label is not squeezed to one character
+   per line. */
+@media (max-width: 380px) {
+  .stepper .btn,
+  :root[data-large-buttons='true'] .stepper .btn--icon .btn__icon-label {
+    font-size: min(0.9rem, 4.4vw);
+  }
+  .stepper__controls {
+    gap: var(--s-2);
+  }
+  .stepper .btn {
+    padding-inline: var(--s-2);
+  }
+  .stepper__value {
+    font-size: min(1.6rem, 9vw);
+  }
+}

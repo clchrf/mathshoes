@@ -38,9 +38,12 @@
 .cp-coin {
   display: grid;
   grid-template-rows: 54px;
+  align-content: start;
   justify-items: center;
   gap: 4px;
   min-width: 40px;
+  /* room for a running total under it (hints, the answer), so the question below never jumps */
+  min-height: calc(54px + 4px + 1.5rem + 4px);
 }
 .cp-coin > svg {
   display: block;
@@ -217,21 +220,10 @@
 /* coins come in once (only when motion is allowed; instantly otherwise) */
 @media (prefers-reduced-motion: no-preference) {
   .cp-in {
-    animation: cp-in calc(var(--dur, 180ms) * 1.6) var(--ease, ease-out) both;
-    animation-delay: calc(var(--i, 0) * var(--dur, 180ms) * 0.6);
+    animation: m-arrive var(--t-move) var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * var(--t-press) * 0.6);
   }
 }
-@keyframes cp-in {
-  from {
-    opacity: 0;
-    transform: translateX(-12px) scale(0.9);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 /* ---------- buttons under the picture ---------- */
 .cp__tools {
   display: grid;
@@ -332,21 +324,8 @@
   border-radius: 999px;
   font-weight: 800;
 }
-.cp__found {
-  display: grid;
-  gap: var(--s-3);
-  justify-items: start;
-}
-.cp__equation,
-.cp__found-line {
+.cp__equation {
   margin: 0;
-}
-.cp__found-line {
-  font-weight: 700;
-}
-/* forward is always on the right (CLAUDE.md §5) */
-.cp__found > .btn {
-  justify-self: end;
 }
 
 @media (max-width: 760px) {
@@ -414,5 +393,16 @@
   }
   .cp .choice__mark {
     font-size: 0.75rem;
+  }
+}
+
+/* Wide screens: the coins are the math, so they grow with the room (dots and
+   running totals with them) instead of staying phone-sized in a wide card. */
+@media (min-width: 720px) {
+  .cp-coins {
+    zoom: 1.4;
+  }
+  .cp-board[data-kind='count'] .cp-purse {
+    max-width: 640px;
   }
 }

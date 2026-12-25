@@ -1,0 +1,68 @@
+/* Windows high contrast (forced colours). The browser swaps every colour for
+   the user's system colours and drops box-shadows, so buttons drawn with a
+   fill or an inset shadow would show as bare text, and "chosen" would show
+   only as a small corner ✓. Here every button and answer gets a real border
+   in a system colour, and whatever is chosen or switched on gets a thick
+   Highlight outline. Only system colours: the user's theme decides the rest.
+   Loaded last (main.tsx), so it wins over the normal looks. */
+@media (forced-colors: active) {
+  /* every control has an edge */
+  .btn,
+  .choice,
+  .segmented__box,
+  .world-tile__pick,
+  .today-stone__btn,
+  .pref-chip,
+  .menu-toggle {
+    border: 2px solid ButtonText;
+  }
+  .btn--primary {
+    border-width: 3px;
+  }
+  a.btn {
+    border-color: LinkText;
+  }
+
+  /* not yet: grey text and edge */
+  .btn:disabled,
+  .btn[aria-disabled='true'] {
+    color: GrayText;
+    border-color: GrayText;
+    outline-color: GrayText;
+  }
+
+  /* chosen or switched on: a thick outline, not only the small ✓ */
+  .choice.is-selected,
+  .segmented__option input:checked + .segmented__box,
+  .btn[aria-pressed='true'],
+  button[aria-pressed='true'],
+  .world-tile.is-selected {
+    outline: 4px solid Highlight;
+    outline-offset: 2px;
+  }
+  /* chosen and focused: the focus ring doubles around the chosen outline */
+  .choice.is-selected:has(input:focus-visible),
+  .segmented__option input:checked:focus-visible + .segmented__box,
+  .btn[aria-pressed='true']:focus-visible {
+    outline: 6px double Highlight;
+    outline-offset: 3px;
+  }
+  /* the corner ✓ badge keeps a visible edge on any theme */
+  .choice__badge {
+    border: 2px solid CanvasText;
+  }
+
+  /* lesson progress: where we are is not only a fill */
+  .lesson__dots li {
+    border: 1px solid CanvasText;
+  }
+  .lesson__dots li.is-past,
+  .lesson__dots li.is-current {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+  .lesson__dots li.is-current {
+    outline: 2px solid CanvasText;
+    outline-offset: 2px;
+  }
+}

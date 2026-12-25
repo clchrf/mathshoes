@@ -1,5 +1,5 @@
 import { Navigate, useParams } from 'react-router-dom';
-import { ActivityHeader, ItemNotFound, useRecordRecent } from '../toolbox/activityKit';
+import { ActivityExit, ActivityHeader, ItemNotFound, useRecordRecent } from '../toolbox/activityKit';
 import { activityFor } from '../../world/activities';
 import { exitFor, useFromToday } from '../world/worldNav';
 import { DoneBar } from '../world/DoneBar';
@@ -22,10 +22,10 @@ export function TownPage() {
     <main id="main" className="page activity activity--town">
       {place ? (
         <>
-          <ActivityHeader backTo={back.to} backLabel={back.label} title={place.title} purpose={place.purpose} />
+          <ActivityHeader title={place.title} purpose={place.purpose} done={<DoneBar activity={activityFor('town', place.id)} />} />
           {/* its own file, loaded on first use: the whole page waits for it (app/Layout.tsx), so nothing jumps */}
           <place.Component key={place.id} />
-          <DoneBar activity={activityFor('town', place.id)} />
+          <ActivityExit backTo={back.to} backLabel={back.label} />
         </>
       ) : (
         <ItemNotFound backTo={back.to} backLabel={back.label} />

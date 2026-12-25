@@ -99,14 +99,14 @@ describe('幾點幾分 (clock-minutes)', () => {
     const task: MinutesTask = { kind: 'five', at: clockTime(2, 15), options: [3, 15, 20] };
     const { box, container } = mount({ state: slotState(0, 3, 0, task), level: 0 });
     expect([...container.querySelectorAll('.choice')].map((c) => c.getAttribute('data-speak'))).toEqual(['3 分', '15 分', '20 分']);
-    expect(container.querySelector('.cm__ask')?.textContent).toMatch(/2 點幾分/);
+    expect(container.querySelector('.cmin__ask')?.textContent).toMatch(/2 點幾分/);
     // the minute hand on 3 (90°); the hour hand a quarter of the way from 2 to 3 (67.5°)
     expect(angle(container, 'minute')).toBe(90);
     expect(angle(container, 'hour')).toBe(67.5);
     pick(3);
     fireEvent.click(btn('確定'));
     expect(st(box).correct).toBe(false);
-    expect(box.say).toHaveBeenLastCalledWith('你選了 3 分。3 分的時候，長針過了 12，又走了 3 小格。長針走一大格是 5 分，不是 1 分。', 'hint');
+    expect(box.say).toHaveBeenLastCalledWith('你選了 3 分。長針走一大格是 5 分，再數一次。', 'hint');
     expect(box.record).toHaveBeenLastCalledWith(['G10'], 'incorrect');
     fireEvent.click(btn('重新選'));
     pick(20);
@@ -116,7 +116,7 @@ describe('幾點幾分 (clock-minutes)', () => {
     pick(15);
     fireEvent.click(btn('確定'));
     expect(box.record).toHaveBeenLastCalledWith(['G10'], 'supported');
-    expect(container.querySelector('.cm__found-line')?.textContent).toMatch(/課本上寫成 2 時 15 分/);
+    expect(container.querySelector('.cmin__found-line')?.textContent).toMatch(/課本上寫成 2 時 15 分/);
     // once found, the counting stays on the clock: 5, 10, 15
     expect(labels(container)).toEqual(['5', '10', '15']);
     expect(document.activeElement?.getAttribute('data-speak')).toBe('下一個');
@@ -152,7 +152,7 @@ describe('幾點幾分 (clock-minutes)', () => {
     fireEvent.click(btn('重新選'));
     pick(clockTime(2, 50));
     fireEvent.click(btn('確定'));
-    expect(container.querySelector('.cm-board')!.getAttribute('aria-label')).toBe('時鐘：2 點 50 分。短針快到 3 了，還沒到，長針指著 10。');
+    expect(container.querySelector('.cmin-board')!.getAttribute('aria-label')).toBe('時鐘：2 點 50 分。短針快到 3 了，還沒到，長針指著 10。');
   });
 
   it('數到 1 分: hint 4 dots the small ticks after the numeral passed', () => {
@@ -175,7 +175,7 @@ describe('幾點幾分 (clock-minutes)', () => {
   it('撥時鐘: back on the left, forward on the right, big steps above small; the short hand moves with the minutes; hint 4 leaves one press', () => {
     const task: MinutesTask = { kind: 'set', from: clockTime(3, 0), to: clockTime(3, 12) };
     const { box, container } = mount({ state: slotState(3, 3, 1, task), level: 3 });
-    const order = [...container.querySelectorAll('.cm__turns button')].map((b) => b.getAttribute('data-speak'));
+    const order = [...container.querySelectorAll('.cmin__turns button')].map((b) => b.getAttribute('data-speak'));
     expect(order).toEqual(['往回 5 分', '往前 5 分', '往回 1 分', '往前 1 分']);
     expect(btn('撥好了').disabled).toBe(true);
     fireEvent.click(btn('往前 5 分'));
@@ -183,7 +183,7 @@ describe('幾點幾分 (clock-minutes)', () => {
     expect(st(box).turns).toBe(10);
     expect(angle(container, 'minute')).toBe(60);
     expect(angle(container, 'hour')).toBe(95); // 3 點 10 分: the short hand has moved 5° past 3
-    expect(container.querySelector('.cm-board')!.getAttribute('aria-label')).toBe('時鐘：短針剛走過 3，長針指著 2。');
+    expect(container.querySelector('.cmin-board')!.getAttribute('aria-label')).toBe('時鐘：短針剛走過 3，長針指著 2。');
     fireEvent.click(btn('撥好了'));
     expect(st(box).correct).toBe(false);
     expect(box.say).toHaveBeenLastCalledWith('時鐘現在是 3 點 10 分。要撥到 3 點 12 分：按「往前 1 分」。', 'hint');
@@ -198,7 +198,7 @@ describe('幾點幾分 (clock-minutes)', () => {
     fireEvent.click(btn('撥好了'));
     expect(st(box).correct).toBe(true);
     expect(box.record).toHaveBeenLastCalledWith(['G13'], 'supported');
-    expect(container.querySelector('.cm__found-line')?.textContent).toMatch(/是 3 點 12 分，課本上寫成 3 時 12 分/);
+    expect(container.querySelector('.cmin__found-line')?.textContent).toMatch(/是 3 點 12 分，課本上寫成 3 時 12 分/);
   });
 
   it('with motion off the hands jump straight to the new time; with it on they turn once', () => {
@@ -233,7 +233,7 @@ describe('幾點幾分 (clock-minutes)', () => {
   it('the clock is one image whose name never says the time before it is read', () => {
     for (const level of [0, 1, 2]) {
       const { container, unmount } = mount({ state: at(level, 4), level });
-      const board = container.querySelector('.cm-board')!;
+      const board = container.querySelector('.cmin-board')!;
       expect(board.getAttribute('role')).toBe('img');
       const label = board.getAttribute('aria-label')!;
       expect(board.getAttribute('data-speak')).toBe(label);
@@ -256,7 +256,7 @@ describe('幾點幾分 (clock-minutes)', () => {
           fireEvent.click(btn('確定'));
         }
         expect(box.record).toHaveBeenLastCalledWith(MINUTES_SKILLS[level], 'independent');
-        expect(document.querySelector('.cm__found-line')?.textContent).toContain(timeWord(t.kind === 'set' ? t.to : t.at));
+        expect(document.querySelector('.cmin__found-line')?.textContent).toContain(timeWord(t.kind === 'set' ? t.to : t.at));
         fireEvent.click(btn(i === MINUTES_PIECE - 1 ? '完成這一小段' : '下一個'));
       }
       expect(box.finishPiece).toHaveBeenCalledTimes(1);

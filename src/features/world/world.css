@@ -128,7 +128,8 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--s-3);
-  align-items: start;
+  /* cards in a row are the same height, so the rows read as even */
+  align-items: stretch;
 }
 @media (min-width: 720px) {
   .world-tiles__grid {
@@ -169,10 +170,26 @@
   outline: var(--bw-strong) solid var(--focus);
   outline-offset: 2px;
 }
+.world-tile__pick {
+  align-content: start;
+}
 .world-tile__name {
   font-size: clamp(1.15rem, 1.05rem + 0.4vw, 1.35rem);
   font-weight: var(--fw-title, 800);
   line-height: 1.35;
+}
+/* two cards a row on a phone: a three-character word (走步道, 裝一裝、) always
+   fits one line of its card, even with 150% text, so no character is left
+   alone on a line */
+@media (max-width: 520px) {
+  .world-tile__name {
+    font-size: min(1.15rem, 5.5vw);
+  }
+}
+@media (max-width: 400px) {
+  .world-tile__pick {
+    padding-inline: var(--s-2);
+  }
 }
 .world-tile__mood {
   font-size: 0.95rem;
@@ -201,8 +218,24 @@
 .place {
   padding-bottom: var(--s-8);
 }
+/* The scene is at least its usual height and grows with the host's bubble
+   (large text, long lines), so the bubble is never clipped and never runs
+   over the tiles below. */
 .place__scene {
-  height: clamp(380px, 54vh, 500px);
+  --place-h: clamp(380px, 54vh, 500px);
+  display: flex;
+  flex-direction: column;
+}
+.place__scene > .scene-backdrop {
+  flex: 1 0 auto;
+  height: auto;
+  min-height: var(--place-h);
+}
+.place__scene .scene-backdrop__stage {
+  position: relative;
+  inset: auto;
+  min-height: var(--place-h);
+  padding: calc(var(--place-h) * 0.2) 4% calc(var(--place-h) * 0.14);
 }
 .place__backdrop {
   /* the bottom band (bank, floor, street) meets the page */
@@ -241,16 +274,18 @@
   text-align: center;
 }
 
-/* ---------- 我玩好了 (bottom right) ---------- */
+/* ---------- 我做完了 (the top bar, at the right) ---------- */
 .done-bar {
   display: flex;
-  justify-content: flex-end;
-  margin-top: var(--s-6);
+}
+/* nothing done in this visit yet: its room stays, so nothing moves when it shows */
+.done-bar[data-ready='false'] {
+  visibility: hidden;
 }
 
 /* The end of a short piece in a town place or playground game (PieceEnd):
-   its 再一小段 is in the fixed bar at the bottom right, so 我做完了 steps
-   aside (換一個 does the same now), and the page leaves room for the bar. */
+   the end card has its own ways on (換一個, 再一小段), so 我做完了 steps
+   aside, and the page leaves room for the fixed bar at the bottom right. */
 .activity:has(.chunk-end) .done-bar {
   display: none;
 }
@@ -269,3 +304,23 @@
   color: var(--text);
 }
 
+
+/* Narrow phones with large text: the host's words keep a readable line
+   (about five characters) beside a smaller host, and the place's name stays
+   on one line. With 100% text these caps are above the normal sizes. */
+@media (max-width: 520px) {
+  .host-line__text {
+    font-size: min(clamp(1.15rem, 1rem + 0.6vw, 1.45rem), 6.5vw);
+  }
+  .place__hero .place__title {
+    font-size: min(var(--fs-title, 1.55rem), 9vw);
+  }
+}
+@media (max-width: 400px) {
+  .place__host .host-line__figure svg {
+    width: 64px;
+  }
+  .host-line__bubble {
+    padding-inline: var(--s-3);
+  }
+}

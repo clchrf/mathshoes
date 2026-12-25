@@ -462,10 +462,13 @@ button.cm-cell:hover {
   position: relative;
   border-radius: 6px;
 }
-/* second number: diagonal stripes (shape/pattern, not only colour) */
-.cw-piece--b .ten-rod__cell,
+/* second number: diagonal stripes (shape/pattern, not only colour), in the
+   piece's place colour */
+.cw-piece--b .ten-rod__cell {
+  background: repeating-linear-gradient(45deg, var(--math-ten) 0 3px, var(--c-white) 3px 6px);
+}
 .cw-piece--b .unit-cube {
-  background: repeating-linear-gradient(45deg, var(--accent) 0 3px, var(--c-white) 3px 6px);
+  background: repeating-linear-gradient(45deg, var(--math-one) 0 3px, var(--c-white) 3px 6px);
 }
 .cw-piece--new {
   outline: 3px dashed var(--c-ink);
@@ -489,14 +492,15 @@ button.cm-cell:hover {
   opacity: 1;
 }
 
-/* Simplified pictures: bars (tens) and dots (ones) */
+/* Simplified pictures: bars (tens, blue) and dots (ones, yellow): place value */
 .cw-bar {
   position: relative;
   display: inline-block;
   width: 14px;
   height: 72px;
   border-radius: 7px;
-  background: var(--accent);
+  background: var(--math-ten);
+  box-shadow: inset 0 0 0 2px var(--math-ten-rim);
 }
 .cw-dot {
   position: relative;
@@ -504,11 +508,16 @@ button.cm-cell:hover {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--math-one);
+  box-shadow: inset 0 0 0 2px var(--math-one-rim);
 }
 .cw-shape--b {
   background: var(--c-white);
-  border: 3px solid var(--accent-strong);
+  box-shadow: none;
+  border: 3px solid var(--math-one-rim);
+}
+.cw-bar.cw-shape--b {
+  border-color: var(--math-ten-rim);
 }
 .cw-shape--b::before {
   content: '';
@@ -550,7 +559,12 @@ button.cm-cell:hover {
   width: 18px;
   height: 18px;
   border-radius: 4px;
-  background: var(--accent);
+  background: var(--math-one);
+  box-shadow: inset 0 0 0 2px var(--math-one-rim);
+}
+.cw-legend__sample.cw-shape--b {
+  background: var(--c-white);
+  box-shadow: none;
 }
 
 /* Place-value table (十位｜個位) */

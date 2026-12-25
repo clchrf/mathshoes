@@ -1,10 +1,13 @@
 // Flat town art: buildings and shoes. Decorative (aria-hidden); every meaning
 // they carry is also given as text next to them.
-const INK = '#171A16';
-const GREEN = '#91D63B';
-const SOFT = '#EAF5DB';
-const GREY = '#ECEEE9';
-const EGG = '#FFF1A8';
+import { FROG, NEUTRAL } from '../../design/palette';
+
+const INK = NEUTRAL.ink;
+const GREEN = FROG.body;
+const SOFT = FROG.soft;
+const GREY = NEUTRAL.sunken;
+const EGG = FROG.belly;
+const WHITE = NEUTRAL.surface;
 
 /** Where to draw a building inside a bigger picture (tile preview); omitted = standalone. */
 export interface BuildingAt {
@@ -23,7 +26,7 @@ export type BuildingKind = 'breakfast' | 'shoes' | 'market' | 'bus' | 'party' | 
 
 /** Four small lamps on the shelter roof: `level` of them are lit (bus stop). */
 function lampsLit(level: number) {
-  return [0, 1, 2, 3].map((i) => <circle key={i} cx={32 + i * 16} cy={50} r={5} fill={i < level ? GREEN : '#FFFFFF'} stroke={INK} strokeWidth={2} />);
+  return [0, 1, 2, 3].map((i) => <circle key={i} cx={32 + i * 16} cy={50} r={5} fill={i < level ? GREEN : WHITE} stroke={INK} strokeWidth={2} />);
 }
 
 /** A small shop. `level` 0–4 lights that many windows (and opens the door from 1). */
@@ -40,10 +43,10 @@ export function Building({ kind, level, at }: { kind: BuildingKind; level: numbe
       <svg {...svgProps(at)}>
         <rect x={14} y={28} width={86} height={10} rx={4} fill={GREEN} stroke={INK} strokeWidth={2.5} />
         <path d="M22 38V102M92 38V102" stroke={INK} strokeWidth={3} strokeLinecap="round" />
-        <rect x={30} y={78} width={54} height={8} rx={3} fill={level > 0 ? SOFT : '#FFFFFF'} stroke={INK} strokeWidth={2} />
+        <rect x={30} y={78} width={54} height={8} rx={3} fill={level > 0 ? SOFT : WHITE} stroke={INK} strokeWidth={2} />
         {lampsLit(level)}
         <path d="M118 30V102" stroke={INK} strokeWidth={3} strokeLinecap="round" />
-        <circle cx={118} cy={26} r={13} fill="#FFFFFF" stroke={INK} strokeWidth={2.5} />
+        <circle cx={118} cy={26} r={13} fill={WHITE} stroke={INK} strokeWidth={2.5} />
         <rect x={111} y={21} width={14} height={9} rx={2} fill={GREEN} stroke={INK} strokeWidth={1.5} />
       </svg>
     );
@@ -52,7 +55,7 @@ export function Building({ kind, level, at }: { kind: BuildingKind; level: numbe
     // a tall building: `level` lit windows, lift doors and a ▲▼ panel
     return (
       <svg {...svgProps(at)}>
-        <rect x={36} y={6} width={68} height={96} rx={5} fill="#FFFFFF" stroke={INK} strokeWidth={2.5} />
+        <rect x={36} y={6} width={68} height={96} rx={5} fill={WHITE} stroke={INK} strokeWidth={2.5} />
         {[0, 1, 2, 3].map((i) => (
           <rect key={i} x={i % 2 ? 76 : 46} y={i < 2 ? 16 : 38} width={18} height={14} rx={2} fill={i < level ? GREEN : GREY} stroke={INK} strokeWidth={2} />
         ))}
@@ -65,7 +68,7 @@ export function Building({ kind, level, at }: { kind: BuildingKind; level: numbe
   if (kind === 'lot') {
     return (
       <svg {...svgProps(at)}>
-        <rect x={14} y={58} width={112} height={44} rx={6} fill="#FFFFFF" stroke={INK} strokeWidth={2.5} strokeDasharray="7 6" />
+        <rect x={14} y={58} width={112} height={44} rx={6} fill={WHITE} stroke={INK} strokeWidth={2.5} strokeDasharray="7 6" />
         <path d="M40 58V30H100V58" fill="none" stroke={INK} strokeWidth={2.5} strokeDasharray="7 6" />
         <path d="M58 80h24M70 68v24" stroke={INK} strokeWidth={3} strokeLinecap="round" />
       </svg>
@@ -73,11 +76,11 @@ export function Building({ kind, level, at }: { kind: BuildingKind; level: numbe
   }
   return (
     <svg {...svgProps(at)}>
-      <rect x={12} y={34} width={116} height={68} rx={6} fill="#FFFFFF" stroke={INK} strokeWidth={2.5} />
+      <rect x={12} y={34} width={116} height={68} rx={6} fill={WHITE} stroke={INK} strokeWidth={2.5} />
       {kind === 'breakfast' ? (
         // striped awning
         <g>
-          <path d="M6 34L18 16H122L134 34Z" fill="#FFFFFF" stroke={INK} strokeWidth={2.5} strokeLinejoin="round" />
+          <path d="M6 34L18 16H122L134 34Z" fill={WHITE} stroke={INK} strokeWidth={2.5} strokeLinejoin="round" />
           {[0, 1, 2, 3, 4].map((i) => (
             <path key={i} d={`M${18 + i * 26} 16L${8 + i * 26.4 + 3} 34H${24 + i * 26.4 + 3}L${31 + i * 26} 16Z`} fill={GREEN} />
           ))}
@@ -86,17 +89,17 @@ export function Building({ kind, level, at }: { kind: BuildingKind; level: numbe
       ) : kind === 'party' ? (
         // a house with a line of little flags
         <g>
-          <path d="M4 36L70 6L136 36Z" fill="#FFFFFF" stroke={INK} strokeWidth={2.5} strokeLinejoin="round" />
+          <path d="M4 36L70 6L136 36Z" fill={WHITE} stroke={INK} strokeWidth={2.5} strokeLinejoin="round" />
           <path d="M24 26Q70 40 116 26" fill="none" stroke={INK} strokeWidth={1.5} />
           {[0, 1, 2, 3, 4].map((i) => (
-            <path key={i} d={`M${32 + i * 19} ${29 + (i === 2 ? 4 : i === 1 || i === 3 ? 3 : 1)}l5 9l5 -9z`} fill={i % 2 ? '#FFFFFF' : GREEN} stroke={INK} strokeWidth={1.5} strokeLinejoin="round" />
+            <path key={i} d={`M${32 + i * 19} ${29 + (i === 2 ? 4 : i === 1 || i === 3 ? 3 : 1)}l5 9l5 -9z`} fill={i % 2 ? WHITE : GREEN} stroke={INK} strokeWidth={1.5} strokeLinejoin="round" />
           ))}
         </g>
       ) : kind === 'market' ? (
         // flat roof with an egg-box sign (2×5: ten)
         <g>
           <rect x={6} y={16} width={128} height={18} rx={4} fill={GREEN} stroke={INK} strokeWidth={2.5} />
-          <rect x={46} y={2} width={48} height={22} rx={4} fill="#FFFFFF" stroke={INK} strokeWidth={2} />
+          <rect x={46} y={2} width={48} height={22} rx={4} fill={WHITE} stroke={INK} strokeWidth={2} />
           {[0, 1, 2, 3, 4].map((c) =>
             [0, 1].map((r) => <ellipse key={`${c}-${r}`} cx={53 + c * 8.5} cy={8 + r * 9} rx={3} ry={3.6} fill={EGG} stroke={INK} strokeWidth={1.2} />),
           )}
@@ -111,7 +114,7 @@ export function Building({ kind, level, at }: { kind: BuildingKind; level: numbe
         </g>
       )}
       {windows.map(([x, y], i) => (
-        <rect key={i} x={x} y={y} width={18} height={16} rx={3} fill={i < level ? GREEN : '#FFFFFF'} stroke={INK} strokeWidth={2} />
+        <rect key={i} x={x} y={y} width={18} height={16} rx={3} fill={i < level ? GREEN : WHITE} stroke={INK} strokeWidth={2} />
       ))}
       <rect x={58} y={66} width={24} height={36} rx={3} fill={level > 0 ? SOFT : GREY} stroke={INK} strokeWidth={2.5} />
       {level > 0 && <circle cx={76} cy={85} r={2} fill={INK} />}
@@ -122,7 +125,7 @@ export function Building({ kind, level, at }: { kind: BuildingKind; level: numbe
 export function ShoeShape() {
   return (
     <>
-      <path d="M5 26V14Q5 7 12 7H19Q22 15 33 17L41 19Q47 21 47 26Z" fill="#FFFFFF" stroke={INK} strokeWidth={2.5} strokeLinejoin="round" />
+      <path d="M5 26V14Q5 7 12 7H19Q22 15 33 17L41 19Q47 21 47 26Z" fill={WHITE} stroke={INK} strokeWidth={2.5} strokeLinejoin="round" />
       <rect x={3} y={25} width={46} height={6} rx={3} fill={GREEN} stroke={INK} strokeWidth={2.5} />
       <path d="M19 12l4-2M22 15l4-2" stroke={INK} strokeWidth={2} strokeLinecap="round" />
     </>
@@ -139,9 +142,9 @@ export function Shoe({ left = false, size = 44, tilt = 0 }: { left?: boolean; si
 }
 
 /** A box of 10 eggs: two rows of five, like a ten-frame. */
-export function EggBox() {
+export function EggBox({ className }: { className?: string } = {}) {
   return (
-    <svg className="egg-box" viewBox="0 0 92 44" aria-hidden="true" focusable="false">
+    <svg className={`egg-box${className ? ` ${className}` : ''}`} viewBox="0 0 92 44" aria-hidden="true" focusable="false">
       <rect x={1.5} y={1.5} width={89} height={41} rx={8} fill={SOFT} stroke={INK} strokeWidth={2.5} />
       {[0, 1, 2, 3, 4].map((c) =>
         [0, 1].map((r) => <ellipse key={`${c}-${r}`} cx={11 + c * 17.5} cy={13 + r * 18} rx={6.5} ry={7.5} fill={EGG} stroke={INK} strokeWidth={1.8} />),
@@ -151,18 +154,18 @@ export function EggBox() {
 }
 
 /** One loose egg. */
-export function LooseEgg() {
+export function LooseEgg({ className }: { className?: string } = {}) {
   return (
-    <svg className="egg" viewBox="0 0 20 24" aria-hidden="true" focusable="false">
+    <svg className={`egg${className ? ` ${className}` : ''}`} viewBox="0 0 20 24" aria-hidden="true" focusable="false">
       <ellipse cx={10} cy={12.5} rx={8} ry={10} fill={EGG} stroke={INK} strokeWidth={2} />
     </svg>
   );
 }
 
 /** One candy (party). */
-export function Candy() {
+export function Candy({ className }: { className?: string } = {}) {
   return (
-    <svg className="candy" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+    <svg className={`candy${className ? ` ${className}` : ''}`} viewBox="0 0 20 20" aria-hidden="true" focusable="false">
       <circle cx={10} cy={10} r={8} fill={EGG} stroke={INK} strokeWidth={2} />
       <path d="M6 10h8" stroke={INK} strokeWidth={1.5} strokeLinecap="round" />
     </svg>

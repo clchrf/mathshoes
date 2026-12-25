@@ -3,6 +3,7 @@ import { Segmented } from '../../../components/accessibility/Controls';
 import { FrogSays } from '../../../components/branding/Brand';
 import { FrogMascot } from '../../../components/branding/FrogMascot';
 import { Zh } from '../../../components/zhuyin/ZhuyinText';
+import { arriveClass, useArrivalFrom } from '../../../components/motion/useArrivals';
 import { playChime } from '../../../components/speech/sfx';
 import { ChoiceTask } from '../../learning/ChoiceTask';
 import { useSettings } from '../../settings/SettingsContext';
@@ -73,6 +74,8 @@ export default function Party() {
   const t = s.share;
   const b = s.balloons;
   const { each, bag } = afterRounds(t, s.rounds);
+  // 發一圈: the new candy on every plate arrives (.m-arrive), as in 裝一裝分一分
+  const newCandy = useArrivalFrom(each);
   const dealing = share && canDeal(t, s.rounds);
   const answer = share ? String(shareEach(t)) : String(balloonTotal(b));
   const options = s.options ?? [];
@@ -133,7 +136,7 @@ export default function Party() {
                 <FrogMascot size={44} mood={s.done ? 'happy' : 'default'} />
                 <div className="party-plate" aria-label={s.done ? `第 ${f + 1} 個朋友的盤子：有 ${each} 顆` : `第 ${f + 1} 個朋友的盤子`} role="img">
                   {Array.from({ length: each }, (_, i) => (
-                    <Candy key={i} />
+                    <Candy key={i} className={arriveClass(i, newCandy)} />
                   ))}
                 </div>
               </li>
@@ -215,10 +218,15 @@ export default function Party() {
           <>
             <Button label="提示" icon="hint" disabled={s.hint >= 5} onClick={() => setS({ ...s, hint: s.hint + 1 })} />
             {s.hint >= 4 && share && s.rounds === 0 && <Button label="小青蛙發一圈" icon="eye" variant="ghost" onClick={() => setS({ ...s, rounds: 1 })} />}
-            <Button label="換一個派對" icon="swap" onClick={() => setS(fresh(s.level))} />
           </>
         )}
       </div>
+      {/* skipping to a new one: its own row, away from the answer and 提示 */}
+      {!s.done && (
+        <div className="skip-row" data-scan-group="tools">
+          <Button label="換一個派對" icon="swap" onClick={() => setS(fresh(s.level))} />
+        </div>
+      )}
     </Stage>
   );
 }

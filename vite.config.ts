@@ -83,7 +83,9 @@ export default defineConfig({
     environment: 'jsdom',
     include: ['src/**/*.test.{ts,tsx}'],
     globals: false,
-    // Some tests render many pages (grown-ups corner, games); the 5s default is too tight on CI.
-    testTimeout: 30000,
+    // Some tests render many pages (grown-ups corner, games; the answer-leak
+    // checks render every rung with every hint): about 15s on an idle machine,
+    // 35s+ on a busy one, so the 5s default is far too tight.
+    testTimeout: 90000,
   },
 });

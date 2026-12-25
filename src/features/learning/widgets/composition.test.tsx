@@ -105,7 +105,7 @@ describe('PartWholeWidget', () => {
     expect(last()).toMatchObject({ left: 0, right: 7, allFound: true, foundCount: 8 });
     expect(last().found).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
     expect(isGoalMet(step(partWhole, 'all-splits'), last())).toBe(true);
-    expect(screen.getByText('7 = 0 + 7', { selector: '.cp-found__list .equation' })).toBeTruthy();
+    expect(screen.getByText('7 = 0 + 7', { selector: '.comp-found__list .equation' })).toBeTruthy();
   });
 
   it('meets the 7 = 2 + 5 goal', () => {

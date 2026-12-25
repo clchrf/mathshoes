@@ -5,12 +5,13 @@
 // exactly what the finished fossil is made of.
 
 import type { CSSProperties, ReactNode } from 'react';
+import { MATERIAL } from '../../design/palette';
 
-export const BONE = '#F3E9D7';
-export const SLAB = '#8B6A4F';
-export const HOLE = '#6F523B';
-export const DIRT = '#5E4633';
-const DIRT_DOT = '#4A3727';
+export const BONE = MATERIAL.bone;
+export const SLAB = MATERIAL.slab;
+export const HOLE = MATERIAL.hole;
+export const DIRT = MATERIAL.dirt;
+const DIRT_DOT = MATERIAL.dirtDot;
 
 type Pt = [number, number];
 const Line = ({ pts, w }: { pts: Pt[]; w: number }) => (

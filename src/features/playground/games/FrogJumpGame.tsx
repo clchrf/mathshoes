@@ -78,7 +78,7 @@ export default function FrogJumpGame() {
         </div>
         <div className="move-buttons__forward">
           {JUMP_STEPS.filter((d) => d > 0).map((d) => (
-            <Button key={d} label={`跳 ${d}`} iconAfter="arrow-right" size="lg" variant="primary" disabled={!canJump(pos, d)} onClick={() => jump(d)} speak={`往前跳 ${d} 格`} />
+            <Button key={d} label={`跳 ${d}`} iconAfter="arrow-right" size="lg" disabled={!canJump(pos, d)} onClick={() => jump(d)} speak={`往前跳 ${d} 格`} />
           ))}
         </div>
       </div>
@@ -90,12 +90,15 @@ export default function FrogJumpGame() {
       <div className="tool-actions">
         {!landed && <Button label="提示" icon="hint" disabled={hint >= 5} onClick={showHint} />}
         <Button label="收回一跳" icon="undo" disabled={s.jumps.length === 0} onClick={() => setS({ ...s, jumps: s.jumps.slice(0, -1) })} />
-        {landed && piece.last ? (
-          <Button label="完成這一小段" iconAfter="arrow-right" variant="primary" size="lg" onClick={() => piece.next(true, () => setS({ ...newJumpRound(), jumps: [], hint: 0 }))} />
-        ) : (
-          <Button label="新的一局" icon="replay" onClick={() => piece.next(landed, () => setS({ ...newJumpRound(), jumps: [], hint: 0 }))} />
+        {landed && (
+          <Button label={piece.last ? '完成這一小段' : '新的一局'} iconAfter="arrow-right" variant="primary" size="lg" onClick={() => piece.next(true, () => setS({ ...newJumpRound(), jumps: [], hint: 0 }))} />
         )}
       </div>
+      {!landed && (
+        <div className="skip-row" data-scan-group="tools">
+          <Button label="新的一局" icon="replay" onClick={() => piece.next(false, () => setS({ ...newJumpRound(), jumps: [], hint: 0 }))} />
+        </div>
+      )}
     </Stage>
   );
 }

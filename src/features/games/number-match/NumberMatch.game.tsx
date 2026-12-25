@@ -166,12 +166,16 @@ function NumberMatch({ state, setState, level, record, say, finishPiece }: GameA
           </h2>
           <PickAndConfirm
             legend={ask}
-            options={task.options.map((k) =>
+            options={task.options.map((k, i) =>
               pictureOptions
                 ? {
                     value: String(k),
                     label: optionWords(task.to, k),
-                    // the picture is the option; its words are for screen readers and 點擊朗讀
+                    // Tapping says only which picture it is (第 1 個十格板) until the answer is found:
+                    // the words of a small frame are its count, so they would answer by ear (CLAUDE.md §4).
+                    // The words stay the screen-reader name (owner decision, ACCESSIBILITY.md).
+                    speak: solved ? optionWords(task.to, k) : `第 ${i + 1} ${task.to === 'line' ? '條數線' : '個十格板'}`,
+                    // the picture is the option; its words are for screen readers
                     display: ' ',
                     visual: (
                       <>
@@ -192,7 +196,7 @@ function NumberMatch({ state, setState, level, record, say, finishPiece }: GameA
             onConfirm={confirm}
           />
           {solved ? (
-            <div className="nm__found">
+            <div className="nm__found game-found">
               <ul className="nm__three list-plain" aria-label={found}>
                 {LOOKS.map((look) => (
                   <li key={look} className="nm__three-item">
@@ -200,7 +204,7 @@ function NumberMatch({ state, setState, level, record, say, finishPiece }: GameA
                   </li>
                 ))}
               </ul>
-              <p className="nm__found-line">
+              <p className="nm__found-line game-found__line">
                 <Zh speak>{found}</Zh>
               </p>
               <Button label={lastOfPiece ? '完成這一小段' : '下一個'} iconAfter="arrow-right" variant="primary" size="lg" onClick={next} />

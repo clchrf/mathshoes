@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react';
 import { useParams } from 'react-router-dom';
-import { ActivityHeader, ActivityIndex, ItemNotFound, useRecordRecent } from './activityKit';
+import { ActivityExit, ActivityHeader, ActivityIndex, ItemNotFound, useRecordRecent } from './activityKit';
 import './toolbox.css';
 
 /**
@@ -52,8 +52,9 @@ export function ToolboxPage() {
     <main id="main" className="page activity activity--toolbox">
       {tool ? (
         <>
-          <ActivityHeader {...BACK} title={tool.meta.title} purpose={tool.meta.description} />
+          <ActivityHeader title={tool.meta.title} purpose={tool.meta.description} />
           <tool.Component key={tool.meta.id} />
+          <ActivityExit {...BACK} />
         </>
       ) : (
         <ItemNotFound {...BACK} />

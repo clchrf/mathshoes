@@ -40,13 +40,17 @@
 .bb-piece {
   display: grid;
   grid-template-rows: 44px;
+  align-content: start;
   justify-items: center;
   gap: 4px;
   min-width: 40px;
+  /* room for a running total under it (hints, the answer), so the question below never jumps */
+  min-height: calc(44px + 4px + 1.5rem + 4px);
 }
 .bb-money--small .bb-piece {
   grid-template-rows: 36px;
   min-width: 34px;
+  min-height: calc(36px + 4px + 1.5rem + 4px);
 }
 .bb-piece > svg {
   display: block;
@@ -217,21 +221,10 @@
 /* money comes in once (only when motion is allowed; instantly otherwise) */
 @media (prefers-reduced-motion: no-preference) {
   .bb-in {
-    animation: bb-in calc(var(--dur, 180ms) * 1.6) var(--ease, ease-out) both;
-    animation-delay: calc(var(--i, 0) * var(--dur, 180ms) * 0.6);
+    animation: m-arrive var(--t-move) var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * var(--t-press) * 0.6);
   }
 }
-@keyframes bb-in {
-  from {
-    opacity: 0;
-    transform: translateX(-12px) scale(0.9);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 /* ---------- buttons under the picture ---------- */
 .bb__tools {
   display: grid;
@@ -339,13 +332,7 @@
   border-radius: 999px;
   font-weight: 800;
 }
-.bb__found {
-  display: grid;
-  gap: var(--s-3);
-  justify-items: start;
-}
-.bb__equation,
-.bb__found-line {
+.bb__equation {
   margin: 0;
 }
 .bb__equation {
@@ -353,13 +340,6 @@
 }
 .bb__equation .equation {
   white-space: normal;
-}
-.bb__found-line {
-  font-weight: 700;
-}
-/* forward is always on the right (CLAUDE.md §5) */
-.bb__found > .btn {
-  justify-self: end;
 }
 
 @media (max-width: 760px) {

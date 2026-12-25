@@ -20,15 +20,15 @@
 // alone (rings are dashed, tags are numbers, the words say what to do).
 import { FrogMascot } from '../../../components/branding/FrogMascot';
 import { Zh } from '../../../components/zhuyin/ZhuyinText';
-import { NEUTRAL } from '../../../design/palette';
+import { MATERIAL, NEUTRAL } from '../../../design/palette';
 import { fullSteps, type PackTask, type Thing } from '../../../engine/math/packShare';
 
 const INK = NEUTRAL.ink;
-const BERRY = '#F0605D';
-const LEAF = '#5C9A2C';
-const SEED = '#FFF1A8';
-const COOKIE = '#E9B872';
-const CHIP = '#6B4423';
+const BERRY = MATERIAL.strawberry;
+const LEAF = MATERIAL.stalk;
+const SEED = MATERIAL.seed;
+const COOKIE = MATERIAL.biscuit;
+const CHIP = MATERIAL.chocChip;
 
 /** One strawberry: a red body, a green crown and three seeds. */
 function Strawberry({ size }: { size: number }) {

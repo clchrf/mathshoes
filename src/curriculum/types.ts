@@ -1,8 +1,9 @@
 // Data model for all teaching material. Lessons are DATA; widgets are code.
 // See README.md → "如何新增教材".
 
-/** A–F: number strands; G 規律與排序 and H 空間 were added in v2 (BLUEPRINT §7); I 乘法與倍 with 一雙一雙 (分裝與平分 with 裝一裝、分一分; 十十乘法 with 乘法花圃). */
-export type StageId = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H' | 'I';
+/** A–F: number strands; G 規律與排序 and H 空間 were added in v2 (BLUEPRINT §7); I 乘法、除法與倍 with 一雙一雙 (分裝與平分 with 裝一裝、分一分; 十十乘法 with 乘法花圃);
+ * J 分數 and K 量和單位 are planned for grade 3 (docs/ROADMAP.md). */
+export type StageId = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H' | 'I' | 'J' | 'K';
 
 export interface Stage {
   id: StageId;
@@ -18,6 +19,12 @@ export interface Skill {
   description: string;
   /** skills that usually come first — several paths are allowed */
   prerequisites: string[];
+  /**
+   * Written down ahead of its activity (docs/ROADMAP.md): kept off the skill
+   * maps and the grown-ups' suggestions (MAP_SKILLS) until an activity that
+   * observes it ships. Remove the flag in the same change that adds the activity.
+   */
+  planned?: true;
 }
 
 /** The six-part lesson flow (see PEDAGOGY.md). Not every lesson needs all six. */

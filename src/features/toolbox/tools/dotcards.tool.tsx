@@ -34,7 +34,7 @@ export default function Tool() {
   return (
     <Stage label="點數卡">
       <Segmented legend="排法" options={PATTERNS} value={s.pattern} onChange={(pattern) => setS({ ...s, pattern })} />
-      <div className="dot-card">
+      <div className="tool-dotcard">
         <BallGroup count={s.n} arrangement={s.pattern} size={size} seed={s.n * 13 + 5} />
       </div>
       {s.showNumeral && (

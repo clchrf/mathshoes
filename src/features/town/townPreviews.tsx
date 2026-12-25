@@ -4,7 +4,7 @@
 // previews (see ../toolbox/previews/CardPreview.tsx). Decorative only.
 import { useMemo, type ComponentType } from 'react';
 import { useCardPreview, type PreviewDef } from '../toolbox/previews/CardPreview';
-import { INK, SUN, WOOD, BALL_EDGE, OUTLINE, mv } from '../toolbox/previews/artKit';
+import { INK, SUN, WOOD, BALL_EDGE, GRID, OUTLINE, mv } from '../toolbox/previews/artKit';
 import { Scene, Ball, Panel, Frame, frameCell, Ring, Pop, Land, Arc, Fly, Out } from '../toolbox/previews/artParts';
 import { Building, ShoeShape, type BuildingKind } from './art';
 
@@ -146,7 +146,7 @@ function Lift({ level }: { level: number }) {
   return (
     <>
       <Panel x={x - 6} y={top - 6} w={cell + 12} h={cell * 5 + 12} r={7} />
-      <path d={`M${x - 6} ${top + cell}h${cell + 12}M${x - 6} ${top + cell * 2}h${cell + 12}M${x - 6} ${top + cell * 3}h${cell + 12}M${x - 6} ${top + cell * 4}h${cell + 12}`} stroke="#878C82" strokeWidth={1.6} />
+      <path d={`M${x - 6} ${top + cell}h${cell + 12}M${x - 6} ${top + cell * 2}h${cell + 12}M${x - 6} ${top + cell * 3}h${cell + 12}M${x - 6} ${top + cell * 4}h${cell + 12}`} stroke={GRID} strokeWidth={1.6} />
       {/* up 3, then down 1 */}
       <Out t={4.5}>
         <Pop t={0.6}>

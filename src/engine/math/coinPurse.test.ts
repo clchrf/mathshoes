@@ -128,8 +128,8 @@ describe('coin purse: 數錢 (rung 0)', () => {
 
   it('a confirmed number of coins gets a kind, specific observation; nothing guesses', () => {
     const t: CountTask = { kind: 'count', coins: [10, 5, 1, 1], answer: 17, options: [4, 17, 18] };
-    expect(retryLine(t, '4')).toMatch(/^4 是錢包裡錢幣的個數/);
-    expect(retryLine(t, '18')).not.toMatch(/個數/);
+    expect(retryLine(t, '4')).toBe('錢包裡有 4 個錢幣。再看看每個錢幣上的數字。');
+    expect(retryLine(t, '18')).not.toMatch(/個錢幣。/);
     for (const r of [retryLine(t, '4'), retryLine(t, '18')]) expect(names(r, 17)).toBe(false);
     expect(foundLine(t)).toBe('10、15、16、17：錢包裡一共有 17 元。');
     expect(foundEquation(t)).toBe('10＋5＋1＋1＝17');

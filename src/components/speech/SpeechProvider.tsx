@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { useSettings } from '../../features/settings/SettingsContext';
 import type { SpeechMode } from '../../features/settings/settingsModel';
 import { getSpeechManager, type SpeechSnapshot } from './speechManager';
+import { notYetText } from './notYet';
 
 /** ui = button/nav labels; content = lesson text & math objects; manual = explicit 🔊 button */
 export type SpeakKind = 'ui' | 'content' | 'manual';
@@ -52,23 +53,61 @@ export function SpeechProvider({ children }: { children: ReactNode }) {
 
   // Delegated click-to-speak: any element with data-speak="…" speaks on click
   // (or Enter/Space on buttons, which fire click). Never on hover.
+  // CAPTURE phase: the pressed thing's own words are spoken before the page
+  // handles the press, so what the press makes the page say (a hint, the
+  // host's next line, a friend's idea) comes second and replaces the label,
+  // instead of being cut off by it. (TapGuard listens earlier still, on the
+  // window, so a press it ignores says nothing either.)
+  // Except a click ON an <input> (a radio or checkbox, by key or through its
+  // label): the browser has already ticked it, and speaking updates React
+  // state, which would re-render the controlled input back to unticked before
+  // React sees the change. Those speak after the page has handled the click.
   useEffect(() => {
     // A click on a <label> also fires a click on its <input>: speak once.
     let last: { el: Element; at: number } | null = null;
-    const onClick = (e: MouseEvent) => {
-      const target = e.target as Element | null;
+    const once = (el: Element) => {
+      const now = Date.now();
+      if (last && last.el === el && now - last.at < 400) return false;
+      last = { el, at: now };
+      return true;
+    };
+    // A button that cannot be pressed yet says why, briefly (點什麼都念 only:
+    // 'ui'), so a child who cannot read the grey button is not left with silence.
+    const speakNotYet = (btn: Element) => {
+      if (once(btn)) say(notYetText(btn), 'ui', btn);
+    };
+    const speakFor = (target: Element | null) => {
       const el = target?.closest?.('[data-speak]');
       if (!el) return;
       if ((el as HTMLButtonElement).disabled) return;
-      const now = Date.now();
-      if (last && last.el === el && now - last.at < 400) return;
-      last = { el, at: now };
+      if (el.getAttribute('aria-disabled') === 'true') return speakNotYet(el);
+      if (!once(el)) return;
       const text = el.getAttribute('data-speak');
       const kind = (el.getAttribute('data-speak-kind') as SpeakKind) || 'content';
       if (text) say(text, kind, el);
     };
-    document.addEventListener('click', onClick);
-    return () => document.removeEventListener('click', onClick);
+    // A disabled button gets no click, only the pointer's own events (a touch
+    // or a mouse button lifted on it; a finger that scrolls away is cancelled
+    // instead, so scrolling over one stays quiet).
+    const onPointerUp = (e: PointerEvent) => {
+      const btn = (e.target as Element | null)?.closest?.('button');
+      if (btn && btn.matches(':disabled')) speakNotYet(btn);
+    };
+    const isInput = (t: EventTarget | null) => t instanceof HTMLInputElement;
+    const early = (e: MouseEvent) => {
+      if (!isInput(e.target)) speakFor(e.target as Element | null);
+    };
+    const late = (e: MouseEvent) => {
+      if (isInput(e.target)) speakFor(e.target as Element | null);
+    };
+    document.addEventListener('click', early, true);
+    document.addEventListener('click', late);
+    document.addEventListener('pointerup', onPointerUp, true);
+    return () => {
+      document.removeEventListener('click', early, true);
+      document.removeEventListener('click', late);
+      document.removeEventListener('pointerup', onPointerUp, true);
+    };
   }, [say]);
 
   // stable callbacks: components may list them as effect dependencies

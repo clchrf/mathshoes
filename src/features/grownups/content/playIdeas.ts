@@ -1,5 +1,5 @@
 // 這週一起玩: offline play ideas for a grown-up and a child, two or three per
-// strand A–I, with things every Taiwanese home has. Each idea is a plain
+// strand A–K (J and K are shown once their planned skills ship), with things every Taiwanese home has. Each idea is a plain
 // activity a parent can start in a minute; the math is the game itself.
 // The page picks three a week from the child's current skills (../guide.ts).
 import type { StageId } from '../../../curriculum/types';
@@ -319,5 +319,47 @@ export const PLAY_IDEAS: PlayIdea[] = [
     say: '慢慢想沒關係：先算會的，再多一點或少一點。',
     skillIds: ['I9', 'I10'],
     ages: [7, 9],
+  },
+  // J 分數 (planned for grade 3: docs/ROADMAP.md)
+  {
+    id: 'j-fold-paper',
+    strand: 'J',
+    title: '摺紙找一半',
+    materials: '幾張長方形的紙',
+    steps: ['把紙對摺，打開來問：「兩邊一樣大嗎？」一樣大的一邊是二分之一。', '再對摺一次，打開來數一數有幾份：一份是四分之一。', '再拿一張紙，摺成一大一小的兩塊，問：「這樣一塊是二分之一嗎？」一起說說看為什麼不是。'],
+    say: '一樣大的才是平分，一份是幾分之一。',
+    skillIds: ['J1', 'J2'],
+    ages: [7, 9],
+  },
+  {
+    id: 'j-paper-strips',
+    strand: 'J',
+    title: '紙條比一比',
+    materials: '兩張一樣長的紙條',
+    steps: ['一張摺成 2 份，一張摺成 4 份，打開來。', '兩張紙條上下排好、左邊對齊，比一比：二分之一和四分之一，哪一份比較長？', '再數一數：2 個四分之一和二分之一，是不是一樣長？'],
+    say: '切成越多份，一份就越小。',
+    skillIds: ['J3', 'J2'],
+    ages: [7, 9],
+  },
+  // K 量和單位 (planned for grade 3: docs/ROADMAP.md)
+  {
+    id: 'k-pour-water',
+    strand: 'K',
+    title: '倒水比一比',
+    materials: '兩個形狀不一樣的瓶子或杯子、一個小杯子、水',
+    steps: ['先猜一猜：哪一個裝得比較多？', '把一個裝滿，倒進另一個，看會不會滿出來。', '再用同一個小杯子量，兩個各可以倒幾杯？'],
+    say: '高的不一定裝得多，倒倒看就知道。',
+    skillIds: ['K1', 'K2'],
+    ages: [6, 9],
+  },
+  {
+    id: 'k-heavy-light',
+    strand: 'K',
+    title: '掂一掂、秤一秤',
+    materials: '家裡的東西（一顆蘋果、一本書、一個空盒子），有廚房秤更好',
+    steps: ['兩手各拿一樣東西，掂掂看，哪一個比較重？', '大的東西一定比較重嗎？拿空盒子和蘋果比一比。', '有廚房秤的話，秤一秤，看指針停在哪裡：1000 公克就是 1 公斤。'],
+    say: '先用手掂一掂，再用秤看看。',
+    skillIds: ['K5', 'K7'],
+    ages: [6, 9],
   },
 ];

@@ -158,7 +158,7 @@ function TimesTables({ state, setState, level, record, say, finishPiece }: GameA
     const el = f === 'ask' ? askRef.current : f === 'next' ? nextRef.current : f === 'choose' ? chooseRef.current : null;
     if (!el) return;
     focus.current = null;
-    el.focus();
+    el.focus({ preventScroll: true });
   });
 
   useEffect(() => {
@@ -301,8 +301,8 @@ function TimesTables({ state, setState, level, record, say, finishPiece }: GameA
             onConfirm={confirmPick}
           />
           {solved ? (
-            <div className="tt__found">
-              <p className="tt__found-line">
+            <div className="tt__found game-found">
+              <p className="tt__found-line game-found__line">
                 <Zh speak>{found}</Zh>
               </p>
               <Button ref={nextRef} label={lastOfPiece ? '完成這一小段' : '下一個'} iconAfter="arrow-right" variant="primary" size="lg" onClick={next} />

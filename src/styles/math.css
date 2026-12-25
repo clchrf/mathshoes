@@ -39,14 +39,16 @@
 .equation--sm {
   font-size: 1.1rem;
 }
+/* An equation never breaks; on a narrow phone with 150% text it stops growing
+   where it still fits its card (with 100% text the caps change nothing). */
 .equation--md {
-  font-size: 1.5rem;
+  font-size: min(1.5rem, 9vw);
 }
 .equation--lg {
-  font-size: 2rem;
+  font-size: min(2rem, 12vw);
 }
 .equation--xl {
-  font-size: clamp(2rem, 8vw, 3rem);
+  font-size: min(clamp(2rem, 8vw, 3rem), 14vw);
 }
 
 /* Ten-frame */
@@ -156,23 +158,38 @@ button.ten-frame__cell:hover {
   height: 44px;
   z-index: 2;
   pointer-events: none;
+  /* the frog's track measures its moves in this row's width (cqi) */
+  container-type: inline-size;
 }
 .number-line {
   /* one hop: the frog slides and the arc draws over the same time */
-  --hop-dur: calc(var(--dur) * 3);
+  --hop-dur: var(--t-move);
+}
+/* a point that moves along the row: --at (0–100) is the frog's place in % of the line,
+   1cqi is 1% of the row, so it travels by transform only and never sticks out of the line */
+.number-line__frog-track {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0;
+  height: 0;
+  transform: translateX(calc(var(--at, 0) * 1cqi));
+  transition: transform var(--hop-dur) var(--ease);
 }
 .number-line__frog {
   position: absolute;
+  left: 0;
   bottom: 0;
+  /* its own size: the track it sits on has no width (an svg's max-width: 100% would shrink it to 0) */
+  width: max-content;
   transform: translateX(-50%);
-  transition: left var(--hop-dur) var(--ease);
 }
 .number-line__hop {
   display: block;
 }
 /* Up and back down once per jump — no bouncing in place. */
 .number-line__hop.is-hopping {
-  animation: nl-hop var(--hop-dur) ease-in-out;
+  animation: nl-hop var(--hop-dur) var(--ease-in-out);
 }
 @keyframes nl-hop {
   0% {
@@ -191,7 +208,7 @@ button.ten-frame__cell:hover {
     transform: translateY(0) scale(1, 1);
   }
 }
-.number-line.no-motion .number-line__frog,
+.number-line.no-motion .number-line__frog-track,
 .number-line.no-motion .number-line__hop,
 .number-line.no-motion .number-line__arc,
 .number-line.no-motion .number-line__jump-size {
@@ -266,7 +283,8 @@ button.number-line__tick:hover .number-line__mark {
   }
 }
 
-/* Base-ten */
+/* Base-ten blocks: place value, so they carry the place colours
+   (a ten = blue bar, a one = yellow cube; DESIGN_SYSTEM.md 數學物件的顏色) */
 .base-ten {
   display: flex;
   align-items: flex-end;
@@ -288,19 +306,19 @@ button.number-line__tick:hover .number-line__mark {
   justify-items: center;
   gap: 0;
   padding: 3px;
-  border: 2px solid var(--c-ink);
+  border: 2px solid var(--math-ten-rim);
   border-radius: 6px;
-  background: var(--accent-soft);
+  background: var(--math-ten-soft);
 }
 .ten-rod__cell {
   display: block;
-  background: var(--accent);
-  border: 1.5px solid var(--c-ink);
+  background: var(--math-ten);
+  border: 1.5px solid var(--math-ten-rim);
   border-radius: 2px;
 }
 .unit-cube {
   display: inline-block;
-  background: var(--accent);
-  border: 2px solid var(--c-ink);
+  background: var(--math-one);
+  border: 2px solid var(--math-one-rim);
   border-radius: 3px;
 }

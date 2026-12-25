@@ -1,12 +1,8 @@
 // 池塘冒險 (Sam's world) lives inside 探險: this wraps its pages in the pond
-// theme (scoped colours and type) so the rest of the site keeps its look.
+// page background. Colours and type are the whole site's (tokens.css).
 import { Suspense } from 'react';
 import { Outlet } from 'react-router-dom';
 import { Preparing } from '../../app/Preparing';
-import '@fontsource/huninn/400.css';
-import '@fontsource/nunito/700.css';
-import '@fontsource/nunito/800.css';
-import '@fontsource/nunito/900.css';
 import './pond.theme.css';
 
 export function PondShell() {

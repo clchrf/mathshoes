@@ -14,6 +14,7 @@ import { ProgressProvider } from "../progress/ProgressContext";
 import { PlaygroundPage } from "./PlaygroundPage";
 import { GAMES } from "./games";
 import { activityFor } from "../../world/activities";
+import { isWorkPress } from "../world/visitWork";
 import { LabPage } from "../laboratory/LabPage";
 import { LAB_ITEMS } from "../laboratory/labItems";
 
@@ -57,11 +58,16 @@ function pressEverything() {
 afterEach(() => {
   cleanup();
   localStorage.clear();
+  sessionStorage.clear();
 });
 
 describe("playground pages", () => {
   it("我做完了 records the game as done for today (not right or wrong) and goes back to its place", async () => {
     await renderAt("/play/maketen");
+    // not offered before the child has done anything here (visitWork.ts)
+    expect(screen.queryByRole("button", { name: "我做完了" })).toBeNull();
+    const work = [...document.querySelectorAll<HTMLElement>("main button")].find(isWorkPress);
+    fireEvent.click(work!);
     fireEvent.click(screen.getByRole("button", { name: "我做完了" }));
     const saved = JSON.parse(
       localStorage.getItem("mathshoes:v1:progress") ?? "{}",
