@@ -95,7 +95,7 @@
 }
 .dot-card.can-animate .dot-card__cover,
 .dot-card.can-animate .dot-card__groups {
-  animation: ns-fade var(--dur) var(--ease);
+  animation: ns-fade var(--t-enter) var(--ease-out);
 }
 @keyframes ns-fade {
   from {
@@ -198,7 +198,7 @@
   background: var(--c-ink);
 }
 .pair-view.can-animate .pair-link__line {
-  animation: ns-grow calc(var(--dur) * 2) var(--ease);
+  animation: ns-grow var(--t-change) var(--ease-out);
   transform-origin: left center;
 }
 @keyframes ns-grow {
@@ -242,7 +242,7 @@
   overflow: visible;
 }
 .cons-ball.can-animate {
-  transition: transform calc(var(--dur) * 2) var(--ease);
+  transition: transform var(--t-move) var(--ease-out);
 }
 .cons-controls {
   display: flex;

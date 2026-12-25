@@ -35,12 +35,12 @@
   border-bottom: var(--bw) solid var(--hairline);
 }
 .card-preview > svg {
-  transition: transform calc(var(--dur) * 3) var(--ease-out);
+  transition: transform var(--t-move) var(--ease-out);
   display: block;
   width: 100%;
   height: auto;
   /* each play starts with a short soft fade, so a replay is not a hard cut */
-  animation: cp-enter calc(var(--dur) * 2) ease-out both;
+  animation: cp-enter var(--t-change) var(--ease-out) both;
 }
 @keyframes cp-enter {
   from {
@@ -55,8 +55,11 @@
   }
 }
 
-/* Before the tile is seen, hold the first frame. */
-.card-preview.is-waiting .a {
+/* Before the tile is seen, hold the first frame. A dialog on top (the rest
+   reminder) holds the previews behind it too. */
+.card-preview.is-waiting .a,
+:root:has(dialog[open]) .card-preview .a,
+:root:has(dialog[open]) .card-preview > svg {
   animation-play-state: paused;
 }
 

@@ -12,7 +12,7 @@
 .fossil-site__bone {
   position: absolute;
   transform: translate(-50%, -50%);
-  animation: m-pop calc(var(--dur) * 1.4) var(--ease) both;
+  animation: m-pop var(--t-enter) var(--ease-spring) both;
 }
 .fossil-site__bone.is-buried {
   visibility: hidden;
@@ -22,7 +22,9 @@
   top: -4%;
   width: 39%;
   height: 108%;
-  transition: opacity calc(var(--dur) * 3) var(--ease), transform calc(var(--dur) * 3) var(--ease);
+  transition:
+    opacity var(--t-move) var(--ease-out),
+    transform var(--t-move) var(--ease-out);
 }
 .fossil-site__dirt.is-gone {
   opacity: 0;
@@ -62,7 +64,7 @@
   background: #8b6a4f;
 }
 .fossil-box__cell.is-filled .bone-piece {
-  animation: m-pop calc(var(--dur) * 1.4) var(--ease) both;
+  animation: m-arrive var(--t-move) var(--ease-out) both;
 }
 
 .fossil-pack {
@@ -101,15 +103,15 @@
 .fossil-reveal__art {
   width: min(100%, 380px);
   height: auto;
-  animation: m-fade calc(var(--dur) * 2) var(--ease) both;
+  animation: m-fade var(--t-change) var(--ease-out) both;
 }
 /* The dug-up bones fly back onto the slab one by one, in the order they
    were found. --dur is 0 with motion off: the fossil is simply there. */
 .fossil-piece {
   transform-box: fill-box;
   transform-origin: center;
-  animation: fossil-piece-in calc(var(--dur) * 3) var(--ease-out) both;
-  animation-delay: calc(var(--dur) * var(--i, 0) * 0.7);
+  animation: fossil-piece-in var(--t-move) var(--ease-out) both;
+  animation-delay: calc(var(--t-press) * var(--i, 0) * 0.7);
 }
 .fossil-piece--last {
   --i: 16;

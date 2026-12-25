@@ -48,7 +48,7 @@
   display: inline-flex;
 }
 .comp-arrive {
-  animation: comp-arrive calc(var(--dur) * 2) var(--ease);
+  animation: comp-arrive var(--t-change) var(--ease-out);
 }
 @keyframes comp-arrive {
   from {

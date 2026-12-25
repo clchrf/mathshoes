@@ -69,7 +69,7 @@
 }
 /* a new frame fades in once, only when motion is allowed */
 .theater-frame {
-  animation: theater-in calc(var(--dur, 180ms) * 2) var(--ease, ease-out) both;
+  animation: theater-in var(--t-change) var(--ease-out) both;
 }
 .theater-player.no-motion .theater-frame {
   animation: none;

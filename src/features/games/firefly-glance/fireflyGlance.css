@@ -52,7 +52,7 @@
   max-height: min(42vh, 330px);
 }
 .ffg__flies--fade {
-  animation: ffg-light-up calc(var(--dur, 180ms) * 2.4) var(--ease, ease-out) both;
+  animation: ffg-light-up var(--t-change) var(--ease-out) both;
 }
 @keyframes ffg-light-up {
   from {

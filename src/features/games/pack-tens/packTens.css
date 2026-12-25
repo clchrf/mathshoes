@@ -164,7 +164,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .pt-bar--fresh svg {
-    animation: pt-pack calc(var(--dur, 180ms) * 2) var(--ease, ease-out) both;
+    animation: pt-pack var(--t-change) var(--ease-out) both;
     transform-origin: 50% 100%;
   }
 }

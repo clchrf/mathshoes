@@ -7,7 +7,7 @@
 //   the exact spot it stands on (its number is NOT shown before 確定).
 // - After 確定 the lily pad appears at the true spot, the frog hops there and
 //   the dashed hop is the gap, labelled in steps ("差 2 步").
-import type { MouseEvent } from 'react';
+import type { CSSProperties, MouseEvent } from 'react';
 import { FrogMascot, type FrogMood } from '../../../components/branding/FrogMascot';
 import { LilyPad } from '../../../components/manipulatives/LilyPad';
 import { Zh } from '../../../components/zhuyin/ZhuyinText';
@@ -89,13 +89,13 @@ export function LilyLine({ max, frogAt, frogMood, pad, marks, hop, labels, point
             <LilyPad frame={false} unit={9} />
           </span>
         )}
-        <span
-          className={`lp-frog${motion ? ' lp-frog--moving' : ''}${pad !== null && frogAt === pad ? ' lp-frog--on-pad' : ''}`}
-          style={{ left: pct(frogAt, max) }}
-          data-at={frogAt}
-        >
-          <span key={motion && jumped ? frogAt : 0} className={motion && jumped ? 'lp-frog__hop' : undefined}>
-            <FrogMascot pose={jumped ? 'jump' : 'stand'} lively={false} mood={frogMood} size={96} />
+        {/* --at is the frog's place in % of the line; the CSS turns it into a translateX, so
+            the frog travels by transform only (no layout, no repaint of the line) */}
+        <span className={`lp-frog-track${motion ? ' lp-frog-track--moving' : ''}`} style={{ '--at': (frogAt / max) * 100 } as CSSProperties}>
+          <span className={`lp-frog${motion ? ' lp-frog--moving' : ''}${pad !== null && frogAt === pad ? ' lp-frog--on-pad' : ''}`} data-at={frogAt}>
+            <span key={motion && jumped ? frogAt : 0} className={motion && jumped ? 'lp-frog__hop' : undefined}>
+              <FrogMascot pose={jumped ? 'jump' : 'stand'} lively={false} mood={frogMood} size={96} />
+            </span>
           </span>
         </span>
         <span className="lp-line__bar" />

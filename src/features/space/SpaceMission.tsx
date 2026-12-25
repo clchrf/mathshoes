@@ -351,7 +351,8 @@ function VerticalLine({ flight, jumps, position, planet, arrived, motion }: { fl
       {jumpPath(flight.start, jumps).map((j, i) => (
         <span
           key={i}
-          className="space-line__jump"
+          // a new jump grows from where the rocket was (scaleY, no layout)
+          className={`space-line__jump ${j.to < j.from ? 'is-down' : ''}`}
           style={{ bottom: pct(Math.min(j.from, j.to)), height: `calc(${pct(Math.abs(j.to - j.from))})`, left: `${58 + (i % 6) * 9}px` }}
         />
       ))}
@@ -362,9 +363,12 @@ function VerticalLine({ flight, jumps, position, planet, arrived, motion }: { fl
           <Zh>{planet}</Zh> <span className="num">{flight.target}</span>
         </span>
       </div>
-      <div className="space-line__rocket" style={{ bottom: pct(position) }}>
-        <Rocket small motion={motion} />
-        <span className="space-line__tag space-line__tag--rocket num">{position}</span>
+      {/* the track is as tall as the line, so translateY(-n%) lifts the rocket to n: it flies by transform only */}
+      <div className="space-line__rocket-track" style={{ transform: `translateY(-${pct(position)})` }}>
+        <div className="space-line__rocket">
+          <Rocket small motion={motion} />
+          <span className="space-line__tag space-line__tag--rocket num">{position}</span>
+        </div>
       </div>
     </div>
   );

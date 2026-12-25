@@ -33,7 +33,10 @@
   width: 92px;
   height: auto;
   flex: none;
-  transition: transform calc(var(--dur) * 7) cubic-bezier(0.5, 0, 0.9, 0.4), opacity calc(var(--dur) * 7) ease-in;
+  /* lift-off: slow at first, then away (two moves long) */
+  transition:
+    transform calc(var(--t-move) * 2) var(--ease-in),
+    opacity calc(var(--t-move) * 2) var(--ease-in);
 }
 .space-rocket.is-launched {
   transform: translateY(-110%);
@@ -76,7 +79,7 @@
   height: 34px;
 }
 .space-tank__cell.is-new .space-fuel {
-  animation: m-pop calc(var(--dur) * 1.6) var(--ease) both;
+  animation: m-arrive var(--t-move) var(--ease-out) both;
 }
 .space-tank__label {
   font-weight: 800;
@@ -145,7 +148,16 @@
   width: 4px;
   border-radius: 2px;
   background: var(--accent);
-  transition: height calc(var(--dur) * 5) var(--ease);
+  transform-origin: bottom;
+  animation: space-grow calc(var(--t-move) * 2) var(--ease-out) both;
+}
+.space-line__jump.is-down {
+  transform-origin: top;
+}
+@keyframes space-grow {
+  from {
+    transform: scaleY(0);
+  }
 }
 .space-line__rocket,
 .space-line__planet {
@@ -155,9 +167,20 @@
   gap: var(--s-2);
   transform: translateY(50%);
 }
-.space-line__rocket {
+/* as tall as the line: translateY(-n%) of its own height is n% of the line */
+.space-line__rocket-track {
+  position: absolute;
   left: 120px;
-  transition: bottom calc(var(--dur) * 6) var(--ease);
+  right: 0;
+  bottom: 0;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+  transition: transform calc(var(--t-move) * 2) var(--ease-in-out);
+}
+.space-line__rocket {
+  bottom: 0;
+  left: 0;
 }
 .space-line__rocket .space-rocket {
   transform: translateY(-34%);
@@ -196,9 +219,10 @@
 .space-line__tag--rocket {
   background: var(--accent);
 }
-.space-line.no-motion .space-line__rocket,
+.space-line.no-motion .space-line__rocket-track,
 .space-line.no-motion .space-line__jump {
   transition: none;
+  animation: none;
 }
 .space-expression {
   margin: 0;

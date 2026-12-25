@@ -92,8 +92,16 @@ export function BreakReminder() {
     if (!d) return;
     const shouldShow = open || p === 'resting' || p === 'rested';
     if (shouldShow && !d.open) {
-      d.showModal?.();
-      say(p === 'rested' ? '休息好了！歡迎回來。' : '休息一下吧。', 'content');
+      // open after the page under it has painted once, so a slow phone spends
+      // the dialog's rise on the dialog, not on drawing the new page
+      let raf = requestAnimationFrame(() => {
+        raf = requestAnimationFrame(() => {
+          if (d.open) return;
+          d.showModal?.();
+          say(p === 'rested' ? '休息好了！歡迎回來。' : '休息一下吧。', 'content');
+        });
+      });
+      return () => cancelAnimationFrame(raf);
     } else if (!shouldShow && d.open) d.close();
   }, [open, p, say]);
 
@@ -160,7 +168,7 @@ export function BreakReminder() {
             {/* near the top, far from where 我去休息了 was: a double tap on that never ends the rest */}
             <Button label="我還想再玩一下" variant="ghost" settle="leave" onClick={more} />
             <div className="break-progress" role="progressbar" aria-label="休息了多久" aria-valuemin={0} aria-valuemax={settings.restMinutes} aria-valuenow={restedMin} aria-valuetext={`休息了 ${restedMin} 分鐘`}>
-              <span style={{ width: `${Math.round(progress * 100)}%` }} />
+              <span style={{ transform: `scaleX(${Math.round(progress * 100) / 100})` }} />
             </div>
             <RestIdeas />
           </div>
