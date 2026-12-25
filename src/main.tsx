@@ -17,15 +17,19 @@ import './styles/motion.css';
 import { App } from './app/App';
 import { installChunkReload } from './app/chunkLoad';
 import { registerOffline } from './offline/registerOffline';
+import { whenStyled } from './app/mainStyles';
 
 // a page's file that fails to load (flaky network, new version) reloads once
 installChunkReload();
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+// the first screen (index.html) stays until the site's styles are on; then the site replaces it
+void whenStyled().then(() => {
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
+});
 
 // the offline copy (published site only)
 registerOffline();

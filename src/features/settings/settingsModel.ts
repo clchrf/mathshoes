@@ -20,6 +20,8 @@ export interface Settings {
   speechMode: SpeechMode;
   speechRate: number;
   speechVolume: number;
+  /** the reading voice chosen in 設定 (a voice id on this device; '' = choose automatically) */
+  speechVoice: string;
   soundEffects: boolean;
   motion: MotionMode;
   focusMode: boolean;
@@ -63,6 +65,7 @@ export const DEFAULT_SETTINGS: Settings = {
   speechMode: 'manual',
   speechRate: 0.9,
   speechVolume: 1,
+  speechVoice: '',
   soundEffects: true,
   motion: 'auto',
   focusMode: false,
@@ -113,6 +116,7 @@ export function sanitizeSettings(raw: unknown): Settings {
   pick('speechMode', (v) => v === 'all' || v === 'content' || v === 'manual' || v === 'off');
   pick('speechRate', inRange('speechRate'));
   pick('speechVolume', inRange('speechVolume'));
+  pick('speechVoice', (v) => typeof v === 'string' && v.length <= 300);
   pick('motion', (v) => v === 'auto' || v === 'on' || v === 'off');
   pick('hintStart', (v) => v === 1 || v === 2 || v === 3);
   pick('playMinutes', inRange('playMinutes'));

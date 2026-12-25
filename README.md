@@ -27,6 +27,7 @@ npm run preview      # 預覽 dist/
 ```bash
 npm test                 # Vitest：數學、注音資料與覆蓋、適性探索、推薦、設定、語音、元件
 npm run test:e2e         # Playwright：完整流程、6 種寬度、axe、注音與朗讀、截圖
+npm run test:preview     # 建置後的網站：模擬手機（WebKit／Chromium）、慢速網路、第一個畫面、離線
 npm run zhuyin:check     # 列出網站裡還沒有讀音的漢字
 ```
 
@@ -149,9 +150,19 @@ VITE_BASE=/mathshoes/ npm run build
 
 ### GitHub Pages
 
-網址：<https://clchrf.github.io/mathshoes/>
+網址：<https://mathshoes.clchrf.com/>（自訂網域）
 
-推到 `main` 時，`.github/workflows/deploy-pages.yml` 會自動：執行 `npm test` → 用 `VITE_BASE=/mathshoes/` 建置 → 把 `index.html` 複製成 `404.html`（GitHub Pages 沒有前端路由的導回，靠它讓 `/mathshoes/town/lift` 這類網址直接打開或重新整理也能用）→ 發布。測試沒過就不會發布。
+推到 `main` 時，`.github/workflows/deploy-pages.yml` 會自動：執行 `npm test` → 用 `VITE_BASE=/` 建置 → 把 `index.html` 複製成 `404.html`（GitHub Pages 沒有前端路由的導回，靠它讓 `/town/lift` 這類網址直接打開或重新整理也能用）→ 發布。測試沒過就不會發布。
+
+### PR 自動檢查
+
+每個 pull request（包括目標是另一個分支的疊加 PR）都會跑 `.github/workflows/pr-checks.yml`，三組同時進行：
+
+- 型別、lint、單元測試（含注音覆蓋）、建置
+- E2E（Chromium，開發伺服器）
+- 建置後的網站：`npm run test:preview`（模擬小 iPhone 與小 Android 手機、大按鈕、慢速網路、第一個畫面、離線）
+
+在 GitHub 上 Playwright 失敗會重試一次，重試才過的會標成 flaky。失敗時可以在 Actions 頁面下載 `test-results`（含 trace）。
 
 ## 沒有網路也能用、第一次打開比較輕
 
@@ -175,7 +186,7 @@ VITE_BASE=/mathshoes/ npm run build
 - 照平常發布就好，不用改版本號：檔案清單的內容一變，`sw.js` 就不一樣，瀏覽器下次檢查（打開網站時，或開著網站超過一小時後再回到這個分頁）會在背景下載新版。
 - 新版**不會**讓正在玩的畫面突然重新整理；下一次打開或重新整理時才用新版。已經開著的舊畫面可以繼續用：上一版的檔案會留到再下一版。
 - 檔名沒變的檔案（內容一樣）不會重新下載；網站共用的程式放在 `shell` 檔案裡（`vite-plugins/chunks.ts`），改一個遊戲只會換掉那個遊戲和很小的入口檔。
-- 測試離線：`npm run build && npx vite preview --port 5216`，再用 `PREVIEW_URL=http://localhost:5216` 跑 `e2e/offline.spec.ts`（設定檔的 `baseURL` 要指向預覽；平常的 E2E 會跳過這個測試）。也可以在 Chrome 開發者工具 › Application › Service workers 勾「Offline」試。
+- 測試離線：`npm run test:preview`（會先建置，再對預覽跑 `e2e/offline.spec.ts` 和 `e2e/phones.spec.ts`；平常的 E2E 會跳過這兩個）。要測正式網站：`PREVIEW_URL=https://mathshoes.clchrf.com npx playwright test -c playwright.preview.config.ts`。也可以在 Chrome 開發者工具 › Application › Service workers 勾「Offline」試。
 - 萬一 service worker 本身有錯：修好再發布就好。瀏覽器檢查 `sw.js` 時不經過一般的快取，所以裝置會在下一次打開網站時拿到修好的版本；新版啟用時會刪掉舊版存的檔案（只留上一版）。
 
 ## 授權與素材

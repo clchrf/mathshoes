@@ -80,6 +80,18 @@ export function dayNumber(now: number): number {
   return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY_MS);
 }
 
+/**
+ * Warm-up rank by how many calendar days ago an activity was last played:
+ * 0 = 2–7 days (a gentle gap, the best time to come back), 1 = longer ago,
+ * 2 = yesterday or later (too soon). Spacing helps (EVIDENCE #37, adults —
+ * unverified for children), so this only orders the choice; never shown.
+ */
+export function revisitRank(lastAt: number, now: number): number {
+  const gap = Math.round((startOfDay(now) - startOfDay(lastAt)) / DAY_MS);
+  if (gap >= 2 && gap <= 7) return 0;
+  return gap > 7 ? 1 : 2;
+}
+
 export function playedToday(log: ActivityLogLike | undefined, now: number): boolean {
   return !!log && log.lastAt >= startOfDay(now) && log.lastAt <= now + DAY_MS;
 }
@@ -199,6 +211,7 @@ export function planDay(input: JourneyInput): DayPlan {
   const stops: JourneyStop[] = [];
 
   // main first (the reason for the day), then a warm-up that is not the same activity
+  // (warm-up: played before, preferably 2–7 days ago, then longer ago, then yesterday)
   const mainSkillId = nextSkill(input);
   const mainActivity = mainSkillId
     ? best(
@@ -211,7 +224,7 @@ export function planDay(input: JourneyInput): DayPlan {
 
   const familiar = activities.filter((a) => !used.has(a.id) && a.skillIds.length > 0 && a.skillIds.every((id) => met.has(id)) && !today(a));
   const warmup =
-    best(familiar, (a) => [lastAt(a) ? 0 : 1, lastAt(a), KIND_RANK[a.kind]]) ??
+    best(familiar, (a) => [lastAt(a) ? 0 : 1, lastAt(a) ? revisitRank(lastAt(a), now) : 0, lastAt(a), KIND_RANK[a.kind]]) ??
     // a first day: the easiest thing that is ready now
     best(
       activities.filter((a) => !used.has(a.id) && a.placeId !== 'shop'),
