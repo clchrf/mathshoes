@@ -32,6 +32,9 @@
   --math-hundred: #ff7e5f; /* a hundred (square) */
   --math-hundred-rim: #c24d30; /* 4.8:1 */
   --math-hundred-soft: #ffe3da;
+  --math-thousand: #7152be; /* a thousand (cube) */
+  --math-thousand-rim: #4e3496; /* 9.3:1 */
+  --math-thousand-soft: #e6dff6;
 
   /* SCENE: mood washes, backgrounds only — never on math objects */
   --scene-pond: #ddefea;

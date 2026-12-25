@@ -62,7 +62,7 @@ export function ThingIcon({ thing, size }: { thing: Thing; size: number }) {
 const chunks = (n: number, size: number) => Array.from({ length: Math.ceil(n / size) }, (_, i) => Math.min(size, n - i * size));
 
 /** The basket: `count` things, in fives (or ringed by `ring` with hint 3). */
-function Basket({ thing, count, ring, rows }: { thing: Thing; count: number; ring: number | null; rows: number }) {
+export function Basket({ thing, count, ring, rows }: { thing: Thing; count: number; ring: number | null; rows: number }) {
   const groups = ring ? [...chunks(count - (count % ring), ring), ...(count % ring ? [count % ring] : [])] : chunks(count, 5);
   const rings = ring ? Math.floor(count / ring) : 0;
   // where each group starts in the basket (keys stay put while things leave)
@@ -89,7 +89,7 @@ function Basket({ thing, count, ring, rows }: { thing: Thing; count: number; rin
 }
 
 /** The frogs with their plates: `steps` things on each plate. */
-function Frogs({ t, steps, fromStep }: { t: PackTask; steps: number; fromStep: number | null }) {
+export function Frogs({ t, steps, fromStep }: { t: PackTask; steps: number; fromStep: number | null }) {
   return (
     <ul className="pk-frogs" aria-hidden="true">
       {Array.from({ length: t.unit }, (_, i) => (

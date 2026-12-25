@@ -1,0 +1,511 @@
+/* 千的倉庫 — the picture on top (the place-value table, its buttons), then the
+   question and the answers. The same look as 皮夾 (bigBills.css): a sunken
+   stage, a white table with ink lines, words in frames. Piece sizes follow
+   the room the table has (container queries), so four columns fit at 320px. */
+.tw {
+  display: grid;
+  gap: var(--s-4);
+  width: 100%;
+  max-width: 860px;
+  margin-inline: auto;
+  min-width: 0;
+}
+
+/* ---------- the picture ---------- */
+.tw__stage {
+  display: grid;
+  gap: var(--s-3);
+  min-width: 0;
+  padding: var(--s-4) var(--s-3) var(--s-3);
+  border-radius: 24px;
+  background: var(--surface-sunken, #f3f6f4);
+}
+.tw-board {
+  container-type: inline-size;
+  display: grid;
+  justify-items: center;
+  gap: var(--s-3);
+  min-width: 0;
+}
+
+/* the table: 千位｜百位｜十位｜個位, the thousands a little wider (cubes are wide) */
+.tw-table {
+  --cube: 26px;
+  --flat: 18px;
+  --bar: 36px;
+  --dot: 8px;
+  --gap: 3px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) repeat(3, minmax(0, 1fr));
+  width: 100%;
+  max-width: 720px;
+  box-sizing: border-box;
+  border: 1px solid var(--line, #dde3e0);
+  border-radius: 18px;
+  background: var(--surface, #fff);
+  overflow: hidden;
+}
+@container (min-width: 290px) {
+  .tw-table {
+    --cube: 32px;
+    --flat: 22px;
+    --bar: 42px;
+    --dot: 11px;
+  }
+}
+@container (min-width: 520px) {
+  .tw-table {
+    --cube: 48px;
+    --flat: 30px;
+    --bar: 56px;
+    --dot: 16px;
+    --gap: 4px;
+  }
+}
+@container (min-width: 680px) {
+  .tw-table {
+    --cube: 56px;
+    --flat: 36px;
+    --bar: 64px;
+    --dot: 18px;
+  }
+}
+.tw-cell {
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+  padding: 4px 3px;
+}
+/* a line between the columns (the table's own lines, 3:1) */
+.tw-c2,
+.tw-c3,
+.tw-c4 {
+  border-left: 1.5px solid var(--grid-line, #86908b);
+}
+.tw-head {
+  padding-block: 6px;
+  border-bottom: 1.5px solid var(--grid-line, #86908b);
+  background: var(--surface-sunken, #f3f6f4);
+  font-weight: 800;
+  font-size: 0.95rem;
+  text-align: center;
+}
+/* 千位 on one line when it fits; with big text on a narrow phone, 千 above 位 */
+.tw-head .zy-run {
+  justify-content: center;
+}
+.tw-split > * {
+  min-width: 0;
+  padding: 0 6px;
+  border: 2px dashed var(--c-ink, #1d2522);
+  border-radius: 12px;
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+/* the pieces: the real ones over an invisible layer that keeps room for the most this column holds */
+.tw-body {
+  display: grid;
+  grid-template-areas: 'pile';
+  align-items: end;
+  justify-items: center;
+  padding-block: 8px;
+}
+.tw-layer {
+  grid-area: pile;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: calc(var(--gap) * 2);
+}
+.tw-layer--reserve {
+  visibility: hidden;
+}
+/* read, hint 3: a column with no pieces is framed (write 0 there) */
+.tw-body--empty {
+  outline: 2.5px dashed var(--c-ink, #1d2522);
+  outline-offset: -6px;
+  border-radius: 10px;
+}
+/* a block of ten (two fives); framed when full and the hint asks for it.
+   Bars and ones: a five is a row, the second five above the first. Cubes
+   and hundred-squares are wide: a five is a pile (from the bottom), the
+   second five beside the first. */
+.tw-ten {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: var(--gap);
+  padding: 2px;
+  border-radius: 8px;
+}
+.tw-ten--o .tw-five {
+  gap: 2px;
+}
+.tw-ten--th,
+.tw-ten--h {
+  flex-direction: row;
+  align-items: flex-end;
+}
+.tw-ten--th .tw-five,
+.tw-ten--h .tw-five {
+  flex-direction: column-reverse;
+  flex-wrap: nowrap;
+}
+.tw-ten--full {
+  outline: 2.5px dashed var(--c-ink, #1d2522);
+  outline-offset: 0;
+}
+.tw-five {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--gap);
+  max-width: 100%;
+}
+.tw-piece {
+  display: block;
+  line-height: 0;
+}
+.tw-piece svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.tw-piece--th {
+  width: var(--cube);
+  height: var(--cube);
+}
+.tw-piece--h {
+  width: var(--flat);
+  height: var(--flat);
+}
+.tw-piece--t {
+  width: calc(var(--bar) * 10 / 64);
+  height: var(--bar);
+}
+.tw-piece--o {
+  width: var(--dot);
+  height: var(--dot);
+}
+/* hint pictures: what 拆開 would give, drawn faintly with a dashed edge */
+.tw-piece--ghost {
+  opacity: 0.35;
+  outline: 1.5px dashed var(--c-ink, #1d2522);
+  outline-offset: 1px;
+}
+
+/* digits under the pieces: what the child chose (captioned), or the answer */
+.tw-caption {
+  grid-column: 1 / -1;
+  padding: 2px 8px 0;
+  border-top: 1.5px solid var(--grid-line, #86908b);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-muted, #56625d);
+  line-height: 1.4;
+}
+.tw-digit {
+  min-height: 1.3em;
+  padding-block: 0 4px;
+  font-size: 1.9rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.tw-digit[data-row='chosen'] {
+  text-decoration: underline dashed 2px;
+  text-underline-offset: 6px;
+}
+/* compare: the table of the two numbers keeps its room until it is shown */
+.tw-table--waiting {
+  visibility: hidden;
+}
+
+/* step: the sign (＋ a piece, 再多 1 個十) and the counting strip */
+.tw-sign {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 4px 16px;
+  border: 2px solid var(--c-ink, #1d2522);
+  border-radius: 999px;
+  background: var(--surface, #fff);
+  font-weight: 800;
+  font-size: 1.1rem;
+}
+.tw-sign__op {
+  font-family: var(--font-num);
+  font-size: 1.4rem;
+}
+.tw-sign .tw-piece--th {
+  width: 30px;
+  height: 30px;
+}
+.tw-sign .tw-piece--h {
+  width: 22px;
+  height: 22px;
+}
+.tw-sign .tw-piece--t {
+  width: 6px;
+  height: 36px;
+}
+.tw-sign .tw-piece--o {
+  width: 14px;
+  height: 14px;
+}
+.tw-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tw-strip li {
+  padding: 2px 10px;
+  border: 2px solid var(--c-ink, #1d2522);
+  border-radius: 12px;
+  background: var(--surface, #fff);
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+.tw-strip .tw-strip__ask {
+  border-style: dashed;
+}
+
+/* compare: two numbers, 左邊 and 右邊 */
+.tw-sides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-3);
+  width: 100%;
+  max-width: 560px;
+}
+.tw-side {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: var(--s-3) var(--s-2);
+  border: 1px solid var(--line, #dde3e0);
+  border-radius: 18px;
+  background: var(--surface, #fff);
+}
+.tw-side__number {
+  font-size: clamp(1.8rem, 1.4rem + 2cqi, 2.6rem);
+  font-weight: 800;
+  line-height: 1.2;
+}
+.tw-side__number--words {
+  font-size: clamp(1.2rem, 1rem + 1.5cqi, 1.7rem);
+}
+.tw-side__name {
+  font-weight: 700;
+  color: var(--text-muted, #56625d);
+}
+
+/* ten 1000 元 bills, five and five */
+.tw-bills {
+  display: grid;
+  gap: var(--s-2);
+  justify-items: center;
+}
+.tw-bills__row {
+  display: flex;
+  gap: 6px;
+}
+.tw-bill svg {
+  display: block;
+  width: auto;
+  height: 20px;
+}
+@container (min-width: 380px) {
+  .tw-bill svg {
+    height: 26px;
+  }
+}
+@container (min-width: 520px) {
+  .tw-bill svg {
+    height: 34px;
+  }
+}
+
+/* pieces a button put there come in once (only when motion is allowed) */
+@media (prefers-reduced-motion: no-preference) {
+  .tw-piece.m-arrive {
+    animation-delay: calc(min(var(--i, 0), 9) * var(--t-press) * 0.3);
+  }
+}
+
+/* ---------- buttons under the picture ---------- */
+.tw__listen {
+  display: flex;
+  justify-content: center;
+}
+.tw__tools {
+  display: grid;
+  gap: var(--s-2);
+}
+.tw__note {
+  margin: 0;
+  min-height: 1.7em;
+  font-weight: 700;
+  text-align: center;
+}
+/* 拆開 on the left, 裝一箱 on the right (減少在左，增加在右); with very big
+   text on a narrow phone, 拆開 above 裝一箱 */
+.tw__tool-buttons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8em), 1fr));
+  gap: var(--s-3);
+  width: 100%;
+  max-width: 560px;
+  justify-self: center;
+}
+.tw__tool-buttons > .btn {
+  min-width: 0;
+  width: 100%;
+}
+/* a stepper per column, in the table's order (千位 first); on a phone one
+   row each, 千位 on top, the place's name on the left */
+.tw__steppers {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.tw__steppers .stepper {
+  min-width: 0;
+}
+.tw-split .zy-run {
+  justify-content: center;
+}
+
+/* ---------- the question ---------- */
+.tw__card {
+  display: grid;
+  gap: var(--s-4);
+  min-width: 0;
+}
+.tw__ask {
+  margin: 0;
+  font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem);
+}
+.tw__ask:focus {
+  outline: none;
+}
+.tw .choice__label.num {
+  white-space: nowrap;
+}
+.tw__hand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--s-3);
+}
+.tw__mark {
+  margin: 0;
+  padding: 2px 14px;
+  border: 2px dashed var(--c-ink, #1d2522);
+  border-radius: 999px;
+  font-weight: 800;
+}
+.tw__equation {
+  margin: 0;
+  max-width: 100%;
+}
+.tw__equation .equation {
+  white-space: normal;
+}
+
+@media (max-width: 760px) {
+  .tw__steppers {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 420px;
+    width: 100%;
+    justify-self: center;
+  }
+  .tw__steppers .stepper {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+}
+@media (max-width: 420px) {
+  .tw__stage {
+    padding: var(--s-3) var(--s-2) var(--s-2);
+  }
+  /* 拆開 一個千｜裝一箱: the icon above the words, every word whole */
+  .tw__tool-buttons {
+    gap: var(--s-2);
+  }
+  .tw__tool-buttons > .btn {
+    flex-direction: column;
+    padding-inline: 6px;
+    gap: 2px;
+    font-size: 0.95rem;
+  }
+  /* four numbers: two by two, left → right, then top → bottom */
+  .tw__card:not(.tw__card--sides) .choices__grid {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tw-head {
+    font-size: 0.8rem;
+  }
+  .tw-cell {
+    padding-inline: 1px;
+  }
+  .tw-digit {
+    font-size: 1.5rem;
+  }
+  .tw .choice {
+    padding-inline: 4px;
+  }
+  .tw__card--sides .choices__grid {
+    grid-auto-columns: minmax(min-content, 1fr);
+  }
+  .tw__card--sides .choice {
+    padding-inline: 2px;
+  }
+  .tw__card--sides .choice__label {
+    font-size: 1.1rem;
+  }
+  .tw__card--sides .choice__label .zy-run,
+  .tw .choice__mark .zy-run {
+    flex-wrap: nowrap;
+  }
+  .tw .choice__mark {
+    flex-wrap: wrap;
+    justify-content: center;
+    font-size: 0.8rem;
+  }
+}
+@media (max-width: 360px) {
+  .tw__card--sides .choice__label {
+    font-size: 0.9rem;
+  }
+  .tw .choice__mark {
+    font-size: 0.75rem;
+  }
+}
+
+/* Windows high contrast: the pieces keep their drawing (shape tells them apart) on a light card */
+@media (forced-colors: active) {
+  .tw-table {
+    border: 1px solid CanvasText;
+  }
+  .tw-c2,
+  .tw-c3,
+  .tw-c4,
+  .tw-head,
+  .tw-caption {
+    border-color: CanvasText;
+  }
+  .tw-piece svg {
+    forced-color-adjust: none;
+  }
+}
