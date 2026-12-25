@@ -211,10 +211,19 @@
 /* select / confirm row: 重新選 left, 發射 right */
 .space-go {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
+  gap: var(--s-4);
   width: 100%;
   max-width: 40rem;
+}
+.space-go .zy-run {
+  flex-wrap: nowrap;
+}
+/* when the two wrap, 發射 still sits at the right */
+.space-go > :last-child {
+  margin-inline-start: auto;
 }
 
 /* planets visited */

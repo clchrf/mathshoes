@@ -47,13 +47,6 @@ export function AdultGate({ onPass, back }: { onPass: () => void; back?: { label
 
   return (
     <main id="main" className="page gu-gate">
-      <div className="gu-gate__back">
-        {back ? (
-          <Button label={back.label} icon="arrow-left" variant="quiet" onClick={back.onClick} />
-        ) : (
-          <LinkButton to="/" label="回到孩子的世界" icon="arrow-left" variant="quiet" />
-        )}
-      </div>
       <section className="gu-gate__card" aria-labelledby="gate-title">
         <FrogMascot size={64} />
         <h1 id="gate-title">
@@ -87,6 +80,15 @@ export function AdultGate({ onPass, back }: { onPass: () => void; back?: { label
         </div>
         <Button label="重新輸入" icon="undo" variant="ghost" speak={false} disabled={entered.length === 0} onClick={() => setEntered([])} />
       </section>
+      {/* going back sits at the bottom left (like 上一步), after the keypad, so
+          the first Tab or scan stop is the task, not the way out */}
+      <div className="gu-gate__back">
+        {back ? (
+          <Button label={back.label} icon="arrow-left" variant="quiet" onClick={back.onClick} />
+        ) : (
+          <LinkButton to="/" label="回到孩子的世界" icon="arrow-left" variant="quiet" />
+        )}
+      </div>
     </main>
   );
 }

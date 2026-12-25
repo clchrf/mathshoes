@@ -39,14 +39,16 @@
 .equation--sm {
   font-size: 1.1rem;
 }
+/* An equation never breaks; on a narrow phone with 150% text it stops growing
+   where it still fits its card (with 100% text the caps change nothing). */
 .equation--md {
-  font-size: 1.5rem;
+  font-size: min(1.5rem, 9vw);
 }
 .equation--lg {
-  font-size: 2rem;
+  font-size: min(2rem, 12vw);
 }
 .equation--xl {
-  font-size: clamp(2rem, 8vw, 3rem);
+  font-size: min(clamp(2rem, 8vw, 3rem), 14vw);
 }
 
 /* Ten-frame */

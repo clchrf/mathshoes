@@ -121,12 +121,15 @@ export default function ShopGame() {
       <div className="tool-actions">
         {status !== 'exact' && <Button label="提示" icon="hint" disabled={hint >= 5} onClick={showHint} />}
         <Button label="把錢拿回來" icon="undo" disabled={s.tens === 0 && s.ones === 0} onClick={() => setS({ ...s, tens: 0, ones: 0 })} />
-        {status === 'exact' && piece.last ? (
-          <Button label="完成這一小段" iconAfter="arrow-right" variant="primary" size="lg" onClick={() => piece.next(true, nextItem)} />
-        ) : (
-          <Button label="換一樣東西" icon="swap" onClick={() => piece.next(status === 'exact', nextItem)} />
+        {status === 'exact' && (
+          <Button label={piece.last ? '完成這一小段' : '換一樣東西'} iconAfter="arrow-right" variant="primary" size="lg" onClick={() => piece.next(true, nextItem)} />
         )}
       </div>
+      {status !== 'exact' && (
+        <div className="skip-row" data-scan-group="tools">
+          <Button label="換一樣東西" icon="swap" onClick={() => piece.next(false, nextItem)} />
+        </div>
+      )}
     </Stage>
   );
 }

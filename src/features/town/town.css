@@ -104,7 +104,8 @@ a.town-place:hover {
   display: flex;
   flex-direction: column;
   gap: var(--s-1);
-  min-width: 12rem;
+  min-width: min(12rem, 100%);
+  max-width: 100%;
   padding: var(--s-3) var(--s-4);
   background: var(--surface);
   border: 2px dashed var(--grid-line);

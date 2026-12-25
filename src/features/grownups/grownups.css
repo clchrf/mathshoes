@@ -215,6 +215,15 @@
   border-radius: var(--r-xl);
   text-align: center;
 }
+@media (max-width: 400px) {
+  .gu-gate__card {
+    padding-inline: var(--s-3);
+  }
+  /* 320px: still five keys a row at the usual size (48px each) */
+  .gu-keypad {
+    --gu-key-gap: var(--s-1);
+  }
+}
 .gu-gate__card h1 {
   margin: 0;
 }
@@ -259,8 +268,11 @@
 }
 .gu-keypad {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: var(--s-2);
+  /* five a row; on a narrow phone (or with large buttons) fewer, so no key is
+     narrower than a button may be (48px, 64px with large buttons) */
+  --gu-key-gap: var(--s-2);
+  grid-template-columns: repeat(auto-fit, minmax(max(var(--btn-min), calc((100% - 4 * var(--gu-key-gap)) / 5)), 1fr));
+  gap: var(--gu-key-gap);
   width: 100%;
   max-width: 400px;
   margin-top: var(--s-2);

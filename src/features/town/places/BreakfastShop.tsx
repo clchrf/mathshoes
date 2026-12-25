@@ -142,10 +142,15 @@ export default function BreakfastShop() {
           <>
             <Button label="提示" icon="hint" variant="secondary" disabled={s.hint} onClick={() => setS({ ...s, hint: true })} />
             <Button label="把錢拿回來" icon="undo" disabled={s.tens === 0 && s.ones === 0} onClick={() => setS({ ...s, tens: 0, ones: 0 })} />
-            <Button label="換一位客人" icon="swap" onClick={() => setS(fresh(s.level))} />
           </>
         )}
       </div>
+      {/* skipping to a new one: its own row, away from the answer and 提示 */}
+      {!s.served && (
+        <div className="skip-row" data-scan-group="tools">
+          <Button label="換一位客人" icon="swap" onClick={() => setS(fresh(s.level))} />
+        </div>
+      )}
     </Stage>
   );
 }

@@ -147,14 +147,16 @@ export default function AppleBoxGame() {
           )}
         </section>
       )}
-      <div className="tool-actions">
-        {/* the round after a right answer; the last one of a short piece ends it */}
-        {right && piece.last ? (
-          <Button label="完成這一小段" iconAfter="arrow-right" variant="primary" size="lg" onClick={() => piece.next(true, () => setS(fresh(newAppleCount())))} />
-        ) : (
-          <Button label="新的一局" icon="replay" onClick={() => piece.next(right, () => setS(fresh(newAppleCount())))} />
-        )}
-      </div>
+      {/* after a right answer: the way on; before: a skip in its own row, far from 裝一箱 */}
+      {right ? (
+        <div className="tool-actions">
+          <Button label={piece.last ? '完成這一小段' : '新的一局'} iconAfter="arrow-right" variant="primary" size="lg" onClick={() => piece.next(true, () => setS(fresh(newAppleCount())))} />
+        </div>
+      ) : (
+        <div className="skip-row" data-scan-group="tools">
+          <Button label="新的一局" icon="replay" onClick={() => piece.next(false, () => setS(fresh(newAppleCount())))} />
+        </div>
+      )}
     </Stage>
   );
 }

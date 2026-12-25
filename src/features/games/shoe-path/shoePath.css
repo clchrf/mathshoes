@@ -138,7 +138,7 @@
   gap: var(--s-3, 12px);
 }
 .sp__actions .btn--xl {
-  min-width: 11rem;
+  min-width: min(11rem, 100%);
 }
 .sp-roll-icon {
   display: block;

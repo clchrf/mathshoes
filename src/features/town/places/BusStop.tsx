@@ -189,10 +189,15 @@ export default function BusStop() {
             {s.hint >= 4 && watch && s.moved === 0 && (
               <Button label={t.change === 'on' ? '小青蛙請一位上車' : '小青蛙請一位下車'} icon="eye" variant="ghost" onClick={() => setS({ ...s, moved: 1 })} />
             )}
-            <Button label="換一班公車" icon="swap" onClick={() => setS(fresh(s.level))} />
           </>
         )}
       </div>
+      {/* skipping to a new one: its own row, away from the answer and 提示 */}
+      {!s.done && (
+        <div className="skip-row" data-scan-group="tools">
+          <Button label="換一班公車" icon="swap" onClick={() => setS(fresh(s.level))} />
+        </div>
+      )}
     </Stage>
   );
 }

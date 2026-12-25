@@ -172,10 +172,15 @@ export default function FossilDig() {
           <>
             {phase === 'ask' && <Button label="提示" icon="hint" variant="secondary" disabled={s.hint} onClick={() => setS({ ...s, hint: true })} />}
             {phase === 'pack' && s.packed > 0 && <Button label="全部拿出來" icon="undo" onClick={() => setS({ ...s, packed: 0 })} />}
-            <Button label="換一個挖掘場" icon="swap" onClick={() => setS(newDig(s.level, s.found))} />
           </>
         )}
       </div>
+      {/* skipping to a new one: its own row, away from the answer and 提示 */}
+      {!correct && (
+        <div className="skip-row" data-scan-group="tools">
+          <Button label="換一個挖掘場" icon="swap" onClick={() => setS(newDig(s.level, s.found))} />
+        </div>
+      )}
     </Stage>
   );
 }

@@ -29,7 +29,8 @@
 @media (max-width: 700px) {
   /* Phones: 返回 and the tools share the first row; the title takes the second. */
   .lesson__bar {
-    grid-template-columns: auto 1fr;
+    /* 返回 keeps its own width (its label never spills out); the tools take the rest */
+    grid-template-columns: max-content minmax(0, 1fr);
     grid-template-areas: 'back tools' 'title title';
     gap: var(--s-2);
   }
@@ -38,7 +39,8 @@
   }
   .lesson__tools {
     grid-area: tools;
-    flex-wrap: nowrap;
+    /* with large buttons or large text, 暫停 moves under 注音 instead of off the screen */
+    flex-wrap: wrap;
     gap: var(--s-1);
   }
   .lesson__back,
@@ -88,6 +90,15 @@
   }
   .lesson__task {
     padding: var(--s-3);
+  }
+  /* 返回｜注音｜暫停 like the bottom bar: icon on top, one-line label below, so the
+     row fits at 320px even with large buttons and 150% text */
+  .lesson__back,
+  .lesson__tools .btn {
+    flex-direction: column;
+    gap: 2px;
+    padding: var(--s-1) var(--s-2);
+    font-size: min(0.85rem, 5.6vw);
   }
 }
 .lesson__progress {
@@ -192,11 +203,10 @@
   margin: 0;
   font-weight: 800;
 }
+/* focus is moved here by code on every step (base.css: no frame for that);
+   the controls keep their keyboard focus rings */
 .lesson__prompt-text:focus {
   outline: none;
-}
-.lesson__prompt-text:focus-visible {
-  outline: 3px solid var(--focus);
 }
 :root[data-focus='true'] .lesson__frog {
   display: none;
@@ -278,11 +288,13 @@
     padding-inline: var(--s-2);
   }
   .lesson__nav .btn {
-    min-width: 0;
+    min-width: var(--btn-min);
     flex-direction: column;
     gap: 2px;
     padding: var(--s-1) var(--s-2);
-    font-size: 0.85rem; /* ≈15px with the 18px base */
+    /* ≈15px with the 18px base; with 150% text it stops growing where three
+       labels would no longer fit side by side (320px: ≈18px) */
+    font-size: min(0.85rem, 5.6vw);
   }
   .lesson__nav .zy-run {
     flex-wrap: nowrap;

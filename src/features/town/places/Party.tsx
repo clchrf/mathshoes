@@ -215,10 +215,15 @@ export default function Party() {
           <>
             <Button label="提示" icon="hint" disabled={s.hint >= 5} onClick={() => setS({ ...s, hint: s.hint + 1 })} />
             {s.hint >= 4 && share && s.rounds === 0 && <Button label="小青蛙發一圈" icon="eye" variant="ghost" onClick={() => setS({ ...s, rounds: 1 })} />}
-            <Button label="換一個派對" icon="swap" onClick={() => setS(fresh(s.level))} />
           </>
         )}
       </div>
+      {/* skipping to a new one: its own row, away from the answer and 提示 */}
+      {!s.done && (
+        <div className="skip-row" data-scan-group="tools">
+          <Button label="換一個派對" icon="swap" onClick={() => setS(fresh(s.level))} />
+        </div>
+      )}
     </Stage>
   );
 }

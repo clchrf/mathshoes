@@ -129,7 +129,8 @@
 /* 數字拼圖 */
 .num-cards {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  /* five a row, fewer on a narrow phone with large buttons (never under the button size) */
+  grid-template-columns: repeat(auto-fit, minmax(max(var(--btn-min), calc((100% - 4 * var(--s-2)) / 5)), 1fr));
   gap: var(--s-2);
   width: 100%;
   max-width: 560px;
@@ -158,8 +159,9 @@
   line-height: 1.1;
 }
 .num-card.is-selected {
+  /* chosen: the shared look (soft green, ink frame), not the main-action green */
   border: 3px solid var(--c-ink);
-  background: var(--accent);
+  background: var(--accent-soft);
 }
 .num-card.is-used {
   border-style: dashed;

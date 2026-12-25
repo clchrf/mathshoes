@@ -94,12 +94,15 @@ export default function FairShareGame() {
       </div>
       <div className="tool-actions">
         <Button label="全部收回" icon="undo" disabled={left === s.total} onClick={() => setS(fresh(s.total, s.frogs))} />
-        {finished && piece.last ? (
-          <Button label="完成這一小段" iconAfter="arrow-right" variant="primary" size="lg" onClick={() => piece.next(true, () => setS(fresh(newCookieCount(), s.frogs)))} />
-        ) : (
-          <Button label="新的一局" icon="replay" onClick={() => piece.next(finished, () => setS(fresh(newCookieCount(), s.frogs)))} />
+        {finished && (
+          <Button label={piece.last ? '完成這一小段' : '新的一局'} iconAfter="arrow-right" variant="primary" size="lg" onClick={() => piece.next(true, () => setS(fresh(newCookieCount(), s.frogs)))} />
         )}
       </div>
+      {!finished && (
+        <div className="skip-row" data-scan-group="tools">
+          <Button label="新的一局" icon="replay" onClick={() => piece.next(false, () => setS(fresh(newCookieCount(), s.frogs)))} />
+        </div>
+      )}
     </Stage>
   );
 }

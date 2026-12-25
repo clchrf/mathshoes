@@ -213,10 +213,15 @@ export default function Elevator() {
             {drive && s.hint >= 4 && s.at === r.from && (
               <Button label="小青蛙開一層" icon="eye" variant="ghost" onClick={() => setS({ ...s, at: r.from + step, confirmed: null })} />
             )}
-            <Button label="換一位客人" icon="swap" onClick={() => setS(fresh(s.level))} />
           </>
         )}
       </div>
+      {/* skipping to a new one: its own row, away from the answer and 提示 */}
+      {!s.done && (
+        <div className="skip-row" data-scan-group="tools">
+          <Button label="換一位客人" icon="swap" onClick={() => setS(fresh(s.level))} />
+        </div>
+      )}
     </Stage>
   );
 }
