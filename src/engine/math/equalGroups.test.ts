@@ -175,7 +175,7 @@ describe('一雙一雙 (equal groups): the tasks', () => {
     expect(retryLine(frogs, '5')).toBe('你選了 5 格。比 2 格多 3 格是 5 格；3 倍是 3 個 2 格接起來。');
     expect(retryLine(frogs, '8')).toBe('你選了 8 格。8 格是 4 個 2 格，是 2 的 4 倍；這裡是 3 倍。');
     const eggs: GroupsTask = { kind: 'write', g: { thing: 'egg', size: 3, count: 4 }, options: ['p:3:4', 'x:3:4', 'x:3:5'] };
-    expect(retryLine(eggs, 'p:3:4')).toBe('你選了 3 + 4 = 7。3 + 4 是把 3 和 4 合起來；圖上有 4 盒，每盒都有 3 顆，是 4 個 3。');
+    expect(retryLine(eggs, 'p:3:4')).toBe('你選了 3 + 4 = 7。圖上有 4 盒，每盒 3 顆，是 4 個 3。');
     expect(retryLine(eggs, 'x:3:5')).toBe('你選了 3 × 5 = 15。3 × 5 是 5 個 3，要 5 盒；圖上有 4 盒。');
     const turn: GroupsTask = { kind: 'turn', rows: 3, per: 4 };
     expect(retryLine(turn, 'more')).toBe('你選了變多。轉一轉的時候，沒有放進新的圓球；轉一轉以後是 4 排，每排 3 顆。');

@@ -8,9 +8,11 @@
 //   2  a missing plant in the middle (G4) and 哪一段一直重複？ (G3)
 //
 // Plants differ by SHAPE as well as colour (round flower, pointed tulip,
-// leaf sprout), and each has a one-syllable beat so the row can be read in
-// rhythm: 「圓、尖、圓、尖」. A row that does not fit is READ, so the child
-// hears the break: 「圓、尖、圓、尖、尖？」.
+// leaf sprout), and each has a two-syllable beat — a word, not a lone syllable
+// (圓圓, 尖尖, 綠葉; 綠葉 is not the button's 葉子, so reading the row never
+// says the name of the plant a hint must not give away) — so the row can be read in
+// rhythm: 「圓圓、尖尖、圓圓、尖尖」. A row that does not fit is READ, so the
+// child hears the break: 「圓圓、尖尖、圓圓、尖尖、尖尖？」.
 
 export type PlantKind = 'round' | 'tulip' | 'leaf';
 /** Fixed order of the plant buttons (never shuffled). */
@@ -19,8 +21,8 @@ export const PLANT_KINDS: PlantKind[] = ['round', 'tulip', 'leaf'];
 export const PLANT_NAME: Record<PlantKind, string> = { round: '圓圓的花', tulip: '尖尖的花', leaf: '葉子' };
 /** The same names with a word break, for narrow answer boxes (圓圓的／花, never 圓圓／的花). */
 export const PLANT_DISPLAY: Record<PlantKind, string> = { round: '圓圓的 花', tulip: '尖尖的 花', leaf: '葉子' };
-/** One-syllable beat for reading a row in rhythm. */
-export const PLANT_BEAT: Record<PlantKind, string> = { round: '圓', tulip: '尖', leaf: '葉' };
+/** A two-syllable beat for reading a row in rhythm: words, not lone syllables (圓、尖 alone are not words). */
+export const PLANT_BEAT: Record<PlantKind, string> = { round: '圓圓', tulip: '尖尖', leaf: '綠葉' };
 
 export type PatternStructure = 'AB' | 'AAB' | 'ABB' | 'ABC';
 export type GardenAsk = 'next' | 'more3' | 'missing' | 'unit';
@@ -179,12 +181,12 @@ export function gardenTask(level: number, index: number, seed: number, prev?: Pi
 
 /* ------------------------------------------------------------------ words */
 
-/** 「圓、尖、圓」 */
+/** 「圓圓、尖尖、圓圓」 */
 export function beats(kinds: readonly (PlantKind | null)[]): string {
   return kinds.map((k) => (k ? PLANT_BEAT[k] : '？')).join('、');
 }
 
-/** The row read part by part, in rhythm: 「圓、尖，圓、尖，圓」 */
+/** The row read part by part, in rhythm: 「圓圓、尖尖，圓圓、尖尖，圓圓」 */
 export function readInParts(row: readonly PlantKind[], len: number): string {
   return chunks(row, len)
     .map((c) => beats(c))
@@ -209,7 +211,7 @@ export function gardenFoundLine(task: GardenTask, step = 0): string {
 /**
  * After a plant that does not fit (it stays in place until 重新選): the row
  * read one beat at a time up to the planted one, ending with a question, so
- * the child hears the break: 「圓、尖、圓、尖、尖？」.
+ * the child hears the break: 「圓圓、尖尖、圓圓、尖尖、尖尖？」.
  */
 export function gardenBreakLine(task: GardenTask, step: number, planted: PlantKind): string {
   const i = task.blanks[step];

@@ -120,7 +120,7 @@ describe('零錢包 (coin-purse)', () => {
     pick(t.coins.length);
     fireEvent.click(btn('確定'));
     expect(st(box).correct).toBe(false);
-    expect(box.say).toHaveBeenLastCalledWith(expect.stringMatching(/錢幣的個數/), 'hint');
+    expect(box.say).toHaveBeenLastCalledWith(expect.stringMatching(/^錢包裡有 \d+ 個錢幣。/), 'hint');
     fireEvent.click(btn('重新選'));
     pick(t.coins.length);
     fireEvent.click(btn('確定'));

@@ -128,17 +128,17 @@ describe('checks and the stage row', () => {
 describe('words', () => {
   const next: GardenTask = { ask: 'next', structure: 'AB', unit: [R, T], row: repeatUnit([R, T], 7), blanks: [6], unitOptions: [] };
   it('reads a row in rhythm, and the break when a plant does not fit', () => {
-    expect(beats([R, T, null])).toBe('圓、尖、？');
-    expect(readInParts([R, T, R, T, R], 2)).toBe('圓、尖，圓、尖，圓');
-    expect(gardenFoundLine(next)).toBe('圓、尖，圓、尖，圓、尖，圓！');
-    expect(gardenBreakLine(next, 0, T)).toBe('圓、尖、圓、尖、圓、尖、尖？');
+    expect(beats([R, T, null])).toBe('圓圓、尖尖、？');
+    expect(readInParts([R, T, R, T, R], 2)).toBe('圓圓、尖尖，圓圓、尖尖，圓圓');
+    expect(gardenFoundLine(next)).toBe('圓圓、尖尖，圓圓、尖尖，圓圓、尖尖，圓圓！');
+    expect(gardenBreakLine(next, 0, T)).toBe('圓圓、尖尖、圓圓、尖尖、圓圓、尖尖、尖尖？');
     const u: GardenTask = { ask: 'unit', structure: 'AAB', unit: [R, R, T], row: repeatUnit([R, R, T], 9), blanks: [], unitOptions: [2, 3, 4] };
-    expect(unitBreakLine(u, 2)).toBe('圓、圓，尖、圓，圓、尖，圓、圓，尖？');
+    expect(unitBreakLine(u, 2)).toBe('圓圓、圓圓，尖尖、圓圓，圓圓、尖尖，圓圓、圓圓，尖尖？');
   });
   it('the finding turns the pattern into body moves', () => {
-    expect(gardenFinding(next)).toBe('圓、尖，圓、尖，一直重複。回家試試看：拍手、跺腳，拍手、跺腳！');
+    expect(gardenFinding(next)).toBe('圓圓、尖尖，圓圓、尖尖，一直重複。回家試試看：拍手、跺腳，拍手、跺腳！');
     const abb: GardenTask = { ...next, structure: 'ABB', unit: [L, T, T] };
-    expect(gardenFinding(abb)).toBe('葉、尖、尖，葉、尖、尖，一直重複。回家試試看：拍手、跺腳、跺腳，拍手、跺腳、跺腳！');
+    expect(gardenFinding(abb)).toBe('綠葉、尖尖、尖尖，綠葉、尖尖、尖尖，一直重複。回家試試看：拍手、跺腳、跺腳，拍手、跺腳、跺腳！');
   });
   it('hints 1–4 never name the plant for the blank; hint 5 does', () => {
     for (let level = 0; level <= 2; level++)

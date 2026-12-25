@@ -4,10 +4,10 @@
 //          空的地方要種什麼？ or 哪一段一直重複？ (rung 2). Plant buttons show
 //          the plant and say its name; select → 確定, 重新選. One action per press.
 //   break  a plant that does not fit is planted anyway (outlined, dashed) and
-//          排排 reads the row in rhythm up to it — 「圓、尖、圓、尖、尖？」 — so
+//          排排 reads the row in rhythm up to it — 「圓圓、尖尖、圓圓、尖尖、尖尖？」 — so
 //          the child HEARS the break; 重新選 takes it out. A part that does not
 //          repeat is outlined part by part (dashed where it differs).
-//   solved 排排 reads the row in parts: 「圓、尖，圓、尖，圓！」; 下一排.
+//   solved 排排 reads the row in parts: 「圓圓、尖尖，圓圓、尖尖，圓圓！」; 下一排.
 // The last task of a piece on rungs 0–1 is 再種三棵: three places, planted one
 // at a time with the same select → 確定. The piece's finding turns the pattern
 // into body moves to try at home (拍手、跺腳).

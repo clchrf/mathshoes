@@ -124,7 +124,7 @@ describe('皮夾 (big-bills)', () => {
     pick(t.money.length);
     fireEvent.click(btn('確定'));
     expect(st(box).correct).toBe(false);
-    expect(box.say).toHaveBeenLastCalledWith(expect.stringMatching(/是皮夾裡有幾張紙鈔|一共有幾張、幾個/), 'hint');
+    expect(box.say).toHaveBeenLastCalledWith(expect.stringMatching(/皮夾裡有 \d+ 張紙鈔|一共有幾張、幾個/), 'hint');
     expect(box.say.mock.lastCall?.[0]).not.toMatch(/答錯/);
     fireEvent.click(btn('重新選'));
     pick(t.money.length);

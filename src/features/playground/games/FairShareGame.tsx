@@ -73,7 +73,7 @@ export default function FairShareGame() {
             <span className="share-frog__name">
               <Zh>{FROG_NAMES[i]}</Zh>
             </span>
-            <span className="share-frog__count" data-speak={`${FROG_NAMES[i]}有 ${g} 片`} data-speak-kind="content">
+            <span className="share-frog__count" data-speak={g === 0 ? `${FROG_NAMES[i]}還沒有餅乾` : `${FROG_NAMES[i]}有 ${g} 片`} data-speak-kind="content">
               <span className="num">{g}</span> <Zh>片</Zh>
             </span>
             <div className="share-frog__plate">{g > 0 && <BallGroup count={g} kind="cookie" size={24} groupLabel={false} />}</div>

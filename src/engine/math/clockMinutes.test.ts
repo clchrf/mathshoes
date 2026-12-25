@@ -180,7 +180,7 @@ describe('幾點幾分 (clock-minutes) engine', () => {
     }
     // the two misconceptions get their own observation
     const five: MinutesTask = { kind: 'five', at: clockTime(2, 15), options: [3, 15, 20] };
-    expect(retryLine(five, '3')).toBe('你選了 3 分。3 分的時候，長針過了 12，又走了 3 小格。長針走一大格是 5 分，不是 1 分。');
+    expect(retryLine(five, '3')).toBe('你選了 3 分。長針走一大格是 5 分，再數一次。');
     const late: MinutesTask = { kind: 'read', at: clockTime(2, 50), options: [clockTime(2, 10), clockTime(2, 50), clockTime(3, 50)] };
     expect(retryLine(late, String(clockTime(3, 50)))).toBe('你選了 3 點 50 分。看短針：它快到 3 了，可是還沒到。短針走到 3，才是 3 點。');
     const set: MinutesTask = { kind: 'set', from: clockTime(3, 0), to: clockTime(3, 12) };

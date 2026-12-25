@@ -234,7 +234,7 @@ describe('花園時鐘: no answer before it is found', () => {
     expect(retryLine(whole, String(timeAt(12)))).toMatch(/^長針指著 12。短針/);
     // 2 點 to 5 點: four numbers, three hours
     const hours: ClockTask = { kind: 'hours', from: 2, to: 5, answer: 3, options: [2, 3, 4] };
-    expect(retryLine(hours, '4')).toMatch(/^從 2 到 5，數字有 4 個。可是過了幾個小時，要數短針跳了幾次/);
+    expect(retryLine(hours, '4')).toBe('從 2 到 5，數字有 4 個。過了幾個小時，要數短針跳了幾次。');
     expect(foundLine(hours)).toBe('2 點、3 點、4 點、5 點：短針跳了 3 次，過了 3 個小時。');
     expect(foundEquation(hours)).toBe('5－2＝3');
     expect(toSpeechText(foundLine(hours))).toBe('兩點、三 點、四 點、五 點：短針跳了 三 次，過了 三 個小時。');

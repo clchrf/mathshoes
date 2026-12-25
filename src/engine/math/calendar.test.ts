@@ -155,9 +155,9 @@ describe('月曆 engine', () => {
     expect(retryLine(near, '8')).toBe('你選了 8 日。這是今天，青蛙貼紙貼著的那一天。明天是今天過完的下一天。');
     const date: CalendarTask = { kind: 'date', cal: MAY, day: 8, options: dateOptions(MAY, 8) };
     expect(retryLine(date, String(dateValue(8, 5)))).toBe('你選了 8 月 5 日。8 月 5 日是 8 月裡的一天。這一頁月曆是幾月，要看最上面寫的字。');
-    expect(retryLine(date, String(dateValue(5, 4)))).toBe('你選了 5 月 4 日。最上面一排寫的是星期幾，「四」是星期四，不是 4 日。幾日要看圈起來的格子裡寫的數。');
+    expect(retryLine(date, String(dateValue(5, 4)))).toBe('你選了 5 月 4 日。「四」是星期四。幾日要看圈起來的格子裡的數。');
     const wd: CalendarTask = { kind: 'weekday', cal: MAY, day: 8, options: weekdayOptions(MAY, 8) };
-    expect(retryLine(wd, '2')).toBe('你選了星期二。8 日在月曆的第 2 排，第幾排不是星期幾。從 8 日的格子往上看，最上面一排寫的字才是星期幾。');
+    expect(retryLine(wd, '2')).toBe('你選了星期二。從 8 日的格子往上看，最上面的字才是星期幾。');
     const week: CalendarTask = { kind: 'week', cal: MAY, day: 8, options: [501, 514, 515] };
     expect(isCalendarTask(week)).toBe(true);
     expect(retryLine(week, '514')).toBe('你選了 5 月 14 日。14 日是星期三，今天 8 日是星期四。過了一個星期，又會是星期幾呢？');

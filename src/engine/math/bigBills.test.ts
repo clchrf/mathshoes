@@ -103,11 +103,11 @@ describe('皮夾 engine (big-bills)', () => {
 
   it('a wrong count gets an observation about the number chosen, never the answer', () => {
     const t = { kind: 'count', money: [100, 100, 100, 100], answer: 400, options: [4, 40, 400, 500] } as BillTask;
-    expect(retryLine(t, '4')).toBe('你選了 4。4 是皮夾裡有幾張紙鈔。一張紙鈔不是 1 元：要看紙鈔上的數字，一百、兩百……往上數。');
-    expect(retryLine(t, '40')).toBe('你選了 40。如果每張一百元都只算 10 元，才是 40 元。紙鈔上寫著 100：一張是一百元。');
+    expect(retryLine(t, '4')).toBe('你選了 4，皮夾裡有 4 張紙鈔。看看紙鈔上的數字，再數一次。');
+    expect(retryLine(t, '40')).toBe('你選了 40。紙鈔上寫著 100，一張是一百元。');
     expect(retryLine(t, '500')).toMatch(/再數一次/);
     const u = { kind: 'count', money: [100, 100, 50, 10, 10, 10], answer: 280, options: [6, 100, 204, 280] } as BillTask;
-    expect(retryLine(u, '204')).toBe('你選了 204。如果每個錢幣都只算 1 元，才是 204 元。錢幣也要看上面的數字：一個十元是 10 元。');
+    expect(retryLine(u, '204')).toBe('你選了 204。錢幣也要看上面的數字：一個十元是 10 元。');
     for (const { t: x } of TASKS) {
       if (x.kind !== 'count' && x.kind !== 'trade') continue;
       for (const v of x.options.filter((o) => o !== x.answer)) expect(namesNumber([retryLine(x, String(v))], x.answer), `${JSON.stringify(x)} ${v}`).toBe(false);

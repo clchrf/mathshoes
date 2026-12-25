@@ -106,7 +106,7 @@ describe('幾點幾分 (clock-minutes)', () => {
     pick(3);
     fireEvent.click(btn('確定'));
     expect(st(box).correct).toBe(false);
-    expect(box.say).toHaveBeenLastCalledWith('你選了 3 分。3 分的時候，長針過了 12，又走了 3 小格。長針走一大格是 5 分，不是 1 分。', 'hint');
+    expect(box.say).toHaveBeenLastCalledWith('你選了 3 分。長針走一大格是 5 分，再數一次。', 'hint');
     expect(box.record).toHaveBeenLastCalledWith(['G10'], 'incorrect');
     fireEvent.click(btn('重新選'));
     pick(20);

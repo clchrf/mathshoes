@@ -42,7 +42,11 @@ export function toSpeechText(text: string): string {
   });
   out = out.replace(/[+＋=＝×÷＜＞<>]/g, (op) => OPERATOR_WORDS[op] ?? op);
   out = out.replace(/([零一二三四五六七八九十百千\s])[-−－](?=[\s零一二三四五六七八九十百千])/g, (_m, before: string) => `${before}減`);
-  out = out.replace(/[（）()]/g, ' ');
+  // A note in parentheses is its own short phrase, with a pause before and after it
+  // (「盒子（一盒 10 顆）」 → 「盒子，一盒十顆」), not run into the words around it.
+  out = out.replace(/\s*[（(]\s*/g, '，').replace(/\s*[）)]\s*/g, '，');
+  // one pause, not two (「，。」 → 「。」), and none at the very start or end
+  out = out.replace(/，+(?=[，。！？、；：])/g, '').replace(/([，。！？、；：])，+/g, '$1').replace(/^，+|，+$/g, '');
   return out.replace(/\s+/g, ' ').trim();
 }
 
