@@ -1,0 +1,90 @@
+# Checks every pull request (also stacked ones whose base is another branch),
+# so a PR shows a green tick or a red cross before anyone merges it.
+# Three jobs run side by side:
+#   checks  – types, lint, unit tests (with zhuyin coverage), build
+#   e2e     – the browser tests against the dev server (Chromium)
+#   preview – the BUILT site: emulated phones (WebKit + Chromium), slow network,
+#             the first screen, offline (npm run test:preview)
+# Nothing here publishes anything; deploying stays in deploy-pages.yml.
+name: PR checks
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+# Least privilege: the checks only read the code. Actions are pinned to a full
+# commit (the tag is in the comment); .github/dependabot.yml proposes updates.
+permissions:
+  contents: read
+
+# A newer push to the same PR replaces a run still going.
+concurrency:
+  group: pr-checks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Types, lint, unit tests, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      # includes the zhuyin coverage test: a character without a reading fails here
+      - run: npm test
+      # tsc -b and the production build (old-phone targets, offline file list)
+      - run: npm run build
+
+  e2e:
+    name: Browser tests (Chromium)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      # Chinese fonts: the 一題一頁 PDF test makes a PDF with a real Chinese text layer
+      - run: sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+      - run: npm run test:e2e
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-results
+          path: test-results/
+          retention-days: 7
+
+  preview:
+    name: Built site on phones, slow network, offline
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium webkit
+      - run: sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+      - run: npm run test:preview
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: preview-results
+          path: test-results/
+          retention-days: 7
