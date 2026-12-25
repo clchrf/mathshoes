@@ -3,7 +3,7 @@
 export const CHARS: Record<string, string> = {
   缺: 'ㄑㄩㄝ',
   類: 'ㄌㄟˋ',
-  擲: 'ㄓˊ',
+  擲: 'ㄓˊ', // 簡編本 lists only ㄓˊ
   躍: 'ㄩㄝˋ',
   藏: 'ㄘㄤˊ',
   雨: 'ㄩˇ',

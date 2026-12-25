@@ -108,7 +108,7 @@ const lesson: Lesson = {
     {
       id: 'listen-four',
       phase: 'practice',
-      prompt: '按「聽一聽」，數「咚」幾下。',
+      prompt: '按「聽一聽」，數一數「咚」幾下。',
       widget: { type: 'beats', props: { mode: 'listen', count: 4 }, stateKey: 'beats4' },
       choice: {
         legend: '「咚」了幾下？',

@@ -71,6 +71,26 @@ function PairsTile() {
   );
 }
 
+/** 裝一裝、分一分: two paper bags with three strawberries in each (equal bags; no total asked). */
+function BagsTile() {
+  return (
+    <Row gap={8}>
+      {[0, 1].map((i) => (
+        <svg key={i} viewBox="0 0 56 64" width={44} height={50} aria-hidden="true" focusable="false">
+          <rect x={1.5} y={1.5} width={53} height={61} rx={8} fill="#F1DFBD" stroke={NEUTRAL.ink} strokeWidth={2.5} />
+          <path d="M1.5 13H54.5" stroke={NEUTRAL.ink} strokeWidth={2} />
+          {[0, 1, 2].map((k) => (
+            <g key={k} transform={`translate(${6 + k * 15} ${28 + (k % 2) * 8})`}>
+              <path d="M7 3C3 3 1.2 5 1.7 7.6C2.3 10.4 4.9 13.6 7 13.6C9.1 13.6 11.7 10.4 12.3 7.6C12.8 5 11 3 7 3Z" fill="#F0605D" stroke={NEUTRAL.ink} strokeWidth={1.4} />
+              <path d="M3.6 3.6L5.6 1.6L7 3L8.4 1.6L10.4 3.6" fill="#5C9A2C" stroke={NEUTRAL.ink} strokeWidth={1.1} strokeLinejoin="round" />
+            </g>
+          ))}
+        </svg>
+      ))}
+    </Row>
+  );
+}
+
 /** 量一量: a ribbon and a pencil lined up at the left, and the shoes that measure the ribbon. */
 function MeasureTile() {
   const step = 22;
@@ -195,6 +215,8 @@ const PICTURES: Partial<Record<string, () => ReactNode>> = {
   ),
   // 一雙一雙: three pairs of shoes, each pair in its own box (equal groups; decorative, not a question)
   'equal-groups': () => <PairsTile />,
+  // 裝一裝、分一分: two paper bags, three strawberries in each (packing into equal bags; decorative, not a question)
+  'pack-and-share': () => <BagsTile />,
   'town-breakfast': () => (
     <Row gap={8}>
       <Coin value={10} size={52} />

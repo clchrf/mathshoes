@@ -36,8 +36,7 @@ export const PHRASES: Record<string, string> = {
   調整: 'ㄊㄧㄠˊ ㄓㄥˇ',
   // 得 as a complement marker is neutral
   寫得: 'ㄒㄧㄝˇ ˙ㄉㄜ',
-  // 係 in 沒關係 is neutral
-  沒關係: 'ㄇㄟˊ ㄍㄨㄢ ˙ㄒㄧ',
+  沒關係: 'ㄇㄟˊ ㄍㄨㄢ ㄒㄧˋ', // 簡編本: not neutral
   怎麼辦: 'ㄗㄣˇ ˙ㄇㄜ ㄅㄢˋ',
   // 劃掉: cross out
   劃掉: 'ㄏㄨㄚˋ ㄉㄧㄠˋ',

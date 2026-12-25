@@ -126,13 +126,13 @@ scripts/               注音缺字檢查、截圖等開發工具
 ## 注音與朗讀資料
 
 - 孩子看得到的中文一律用 `<Zh>{'文字'}</Zh>`。
-- 新字讀音加在 `src/components/zhuyin/data/extra/<區域>.ts`：`CHARS`（單字）、`PHRASES`（詞語，用來處理破音字與輕聲，例如「數一數」ㄕㄨˇ、「數學」ㄕㄨˋ、「喇叭」ㄌㄚˇ ˙ㄅㄚ）。
+- 新字讀音加在 `src/components/zhuyin/data/extra/<區域>.ts`：`CHARS`（單字）、`PHRASES`（詞語，用來處理破音字與輕聲，例如「數一數」ㄕㄨˇ、「數學」ㄕㄨˋ、「東西」ㄉㄨㄥ ˙ㄒㄧ）。讀音參照教育部《國語辭典簡編本》，新詞先查辭典再加。
 - `npm test` 的注音覆蓋測試會擋下缺字。
 - 朗讀：在元素加 `data-speak="要念的文字"` 與 `data-speak-kind="ui"`／`"content"`。數字與算式會自動轉成中文念法。不要在 onClick 呼叫 `e.stopPropagation()`。
 
 ### 注音校對（上線前必做）
 
-目前所有讀音都由 AI 依教育部《國語辭典》台灣讀音起草，**尚未經過人工校對**。上線前請由熟悉注音的老師逐一檢查：
+讀音由 AI 起草，讀音參照教育部《國語辭典簡編本》（版本編號 2014_20260929）。2026-12-24 已用電腦把每一筆讀音、網站上每一句話裡的辭典詞語和辭典比對過，改了 50 項，另有 3 項請擁有者決定，見 [`docs/ZHUYIN_CHECK.md`](docs/ZHUYIN_CHECK.md)。電腦比對不等於人工校對：字在句子裡的意思對不對，電腦看不出來，所以讀音**仍未經過人工校對**。上線前請由熟悉注音的老師逐一檢查：
 
 1. `src/components/zhuyin/data/core.ts`（常用字與破音字詞）
 2. `src/components/zhuyin/data/extra/*.ts`（各區域新增字）
@@ -192,3 +192,7 @@ VITE_BASE=/mathshoes/ npm run build
 ## 授權與素材
 
 青蛙吉祥物、圖示與數學圖像都是本專案自行繪製的 SVG。字型為 Noto Sans TC 與 Poppins（SIL Open Font License）。教材內容為原創，未複製教科書或其他網站的內容。
+
+注音讀音參照教育部《國語辭典簡編本》（創用 CC 姓名標示－禁止改作 3.0 臺灣）；repo 裡沒有放辭典的資料檔、釋義或例句，只比對讀音（`docs/ZHUYIN_CHECK.md`）。姓名標示：
+
+> 中華民國教育部（Ministry of Education, R.O.C.）。《國語辭典簡編本》（版本編號：2014_20260929）網址：https://dict.concised.moe.edu.tw/

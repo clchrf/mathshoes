@@ -58,7 +58,7 @@ const def: ExplainerDef = {
   title: '湊十：8＋5',
   frames: [
     { caption: '8＋5。十格板上有8顆，下面還有5顆。', render: () => <Scene moved={false} /> },
-    { caption: '十格板還空2格。', render: () => <Scene moved={false} glowGap /> },
+    { caption: '十格板還有2個空格。', render: () => <Scene moved={false} glowGap /> },
     { caption: '從5顆裡拿2顆，把十格板填滿。', render: () => <Scene moved />, hold: 3800 },
     { caption: '十格板滿了是10，下面還剩3顆。', render: () => <Scene moved done /> },
     {

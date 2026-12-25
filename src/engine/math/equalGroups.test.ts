@@ -92,7 +92,7 @@ describe('一雙一雙 (equal groups): the tasks', () => {
       expect(new Set(opts).size).toBe(opts.length);
       expect(opts).toContain(answerValue(t));
       if (t.kind === 'turn') {
-        expect(groupsOptions(t).map((o) => o.label)).toEqual(['變少了', '一樣多', '變多了']);
+        expect(groupsOptions(t).map((o) => o.label)).toEqual(['變少', '一樣多', '變多']);
         continue;
       }
       const values = t.kind === 'write' ? t.options.map(eqValue) : t.options;
@@ -178,7 +178,7 @@ describe('一雙一雙 (equal groups): the tasks', () => {
     expect(retryLine(eggs, 'p:3:4')).toBe('你選了 3 + 4 = 7。3 + 4 是把 3 和 4 合起來；圖上有 4 盒，每盒都有 3 顆，是 4 個 3。');
     expect(retryLine(eggs, 'x:3:5')).toBe('你選了 3 × 5 = 15。3 × 5 是 5 個 3，要 5 盒；圖上有 4 盒。');
     const turn: GroupsTask = { kind: 'turn', rows: 3, per: 4 };
-    expect(retryLine(turn, 'more')).toBe('你選了變多了。轉一轉的時候，沒有放進新的圓球；轉一轉以後是 4 排，每排 3 顆。');
+    expect(retryLine(turn, 'more')).toBe('你選了變多。轉一轉的時候，沒有放進新的圓球；轉一轉以後是 4 排，每排 3 顆。');
     for (const { t } of tasks) for (const o of groupsOptions(t)) if (o.value !== answerValue(t)) expect(retryLine(t, o.value)).toMatch(/^你選了/);
   });
 

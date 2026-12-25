@@ -1,5 +1,5 @@
-// Zhuyin for 關於數鞋 › 資料來源. Taiwan MOE《國語辭典》readings; must be
-// proofread by a person before release.
+// Zhuyin for 關於數鞋 › 資料來源. Readings 參照教育部《國語辭典簡編本》
+// (2014_20260929, checked 2026-12-24); still to be proofread by a person.
 
 export const CHARS: Record<string, string> = {
   科: 'ㄎㄜ',

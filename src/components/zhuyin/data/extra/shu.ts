@@ -7,6 +7,8 @@
 export const CHARS: Record<string, string> = {};
 
 export const PHRASES: Record<string, string> = {
+  // 先數 would otherwise take 數 and leave 一數 to the noun default
+  先數一數: 'ㄒㄧㄢ ㄕㄨˇ ㄧ ㄕㄨˇ',
   一顆一顆數: 'ㄧ ㄎㄜ ㄧ ㄎㄜ ㄕㄨˇ',
   一根一根數: 'ㄧ ㄍㄣ ㄧ ㄍㄣ ㄕㄨˇ',
   一排一排數: 'ㄧ ㄆㄞˊ ㄧ ㄆㄞˊ ㄕㄨˇ',
@@ -19,8 +21,8 @@ export const PHRASES: Record<string, string> = {
   重複數: 'ㄔㄨㄥˊ ㄈㄨˋ ㄕㄨˇ',
   先數: 'ㄒㄧㄢ ㄕㄨˇ',
   照順序數: 'ㄓㄠˋ ㄕㄨㄣˋ ㄒㄩˋ ㄕㄨˇ',
-  用耳朵數: 'ㄩㄥˋ ㄦˇ ˙ㄉㄨㄛ ㄕㄨˇ',
-  用耳朵數數看: 'ㄩㄥˋ ㄦˇ ˙ㄉㄨㄛ ㄕㄨˇ ㄕㄨˇ ㄎㄢˋ',
+  用耳朵數: 'ㄩㄥˋ ㄦˇ ㄉㄨㄛˇ ㄕㄨˇ',
+  用耳朵數數看: 'ㄩㄥˋ ㄦˇ ㄉㄨㄛˇ ㄕㄨˇ ㄕㄨˇ ㄎㄢˋ',
   數有幾: 'ㄕㄨˇ ㄧㄡˇ ㄐㄧˇ',
   往回數: 'ㄨㄤˇ ㄏㄨㄟˊ ㄕㄨˇ',
   再數數看: 'ㄗㄞˋ ㄕㄨˇ ㄕㄨˇ ㄎㄢˋ',

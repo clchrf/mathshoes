@@ -175,10 +175,10 @@ describe('一雙一雙 (equal-groups)', () => {
     expect(container.querySelector('.eg__found-line')?.textContent).toMatch(/2 的 3 倍是 3 個 2：2、4、6。大青蛙跳 6 格，寫成 2 × 3 = 6。/);
   });
 
-  it('轉一轉: 3 排、每排 4 顆 turns into 4 排、每排 3 顆 (the turn plays once with motion); options 變少了｜一樣多｜變多了', () => {
+  it('轉一轉: 3 排、每排 4 顆 turns into 4 排、每排 3 顆 (the turn plays once with motion); options 變少｜一樣多｜變多', () => {
     const task: GroupsTask = { kind: 'turn', rows: 3, per: 4 };
     const { box, container } = mount({ state: slotState(3, 3, 0, task), level: 3 });
-    expect([...container.querySelectorAll('.choice')].map((c) => c.getAttribute('data-speak'))).toEqual(['變少了', '一樣多', '變多了']);
+    expect([...container.querySelectorAll('.choice')].map((c) => c.getAttribute('data-speak'))).toEqual(['變少', '一樣多', '變多']);
     const array = () => container.querySelector('.eg-array')!;
     expect(array().getAttribute('data-speak')).toBe('圓球排成 3 排，每排 4 顆。');
     expect(container.querySelectorAll('[data-ball]')).toHaveLength(12);
@@ -193,7 +193,7 @@ describe('一雙一雙 (equal-groups)', () => {
     expect(btn('轉回來')).not.toBeNull();
     pick('more');
     fireEvent.click(btn('確定'));
-    expect(box.say).toHaveBeenLastCalledWith('你選了變多了。轉一轉的時候，沒有放進新的圓球；轉一轉以後是 4 排，每排 3 顆。', 'hint');
+    expect(box.say).toHaveBeenLastCalledWith('你選了變多。轉一轉的時候，沒有放進新的圓球；轉一轉以後是 4 排，每排 3 顆。', 'hint');
     expect(box.record).toHaveBeenLastCalledWith(['I4'], 'incorrect');
     hint(3);
     expect(tags(container)).toEqual(['3', '6', '9', '?']);

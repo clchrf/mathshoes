@@ -19,5 +19,5 @@ export const CHARS: Record<string, string> = {
 };
 
 export const PHRASES: Record<string, string> = {
-  眼睛: 'ㄧㄢˇ ˙ㄐㄧㄥ',
+  眼睛: 'ㄧㄢˇ ㄐㄧㄥ', // 簡編本: not neutral
 };

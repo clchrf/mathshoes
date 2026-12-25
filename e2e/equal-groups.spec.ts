@@ -265,13 +265,14 @@ test('一雙一雙 on a 320px phone: the equations stack, each on one line', asy
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
 
-test('一雙一雙 on a 320px phone: 變少了｜一樣多｜變多了 stack in that order (side by side from 521px); the rows fit', async ({ page }) => {
+test('一雙一雙 on a 320px phone: 變少｜一樣多｜變多 stay in one row, left → right; the rows fit', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await start(page, ['I1', 'I2', 'I3']);
   await page.locator('.eg-array').waitFor();
   const opts = await fit(page);
   expect(opts).toHaveLength(3);
-  expect(opts.every((b, k) => b.fits && b.h >= 48 && b.w >= 48 && (k === 0 || b.top > opts[k - 1].top))).toBe(true);
+  expect(new Set(opts.map((b) => b.top)).size, JSON.stringify(opts)).toBe(1);
+  expect(opts.every((b, k) => b.fits && b.h >= 48 && b.w >= 48 && (k === 0 || b.left > opts[k - 1].left)), JSON.stringify(opts)).toBe(true);
   expect(opts.every((b) => b.lines === 1), JSON.stringify(opts)).toBe(true);
   expect(Math.max(...opts.map((b) => b.right))).toBeLessThanOrEqual(320);
   const arr = await page.locator('.eg-array').boundingBox();
@@ -280,7 +281,7 @@ test('一雙一雙 on a 320px phone: 變少了｜一樣多｜變多了 stack in 
   await answerByKeyboard(page, 'same');
   await expect(page.locator('.choice__mark')).toContainText('答對了');
   expect((await fit(page)).every((b) => b.fits && b.right <= 320)).toBe(true);
-  // wider: one row, left → right
+  // wider: still one row, left → right
   await page.setViewportSize({ width: 600, height: 800 });
   const wide = await fit(page);
   expect(new Set(wide.map((b) => b.top)).size).toBe(1);

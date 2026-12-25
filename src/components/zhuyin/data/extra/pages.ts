@@ -34,7 +34,14 @@ export const CHARS: Record<string, string> = {
 };
 
 export const PHRASES: Record<string, string> = {
-  喇叭: 'ㄌㄚˇ ˙ㄅㄚ',
-  舒服: 'ㄕㄨ ˙ㄈㄨ',
+  偏好: 'ㄆㄧㄢ ㄏㄠˋ', // 簡編本: 偏好 ㄆㄧㄢ ㄏㄠˋ
+  // 為 "to be / as" is ㄨㄟˊ (選項固定為「左邊｜一樣多｜右邊」)
+  固定為: 'ㄍㄨˋ ㄉㄧㄥˋ ㄨㄟˊ',
+  // 空 "leave room" is ㄎㄨㄥˋ (按鈕之間空大一點)
+  空大一點: 'ㄎㄨㄥˋ ㄉㄚˋ ㄧ ㄉㄧㄢˇ',
+  // 行 "line of text" is ㄏㄤˊ
+  多行中文: 'ㄉㄨㄛ ㄏㄤˊ ㄓㄨㄥ ㄨㄣˊ',
+  喇叭: 'ㄌㄚˇ ㄅㄚ', // 簡編本: not neutral
+  舒服: 'ㄕㄨ ㄈㄨˊ', // 簡編本: not neutral
   假設: 'ㄐㄧㄚˇ ㄕㄜˋ',
 };

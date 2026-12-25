@@ -123,3 +123,20 @@ describe('<Zh> accessibility', () => {
     expect(cols[1].querySelector('.zy-tone')?.textContent).toBe('ˋ');
   });
 });
+
+describe('mathChunks: an equation stays on one line', () => {
+  it('keeps each equation together and lets a line break after a comma', async () => {
+    const { mathChunks } = await import('./words');
+    expect(mathChunks(' 2 × 5 = 10，10 + 1 = 11。')).toEqual([
+      ['2', '×', '5', '=', '10，'],
+      ['10', '+', '1', '=', '11。'],
+    ]);
+    expect(mathChunks(' 12 ')).toEqual([['12']]);
+    expect(mathChunks(' 4 × 幾 = 20？')).toEqual([['4', '×'], ['幾'], ['=', '20？']]);
+  });
+  it('renders an equation inside one unbreakable word', () => {
+    const { container } = render(<Zh>{'所以 2 × 5 = 10，10 + 1 = 11。'}</Zh>);
+    const words = [...container.querySelectorAll('.zy-math')].map((w) => w.textContent?.replace(/\s+/g, ' ').trim());
+    expect(words).toEqual(['2×5=10，', '10+1=11。']);
+  });
+});

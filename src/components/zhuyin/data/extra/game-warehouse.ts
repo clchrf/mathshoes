@@ -7,8 +7,9 @@ export const CHARS: Record<string, string> = {
 };
 
 export const PHRASES: Record<string, string> = {
-  // 差 is ㄔㄚˋ when something is short of a target (還差一步)
-  還差: 'ㄏㄞˊ ㄔㄚˋ',
+  // 差 "short of a target" (還差一步): 國語辭典簡編本 lists 差 only as ㄔㄚ/ㄔㄞ/ㄘ/ㄘㄨㄛ,
+  // and 相差、差別 are ㄔㄚ, so 還差 is ㄏㄞˊ ㄔㄚ (checked 2026-12-24)
+  還差: 'ㄏㄞˊ ㄔㄚ', // 簡編本: 差 (lacking) is ㄔㄚ
   // 長 is ㄓㄤˇ in "looks like" (十三長這樣)
   長這樣: 'ㄓㄤˇ ㄓㄜˋ ㄧㄤˋ',
   // core's 再數 would leave the second 數 as the noun ㄕㄨˋ

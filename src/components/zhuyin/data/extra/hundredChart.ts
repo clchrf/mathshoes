@@ -8,5 +8,5 @@ export const CHARS: Record<string, string> = {
 
 export const PHRASES: Record<string, string> = {
   百數表: 'ㄅㄞˇ ㄕㄨˋ ㄅㄧㄠˇ',
-  腦袋: 'ㄋㄠˇ ˙ㄉㄞ',
+  腦袋: 'ㄋㄠˇ ㄉㄞˋ', // 簡編本: not neutral
 };

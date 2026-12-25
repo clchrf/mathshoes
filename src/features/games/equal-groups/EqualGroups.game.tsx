@@ -10,7 +10,7 @@
 //   act      rung 3 only: 轉一轉 turns the rows round (and 轉回來 back) —
 //            a button, never a drag
 //   answer   select → 確定, 重新選: numbers small → large, equations by value
-//            (stacked on a phone), 變少了｜一樣多｜變多了 in a fixed order
+//            變少｜一樣多｜變多 in one row in a fixed order
 //   solved   the found line (the math) and 下一個 on the right
 // No timers, no 九九乘法 drill, no speed. Nothing names the answer before it
 // is confirmed: the picture's name and speech say what is there (never the

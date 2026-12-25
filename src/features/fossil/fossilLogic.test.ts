@@ -71,7 +71,7 @@ describe('fossil dig', () => {
 
   it('explains with the box structure', () => {
     expect(describeBones(18)).toBe('滿滿一箱是 10 根，再加 8 根，一共 18 根。10＋8＝18。');
-    expect(describeBones(7)).toBe('一箱有 10 格，空了 3 格，所以是 7 根。');
+    expect(describeBones(7)).toBe('一箱有 10 格，有 3 個空格，所以是 7 根。');
     expect(describeBones(10)).toContain('剛好裝滿一箱');
     // hints describe the structure, never a total
     expect(digHint('two')).not.toMatch(/1[1-9]|20/);

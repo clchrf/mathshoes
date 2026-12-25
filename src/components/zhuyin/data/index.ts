@@ -1,5 +1,8 @@
-// Zhuyin dictionary. Taiwan Mandarin readings (教育部《國語辭典》), to be
-// proofread by a person before release (see ACCESSIBILITY.md / README.md).
+// Zhuyin dictionary. Taiwan Mandarin readings, 參照教育部《國語辭典簡編本》
+// (version 2014_20260929; every entry compared with it by script on 2026-12-24,
+// see docs/ZHUYIN_CHECK.md). A dictionary check is not a proofread of meaning
+// in context: still to be proofread by a person (see ACCESSIBILITY.md / README.md).
+// 中華民國教育部（Ministry of Education, R.O.C.）。《國語辭典簡編本》（版本編號：2014_20260929）網址：https://dict.concised.moe.edu.tw/
 //
 // core.ts holds the shared site vocabulary. Each feature area may add its own
 // file in ./extra/<area>.ts exporting CHARS and PHRASES — they are merged
