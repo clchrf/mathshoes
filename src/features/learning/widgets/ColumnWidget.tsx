@@ -22,7 +22,7 @@ import type { Place } from '../../../engine/math/operations';
 import { Segmented } from '../../../components/accessibility/Controls';
 import { Button } from '../../../components/accessibility/Button';
 import { Zh } from '../../../components/zhuyin/ZhuyinText';
-import { numberToChinese, placeValue } from '../../../engine/math/numbers';
+import { placeValue } from '../../../engine/math/numbers';
 import { useSettings } from '../../settings/SettingsContext';
 import type { WidgetProps } from './types';
 
@@ -377,7 +377,8 @@ export default function ColumnWidget({ props, state, setState, hintLevel }: Widg
 
   const pieces = matPieces(st, a, b, op, showTaken);
   const matLabel =
-    stage === 'ones' ? '十進位積木' : `十進位積木：十位有${numberToChinese(st.matTens)}個十，個位有${numberToChinese(st.matOnes)}個一`;
+    // digits, so speech says 兩個一 / 兩個十 (toSpeechText), not 二個一
+    stage === 'ones' ? '十進位積木' : `十進位積木：十位有 ${st.matTens} 個十，個位有 ${st.matOnes} 個一`;
 
   const matView = (() => {
     if (rep === 'table') {

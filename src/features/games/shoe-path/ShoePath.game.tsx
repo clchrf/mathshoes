@@ -90,8 +90,8 @@ function ShoePathGame(api: GameApi) {
   useEffect(() => {
     const want = focusNext.current;
     focusNext.current = null;
-    if (want === 'primary') primaryRef.current?.focus();
-    if (want === 'panel') panelRef.current?.querySelector<HTMLInputElement>('input[type="radio"]')?.focus();
+    if (want === 'primary') primaryRef.current?.focus({ preventScroll: true });
+    if (want === 'panel') panelRef.current?.querySelector<HTMLInputElement>('input[type="radio"]')?.focus({ preventScroll: true });
   });
 
   const save = (next: ShoePathState) => api.setState(next as unknown as Record<string, unknown>);
@@ -140,9 +140,8 @@ function ShoePathGame(api: GameApi) {
     focusNext.current = 'primary';
     if (next.phase !== 'walk') return afterMove(next);
     save(next);
-    // after the click finishes, so a spoken 確定 label never cuts the frog off
-    const line = countOnLine(next.from);
-    setTimeout(() => api.say(line), 0);
+    // (click-to-speak reads the 確定 label first, in the capture phase, so the frog's line replaces it)
+    api.say(countOnLine(next.from));
   };
 
   const onHint = (level: number) => {

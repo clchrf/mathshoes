@@ -25,8 +25,9 @@ export function toSpeechText(text: string): string {
   // A lone 2 counting things is 兩 in Taiwan Mandarin: "2 根" → 兩根, "2 個十" → 兩個十, "2 倍" → 兩倍
   // ("2 的 3 倍" keeps 二: the 2 is before 的), "2 朵" → 兩朵, "2 袋" → 兩袋.
   // Ordinals keep 二: "第 2 個" → 第二個. A clock time too: "2 點" → 兩點, "2 點半" → 兩點半
-  // (but not before 點點, the leopard cat's name).
-  let out = text.replace(/(^|[^\d第\s]|[^\d第]\s|^\s)2(?!\d)(\s*)(?=[個顆根隻張箱片下排次雙枝條塊格步盒層位件元杯盤碗份種本朵倍段袋]|點(?!點))/g, (_m, before: string) => `${before}兩`);
+  // (but not before 點點, the leopard cat's name). Also 2 對、圈、組、天、歲、公分、公尺、小時
+  // ("2 天" → 兩天; "第 2 天" stays 第二天).
+  let out = text.replace(/(^|[^\d第\s]|[^\d第]\s|^\s)2(?!\d)(\s*)(?=[個顆根隻張箱片下排次雙枝條塊格步盒層位件元杯盤碗份種本朵倍段袋對圈組天歲]|點(?!點)|公分|公尺|小時)/g, (_m, before: string) => `${before}兩`);
   // The textbook's clock time reads the same way: "2 時 15 分" → 兩時十五分, like 兩點 (owner
   // decision 2026-12-23). Not the words 時候、時間、時鐘、時刻, and not after an operator
   // ("3＋2 時" is "when adding 2"); ordinals and 12 時 keep their numerals.

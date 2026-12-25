@@ -19,10 +19,30 @@ export interface StepperProps {
   format?: (v: number) => string;
   decreaseLabel?: string;
   increaseLabel?: string;
+  /** what − and + say (default: 減少／增加 + the label; a custom button label is said alone,
+   *  since it already names what it does: 放一個十元, 少一格) */
+  decreaseSpeak?: string;
+  increaseSpeak?: string;
   size?: 'md' | 'lg';
 }
 
-export function Stepper({ label, value, min, max, step = 1, onChange, format, decreaseLabel = '減少', increaseLabel = '增加', size = 'md' }: StepperProps) {
+const DEFAULT_DECREASE = '減少';
+const DEFAULT_INCREASE = '增加';
+
+export function Stepper({
+  label,
+  value,
+  min,
+  max,
+  step = 1,
+  onChange,
+  format,
+  decreaseLabel = DEFAULT_DECREASE,
+  increaseLabel = DEFAULT_INCREASE,
+  decreaseSpeak,
+  increaseSpeak,
+  size = 'md',
+}: StepperProps) {
   const id = useId();
   const shown = format ? format(value) : String(value);
   const round = (v: number) => Math.round(v * 1000) / 1000;
@@ -39,7 +59,7 @@ export function Stepper({ label, value, min, max, step = 1, onChange, format, de
           variant="secondary"
           disabled={value <= min}
           onClick={() => onChange(round(Math.max(min, value - step)))}
-          speak={`${decreaseLabel}${label}`}
+          speak={decreaseSpeak ?? (decreaseLabel === DEFAULT_DECREASE ? `${decreaseLabel}${label}` : decreaseLabel)}
         />
         <output className="stepper__value num" aria-live="polite" data-speak={`${label} ${shown}`} data-speak-kind="ui">
           {shown}
@@ -51,7 +71,7 @@ export function Stepper({ label, value, min, max, step = 1, onChange, format, de
           variant="secondary"
           disabled={value >= max}
           onClick={() => onChange(round(Math.min(max, value + step)))}
-          speak={`${increaseLabel}${label}`}
+          speak={increaseSpeak ?? (increaseLabel === DEFAULT_INCREASE ? `${increaseLabel}${label}` : increaseLabel)}
         />
       </div>
     </div>
@@ -219,13 +239,22 @@ export function ChoiceGroup({
           const isSel = selected === o.value;
           const fb = feedbackFor && feedbackFor.value === o.value ? feedbackFor : null;
           return (
-            <label key={o.value} className={`choice ${isSel ? 'is-selected' : ''}`} data-speak={o.speak ?? o.label} data-speak-kind="content">
+            <label
+              key={o.value}
+              className={['choice', isSel && 'is-selected', isSel && fb && (fb.correct ? 'is-right' : 'is-retry')].filter(Boolean).join(' ')}
+              data-speak={o.speak ?? o.label}
+              data-speak-kind="content"
+            >
               <input type="radio" className="sr-only" name={name} value={o.value} checked={isSel} onChange={() => onSelect(o.value)} />
               {o.visual}
               <ChoiceLabel option={o} />
-              {/* Selected: a check badge on the corner (shape + thick frame, not colour alone). It sits
-                  outside the flow, so selecting never makes the option taller and never pushes 確定
-                  out from under the finger. After confirming, the words 答對了／再想想 show in the flow. */}
+              {/* Selected: a check badge on the corner (shape + thick frame, not colour alone).
+                  After confirming, the corner badge shows a check (答對了) or a try-again arrow
+                  in a dashed ring (再想想), and a tag on the bottom edge says the words: green and
+                  solid, or white and dashed — words, shape and icon, never colour alone, and never
+                  a check on 再想想. All of it sits outside the flow, so selecting and confirming
+                  never make the option taller or move 確定 from under the finger, and the tag
+                  holds only the words so it fits under the narrowest option (320px phones). */}
               {isSel && !fb && (
                 <span className="choice__badge">
                   <Icon name="check" size={18} />
@@ -233,8 +262,12 @@ export function ChoiceGroup({
                 </span>
               )}
               {isSel && fb && (
-                <span className="choice__mark">
-                  <Icon name="check" size={18} />
+                <span className={`choice__badge choice__badge--${fb.correct ? 'right' : 'retry'}`}>
+                  <Icon name={fb.correct ? 'check' : 'replay'} size={18} />
+                </span>
+              )}
+              {isSel && fb && (
+                <span className={`choice__mark choice__mark--${fb.correct ? 'right' : 'retry'}`}>
                   <Zh>{fb.correct ? '答對了' : '再想想'}</Zh>
                 </span>
               )}
@@ -243,5 +276,18 @@ export function ChoiceGroup({
         })}
       </div>
     </fieldset>
+  );
+}
+
+/**
+ * 「先選一個，再按確定。」 under 重新選｜確定. It keeps its room when it is not
+ * needed (hidden, not removed), so picking or confirming never moves the
+ * buttons above or below it.
+ */
+export function ConfirmHint({ show }: { show: boolean }) {
+  return (
+    <p className="confirm-hint" aria-hidden={show ? undefined : true} data-shown={show}>
+      <Zh speak={show}>{'先選一個，再按確定。'}</Zh>
+    </p>
   );
 }

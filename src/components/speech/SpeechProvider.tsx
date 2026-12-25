@@ -49,11 +49,19 @@ export function SpeechProvider({ children }: { children: ReactNode }) {
 
   // Delegated click-to-speak: any element with data-speak="…" speaks on click
   // (or Enter/Space on buttons, which fire click). Never on hover.
+  // CAPTURE phase: the pressed thing's own words are spoken before the page
+  // handles the press, so what the press makes the page say (a hint, the
+  // host's next line, a friend's idea) comes second and replaces the label,
+  // instead of being cut off by it. (TapGuard listens earlier still, on the
+  // window, so a press it ignores says nothing either.)
+  // Except a click ON an <input> (a radio or checkbox, by key or through its
+  // label): the browser has already ticked it, and speaking updates React
+  // state, which would re-render the controlled input back to unticked before
+  // React sees the change. Those speak after the page has handled the click.
   useEffect(() => {
     // A click on a <label> also fires a click on its <input>: speak once.
     let last: { el: Element; at: number } | null = null;
-    const onClick = (e: MouseEvent) => {
-      const target = e.target as Element | null;
+    const speakFor = (target: Element | null) => {
       const el = target?.closest?.('[data-speak]');
       if (!el) return;
       if ((el as HTMLButtonElement).disabled) return;
@@ -64,8 +72,19 @@ export function SpeechProvider({ children }: { children: ReactNode }) {
       const kind = (el.getAttribute('data-speak-kind') as SpeakKind) || 'content';
       if (text) say(text, kind, el);
     };
-    document.addEventListener('click', onClick);
-    return () => document.removeEventListener('click', onClick);
+    const isInput = (t: EventTarget | null) => t instanceof HTMLInputElement;
+    const early = (e: MouseEvent) => {
+      if (!isInput(e.target)) speakFor(e.target as Element | null);
+    };
+    const late = (e: MouseEvent) => {
+      if (isInput(e.target)) speakFor(e.target as Element | null);
+    };
+    document.addEventListener('click', early, true);
+    document.addEventListener('click', late);
+    return () => {
+      document.removeEventListener('click', early, true);
+      document.removeEventListener('click', late);
+    };
   }, [say]);
 
   // stable callbacks: components may list them as effect dependencies

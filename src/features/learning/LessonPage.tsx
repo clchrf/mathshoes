@@ -55,7 +55,7 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
   const navigate = useNavigate();
   const { progress, updateLesson, recordSkills, resetLesson, addRecent, logActivity } = useProgress();
   const { settings } = useSettings();
-  const { stop } = useSpeech();
+  const { stop, say } = useSpeech();
   const lp = progress.lessons[lesson.id] ?? EMPTY_LESSON;
   const steps = lesson.instructionSteps;
   const starts = useMemo(() => pieceStarts(steps.length, lesson.pieces, settings.pieceSize), [steps.length, lesson.pieces, settings.pieceSize]);
@@ -113,6 +113,18 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
   useEffect(() => {
     if (feedback || askSkip || hintText) feedbackRef.current?.scrollIntoView?.({ block: 'nearest' });
   }, [feedback, askSkip, hintText]);
+
+  // New feedback or a new hint is read once, as the games do, when the speech
+  // preference reads content (點什麼都念, 只念題目和教材); never on arrival or reload.
+  // It runs after the press's own label (click-to-speak runs first), so it replaces it.
+  const heard = useRef({ step: step.id, hint: hintText, feedback: feedback?.text });
+  useEffect(() => {
+    const prev = heard.current;
+    heard.current = { step: step.id, hint: hintText, feedback: feedback?.text };
+    if (prev.step !== step.id) return;
+    if (feedback?.text && feedback.text !== prev.feedback) say(feedback.text, 'content');
+    else if (hintText && hintText !== prev.hint) say(hintText, 'content');
+  }, [step.id, hintText, feedback?.text, say]);
 
   const setWidgetState = useCallback(
     (next: WidgetState) => updateLesson(lesson.id, (p) => ({ ...p, widgetState: { ...p.widgetState, [key]: next } })),
@@ -370,7 +382,16 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
 
       <nav className="lesson__nav" aria-label="步驟">
         <Button label="上一步" icon="arrow-left" onClick={() => goTo(index - 1)} disabled={index === 0} size="lg" />
-        <Button label="提示" icon="hint" onClick={showHint} disabled={hintLevel >= 5} size="lg" variant="ghost" />
+        <Button
+          label="提示"
+          icon="hint"
+          onClick={showHint}
+          disabled={hintLevel >= 5}
+          size="lg"
+          variant="ghost"
+          // the last hint: focus goes to it (the button turns off)
+          focusFallback={() => feedbackRef.current?.querySelector<HTMLElement>('.hint-box')}
+        />
         <Button label={index === steps.length - 1 ? '完成' : '下一步'} iconAfter="arrow-right" variant={hasGoal(step) && !met && !done ? 'secondary' : 'primary'} onClick={() => next()} size="lg" />
       </nav>
       </>

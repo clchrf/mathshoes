@@ -54,6 +54,17 @@
   text-align: start;
   color: var(--text-muted);
   font-weight: 700;
+  /* one line on a phone, so the room it keeps (below) stays small */
+  font-size: 0.9rem;
+}
+@media (max-width: 360px) {
+  .confirm-hint {
+    font-size: 0.84rem;
+  }
+}
+/* not needed now, but its room stays, so nothing around it moves */
+.confirm-hint[data-shown='false'] {
+  visibility: hidden;
 }
 .btn--ghost {
   box-shadow: inset 0 0 0 var(--bw) var(--line);
@@ -522,7 +533,9 @@ button.tile:hover {
 .choices {
   border: 0;
   margin: 0;
-  padding: 0;
+  /* room under the options for the 答對了／再想想 tag that hangs on the bottom
+     edge: reserved from the start, so confirming moves nothing */
+  padding: 0 0 0.75em;
   min-width: 0;
 }
 .choices__grid {
@@ -530,6 +543,7 @@ button.tile:hover {
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
   gap: var(--s-3);
+  row-gap: max(var(--s-3), 1.1em);
 }
 @media (max-width: 400px) {
   .choices__grid {
@@ -577,6 +591,45 @@ button.tile:hover {
   font-size: 0.85rem;
   font-weight: 800;
 }
+/* After 確定: the tag hangs on the option's bottom edge, out of the flow
+   (.choices reserves the room below), so nothing moves. The selector is strong
+   enough to keep games' narrow-screen rules from wrapping it. */
+.choices .choice > .choice__mark {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  translate: -50% 50%;
+  z-index: 1;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  padding: 1px 3px;
+  border: 2px solid var(--c-ink);
+  border-radius: var(--r-pill);
+  background: var(--accent);
+  color: var(--c-ink);
+  line-height: 1.3;
+}
+/* tight, so the words fit under the narrowest option (three side by side on a 320px phone) */
+.choices .choice > .choice__mark .zy-run {
+  flex-wrap: nowrap;
+  column-gap: 0;
+}
+.choices .choice > .choice__mark .zy-unit {
+  margin-inline-end: 0.12em;
+}
+.choices .choice > .choice__mark .zy-unit:last-child {
+  margin-inline-end: 0;
+}
+.choices .choice > .choice__mark--retry {
+  border-style: dashed;
+  background: var(--surface);
+}
+/* 再想想: the option goes back to white with a dashed frame (shape, not colour) */
+.choice.is-retry {
+  border-style: dashed;
+  background: var(--surface);
+  box-shadow: none;
+}
 .choice__badge {
   position: absolute;
   top: -10px;
@@ -591,6 +644,12 @@ button.tile:hover {
   color: var(--c-white);
   box-shadow: 0 0 0 3px var(--surface);
   pointer-events: none;
+}
+/* after 確定, 再想想: a try-again arrow in a white, dashed ring (not the check) */
+.choice__badge--retry {
+  border: 2px dashed var(--c-ink);
+  background: var(--surface);
+  color: var(--c-ink);
 }
 /* Narrow phones: three options side by side still fit two characters with zhuyin on one line. */
 @media (max-width: 400px) {
