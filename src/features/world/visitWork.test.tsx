@@ -9,7 +9,7 @@ import { SpeechProvider } from '../../components/speech/SpeechProvider';
 import { ProgressProvider } from '../progress/ProgressContext';
 import { Button } from '../../components/accessibility/Button';
 import { ChoiceGroup, SpeakButton, Switch } from '../../components/accessibility/Controls';
-import { ActivityHeader } from '../toolbox/activityKit';
+import { ActivityExit, ActivityHeader } from '../toolbox/activityKit';
 import { ACTIVITY_BY_ID } from '../../world/activities';
 import { DoneBar } from './DoneBar';
 import { isWorkPress, visitWorkKey } from './visitWork';
@@ -19,7 +19,7 @@ const BUS = ACTIVITY_BY_ID['town-bus'];
 function Page() {
   return (
     <main>
-      <ActivityHeader backTo="/place/town" backLabel="回到小鎮" title="公車站" purpose="加入和拿走" done={<DoneBar activity={BUS} />} />
+      <ActivityHeader title="公車站" purpose="加入和拿走" done={<DoneBar activity={BUS} />} />
       <section className="activity-stage">
         <div data-scan-group="tools">
           <Button label="換一班公車" />
@@ -31,6 +31,7 @@ function Page() {
         <ChoiceGroup legend="現在車上有幾位？" options={[{ value: '3', label: '3' }]} selected={null} onSelect={() => {}} />
         <Button label="下車一位" />
       </section>
+      <ActivityExit backTo="/place/town" backLabel="回到小鎮" />
     </main>
   );
 }
