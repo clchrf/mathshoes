@@ -108,7 +108,7 @@ describe('零錢包 (coin-purse)', () => {
     expect(pick({ C7: 2, C8: 2 })).toBe(2);
     expect(pick({ C7: 2, C8: 2, C9: 2 })).toBe(3);
     expect(pick({ C7: 2, C8: 2 }, (id) => (id === 'C8' ? 'practice' : 'emerging'))).toBe(1);
-    expect(game.pickLevel?.(() => 'emerging', (id) => rightAnswers({ C7: { supported: 2 } }[id]))).toBe(1);
+    expect(game.pickLevel?.(() => 'emerging', (id) => rightAnswers({ C7: { supported: 2, firstTry: 2 } }[id]))).toBe(1);
   });
 
   it('數錢: numbers small → large; a confirmed number of coins gets the observation and is recorded once', () => {

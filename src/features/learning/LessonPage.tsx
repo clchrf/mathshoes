@@ -135,11 +135,15 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
     [updateLesson, lesson.id, choiceKey],
   );
 
+  // Steps answered wrong at least once on this visit (see the record below).
+  const wrongSteps = useRef(new Set<string>());
+
   // Goal reached → record once, celebrate quietly.
   useEffect(() => {
     if (!hasGoal(step) || !met || done) return;
     updateLesson(lesson.id, (p) => ({ ...p, doneSteps: [...new Set([...p.doneSteps, step.id])] }));
-    if (step.skillIds?.length) recordSkills(step.skillIds, hintLevel > 0 ? 'supported' : 'independent', `lesson:${lesson.id}`);
+    // right only after a wrong 確定 on this step: recorded, but not counted toward a game's next rung
+    if (step.skillIds?.length) recordSkills(step.skillIds, hintLevel > 0 ? 'supported' : 'independent', `lesson:${lesson.id}`, !wrongSteps.current.has(step.id));
     setFeedback({ text: step.doneFeedback ?? step.choice?.correctFeedback ?? '完成了！', mood: 'happy' });
     playChime(settings.soundEffects);
   }, [met, done, step, hintLevel, lesson.id, recordSkills, updateLesson, settings.soundEffects]);
@@ -191,6 +195,7 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
     setChoice({ __choiceSelected: c.selected, __choiceConfirmed: c.selected });
     if (c.selected !== step.choice.answer) {
       if (step.skillIds?.length) recordSkills(step.skillIds, 'incorrect', `lesson:${lesson.id}`);
+      wrongSteps.current.add(step.id);
       setFeedback({ text: step.choice.retryFeedback, mood: 'thinking' });
     }
   };

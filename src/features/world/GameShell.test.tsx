@@ -82,3 +82,39 @@ describe('taskKeyOf', () => {
     expect(taskKeyOf(undefined)).toBe('');
   });
 });
+
+/** A game that records answers: 錯 (a wrong 確定), 對 (right), 下一個 (a new task). */
+function Recorder({ state, setState, record }: GameApi) {
+  const done = typeof state?.done === 'number' ? state.done : 0;
+  return (
+    <div className="tiny">
+      <h2>{`第 ${done + 1} 題`}</h2>
+      <Button label="錯" onClick={() => record(['B7'], 'incorrect')} />
+      <Button label="對" onClick={() => record(['B7'], 'supported')} />
+      <Button label="下一個" variant="primary" onClick={() => setState({ done: done + 1 })} />
+    </div>
+  );
+}
+
+describe('GameShell records (owner decision 2026-12-25)', () => {
+  const firstTry = () => JSON.parse(localStorage.getItem('mathshoes:v1:progress')!).skills.B7.firstTry ?? 0;
+  it('a right answer after a wrong 確定 on the same task does not count toward the next rung; on a new task it does', () => {
+    render(
+      <SettingsProvider>
+        <SpeechProvider>
+          <ProgressProvider>
+            <MemoryRouter>
+              <GameShell activity={ACTIVITY_BY_ID['number-match']} game={{ id: 'number-match', Component: Recorder, levels: ['1'] }} />
+            </MemoryRouter>
+          </ProgressProvider>
+        </SpeechProvider>
+      </SettingsProvider>,
+    );
+    act(() => byLabel('錯').click());
+    act(() => byLabel('對').click());
+    expect(firstTry()).toBe(0);
+    act(() => byLabel('下一個').click());
+    act(() => byLabel('對').click());
+    expect(firstTry()).toBe(1);
+  });
+});

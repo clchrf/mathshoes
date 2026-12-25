@@ -114,3 +114,16 @@ describe('recommendation', () => {
     expect(recommend([a(2, 'independent')]).note).not.toMatch(/分數|成績很|等級/);
   });
 });
+
+describe('firstTry: right answers on the first 確定 (owner decision 2026-12-25)', () => {
+  it('counts first-try right answers, with or without a hint; older records keep their old count', async () => {
+    const { addObservation, firstTryAnswers } = await import('./skillStatus');
+    let o = addObservation(undefined, 'supported', 1, 'game:x', true);
+    expect(firstTryAnswers(o)).toBe(1);
+    o = addObservation(o, 'supported', 2, 'game:x', false);
+    expect(firstTryAnswers(o)).toBe(1);
+    o = addObservation(o, 'independent', 3, 'game:x', true);
+    expect(firstTryAnswers(o)).toBe(2);
+    expect(firstTryAnswers({ independent: 3, supported: 4, incorrect: 0, skipped: 0 })).toBe(7);
+  });
+});

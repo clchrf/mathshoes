@@ -111,7 +111,7 @@ describe('皮夾 (big-bills)', () => {
     expect(pick({ C10: 2, C11: 2 })).toBe(2);
     expect(pick({ C10: 2, C11: 2, C12: 2 })).toBe(3);
     expect(pick({ C10: 2, C11: 2 }, (id) => (id === 'C11' ? 'practice' : 'emerging'))).toBe(1);
-    expect(game.pickLevel?.(() => 'emerging', (id) => rightAnswers({ C10: { supported: 2 } }[id]))).toBe(1);
+    expect(game.pickLevel?.(() => 'emerging', (id) => rightAnswers({ C10: { supported: 2, firstTry: 2 } }[id]))).toBe(1);
   });
 
   it('數大錢: four numbers small → large; the number of bills gets its observation and is recorded once', () => {

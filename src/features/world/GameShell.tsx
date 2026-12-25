@@ -52,7 +52,7 @@ export function GameShell({ activity, game }: { activity: Activity; game: GameDe
   // The rung is chosen when a piece starts, not on every record.
   const pickLevel = () => {
     const statusOf = (id: string) => skillStatus(progress.skills[id]);
-    // right answers, with or without a hint (owner decision 2026-12-23)
+    // right answers on the first 確定, with or without a hint (owner decisions 2026-12-23, 2026-12-25)
     const rightOf = (id: string) => rightAnswers(progress.skills[id]);
     return Math.max(0, Math.min(game.levels.length - 1, game.pickLevel?.(statusOf, rightOf) ?? 0));
   };
@@ -136,7 +136,19 @@ export function GameShell({ activity, game }: { activity: Activity; game: GameDe
     },
     [activity.id, logActivity, setPieceEnd],
   );
-  const record = useCallback((ids: string[], result: ObservationResult) => recordSkills(ids, result, `game:${game.id}`), [game.id, recordSkills]);
+  // Skills that got a wrong 確定 on this task: a right answer after that is
+  // recorded as usual but does not count toward the next rung.
+  const wrongOnTask = useRef<{ task: string; ids: Set<string> }>({ task: taskKey, ids: new Set() });
+  if (wrongOnTask.current.task !== taskKey) wrongOnTask.current = { task: taskKey, ids: new Set() };
+  const record = useCallback(
+    (ids: string[], result: ObservationResult) => {
+      const wrong = wrongOnTask.current.ids;
+      if (result === 'incorrect') ids.forEach((id) => wrong.add(id));
+      const firstTry = (result === 'independent' || result === 'supported') && !ids.some((id) => wrong.has(id));
+      recordSkills(ids, result, `game:${game.id}`, firstTry);
+    },
+    [game.id, recordSkills],
+  );
   const api: GameApi = { state: progress.games[game.id]?.state, setState, level, record, say, finishPiece };
 
   const Game = game.Component;
