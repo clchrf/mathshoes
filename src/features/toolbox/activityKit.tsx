@@ -123,18 +123,16 @@ function ActivityTile({ entry: e }: { entry: IndexEntry }) {
   );
 }
 
-/** Item page header: back link, title, one-sentence purpose. */
+/** Item page header: title, one-sentence purpose; 重新開始 and 我做完了 at the
+ *  top right. The way back is ActivityExit, at the bottom left of the page
+ *  (CLAUDE.md §5, the same place as a pond game's exit). */
 export function ActivityHeader({
-  backTo,
-  backLabel,
   title,
   purpose,
   onReset,
   foldPurpose,
   done,
 }: {
-  backTo: string;
-  backLabel: string;
   title: string;
   purpose: string;
   onReset?: () => void;
@@ -147,11 +145,12 @@ export function ActivityHeader({
 }) {
   return (
     <header className="activity-head">
-      <div className="activity-head__bar" data-scan-group="tools">
-        <LinkButton to={backTo} label={backLabel} icon="arrow-left" variant="quiet" />
-        {onReset && <Button label="重新開始" icon="replay" variant="secondary" onClick={onReset} />}
-        {done}
-      </div>
+      {(onReset || done) && (
+        <div className="activity-head__bar" data-scan-group="tools">
+          {onReset && <Button label="重新開始" icon="replay" variant="secondary" onClick={onReset} />}
+          {done}
+        </div>
+      )}
       <h1 className="activity-head__title">
         <Zh>{title}</Zh>
       </h1>
@@ -170,6 +169,16 @@ export function ActivityHeader({
         </p>
       )}
     </header>
+  );
+}
+
+/** The way back from an item page: bottom left, a grey pill, the same as a
+ *  pond game's 「← 回到…」 (GameShell). Reached after the task when scanning. */
+export function ActivityExit({ backTo, backLabel }: { backTo: string; backLabel: string }) {
+  return (
+    <div className="activity-exit" data-scan-group="tools">
+      <LinkButton to={backTo} label={backLabel} icon="arrow-left" size="lg" />
+    </div>
   );
 }
 

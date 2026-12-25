@@ -42,9 +42,11 @@
   gap: var(--s-3);
   margin-bottom: var(--s-3);
 }
-/* the way back on the left; 重新開始 and 我做完了 on the right */
-.activity-head__bar > :first-child {
-  margin-inline-end: auto;
+/* the way back: bottom left, under the activity (CLAUDE.md §5) */
+.activity-exit {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: var(--s-6);
 }
 .activity-frog {
   flex: none;
