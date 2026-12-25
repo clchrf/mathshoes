@@ -125,8 +125,8 @@
   font-size: 1rem;
 }
 .sp-track__dot.is-done {
-  border: 2px solid var(--math-one-rim, #b57f00);
-  background: var(--math-one, #ffc23d);
+  border: 2px solid var(--accent-rim);
+  background: var(--accent);
   color: var(--c-ink, #1d2522);
   animation: m-pop calc(var(--dur, 200ms) * 1.2) var(--ease-spring) 1;
 }

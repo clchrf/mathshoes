@@ -268,7 +268,8 @@ button.number-line__tick:hover .number-line__mark {
   }
 }
 
-/* Base-ten */
+/* Base-ten blocks: place value, so they carry the place colours
+   (a ten = blue bar, a one = yellow cube; DESIGN_SYSTEM.md 數學物件的顏色) */
 .base-ten {
   display: flex;
   align-items: flex-end;
@@ -290,19 +291,19 @@ button.number-line__tick:hover .number-line__mark {
   justify-items: center;
   gap: 0;
   padding: 3px;
-  border: 2px solid var(--c-ink);
+  border: 2px solid var(--math-ten-rim);
   border-radius: 6px;
-  background: var(--accent-soft);
+  background: var(--math-ten-soft);
 }
 .ten-rod__cell {
   display: block;
-  background: var(--accent);
-  border: 1.5px solid var(--c-ink);
+  background: var(--math-ten);
+  border: 1.5px solid var(--math-ten-rim);
   border-radius: 2px;
 }
 .unit-cube {
   display: inline-block;
-  background: var(--accent);
-  border: 2px solid var(--c-ink);
+  background: var(--math-one);
+  border: 2px solid var(--math-one-rim);
   border-radius: 3px;
 }

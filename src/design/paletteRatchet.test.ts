@@ -12,28 +12,19 @@ const ROOT = fileURLToPath(import.meta.url).replace(/\\/g, '/').replace(/\/src\/
 
 /** Inline hex colours still allowed, per file (from src/). */
 const LEFT: Record<string, number> = {
-  'app/DesignShowcasePage.tsx': 8,
-  'components/branding/FrogMascot.tsx': 5,
+  'components/branding/FrogMascot.tsx': 1,
   'components/characters/BlueMagpie.tsx': 1,
-  'components/math/BaseTen.tsx': 5,
-  'components/math/Hands.tsx': 7,
-  'components/math/Item.tsx': 8,
   'features/games/equal-groups/GroupsBoard.tsx': 1,
   'features/games/garden-patterns/GardenRow.tsx': 2,
-  'features/learning/explainers/parts.tsx': 4,
-  'features/learning/explainers/see-groups.explainer.tsx': 3,
-  'features/learning/widgets/ConservationWidget.tsx': 5,
-  'features/playground/games/ShopGame.tsx': 5,
-  'features/progress/StatusMark.tsx': 5,
-  'features/toolbox/previews/artKit.ts': 13,
+  'features/learning/widgets/ConservationWidget.tsx': 1,
+  'features/progress/StatusMark.tsx': 3,
+  'features/toolbox/previews/artKit.ts': 8,
   'features/toolbox/previews/artParts.tsx': 2,
   'features/toolbox/previews/arts.tsx': 12,
   'features/toolbox/previews/artsGames.tsx': 10,
   'features/toolbox/previews/artsLab.tsx': 1,
   'features/toolbox/previews/artsTools.tsx': 3,
-  'features/town/art.tsx': 17,
-  'features/town/places/Elevator.tsx': 3,
-  'features/town/townPreviews.tsx': 3,
+  'features/town/townPreviews.tsx': 2,
 };
 
 function sources(dir: string, out: string[] = []): string[] {

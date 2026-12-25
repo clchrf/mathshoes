@@ -6,7 +6,7 @@
 // - 擲骰子: the die shows its face at once (a ≤300 ms settle only when motion
 //   is allowed). The frog says 「從 4 開始，往上數！」.
 // - 走一步: ONE stone per press; each landing number is spoken and its stone
-//   lights up. A row of yellow dots under the die fills with the numbers
+//   lights up. A row of green dots under the die fills with the numbers
 //   said, so "three dots on the die" becomes "5, 6, 7".
 // - From the second turn on (and always from 1–20 up) the frog asks
 //   「會走到幾？」 before walking: three numbers small → large, select →

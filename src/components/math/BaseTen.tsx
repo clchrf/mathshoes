@@ -1,3 +1,5 @@
+import { MATH, NEUTRAL } from '../../design/palette';
+
 import { useSpeechScope } from '../speech/SpeechProvider';
 
 /** One "ten": a box/rod of 10 unit cells. Drawn so the 10 units stay visible. */
@@ -19,10 +21,10 @@ export function UnitCube({ size = 14 }: { size?: number }) {
 export function TenBox({ size = 56 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 56 56" aria-hidden="true" focusable="false" className="ten-box">
-      <rect x={4} y={14} width={48} height={38} rx={6} fill="#EAF5DB" stroke="#171A16" strokeWidth={3} />
-      <path d="M4 22h48" stroke="#171A16" strokeWidth={3} />
-      <path d="M22 14v8M34 14v8" stroke="#171A16" strokeWidth={3} />
-      <text x={28} y={44} textAnchor="middle" fontFamily="Nunito, sans-serif" fontWeight={900} fontSize={16} fill="#171A16">
+      <rect x={4} y={14} width={48} height={38} rx={6} fill={MATH.tenSoft} stroke={NEUTRAL.ink} strokeWidth={3} />
+      <path d="M4 22h48" stroke={NEUTRAL.ink} strokeWidth={3} />
+      <path d="M22 14v8M34 14v8" stroke={NEUTRAL.ink} strokeWidth={3} />
+      <text x={28} y={44} textAnchor="middle" fontFamily="Nunito, sans-serif" fontWeight={900} fontSize={16} fill={NEUTRAL.ink}>
         10
       </text>
     </svg>

@@ -18,12 +18,12 @@
 //           motion allowed; otherwise the new rows simply appear.
 // No hanzi inside an SVG (row names are HTML, through <Zh>); digits only.
 // Colours: things in their real colours (cream eggs, white petals and shoes),
-// balls in the unit yellow, frames in ink and grid grey. Nothing is told by
+// balls in the counting green, frames in ink and grid grey. Nothing is told by
 // colour alone (frames, dashes, arcs, question marks, words).
 import type { ReactNode } from 'react';
 import { FrogMascot } from '../../../components/branding/FrogMascot';
 import { Zh } from '../../../components/zhuyin/ZhuyinText';
-import { FROG, MATH, NEUTRAL } from '../../../design/palette';
+import { FROG, NEUTRAL } from '../../../design/palette';
 import { STRIP_CELLS, type Groups, type Thing } from '../../../engine/math/equalGroups';
 import { ShoeShape } from '../../town/art';
 
@@ -238,7 +238,7 @@ export function BallArray({
               <g key={r} data-row={r}>
                 <rect className="eg-array__row" x={x0} y={y} width={per * PITCH + 8} height={PITCH} rx={PITCH / 2} fill="none" stroke={NEUTRAL.grid} strokeWidth={2} />
                 {Array.from({ length: per }, (_, c) => (
-                  <circle key={c} data-ball="" cx={x0 + 4 + PITCH / 2 + c * PITCH} cy={y + PITCH / 2} r={D / 2 - 1} fill={MATH.one} stroke={MATH.oneRim} strokeWidth={2} />
+                  <circle key={c} data-ball="" cx={x0 + 4 + PITCH / 2 + c * PITCH} cy={y + PITCH / 2} r={D / 2 - 1} fill={FROG.body} stroke={FROG.rim} strokeWidth={2} />
                 ))}
                 {totals[r] !== undefined && (
                   <text x={x0 + per * PITCH + 8 + 10} y={y + PITCH / 2 + 7} fontSize={19} fontWeight={800} fill={INK} data-tag={totals[r]}>

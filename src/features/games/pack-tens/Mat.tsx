@@ -1,5 +1,5 @@
 // The place-value mat for 聽數字裝箱: tens column LEFT (standing blue
-// TenBars), ones column RIGHT (yellow UnitDots), one floor line under both.
+// TenBars), ones column RIGHT (yellow UnitDots: place value), one floor line under both.
 // Built from the manipulative assets (TenBar, UnitDot) laid out in HTML so it
 // can reflow at 320px:
 // - tens come in groups of five bars (the five inside the tens, like
@@ -90,7 +90,7 @@ export function Mat({ tens, ones, size = 'lg', digits = null, split = null, coun
             <span key={c} className={`pt-ten-of-ones${c === 0 && ones >= 10 ? ' pt-ten-of-ones--full' : ''}`}>
               {Array.from({ length: count }, (_, i) => (
                 <span key={i} className="pt-dot" data-one={c * 10 + i + 1} style={{ gridRow: i < 5 ? 2 : 1, gridColumn: (i % 5) + 1 }}>
-                  <UnitDot />
+                  <UnitDot tone="place" />
                 </span>
               ))}
             </span>

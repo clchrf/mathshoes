@@ -101,8 +101,8 @@ describe('companion characters', () => {
           const fill = el.getAttribute('fill');
           const stroke = el.getAttribute('stroke');
           if (fill === 'none' || !stroke) return;
-          // allowed: the happy mouth (ink on ink) and the yellow unit dots with their rim
-          expect([`${NEUTRAL.ink}`, PALETTE.MATH.oneRim]).toContain(stroke);
+          // allowed: the happy mouth (ink on ink) and the green counting balls with their rim
+          expect([`${NEUTRAL.ink}`, PALETTE.FROG.rim]).toContain(stroke);
         });
       });
     });
