@@ -263,9 +263,20 @@
     width: 100%;
     gap: var(--s-1);
   }
-  /* Each toggle keeps its label on one line; if two don't fit side by side, they stack. */
+  /* Each toggle keeps its label on one line; if two don't fit side by side, they stack.
+     With zhuyin on 注音 and on the 開／關 chips, a little less padding and no
+     speaker icon (the words say 點擊朗讀) keep both on one row from 360px up. */
   .site-header__quick .btn {
     flex: 1 1 auto;
+    padding-inline: var(--s-2);
+    gap: var(--s-1);
+  }
+  .site-header__quick .btn > svg.icon {
+    display: none;
+  }
+  .site-header__quick .toggle-state {
+    min-width: 0;
+    padding: 0 0.2em;
   }
   .site-header__quick .zy-run {
     flex-wrap: nowrap;
