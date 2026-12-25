@@ -320,6 +320,16 @@ export const PLAY_IDEAS: PlayIdea[] = [
     skillIds: ['I9', 'I10'],
     ages: [7, 9],
   },
+  {
+    id: 'i-write-division',
+    strand: 'I',
+    title: '點心寫成除法',
+    materials: '18 顆小番茄（或小餅乾）、幾個小盤子和小袋子、紙和筆',
+    steps: ['平分給 3 個盤子，一圈一圈放，再一起寫成 18 ÷ 3 = 6：每個盤子 6 顆。', '每袋裝 3 顆，一袋一袋裝，也寫成 18 ÷ 3 = 6：這一次的 6 是 6 袋。', '再試 17 顆、每袋 5 顆：寫成 17 ÷ 5 = 3 … 2，剩下的 2 顆是餘數。'],
+    say: '剩下的還能再裝一袋嗎？',
+    skillIds: ['I13', 'I14', 'I16'],
+    ages: [8, 10],
+  },
   // J 分數 (planned for grade 3: docs/ROADMAP.md)
   {
     id: 'j-fold-paper',
