@@ -1,0 +1,98 @@
+/* Styles used by more than one feature. A feature's own stylesheet is
+   downloaded only with that feature, so a class that two features share
+   lives here, where every page has it (src/styles/cssNames.test.ts keeps
+   each feature's class names to itself). */
+
+/* ---------- a column of sections ---------- */
+.stack-lg {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-6);
+}
+
+/* ---------- a pair of buttons: less on the left, more on the right ----------
+   (number line, hundred chart, 公車站, hands and beats tools) */
+.nl-controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  width: 100%;
+}
+.nl-controls__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s-3);
+}
+.nl-controls__row > :first-child {
+  justify-self: end;
+}
+.nl-controls__row > :last-child {
+  justify-self: start;
+}
+.nl-controls__row--center {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+@media (max-width: 420px) {
+  .nl-controls__row .btn--lg {
+    padding-left: var(--s-2);
+    padding-right: var(--s-2);
+  }
+}
+
+/* ---------- money on a tray: tens | ones (小小商店, 早餐店, 超市, 派對) ---------- */
+.coin-tray {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-3);
+  width: 100%;
+}
+.coin-tray__side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-3);
+  min-height: 120px;
+  border-radius: var(--r-md);
+  background: var(--surface-sunken);
+  min-width: 0;
+}
+.coin-tray__title {
+  font-weight: 800;
+}
+.coin-tray__coins {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+@media (max-width: 420px) {
+  .coin-tray__coins .coin--10 {
+    width: 40px;
+    height: 40px;
+  }
+  .coin-tray__coins .coin--1 {
+    width: 30px;
+    height: 30px;
+  }
+}
+
+/* ---------- what the child found (after a right answer) ----------
+   One look for every game: a hairline above, the sentence in the host's
+   size, the way on at the right (CLAUDE.md §5). */
+.game-found {
+  display: grid;
+  gap: var(--s-4);
+  justify-items: start;
+  padding-top: var(--s-4);
+  border-top: var(--bw) solid var(--hairline);
+}
+.game-found__line {
+  justify-self: stretch;
+  margin: 0;
+  font-size: var(--fs-host, 1.3rem);
+  font-weight: 800;
+}
+.game-found > .btn {
+  justify-self: end;
+}

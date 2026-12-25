@@ -173,21 +173,8 @@
   border-radius: 999px;
   font-weight: 800;
 }
-.gc__found {
-  display: grid;
-  gap: var(--s-3);
-  justify-items: start;
-}
-.gc__equation,
-.gc__found-line {
+.gc__equation {
   margin: 0;
-}
-.gc__found-line {
-  font-weight: 700;
-}
-/* forward is always on the right (CLAUDE.md §5) */
-.gc__found > .btn {
-  justify-self: end;
 }
 
 /* 3 點｜3 點半｜4 點半 and 2｜3｜4: one row, small → large, each label on one line */

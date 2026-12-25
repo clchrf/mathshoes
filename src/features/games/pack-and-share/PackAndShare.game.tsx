@@ -252,8 +252,8 @@ function PackAndShare({ state, setState, level, record, say, finishPiece }: Game
             onConfirm={confirmPick}
           />
           {solved ? (
-            <div className="pk__found">
-              <p className="pk__found-line" data-speak={found} data-speak-kind="content">
+            <div className="pk__found game-found">
+              <p className="pk__found-line game-found__line" data-speak={found} data-speak-kind="content">
                 {sentenceParts(found).map((part, i) =>
                   part.eq ? (
                     <span key={i} className="pk-eq">

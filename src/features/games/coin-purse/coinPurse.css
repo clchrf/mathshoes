@@ -332,21 +332,8 @@
   border-radius: 999px;
   font-weight: 800;
 }
-.cp__found {
-  display: grid;
-  gap: var(--s-3);
-  justify-items: start;
-}
-.cp__equation,
-.cp__found-line {
+.cp__equation {
   margin: 0;
-}
-.cp__found-line {
-  font-weight: 700;
-}
-/* forward is always on the right (CLAUDE.md §5) */
-.cp__found > .btn {
-  justify-self: end;
 }
 
 @media (max-width: 760px) {
@@ -414,5 +401,16 @@
   }
   .cp .choice__mark {
     font-size: 0.75rem;
+  }
+}
+
+/* Wide screens: the coins are the math, so they grow with the room (dots and
+   running totals with them) instead of staying phone-sized in a wide card. */
+@media (min-width: 720px) {
+  .cp-coins {
+    zoom: 1.4;
+  }
+  .cp-board[data-kind='count'] .cp-purse {
+    max-width: 640px;
   }
 }

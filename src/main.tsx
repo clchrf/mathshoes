@@ -12,6 +12,7 @@ import './styles/base.css';
 import './styles/zhuyin.css';
 import './styles/components.css';
 import './styles/math.css';
+import './styles/shared.css';
 import './styles/lesson.css';
 import './styles/motion.css';
 import { App } from './app/App';

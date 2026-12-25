@@ -261,19 +261,6 @@
 .cal__ask:focus {
   outline: none;
 }
-.cal__found {
-  display: grid;
-  gap: var(--s-3);
-  justify-items: start;
-}
-.cal__found-line {
-  margin: 0;
-  font-weight: 700;
-}
-/* forward is always on the right (CLAUDE.md §5) */
-.cal__found > .btn {
-  justify-self: end;
-}
 
 /* each answer's words on one line */
 .cal .choice__label .zy-run {
@@ -363,25 +350,29 @@
   .cal-day__face {
     padding-inline: 2px;
   }
+  /* seven ~40px columns: with 150% text the weekdays and day numbers stop
+     growing where they still fit their column (numbers stay ≥16px) */
   .cal-month th {
-    font-size: 0.95rem;
+    font-size: min(0.95rem, 4.6vw);
   }
   .cal-cell {
     height: 52px;
   }
   .cal-cell__num {
-    font-size: 0.95rem;
+    width: min(2em, 100%);
+    font-size: min(0.95rem, 5vw);
   }
+  /* with 150% text these stop growing where four cards still fit side by side */
   .cal-day__wd {
-    font-size: 0.82rem;
+    font-size: min(0.82rem, 4.6vw);
   }
   .cal-day__num,
   .cal__card--cards .choice__label {
-    font-size: 0.9rem;
+    font-size: min(0.9rem, 5vw);
   }
   .cal-day__num .num,
   .cal__card--cards .choice__label .num {
-    font-size: 1.2rem;
+    font-size: min(1.2rem, 6.6vw);
   }
   .cal-day__tag {
     font-size: 0.8rem;

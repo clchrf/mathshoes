@@ -101,19 +101,19 @@ function Amount({ k, big }: { k: number; big: number }) {
 
 function Bar({ parts, big }: { parts: BarPart[]; big: number }) {
   return (
-    <div className="sp-bar">
+    <div className="stp-bar">
       {parts.map((b, i) => (
         <div
           key={i}
-          className={['sp-seg', b.value === null ? 'is-unknown' : '', b.gap ? 'is-gap' : ''].filter(Boolean).join(' ')}
+          className={['stp-seg', b.value === null ? 'is-unknown' : '', b.gap ? 'is-gap' : ''].filter(Boolean).join(' ')}
           style={{ flexGrow: b.size }}
         >
-          <span className="sp-seg__label">
+          <span className="stp-seg__label">
             <Zh>{b.label}</Zh>
           </span>
-          <span className="sp-seg__num num">{b.value ?? '?'}</span>
+          <span className="stp-seg__num num">{b.value ?? '?'}</span>
           {b.value !== null && (
-            <span className="sp-seg__pic">
+            <span className="stp-seg__pic">
               <Amount k={b.value} big={big} />
             </span>
           )}
@@ -127,8 +127,8 @@ function Bar({ parts, big }: { parts: BarPart[]; big: number }) {
 function HintPicture({ task, words }: { task: StoryTask; words: string }) {
   const pic = storyPicture(task);
   return (
-    <figure className="sp-picture" data-speak={words} data-speak-kind="content">
-      <div className="sp-bars" aria-hidden="true">
+    <figure className="stp-picture" data-speak={words} data-speak-kind="content">
+      <div className="stp-bars" aria-hidden="true">
         <Bar parts={pic.top} big={task.big} />
         <Bar parts={pic.bottom} big={task.big} />
       </div>
@@ -202,30 +202,30 @@ function StoryProblems({ state, setState, level, record, say, finishPiece }: Gam
 
   return (
     <SpeechScope assessment={!solved}>
-      <div className="sp" data-kind={task.kind} data-context={task.context} data-solved={solved ? 'true' : 'false'}>
-        <section className="sp__story" aria-labelledby={storyId}>
-          <div className="sp__story-head">
-            <h2 id={storyId} className="sp__title">
+      <div className="stp" data-kind={task.kind} data-context={task.context} data-solved={solved ? 'true' : 'false'}>
+        <section className="stp__story" aria-labelledby={storyId}>
+          <div className="stp__story-head">
+            <h2 id={storyId} className="stp__title">
               <Zh>{title}</Zh>
             </h2>
             <SpeakButton text={storyText(task)} label="聽故事" />
           </div>
-          <div className="sp__lines">
+          <div className="stp__lines">
             {lines.map((line, i) => (
-              <p key={i} className="sp__line">
+              <p key={i} className="stp__line">
                 <Zh speak>{line}</Zh>
               </p>
             ))}
           </div>
         </section>
 
-        <section className="sp__card" aria-labelledby={askId}>
-          <h2 id={askId} className="sp__ask">
+        <section className="stp__card" aria-labelledby={askId}>
+          <h2 id={askId} className="stp__ask">
             <Zh speak>{question}</Zh>
           </h2>
           {!solved && s.hint >= 3 && <HintPicture task={task} words={hints[2]} />}
           {!solved && s.hint >= 4 && (
-            <p className="sp__model">
+            <p className="stp__model">
               <Equation text={equationText(task)} size="lg" />
             </p>
           )}
@@ -242,17 +242,17 @@ function StoryProblems({ state, setState, level, record, say, finishPiece }: Gam
             onConfirm={confirm}
           />
           {solved ? (
-            <div className="sp__found">
-              <p className="sp__solved">
+            <div className="stp__found game-found">
+              <p className="stp__solved">
                 <Equation text={solvedText(task)} size="xl" />
               </p>
               {inverse && (
-                <p className="sp__inverse">
+                <p className="stp__inverse">
                   <Zh>{'也可以寫成'}</Zh>
                   <Equation text={inverse} size="lg" />
                 </p>
               )}
-              <p className="sp__found-line">
+              <p className="stp__found-line game-found__line">
                 <Zh speak>{found}</Zh>
               </p>
               <Button label={lastOfPiece ? '完成這一小段' : '下一個'} iconAfter="arrow-right" variant="primary" size="lg" onClick={next} />

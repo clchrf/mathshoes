@@ -10,37 +10,37 @@ test('小鎮故事題: read the story, pick the answer (select then 確定), the
   await fresh(page);
   await stubSpeech(page);
   await page.goto('/go/story-problems');
-  await page.locator('.sp').waitFor();
-  await expect(page.locator('.sp__line').first()).toBeVisible();
+  await page.locator('.stp').waitFor();
+  await expect(page.locator('.stp__line').first()).toBeVisible();
   // 聽故事 reads the story and the question through the site's one speech manager
-  const question = (await page.locator('.sp__ask [data-speak]').getAttribute('data-speak'))!;
+  const question = (await page.locator('.stp__ask [data-speak]').getAttribute('data-speak'))!;
   await page.getByRole('button', { name: '聽故事' }).click();
   await expect.poll(async () => (await spoken(page)).some((s) => s.endsWith(question))).toBe(true);
   // the story comes first; the equation only after the answer
-  await expect(page.locator('.sp .equation')).toHaveCount(0);
+  await expect(page.locator('.stp .equation')).toHaveCount(0);
   const t = await task(page);
   await expect(page.locator('main button[data-speak="確定"]')).toBeDisabled();
   const wrong = t.options.find((k) => k !== t.answer)!;
   await page.locator(`input[type=radio][value="${wrong}"]`).check({ force: true });
   await page.locator('main button[data-speak="確定"]').click();
-  await expect(page.locator('.sp[data-solved="false"]')).toBeVisible();
+  await expect(page.locator('.stp[data-solved="false"]')).toBeVisible();
   await page.locator('main button[data-speak="重新選"]').click();
   await page.locator(`input[type=radio][value="${t.answer}"]`).check({ force: true });
   await page.locator('main button[data-speak="確定"]').click();
-  await expect(page.locator('.sp__solved .equation')).toContainText(String(t.answer));
-  await expect(page.locator('.sp__found-line')).toContainText(String(t.answer));
-  await expect(page.locator('.sp__found button')).toBeVisible();
+  await expect(page.locator('.stp__solved .equation')).toContainText(String(t.answer));
+  await expect(page.locator('.stp__found-line')).toContainText(String(t.answer));
+  await expect(page.locator('.stp__found button')).toBeVisible();
 });
 
 test('小鎮故事題: hint 3 draws the story as bars with a ?, hint 4 writes the equation with a ?', async ({ page }) => {
   await fresh(page);
   await page.goto('/go/story-problems');
-  await page.locator('.sp').waitFor();
+  await page.locator('.stp').waitFor();
   for (let i = 0; i < 3; i++) await page.locator('main button[data-speak="提示"]').click();
-  await expect(page.locator('.sp-picture .sp-bar')).toHaveCount(2);
-  await expect(page.locator('.sp-seg.is-unknown .sp-seg__num')).toHaveText('?');
+  await expect(page.locator('.stp-picture .stp-bar')).toHaveCount(2);
+  await expect(page.locator('.stp-seg.is-unknown .stp-seg__num')).toHaveText('?');
   await page.locator('main button[data-speak="提示"]').click();
-  await expect(page.locator('.sp__model .equation')).toContainText('?');
+  await expect(page.locator('.stp__model .equation')).toContainText('?');
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
   expect(results.violations.map((v) => `${v.id}: ${v.nodes[0]?.target.join(' ')}`)).toEqual([]);
 });
@@ -48,12 +48,12 @@ test('小鎮故事題: hint 3 draws the story as bars with a ?, hint 4 writes th
 test('小鎮故事題: a short piece ends with the usual choices and a finding', async ({ page }) => {
   await fresh(page);
   await page.goto('/go/story-problems');
-  await page.locator('.sp').waitFor();
+  await page.locator('.stp').waitFor();
   for (let i = 0; i < 4; i++) {
     const t = await task(page);
     await page.locator(`input[type=radio][value="${t.answer}"]`).check({ force: true });
     await page.locator('main button[data-speak="確定"]').click();
-    await page.locator('.sp__found button').click();
+    await page.locator('.stp__found button').click();
   }
   await expect(page.locator('main button[data-speak="休息一下"]')).toBeVisible();
   await expect(page.locator('main')).toContainText('剛剛你發現了');
@@ -68,5 +68,5 @@ test('小鎮故事題: the town has the new door', async ({ page }) => {
   await expect(tile).toBeVisible();
   await tile.locator('.world-tile__pick').click();
   await tile.locator('a[href^="/go/story-problems"]').click();
-  await page.locator('.sp').waitFor();
+  await page.locator('.stp').waitFor();
 });

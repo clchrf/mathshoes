@@ -205,15 +205,15 @@ function ClockMinutes({ state, setState, level, record, say, finishPiece }: Game
 
   return (
     <SpeechScope assessment={!solved}>
-      <div className="cm" data-kind={task.kind} data-slot={s.done} data-solved={solved ? 'true' : 'false'}>
-        <div className="cm__stage">
+      <div className="cmin" data-kind={task.kind} data-slot={s.done} data-solved={solved ? 'true' : 'false'}>
+        <div className="cmin__stage">
           {/* a new task gets a new clock, so the hands never sweep from the last task's time */}
-          <div key={`${s.done}:${taskKey(task)}`} className="cm-board" data-kind={task.kind} role="img" aria-label={label} data-speak={label} data-speak-kind="content">
-            <ClockFace minutes={face} outer marks={minuteMarks(task, solved ? 0 : s.hint, solved)} animate={motion} size={330} className="cm-clock" />
+          <div key={`${s.done}:${taskKey(task)}`} className="cmin-board" data-kind={task.kind} role="img" aria-label={label} data-speak={label} data-speak-kind="content">
+            <ClockFace minutes={face} outer marks={minuteMarks(task, solved ? 0 : s.hint, solved)} animate={motion} size={330} className="cmin-clock" />
           </div>
           {setting && !solved && (
             // back on the left, forward on the right (CLAUDE.md §5); big steps above small ones
-            <div className="cm__turns" role="group" aria-label="撥時鐘">
+            <div className="cmin__turns" role="group" aria-label="撥時鐘">
               {PRESSES.map((p) => (
                 <Button
                   key={p}
@@ -229,8 +229,8 @@ function ClockMinutes({ state, setState, level, record, say, finishPiece }: Game
           )}
         </div>
 
-        <section className={`cm__card cm__card--${task.kind}`} aria-labelledby={askId}>
-          <h2 id={askId} ref={askRef} tabIndex={-1} className="cm__ask">
+        <section className={`cmin__card cmin__card--${task.kind}`} aria-labelledby={askId}>
+          <h2 id={askId} ref={askRef} tabIndex={-1} className="cmin__ask">
             <Zh speak>{ask}</Zh>
           </h2>
           {task.kind !== 'set' && (
@@ -247,14 +247,14 @@ function ClockMinutes({ state, setState, level, record, say, finishPiece }: Game
             />
           )}
           {setting && !solved && (
-            <div className="cm__hand">
+            <div className="cmin__hand">
               {wrongTurn && (
-                <p className="cm__mark">
+                <p className="cmin__mark">
                   <Zh>{'再想想'}</Zh>
                 </p>
               )}
               {s.turns === 0 && (
-                <p className="cm__note">
+                <p className="cmin__note">
                   <Zh speak>{'用「往回」和「往前」的按鈕撥時鐘。'}</Zh>
                 </p>
               )}
@@ -262,8 +262,8 @@ function ClockMinutes({ state, setState, level, record, say, finishPiece }: Game
             </div>
           )}
           {solved ? (
-            <div className="cm__found">
-              <p className="cm__found-line">
+            <div className="cmin__found game-found">
+              <p className="cmin__found-line game-found__line">
                 <Zh speak>{found}</Zh>
               </p>
               <Button ref={nextRef} label={lastOfPiece ? '完成這一小段' : '下一個'} iconAfter="arrow-right" variant="primary" size="lg" onClick={next} />

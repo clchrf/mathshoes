@@ -228,8 +228,8 @@ function GardenPatterns({ state, setState, level, record, say, finishPiece }: Ga
           onConfirm={confirm}
         />
         {solved ? (
-          <div className="gp__found">
-            <p className="gp__found-line">
+          <div className="gp__found game-found">
+            <p className="gp__found-line game-found__line">
               <Zh speak>{gardenFoundLine(task, step)}</Zh>
             </p>
             <Button label={lastOfPiece ? '完成這一小段' : '下一排'} iconAfter="arrow-right" variant="primary" size="lg" onClick={next} />

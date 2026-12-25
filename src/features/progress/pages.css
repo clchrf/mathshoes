@@ -1,9 +1,4 @@
 /* Shared styles for My Learning, Skill Map, Settings and About. */
-.stack-lg {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-6);
-}
 .h-small {
   font-size: 1.1rem;
 }
@@ -38,6 +33,7 @@
 .stage-head h2 {
   margin: 0;
 }
+
 .stage-head__badge {
   flex: none;
   display: inline-flex;

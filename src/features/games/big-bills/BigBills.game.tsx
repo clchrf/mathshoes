@@ -337,14 +337,14 @@ function BigBills({ state, setState, level, record, say, finishPiece }: GameApi)
             </div>
           )}
           {solved ? (
-            <div className="bb__found">
+            <div className="bb__found game-found">
               {equation && (
                 <p className="bb__equation">
                   {/* a long sum (100＋100＋100＋100＋100＝500) may wrap after a ＋ on a phone; it is read without the breaks */}
                   <Equation text={equation.replace(/([＋＝])/g, '\u200b$1')} speak={equation} size="lg" />
                 </p>
               )}
-              <p className="bb__found-line">
+              <p className="bb__found-line game-found__line">
                 <Zh speak>{found}</Zh>
               </p>
               <Button ref={nextRef} label={lastOfPiece ? '完成這一小段' : '下一個'} iconAfter="arrow-right" variant="primary" size="lg" onClick={next} />

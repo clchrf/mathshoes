@@ -101,12 +101,12 @@ export default function BaseTenWidget({ props, state, setState, hintLevel, mode 
   const groupHint = hintLevel >= 3 && s.ones >= 10;
 
   return (
-    <div className="widget cp-widget cp-baseten">
+    <div className="widget comp-widget comp-baseten">
       {target !== undefined && (
-        <p className="cp-target">
+        <p className="comp-target">
           <Zh>{`做出 ${target}`}</Zh>
           {s.matchesTarget && (
-            <span className="cp-target__done">
+            <span className="comp-target__done">
               <Zh>做到了！</Zh>
             </span>
           )}
@@ -114,30 +114,30 @@ export default function BaseTenWidget({ props, state, setState, hintLevel, mode 
       )}
 
       {showNumber && (
-        <div className="math-card cp-bt-number" aria-live="polite">
-          <span className="cp-bt-number__value num" data-speak={numberToChinese(s.value)} data-speak-kind="content">
+        <div className="math-card comp-bt-number" aria-live="polite">
+          <span className="comp-bt-number__value num" data-speak={numberToChinese(s.value)} data-speak-kind="content">
             {s.value}
           </span>
-          <Zh className="cp-bt-number__words" speak={tensOnesSpeech(s)}>
+          <Zh className="comp-bt-number__words" speak={tensOnesSpeech(s)}>
             {tensOnesText(s)}
           </Zh>
         </div>
       )}
 
-      <div className="cp-bt-areas">
-        <section className="cp-bt-area cp-bt-area--tens" aria-label="十：一整箱">
-          <h3 className="cp-bt-area__title">
+      <div className="comp-bt-areas">
+        <section className="comp-bt-area comp-bt-area--tens" aria-label="十：一整箱">
+          <h3 className="comp-bt-area__title">
             <Zh>{kind === 'apple' ? '十（一箱一箱）' : '十（一條一條）'}</Zh>
           </h3>
           <div
-            className={`cp-bt-tens ${motion && flash === 'tens' ? 'cp-arrive' : ''}`}
+            className={`comp-bt-tens ${motion && flash === 'tens' ? 'comp-arrive' : ''}`}
             role="img"
             aria-label={tensSpeech}
             data-speak={tensSpeech}
             data-speak-kind="content"
           >
             {s.tens === 0 ? (
-              <span className="cp-tray__empty" aria-hidden="true">
+              <span className="comp-tray__empty" aria-hidden="true">
                 <Zh>還沒有</Zh>
               </span>
             ) : (
@@ -145,48 +145,48 @@ export default function BaseTenWidget({ props, state, setState, hintLevel, mode 
             )}
           </div>
         </section>
-        <section className="cp-bt-area cp-bt-area--ones" aria-label="一：散裝的">
-          <h3 className="cp-bt-area__title">
+        <section className="comp-bt-area comp-bt-area--ones" aria-label="一：散裝的">
+          <h3 className="comp-bt-area__title">
             <Zh>一（一顆一顆）</Zh>
           </h3>
-          <div className={`cp-bt-ones ${motion && flash === 'ones' ? 'cp-arrive' : ''}`} role="img" aria-label={onesSpeech} data-speak={onesSpeech} data-speak-kind="content">
+          <div className={`comp-bt-ones ${motion && flash === 'ones' ? 'comp-arrive' : ''}`} role="img" aria-label={onesSpeech} data-speak={onesSpeech} data-speak-kind="content">
             {s.ones === 0 ? (
-              <span className="cp-tray__empty" aria-hidden="true">
+              <span className="comp-tray__empty" aria-hidden="true">
                 <Zh>沒有</Zh>
               </span>
             ) : (
               Array.from({ length: s.ones }, (_, i) => (
-                <span key={i} className={`cp-bt-one ${groupHint && i < 10 ? 'is-group' : ''}`}>
+                <span key={i} className={`comp-bt-one ${groupHint && i < 10 ? 'is-group' : ''}`}>
                   <Item kind={kind} size={size} />
                 </span>
               ))
             )}
           </div>
           {groupHint && (
-            <p className="cp-hint-note">
+            <p className="comp-hint-note">
               <Zh>{`框起來的十${words.measure}，可以裝成一${boxName}。`}</Zh>
             </p>
           )}
         </section>
       </div>
 
-      <div className="cp-bt-actions">
+      <div className="comp-bt-actions">
         <Button label={kind === 'apple' ? '裝成一箱' : '換成一條'} icon="box" variant={s.ones >= 10 ? 'primary' : 'secondary'} size="lg" onClick={() => pack()} disabled={s.ones < 10} />
         <Button label={kind === 'apple' ? '拆開一箱' : '拆開一條'} icon="unbox" size="lg" onClick={unpack} disabled={s.tens < 1} />
       </div>
       {s.ones < 10 && s.tens === 0 && s.ones > 0 && (
-        <p className="muted cp-center">
+        <p className="muted comp-center">
           <Zh>{`要有十${words.measure}，才能裝成一${boxName}。`}</Zh>
         </p>
       )}
 
       {controls && (
-        <div className="cp-adjust-grid">
-          <div className="cp-adjust" role="group" aria-label={`一${boxName}一${boxName}的${words.name}`}>
+        <div className="comp-adjust-grid">
+          <div className="comp-adjust" role="group" aria-label={`一${boxName}一${boxName}的${words.name}`}>
             <Button label={`拿走一${boxName}`} icon="minus" onClick={() => commit({ tens: s.tens - 1, ones: s.ones })} disabled={s.tens <= 0} />
             <Button label={`放進一${boxName}`} icon="plus" onClick={() => commit({ tens: s.tens + 1, ones: s.ones })} disabled={s.value + 10 > MAX_VALUE} />
           </div>
-          <div className="cp-adjust" role="group" aria-label={`散裝的${words.name}`}>
+          <div className="comp-adjust" role="group" aria-label={`散裝的${words.name}`}>
             <Button label={`拿走一${words.measure}`} icon="minus" onClick={() => commit({ tens: s.tens, ones: s.ones - 1 })} disabled={s.ones <= 0} />
             <Button label={`放進一${words.measure}`} icon="plus" onClick={() => commit({ tens: s.tens, ones: s.ones + 1 })} disabled={s.value + 1 > MAX_VALUE} />
           </div>
@@ -194,7 +194,7 @@ export default function BaseTenWidget({ props, state, setState, hintLevel, mode 
       )}
 
       {showNumber && (
-        <table className="cp-pv-table">
+        <table className="comp-pv-table">
           <caption className="sr-only">位值表</caption>
           <thead>
             <tr>
@@ -219,7 +219,7 @@ export default function BaseTenWidget({ props, state, setState, hintLevel, mode 
         </table>
       )}
       {showNumber && s.ones >= 10 && (
-        <p className="cp-hint-note">
+        <p className="comp-hint-note">
           <Zh>{`個位最多只能寫到9。散裝的有${s.ones}${words.measure}，可以先裝成一${boxName}。`}</Zh>
         </p>
       )}

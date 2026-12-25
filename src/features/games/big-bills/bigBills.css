@@ -339,13 +339,7 @@
   border-radius: 999px;
   font-weight: 800;
 }
-.bb__found {
-  display: grid;
-  gap: var(--s-3);
-  justify-items: start;
-}
-.bb__equation,
-.bb__found-line {
+.bb__equation {
   margin: 0;
 }
 .bb__equation {
@@ -353,13 +347,6 @@
 }
 .bb__equation .equation {
   white-space: normal;
-}
-.bb__found-line {
-  font-weight: 700;
-}
-/* forward is always on the right (CLAUDE.md §5) */
-.bb__found > .btn {
-  justify-self: end;
 }
 
 @media (max-width: 760px) {

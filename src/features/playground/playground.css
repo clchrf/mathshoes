@@ -82,40 +82,6 @@
 .shop-item__price .num {
   font-size: 2.6rem;
 }
-.coin-tray {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--s-3);
-  width: 100%;
-}
-.coin-tray__side {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-2);
-  padding: var(--s-3);
-  min-height: 120px;
-  border-radius: var(--r-md);
-  background: var(--surface-sunken);
-  min-width: 0;
-}
-.coin-tray__title {
-  font-weight: 800;
-}
-.coin-tray__coins {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-@media (max-width: 420px) {
-  .coin-tray__coins .coin--10 {
-    width: 40px;
-    height: 40px;
-  }
-  .coin-tray__coins .coin--1 {
-    width: 30px;
-    height: 30px;
-  }
-}
 
 /* 公平分配 */
 .share-pile {

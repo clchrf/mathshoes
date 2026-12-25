@@ -329,13 +329,13 @@ function CoinPurse({ state, setState, level, record, say, finishPiece }: GameApi
             </div>
           )}
           {solved ? (
-            <div className="cp__found">
+            <div className="cp__found game-found">
               {equation && (
                 <p className="cp__equation">
                   <Equation text={equation} size="lg" />
                 </p>
               )}
-              <p className="cp__found-line">
+              <p className="cp__found-line game-found__line">
                 <Zh speak>{found}</Zh>
               </p>
               <Button ref={nextRef} label={lastOfPiece ? '完成這一小段' : '下一個'} iconAfter="arrow-right" variant="primary" size="lg" onClick={next} />

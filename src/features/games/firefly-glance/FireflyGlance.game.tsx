@@ -206,8 +206,8 @@ function FireflyGlance({ state, setState, level, record, say, finishPiece }: Gam
               onConfirm={confirm}
             />
             {solved ? (
-              <div className="ffg__found">
-                <p className="ffg__found-line">
+              <div className="ffg__found game-found">
+                <p className="ffg__found-line game-found__line">
                   <Zh speak>{found.replace('！', '')}</Zh>
                 </p>
                 <Button label={lastOfPiece ? '完成這一小段' : '再一群'} iconAfter="arrow-right" variant="primary" size="lg" onClick={next} />

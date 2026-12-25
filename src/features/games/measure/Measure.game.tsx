@@ -282,13 +282,13 @@ function Measure({ state, setState, level, record, say, finishPiece }: GameApi) 
             />
           )}
           {solved ? (
-            <div className="msr__found">
+            <div className="msr__found game-found">
               {equation && (
                 <p className="msr__equation">
                   <Equation text={equation} size="lg" />
                 </p>
               )}
-              <p className="msr__found-line">
+              <p className="msr__found-line game-found__line">
                 <Zh speak>{found}</Zh>
               </p>
               <Button ref={nextRef} label={lastOfPiece ? '完成這一小段' : '下一個'} iconAfter="arrow-right" variant="primary" size="lg" onClick={next} />
