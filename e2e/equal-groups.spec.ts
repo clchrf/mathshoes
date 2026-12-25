@@ -225,7 +225,7 @@ test('一雙一雙: the tile is on the 小鎮 page, after 零錢包', async ({ p
   const tile = page.locator('li[data-activity="equal-groups"]');
   await expect(tile).toBeVisible();
   const order = await page.locator('li[data-activity]').evaluateAll((els) => els.map((e) => e.getAttribute('data-activity')));
-  expect(order.indexOf('equal-groups')).toBe(order.indexOf('coin-purse') + 1);
+  expect(order.indexOf('equal-groups')).toBe(order.indexOf('big-bills') + 1);
   await tile.locator('.world-tile__pick').click();
   await tile.locator('a[href^="/go/equal-groups"]').click();
   await page.locator('main .eg').waitFor();

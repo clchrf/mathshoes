@@ -6,6 +6,7 @@ import { MATH, NEUTRAL, FROG, SCENE } from '../../design/palette';
 import { COIN, FIREFLY, LEAF, STEAMER } from './colors';
 import { ClockFace } from './ClockFace';
 import { Coin, COIN_VALUES, coinDiameter } from './Coin';
+import { PlayBill, billWidth } from './PlayBill';
 import { Dice } from './Dice';
 import { DotGroup, type DotLayout } from './DotGroup';
 import { FireflyGroup, Firefly } from './Firefly';
@@ -240,6 +241,21 @@ describe('Coin', () => {
     const d = COIN_VALUES.map((v) => coinDiameter(v, 72));
     for (let i = 1; i < d.length; i++) expect(d[i]).toBeGreaterThan(d[i - 1]);
     for (const v of COIN_VALUES) expect(render(<Coin value={v} />).container.querySelector('text')!.textContent).toBe(String(v));
+  });
+});
+
+describe('PlayBill', () => {
+  it('100, 500 and 1000 元 differ by numeral and length, not by colour alone; 100 keeps its old size', () => {
+    expect(billWidth(100, 48)).toBe(96);
+    expect(billWidth(500, 48)).toBeGreaterThan(billWidth(100, 48));
+    expect(billWidth(1000, 48)).toBeGreaterThan(billWidth(500, 48));
+    for (const v of [100, 500, 1000] as const) {
+      const svg = render(<PlayBill value={v} height={40} />).container.querySelector('svg')!;
+      expect(svg.getAttribute('data-bill')).toBe(String(v));
+      expect(svg.querySelector('text')!.textContent).toBe(String(v));
+      expect(Number(svg.getAttribute('width'))).toBe(billWidth(v, 40));
+    }
+    expect(render(<PlayBill />).container.querySelector('svg')!.getAttribute('data-bill')).toBe('100');
   });
 });
 

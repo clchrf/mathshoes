@@ -1,0 +1,281 @@
+/* 乘法花圃 — the flower bed or the 乘法表 on top, then the question and the answers. */
+.tt {
+  display: grid;
+  gap: var(--s-4);
+  width: 100%;
+  max-width: 860px;
+  margin-inline: auto;
+  min-width: 0;
+}
+
+/* ---------- the picture ---------- */
+.tt__stage {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-3);
+  min-width: 0;
+  padding: var(--s-4) var(--s-3) var(--s-3);
+  border-radius: 24px;
+  background: var(--surface-sunken, #f3f6f4);
+}
+.tt-bed,
+.tt-table {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-2);
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+.tt-bed__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.tt-bed__caption {
+  font-weight: 800;
+  text-align: center;
+}
+
+/* ---------- the table: one column per factor, a × 1 … a × 10 going down ---------- */
+.tt-table__grid {
+  border-collapse: separate;
+  border-spacing: var(--s-3) 0;
+  margin: 0 auto;
+}
+.tt-table__head {
+  padding: 0 0 var(--s-2);
+  font-weight: 800;
+  text-align: center;
+  white-space: nowrap;
+}
+.tt-table__head .zy-run {
+  flex-wrap: nowrap;
+}
+.tt-cell {
+  position: relative;
+  padding: 3px var(--s-3);
+  border: 2px solid var(--grid-line, #86908b);
+  border-top-width: 0;
+  background: var(--c-white, #fff);
+  font-size: 1.15rem;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+tr:first-child > .tt-cell {
+  border-top-width: 2px;
+  border-radius: 12px 12px 0 0;
+}
+tr:last-child > .tt-cell {
+  border-radius: 0 0 12px 12px;
+}
+/* the digits line up: the factor, ×, the multiplier (right-aligned), =, the product (right-aligned) */
+.tt-eq {
+  display: inline-grid;
+  grid-template-columns: 1.4ch 1.6ch 2.2ch 1.6ch 2.6ch;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.tt-f,
+.tt-k,
+.tt-prod {
+  text-align: right;
+}
+.tt-op {
+  text-align: center;
+}
+/* the asked cell: a thick ink frame and a big question mark (shape, not colour alone) */
+.tt-cell.is-asked,
+.tt-cell.is-found {
+  outline: 3px solid var(--c-ink, #1d2522);
+  outline-offset: -3px;
+  background: var(--accent-soft, #eaf5db);
+}
+.tt-q {
+  font-weight: 900;
+}
+.tt-cell.is-found .tt-prod {
+  font-weight: 900;
+}
+/* hint 3: the two mirror cells framed with a dashed line */
+.tt-cell.is-pair {
+  outline: 3px dashed var(--c-ink, #1d2522);
+  outline-offset: -4px;
+}
+/* hint 3: + a between two cells, at the right edge on the line between them */
+.tt-step {
+  position: absolute;
+  top: 0;
+  right: calc(-1 * var(--s-3) - 2.6ch);
+  transform: translateY(-50%);
+  padding: 0 4px;
+  border: 2px dashed var(--c-ink, #1d2522);
+  border-radius: 999px;
+  background: var(--c-white, #fff);
+  font-size: 0.85rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+/* a single column with the + a marks needs room on the right */
+.tt-table[data-mark='step'] .tt-table__grid {
+  margin-right: calc(3ch + var(--s-3));
+}
+/* hint 3: the ones ringed, the tens underlined */
+.tt-ring {
+  display: inline-block;
+  min-width: 1.25em;
+  border: 2px dashed var(--c-ink, #1d2522);
+  border-radius: 999px;
+  text-align: center;
+  line-height: 1.15;
+}
+/* room for the ring, so it never covers the tens digit or the cell edge */
+.tt-table[data-mark='five'] .tt-eq,
+.tt-table[data-mark='nine'] .tt-eq {
+  grid-template-columns: 1.4ch 1.6ch 2.2ch 1.6ch 4.6ch;
+}
+.tt-table[data-mark='five'] .tt-prod,
+.tt-table[data-mark='nine'] .tt-prod {
+  display: inline-flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 5px;
+}
+.tt-tens {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 3px;
+}
+
+/* ---------- rung 3: the fact, big ---------- */
+.tt-practice {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-2);
+}
+.tt-practice__row {
+  margin: 0;
+  font-weight: 800;
+}
+.tt-practice__eq {
+  margin: 0;
+  font-size: clamp(2rem, 1.6rem + 2vw, 2.8rem);
+  font-weight: 900;
+  white-space: nowrap;
+}
+.tt-practice__found {
+  padding: 0 0.2em;
+  border: 3px solid var(--c-ink, #1d2522);
+  border-radius: 12px;
+}
+
+/* ---------- rung 3: which row? ---------- */
+.tt-rows {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-3);
+  max-width: 420px;
+  width: 100%;
+  margin-inline: auto;
+}
+.tt-rows__row {
+  width: 100%;
+  font-size: 1.3rem;
+}
+.tt-rows__mix {
+  display: flex;
+  justify-content: center;
+}
+
+/* ---------- the question ---------- */
+.tt__card {
+  display: grid;
+  gap: var(--s-4);
+  min-width: 0;
+}
+.tt__ask {
+  margin: 0;
+  font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem);
+}
+.tt__ask:focus {
+  outline: none;
+}
+.tt__found {
+  display: grid;
+  gap: var(--s-3);
+  justify-items: start;
+}
+.tt__found-line {
+  margin: 0;
+  font-weight: 700;
+}
+/* forward is always on the right (CLAUDE.md §5) */
+.tt__found > .btn {
+  justify-self: end;
+}
+
+/* answers: one row, small → large, each label on one line */
+.tt .choices__grid {
+  grid-auto-columns: minmax(min-content, 1fr);
+}
+.tt .choice__label.num {
+  white-space: nowrap;
+}
+/* four numbers: two by two on a phone, left → right, then top → bottom */
+@media (max-width: 420px) {
+  .tt__card--four .choices__grid {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tt__stage {
+    padding: var(--s-3) var(--s-2) var(--s-2);
+  }
+  .tt .choice {
+    padding-inline: 4px;
+  }
+  /* 答對了／再想想: the check above the words, the words on one line */
+  .tt .choice__mark {
+    flex-wrap: wrap;
+    justify-content: center;
+    font-size: 0.8rem;
+  }
+  .tt .choice__mark .zy-run {
+    flex-wrap: nowrap;
+  }
+  .tt-table__grid {
+    border-spacing: var(--s-2) 0;
+  }
+  .tt-cell {
+    padding-inline: var(--s-2);
+    font-size: 1.05rem;
+  }
+  .tt-rows {
+    gap: var(--s-2);
+  }
+  /* two columns side by side: tighter cells, so both stay inside the stage */
+  .tt-table[data-columns='2'] .tt-table__grid {
+    border-spacing: 6px 0;
+  }
+  .tt-table[data-columns='2'] .tt-cell {
+    padding-inline: 6px;
+  }
+  .tt-table[data-columns='2'] .tt-eq {
+    grid-template-columns: 1.2ch 1.5ch 2.1ch 1.5ch 2.4ch;
+  }
+}
+@media (max-width: 360px) {
+  .tt-table[data-columns='2'] .tt-table__grid {
+    border-spacing: 4px 0;
+  }
+  .tt-table[data-columns='2'] .tt-cell {
+    padding-inline: 4px;
+    font-size: 1rem;
+  }
+  .tt .choice {
+    padding-inline: 2px;
+  }
+  .tt .choice__mark {
+    font-size: 0.72rem;
+  }
+}

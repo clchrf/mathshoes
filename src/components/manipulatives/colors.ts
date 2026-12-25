@@ -44,3 +44,14 @@ export const FIREFLY = {
   wing: '#6E8193', // hind wings, mid-tone: no bright shapes competing with lights
   halo: '#4A4C43', // flat warm "glow" disc behind a lit tail (no blur)
 } as const;
+
+/**
+ * Play bills (PlayBill): pale paper tints of our own, not the real notes'
+ * colours. The 100 keeps the neutral sunken paper; the others are told apart
+ * by the numeral and the length first, the tint only helps.
+ */
+export const BILL = {
+  100: '#E9EEEB', // NEUTRAL.sunken
+  500: '#F1E7D6', // warm sand paper
+  1000: '#E7E4F1', // pale lilac paper
+} as const;

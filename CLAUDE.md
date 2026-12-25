@@ -21,7 +21,7 @@ mathshoes 不追求讓孩子多花時間在網站上，而是幫每個孩子找�
 - 不要把文字做成圖片或固定座標 SVG。英文字母、阿拉伯數字與數學符號不加注音（`<Zh>` 會自動處理）。
 - 新出現的漢字要補讀音：在 `src/components/zhuyin/data/extra/<你的區域>.ts` 匯出 `CHARS`、`PHRASES`（格式見 `data/index.ts`）。破音字用 `PHRASES` 依語境標注，例如「數一數」ㄕㄨˇ、「數學」ㄕㄨˋ。
 - 執行 `node scripts/extract-hanzi.mjs` 列出缺少讀音的字；`npm test` 的注音覆蓋測試會擋下缺字。
-- 讀音依教育部《國語辭典》台灣讀音；「一」「不」標本調。所有讀音在正式上線前須經人工校對。
+- 讀音參照教育部《國語辭典簡編本》（依《國語一字多音審訂表》，國小課本用的標準；比對紀錄見 `docs/ZHUYIN_CHECK.md`）；「一」「不」標本調。辭典沒有收的用法（如句尾的「囉」、「阿嬤」）照 `ZHUYIN_CHECK.md` 的擁有者決定。所有讀音在正式上線前須經人工校對。
 
 ## 4. 全站點擊朗讀
 - 有意義的元素加上 `data-speak="要念的文字"` 與 `data-speak-kind="ui"`（按鈕、導覽）或 `"content"`（教材、數學物件）。`Button`、`Zh speak`、`Equation`、`BallGroup` 已內建。

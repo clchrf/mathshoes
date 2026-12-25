@@ -1,0 +1,456 @@
+/* 皮夾 — the picture on top (with its buttons), then the question and the answers.
+   The same look as 零錢包 (coinPurse.css): a sunken stage, white wallets and
+   trays with ink frames, words in frames for the tray's state. */
+.bb {
+  display: grid;
+  gap: var(--s-4);
+  width: 100%;
+  max-width: 860px;
+  margin-inline: auto;
+  min-width: 0;
+}
+
+/* ---------- the picture ---------- */
+.bb__stage {
+  display: grid;
+  gap: var(--s-3);
+  min-width: 0;
+  padding: var(--s-4) var(--s-3) var(--s-3);
+  border-radius: 24px;
+  background: var(--surface-sunken, #f3f6f4);
+}
+.bb-board {
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+}
+
+.bb-money {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* every piece sits in a row as tall as the biggest piece, so the place-value
+   pieces and the running totals under bills and coins line up */
+.bb-piece {
+  display: grid;
+  grid-template-rows: 44px;
+  justify-items: center;
+  gap: 4px;
+  min-width: 40px;
+}
+.bb-money--small .bb-piece {
+  grid-template-rows: 36px;
+  min-width: 34px;
+}
+.bb-piece > svg {
+  display: block;
+  align-self: center;
+}
+.bb-piece__value {
+  display: grid;
+  place-items: center;
+  min-height: 22px;
+  max-width: 100%;
+}
+.bb-piece__value svg {
+  max-width: 100%;
+  height: auto;
+}
+/* a running total under a piece: a white chip with an ink frame */
+.bb-piece__run {
+  min-width: 2.2em;
+  padding: 0 6px;
+  border: 2px solid var(--c-ink, #1d2522);
+  border-radius: 999px;
+  background: var(--surface, #fff);
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* a wallet: a white fold with a stitched line along the top */
+.bb-wallet {
+  position: relative;
+  min-width: 0;
+  width: 100%;
+  min-height: 84px;
+  padding: var(--s-5) var(--s-3) var(--s-3);
+  border: 2.5px solid var(--c-ink, #1d2522);
+  border-radius: 14px;
+  background: var(--surface, #fff);
+}
+.bb-wallet::before {
+  content: '';
+  position: absolute;
+  inset: 8px 12px auto;
+  border-top: 2px dashed var(--grid-line, #86908b);
+}
+.bb-board[data-kind='count'] .bb-wallet {
+  max-width: 560px;
+}
+
+/* the tray: dashed while empty */
+.bb-tray {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  width: 100%;
+  min-height: 72px;
+  padding: var(--s-2);
+  border: 2.5px solid var(--grid-line, #86908b);
+  border-radius: 18px;
+  background: var(--surface, #fff);
+}
+.bb-tray--empty {
+  border-style: dashed;
+}
+
+/* 換錢: the bill, an arrow, the tray */
+.bb-trade {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s-2);
+  width: 100%;
+  max-width: 640px;
+}
+.bb-trade__arrow {
+  display: grid;
+  place-items: center;
+}
+
+/* two wallets: 左邊 and 右邊 stay side by side, even on a phone */
+.bb-two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s-3);
+  width: 100%;
+}
+.bb-side {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--s-3);
+  min-width: 0;
+}
+.bb-side__name {
+  font-weight: 800;
+}
+.bb-two .bb-wallet {
+  height: 100%;
+}
+
+/* pay and change: the price tag (and what the customer gave) over the tray */
+.bb-shop {
+  display: grid;
+  gap: var(--s-3);
+  width: 100%;
+}
+.bb-shop__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-3);
+}
+.bb-tag {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--s-3);
+  padding: var(--s-2) var(--s-4);
+  border: 2.5px solid var(--c-ink, #1d2522);
+  border-radius: 14px;
+  background: var(--surface, #fff);
+  font-weight: 800;
+}
+.bb-tag__price .num {
+  font-size: 1.5rem;
+}
+.bb-paid {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-weight: 700;
+}
+.bb-shop__picture {
+  display: inline-grid;
+  place-items: center;
+  max-width: 100%;
+  overflow: hidden;
+}
+.bb-shop__picture svg {
+  max-width: 100%;
+  height: auto;
+}
+/* hint 3 of 找錢: the steps up from the price */
+.bb-ladder {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bb-ladder li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.bb-ladder .num {
+  padding: 2px 12px;
+  border: 2.5px dashed var(--grid-line, #86908b);
+  border-radius: 12px;
+  background: var(--surface, #fff);
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+/* money comes in once (only when motion is allowed; instantly otherwise) */
+@media (prefers-reduced-motion: no-preference) {
+  .bb-in {
+    animation: bb-in calc(var(--dur, 180ms) * 1.6) var(--ease, ease-out) both;
+    animation-delay: calc(var(--i, 0) * var(--dur, 180ms) * 0.6);
+  }
+}
+@keyframes bb-in {
+  from {
+    opacity: 0;
+    transform: translateX(-12px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- buttons under the picture ---------- */
+.bb__tools {
+  display: grid;
+  gap: var(--s-3);
+}
+.bb__tools--swap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-3);
+}
+.bb__note,
+.bb__status {
+  margin: 0;
+  font-weight: 700;
+}
+/* the tray's state is words in a frame (not colour): dashed until it is just right */
+.bb__status {
+  justify-self: start;
+  padding: 2px 14px;
+  border: 2.5px dashed var(--grid-line, #86908b);
+  border-radius: 999px;
+  background: var(--surface, #fff);
+}
+.bb__status[data-tray='exact'] {
+  border-style: solid;
+  border-color: var(--c-ink, #1d2522);
+}
+/* 拿回來 on the left, 放 on the right (減少在左，增加在右): two columns; on a
+   narrow phone 拿回來 goes above the money buttons */
+.bb__tray-buttons {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--s-3);
+}
+.bb__take {
+  display: grid;
+  gap: var(--s-2);
+}
+.bb__take > .btn {
+  white-space: nowrap;
+}
+.bb__put {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--s-2);
+}
+.bb__put--4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+/* a money button: the bill or coin on top, 放一張／一百元 under it */
+.bb__put-btn.btn {
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--s-2) var(--s-2);
+  border-radius: 18px;
+}
+.bb__put-btn .zy-run,
+.bb__put-btn .zy-word {
+  justify-content: center;
+}
+.bb__put-money {
+  order: -1;
+  display: grid;
+  place-items: center;
+  height: 38px;
+}
+
+/* ---------- the question ---------- */
+.bb__card {
+  display: grid;
+  gap: var(--s-4);
+  min-width: 0;
+}
+.bb__given {
+  margin: 0;
+  font-size: clamp(1.1rem, 1rem + 0.4vw, 1.3rem);
+  font-weight: 700;
+}
+.bb__ask {
+  margin: 0;
+  font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem);
+}
+.bb__ask:focus {
+  outline: none;
+}
+/* numbers: one row, small → large, each on one line */
+.bb .choice__label.num {
+  white-space: nowrap;
+}
+/* 付錢／找給客人: forward, on the right */
+.bb__hand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--s-3);
+}
+.bb__mark {
+  margin: 0;
+  padding: 2px 14px;
+  border: 2px dashed var(--c-ink, #1d2522);
+  border-radius: 999px;
+  font-weight: 800;
+}
+.bb__found {
+  display: grid;
+  gap: var(--s-3);
+  justify-items: start;
+}
+.bb__equation,
+.bb__found-line {
+  margin: 0;
+}
+.bb__equation {
+  max-width: 100%;
+}
+.bb__equation .equation {
+  white-space: normal;
+}
+.bb__found-line {
+  font-weight: 700;
+}
+/* forward is always on the right (CLAUDE.md §5) */
+.bb__found > .btn {
+  justify-self: end;
+}
+
+@media (max-width: 760px) {
+  .bb__put,
+  .bb__put--4 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 480px) {
+  /* 換錢: the bill, an arrow pointing down, the tray under them */
+  .bb-trade {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+  .bb-trade__arrow {
+    transform: rotate(90deg);
+  }
+  .bb__tray-buttons {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* 拿回來 and 全部拿回來 above the money, each on one line */
+  .bb__take {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bb__put,
+  .bb__put--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 420px) {
+  /* four numbers: two by two on a phone, left → right, then top → bottom (as in 乘法花圃) */
+  .bb__card--four .choices__grid {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bb__stage {
+    padding: var(--s-3) var(--s-2) var(--s-2);
+  }
+  .bb-wallet {
+    padding: var(--s-5) var(--s-2) var(--s-2);
+  }
+  .bb-two {
+    gap: var(--s-2);
+  }
+  .bb-money {
+    gap: 6px;
+  }
+  .bb__take > .btn {
+    padding-inline: var(--s-2);
+  }
+  .bb__put-btn.btn {
+    padding-inline: 6px;
+  }
+  .bb__status {
+    font-size: 0.95rem;
+  }
+  .bb .choice {
+    padding-inline: 4px;
+  }
+  /* 左邊｜一樣多｜右邊 stay in one row (they are places, like the wallets),
+     each word on one line: 一樣多 may take a little more room */
+  .bb__card--sides .choices__grid {
+    grid-auto-columns: minmax(min-content, 1fr);
+  }
+  .bb__card--sides .choice {
+    padding-inline: 2px;
+  }
+  .bb__card--sides .choice__label {
+    font-size: 1.1rem;
+  }
+  .bb__card--sides .choice__label .zy-run,
+  .bb .choice__mark .zy-run {
+    flex-wrap: nowrap;
+  }
+  /* 答對了／再想想: the check above the words, the words on one line */
+  .bb .choice__mark {
+    flex-wrap: wrap;
+    justify-content: center;
+    font-size: 0.8rem;
+  }
+}
+@media (max-width: 360px) {
+  .bb__put-btn.btn,
+  .bb__take > .btn {
+    font-size: 0.9rem;
+  }
+  .bb__card--sides .choice__label {
+    font-size: 0.9rem;
+  }
+  .bb .choice__mark {
+    font-size: 0.75rem;
+  }
+}

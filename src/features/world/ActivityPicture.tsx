@@ -9,7 +9,8 @@ import { NumberPath } from '../../components/shoes/NumberPath';
 import { ShoeStairs } from '../../components/shoes/ShoeStairs';
 import { ShoeTrain } from '../../components/shoes/ShoeTrain';
 import { PlaceBadge } from '../../components/scenes/PlaceBadge';
-import { NEUTRAL } from '../../design/palette';
+import { FROG, NEUTRAL } from '../../design/palette';
+import { TONE } from '../../components/scenes/sceneTones';
 import { PENCIL, RIBBON } from '../games/measure/colors';
 import { ShoeShape } from '../town/art';
 import type { Activity } from '../../world/activities';
@@ -88,6 +89,37 @@ function BagsTile() {
         </svg>
       ))}
     </Row>
+  );
+}
+
+/** 乘法花圃: a small flower bed, three rows of four flowers on strips of soil (equal rows; decorative, not a question). */
+function FlowerBedTile() {
+  const p = 15;
+  const ink = NEUTRAL.ink;
+  return (
+    <svg viewBox="0 0 74 64" width={84} height={73} aria-hidden="true" focusable="false">
+      {[0, 1, 2].map((r) => (
+        <g key={r} transform={`translate(0 ${4 + r * 20})`}>
+          <rect x={2} y={0} width={70} height={16} rx={8} fill={TONE.woodDeep} stroke={NEUTRAL.grid} strokeWidth={1.4} />
+          {[0, 1, 2, 3].map((c) => {
+            const x = 14 + c * p;
+            return (
+              <g key={c}>
+                {[0, 1, 2, 3, 4].map((k) => {
+                  const t = ((k * 72 - 90) * Math.PI) / 180;
+                  return <circle key={k} cx={x + 3 * Math.cos(t)} cy={8 + 3 * Math.sin(t)} r={3.6} fill={ink} />;
+                })}
+                {[0, 1, 2, 3, 4].map((k) => {
+                  const t = ((k * 72 - 90) * Math.PI) / 180;
+                  return <circle key={`w${k}`} cx={x + 3 * Math.cos(t)} cy={8 + 3 * Math.sin(t)} r={2.6} fill={NEUTRAL.surface} />;
+                })}
+                <circle cx={x} cy={8} r={1.8} fill={FROG.belly} stroke={ink} strokeWidth={0.9} />
+              </g>
+            );
+          })}
+        </g>
+      ))}
+    </svg>
   );
 }
 
@@ -175,6 +207,8 @@ const PICTURES: Partial<Record<string, () => ReactNode>> = {
   'clock-minutes': () => <ClockFace minutes={165} size={84} />,
   // 月曆: a small month page (a header band, rows of days) with the frog's day framed; decorative, not a question
   calendar: () => <MiniCalendar />,
+  // 乘法花圃: three rows of four flowers on strips of soil (equal rows; decorative, not a question)
+  'times-tables': () => <FlowerBedTile />,
   'balls-explore': () => <DotGroup a={5} layout="scatter" seed={3} unit={U} counted={[0, 1]} />,
   conservation: () => (
     <span className="activity-picture__col">
@@ -210,6 +244,16 @@ const PICTURES: Partial<Record<string, () => ReactNode>> = {
         <Coin value={10} size={44} />
         <Coin value={5} size={44} />
         <Coin value={1} size={44} />
+      </Row>
+    </span>
+  ),
+  // 皮夾: a 1000, a 500 and a 100 元 play bill (longer with the value), and a 10 元 coin
+  'big-bills': () => (
+    <span className="activity-picture__col">
+      <PlayBill value={1000} height={30} />
+      <Row gap={6}>
+        <PlayBill value={500} height={30} />
+        <PlayBill value={100} height={30} />
       </Row>
     </span>
   ),
