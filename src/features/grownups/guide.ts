@@ -75,14 +75,14 @@ export function learningNow(records: Records, limit = 4): Skill[] {
 /**
  * 接下來可以試: not yet played, and everything that usually comes first is
  * already 已經能自己做 (skills without prerequisites are always ready).
- * Kept in strand order A→H, so the earlier steps of each path come first.
+ * Kept in strand order A→I, so the earlier steps of each path come first.
  */
 export function readyNext(records: Records, limit = 4): Skill[] {
   return SKILLS.filter((s) => parentStatus(records[s.id]) === 'none' && s.prerequisites.every((p) => parentStatus(records[p]) === 'can')).slice(0, limit);
 }
 
 /** Strands to start with when there is no record yet: counting, patterns, taking apart (core ages 4–6). */
-export const DEFAULT_STRANDS: StageId[] = ['A', 'G', 'C', 'B', 'H', 'D', 'E', 'F'];
+export const DEFAULT_STRANDS: StageId[] = ['A', 'G', 'C', 'B', 'H', 'D', 'E', 'F', 'I'];
 
 /** The strands this week's ideas should follow: what is being learned, then what comes next, then defaults. */
 export function focusStrands(records: Records): StageId[] {

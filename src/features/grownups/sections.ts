@@ -19,7 +19,7 @@ export interface GrownupsSection {
 
 export const GROWNUPS_SECTIONS: GrownupsSection[] = [
   { path: '', label: '總覽', description: '家長角落的每個地方。', icon: 'parent' },
-  { path: 'learning', label: '孩子在學什麼', description: '照八條學習路線，看孩子正在學什麼、接下來通常是什麼。', icon: 'map' },
+  { path: 'learning', label: '孩子在學什麼', description: '照九條學習路線，看孩子正在學什麼、接下來通常是什麼。', icon: 'map' },
   { path: 'together', label: '這週一起玩', description: '三個不用螢幕的小遊戲，跟著孩子最近學的內容挑。', icon: 'footsteps' },
   { path: 'stories', label: '今晚的故事', title: '今晚的數學故事', description: '一則短短的故事和三種難度的問題，大人念、孩子答。', icon: 'story' },
   { path: 'print', label: '列印', description: '數鞋步道桌遊、數鞋卡、十格板、直式學習單和故事題學習單。', icon: 'print' },

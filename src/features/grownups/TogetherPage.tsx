@@ -80,7 +80,7 @@ export function TogetherPage() {
           <Zh>所有的點子</Zh>
         </h2>
         <p className="muted">
-          <Zh>照八條學習路線排好，想玩哪一個都可以。</Zh>
+          <Zh>照九條學習路線排好，想玩哪一個都可以。</Zh>
         </p>
         <div className="gu-disclosures">
           {STAGES.map((st) => (

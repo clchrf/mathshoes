@@ -1,0 +1,237 @@
+/* 一雙一雙 — the picture on top (groups, frogs or balls), then the question and the answers. */
+.eg {
+  display: grid;
+  gap: var(--s-4);
+  width: 100%;
+  max-width: 860px;
+  margin-inline: auto;
+  min-width: 0;
+}
+
+/* ---------- the picture ---------- */
+.eg__stage {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-3);
+  min-width: 0;
+  padding: var(--s-4) var(--s-3) var(--s-3);
+  border-radius: 24px;
+  background: var(--surface-sunken, #f3f6f4);
+}
+.eg-pic,
+.eg-frogs,
+.eg-array {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-2);
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+.eg-pic__caption {
+  font-weight: 800;
+  text-align: center;
+}
+
+/* one box per group; boxes wrap on a phone, in reading order */
+.eg-groups {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-3) var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.eg-group {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+.eg-group__box {
+  display: grid;
+  place-items: center;
+  min-width: 64px;
+  min-height: 64px;
+  padding: 8px;
+  border: 2.5px solid var(--c-ink, #1d2522);
+  border-radius: 16px;
+  background: var(--c-white, #fff);
+}
+/* a box of eggs looks like the market's egg box */
+.eg-group--egg .eg-group__box {
+  background: #eaf5db;
+}
+.eg-thing {
+  display: block;
+}
+/* the running total under a group (hint 3, and after the answer) */
+.eg-group__tag {
+  min-height: 1.6em;
+  min-width: 2.2em;
+  font-size: 1.2rem;
+  font-weight: 800;
+  line-height: 1.6;
+  text-align: center;
+}
+.eg-group__tag:not(:empty) {
+  border-radius: 999px;
+  border: 2px dashed var(--c-ink, #1d2522);
+  padding-inline: 6px;
+}
+
+/* ---------- the frogs ---------- */
+.eg-frogs {
+  justify-items: stretch;
+  max-width: 640px;
+}
+.eg-frogs__row {
+  display: grid;
+  gap: 0;
+}
+.eg-frogs__name {
+  margin: 0;
+  font-weight: 800;
+}
+.eg-strip {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* ---------- the array ---------- */
+.eg-array__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* the turn: once, from the old direction; --dur is 0 when motion is off, so it simply appears */
+.eg-array__turn[data-spin='turn'] {
+  animation: eg-turn calc(var(--dur) * 5) var(--ease-out, ease-out) 1 both;
+}
+.eg-array__turn[data-spin='back'] {
+  animation: eg-turn-back calc(var(--dur) * 5) var(--ease-out, ease-out) 1 both;
+}
+.eg-array__turn[data-spin] .eg-array__row {
+  animation: m-fade calc(var(--dur) * 2) var(--ease-out, ease-out) calc(var(--dur) * 5) 1 both;
+}
+@keyframes eg-turn {
+  from {
+    transform: rotate(-90deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+@keyframes eg-turn-back {
+  from {
+    transform: rotate(90deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+.eg__turn {
+  display: flex;
+  justify-content: center;
+}
+
+/* ---------- the question ---------- */
+.eg__card {
+  display: grid;
+  gap: var(--s-4);
+  min-width: 0;
+}
+.eg__ask {
+  margin: 0;
+  font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem);
+}
+.eg__ask:focus {
+  outline: none;
+}
+.eg__found {
+  display: grid;
+  gap: var(--s-3);
+  justify-items: start;
+}
+.eg__found-line {
+  margin: 0;
+  font-weight: 700;
+}
+/* forward is always on the right (CLAUDE.md §5) */
+.eg__found > .btn {
+  justify-self: end;
+}
+
+/* answers: one row, small → large, each label on one line */
+.eg .choices__grid {
+  grid-auto-columns: minmax(min-content, 1fr);
+}
+.eg .choice__label .zy-run {
+  flex-wrap: nowrap;
+}
+.eg .choice__label.num {
+  white-space: nowrap;
+}
+
+/* 3 × 4 = 12 is long: below 600px the three equations stack, small (top) → large (bottom) */
+@media (max-width: 600px) {
+  .eg__card--eqs .choices__grid {
+    grid-auto-flow: row;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .eg__card--eqs .choice {
+    flex-direction: row;
+    flex-wrap: wrap;
+    min-height: calc(var(--btn-min) + 12px);
+    padding-block: var(--s-2);
+  }
+}
+/* 變少了｜一樣多｜變多了 with zhuyin do not fit side by side below about 520px:
+   they stack in the same order, 變少了 on top, 一樣多 in the middle, 變多了 below
+   (as 量一量's 比長短 answers do) */
+@media (max-width: 520px) {
+  .eg__card--words .choices__grid {
+    grid-auto-flow: row;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .eg__card--words .choice {
+    flex-direction: row;
+    flex-wrap: wrap;
+    min-height: calc(var(--btn-min) + 12px);
+    padding-block: var(--s-2);
+  }
+}
+/* four totals: two by two on a phone, left → right, then top → bottom */
+@media (max-width: 420px) {
+  .eg__card--four .choices__grid {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .eg__stage {
+    padding: var(--s-3) var(--s-2) var(--s-2);
+  }
+  .eg .choice {
+    padding-inline: 4px;
+  }
+  .eg-groups {
+    gap: var(--s-2);
+  }
+  /* 答對了／再想想: the check above the words, the words on one line */
+  .eg .choice__mark {
+    flex-wrap: wrap;
+    justify-content: center;
+    font-size: 0.8rem;
+  }
+  .eg .choice__mark .zy-run {
+    flex-wrap: nowrap;
+  }
+}
+@media (max-width: 360px) {
+  .eg .choice {
+    padding-inline: 2px;
+  }
+  .eg .choice__mark {
+    font-size: 0.72rem;
+  }
+}

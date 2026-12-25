@@ -214,7 +214,7 @@ describe('daily time (reminds, never locks)', () => {
 
 describe('home tasks', () => {
   it('has a task for every strand of the skill map', () => {
-    for (const s of ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H']) expect(HOME_TASKS.some((t) => t.strand === s)).toBe(true);
+    for (const s of ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I']) expect(HOME_TASKS.some((t) => t.strand === s)).toBe(true);
   });
 
   it('follows the main skill’s strand and counts shoes when there is nothing yet', () => {

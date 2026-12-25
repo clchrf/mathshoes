@@ -9,6 +9,7 @@ export const STAGES: Stage[] = [
   { id: 'F', title: '直式運算', description: '用直式算加法和減法，理解進位和退位。' },
   { id: 'G', title: '規律與排序', description: '照順序排一排，找出一再重複的規律；一天的時間和時鐘也是。' },
   { id: 'H', title: '空間', description: '說出東西在哪裡，照樣子拼出形狀。' },
+  { id: 'I', title: '乘法與倍', description: '一份一份一樣多，幾個幾個數；寫成乘法，認識幾倍。' },
 ];
 
 export const SKILLS: Skill[] = [
@@ -90,6 +91,12 @@ export const SKILLS: Skill[] = [
   { id: 'H1', stage: 'H', name: '在哪裡', description: '上面、下面、前面、後面、裡面、外面。', prerequisites: [] },
   { id: 'H2', stage: 'H', name: '照樣子拼', description: '看著樣子，把形狀拼出來。', prerequisites: ['H1'] },
   { id: 'H3', stage: 'H', name: '轉一轉、翻一翻', description: '形狀轉了方向，還是同一個形狀。', prerequisites: ['H2'] },
+  // I 乘法與倍 (108 課綱 N-2-6, R-2-3; docs/CURRICULUM_MAP.md): observed by 一雙一雙 (equal-groups);
+  // one skill per rung, so stepUpLevel never skips one. Equations in the textbook order 每份 × 份數.
+  { id: 'I1', stage: 'I', name: '幾個幾個數', description: '每一份一樣多：一雙 2 隻，3 雙是 2、4、6 隻。', prerequisites: ['D2'] },
+  { id: 'I2', stage: 'I', name: '寫成乘法', description: '4 盒、每盒 3 顆是 4 個 3，寫成 3 × 4。', prerequisites: ['I1'] },
+  { id: 'I3', stage: 'I', name: '幾倍', description: '2 的 3 倍是 3 個 2 接起來，不是 2 再多 3。', prerequisites: ['I2'] },
+  { id: 'I4', stage: 'I', name: '轉一轉，一樣多', description: '3 排、每排 4 顆，轉一轉是 4 排、每排 3 顆：4 × 3 和 3 × 4 一樣多。', prerequisites: ['I2'] },
 ];
 
 export const SKILL_BY_ID: Record<string, Skill> = Object.fromEntries(SKILLS.map((s) => [s.id, s]));

@@ -336,8 +336,8 @@ export function dailyCap(settings: object): number {
 
 // ---------------------------------------------------------------- home tasks
 
-/** Skill strands of the skill map (A–H). */
-export type Strand = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H';
+/** Skill strands of the skill map (A–I). */
+export type Strand = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H' | 'I';
 
 export interface HomeTask {
   id: string;
@@ -362,6 +362,8 @@ export const HOME_TASKS: HomeTask[] = [
   { id: 'g-shoes', strand: 'G', text: '把家裡的鞋子，從短排到長。' },
   { id: 'g-pattern', strand: 'G', text: '用湯匙和筷子，排一排會重複的規律。' },
   { id: 'h-hide', strand: 'H', text: '把一個玩具藏起來，說說看它在上面、下面，還是裡面。' },
+  { id: 'i-socks', strand: 'I', text: '把襪子一雙一雙配好，兩隻兩隻數，一共有幾隻？' },
+  { id: 'i-grapes', strand: 'I', text: '每個盤子放 3 顆葡萄，放了 4 盤，一共幾顆？' },
 ];
 
 export const HOME_TASK_BY_ID: Record<string, HomeTask> = Object.fromEntries(HOME_TASKS.map((t) => [t.id, t]));
