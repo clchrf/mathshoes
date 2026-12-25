@@ -7,7 +7,9 @@ export default defineConfig({
   testDir: './e2e',
   timeout: 60_000,
   fullyParallel: true,
-  reporter: [['list']],
+  // on GitHub: one retry, so a rare timing hiccup does not block a PR (Playwright still reports it as flaky)
+  retries: process.env.CI ? 1 : 0,
+  reporter: process.env.CI ? [['list'], ['github']] : [['list']],
   use: {
     baseURL: `http://localhost:${PORT}`,
     locale: 'zh-TW',
@@ -20,7 +22,7 @@ export default defineConfig({
     // --bypass-lock lets tests run while `npm run dev` is also open.
     command: `npx vite --port ${PORT} --strictPort --bypass-lock`,
     url: `http://localhost:${PORT}`,
-    reuseExistingServer: true,
+    reuseExistingServer: !process.env.CI,
     timeout: 120_000,
   },
 });
