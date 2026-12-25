@@ -69,7 +69,7 @@ export function Stepper({
           speak={decreaseSpeak ?? (decreaseLabel === DEFAULT_DECREASE ? `${decreaseLabel}${label}` : decreaseLabel)}
         />
         <output className="stepper__value num" aria-live="polite" data-speak={`${label} ${shown}`} data-speak-kind="ui">
-          {shown}
+          {/[\u4e00-\u9fff]/.test(shown) ? <Zh>{shown}</Zh> : shown}
         </output>
         <Button
           label={increaseLabel}
@@ -163,7 +163,9 @@ export function Switch({ label, checked, onChange, description }: { label: strin
       </span>
       <span className="switch__track" aria-hidden="true">
         <span className="switch__thumb" />
-        <span className="switch__state">{checked ? '開' : '關'}</span>
+        <span className="switch__state">
+          <Zh>{checked ? '開' : '關'}</Zh>
+        </span>
       </span>
     </label>
   );

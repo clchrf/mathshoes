@@ -1,6 +1,7 @@
 import { useSettings } from './SettingsContext';
 import { Button } from '../../components/accessibility/Button';
 import { useSpeech } from '../../components/speech/SpeechProvider';
+import { Zh } from '../../components/zhuyin/ZhuyinText';
 
 /**
  * Quick "點擊朗讀" switch in the header. On = read every meaningful click
@@ -20,7 +21,7 @@ export function SpeechQuickToggle() {
       speak={false}
       extra={
         <span className="toggle-state" aria-hidden="true">
-          {on ? '開' : '關'}
+          <Zh>{on ? '開' : '關'}</Zh>
         </span>
       }
       onClick={() => {

@@ -53,7 +53,7 @@ export function OddEvenView({ storageKey }: { storageKey: string }) {
               <span className="tray oddeven__single">
                 <BallGroup count={1} size={34} groupLabel={false} />
                 <span className="oddeven__alone">
-                  <Zh noZhuyin>沒有伴</Zh>
+                  <Zh>沒有伴</Zh>
                 </span>
               </span>
             )}

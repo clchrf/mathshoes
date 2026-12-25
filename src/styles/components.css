@@ -654,6 +654,22 @@ button.tile:hover {
 .choices .choice > .choice__mark .zy-unit:last-child {
   margin-inline-end: 0;
 }
+/* A 320px phone, three answers side by side: the tag must stay inside its
+   answer. It gives up its side padding and most of the room between pairs, and
+   only here its zhuyin may go under the 8px floor (zhuyin.css), to 6px —
+   still larger than the 4.5px it was. The corner badge shows the same mark. */
+@media (max-width: 360px) {
+  .choices .choice > .choice__mark {
+    --zy-min: 6px;
+    padding-inline: 1px;
+  }
+  .choices .choice > .choice__mark .zy-unit {
+    margin-inline-end: 0.04em;
+  }
+  .choices .choice > .choice__mark .zy-col {
+    margin-inline-start: 0.05em;
+  }
+}
 .choices .choice > .choice__mark--retry {
   border-style: dashed;
   background: var(--surface);

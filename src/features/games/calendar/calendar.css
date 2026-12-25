@@ -374,14 +374,25 @@
   .cal__card--cards .choice__label .num {
     font-size: min(1.2rem, 6.6vw);
   }
+  /* 「14 日」 in a card: with the 8px zhuyin floor, the number sits right next to 日 */
+  .cal__card--cards .choice__label .zy-plain {
+    margin-inline-end: 0.06em;
+  }
+  .cal__card--cards .choice__label .zy-unit {
+    margin-inline-end: 0;
+  }
   .cal-day__tag {
     font-size: 0.8rem;
   }
   /* 昨天／明天 inside a 60px card: a thinner frame, no side padding */
   .cal-day__tag[data-found] {
-    padding: 0 2px;
+    padding: 0 1px;
     border-width: 1.5px;
     max-width: 100%;
+  }
+  /* the 8px zhuyin floor: 昨天／明天 keep their words whole by closing the gap between the pairs */
+  .cal-day__tag[data-found] .zy-unit {
+    margin-inline-end: 0.04em;
   }
   /* 星期二｜星期三: two by two, each on one line */
   .cal__card--words .choice__label {
@@ -403,6 +414,18 @@
 @media (max-width: 360px) {
   .cal__card--words .choice__label {
     font-size: 1rem;
+  }
+  /* 「星期」 stays one word in a 60px card now that zhuyin is at least 8px:
+     the pairs inside it sit a little closer */
+  .cal-day__wd .zy-unit {
+    margin-inline-end: 0.08em;
+  }
+  /* the cards as answers are a little narrower (their frame and padding) */
+  .cal__card--cards .cal-day__wd .zy-unit {
+    margin-inline-end: 0;
+  }
+  .cal__card--cards .cal-day__wd .zy-col {
+    margin-inline-start: 0.03em;
   }
   .cal .choice__mark {
     font-size: 0.72rem;

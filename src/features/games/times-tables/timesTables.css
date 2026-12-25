@@ -261,6 +261,10 @@ tr:last-child > .tt-cell {
     padding-inline: 4px;
     font-size: 1rem;
   }
+  /* 「3 的乘法」: the 8px zhuyin floor makes it wider; the pairs sit closer instead */
+  .tt-table[data-columns='2'] .tt-table__head .zy-unit {
+    margin-inline-end: 0.06em;
+  }
   .tt .choice {
     padding-inline: 2px;
   }
