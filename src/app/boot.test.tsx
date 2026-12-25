@@ -36,7 +36,8 @@ export function bootMarkup(): string {
 
 const raw = (path: string) =>
   (import.meta.glob(['/index.html', '/public/boot.css'], { query: '?raw', import: 'default', eager: true }) as Record<string, string>)[path];
-const BLOCK = /(<!-- boot:start[^\n]*-->\n)([\s\S]*?)\n?[ \t]*(<!-- boot:end -->)/;
+// \r?\n: a Windows checkout may turn the line ends into CRLF
+const BLOCK = /(<!-- boot:start[^\r\n]*-->\r?\n)([\s\S]*?)(?:\r?\n)?[ \t]*(<!-- boot:end -->)/;
 
 describe('the first screen', () => {
   it('every character has a reading', () => {
@@ -44,7 +45,7 @@ describe('the first screen', () => {
   });
 
   it('index.html has the markup made from <Zh>', async () => {
-    const html = raw('/index.html');
+    const html = raw('/index.html').replace(/\r\n/g, '\n');
     expect(html).toMatch(BLOCK);
     let now = html;
     if ((globalThis as { process?: { env: Record<string, string | undefined> } }).process?.env.UPDATE_BOOT) {
@@ -60,7 +61,7 @@ describe('the first screen', () => {
   it('nothing on it moves, and its script and style come from this site', () => {
     const css = raw('/public/boot.css');
     expect(css).not.toMatch(/animation|transition|@keyframes/);
-    const html = raw('/index.html');
+    const html = raw('/index.html').replace(/\r\n/g, '\n');
     expect(html).toContain('<link rel="stylesheet" href="/boot.css" />');
     expect(html).toContain('<script src="/boot.js" defer></script>');
   });
