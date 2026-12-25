@@ -23,6 +23,10 @@ export interface StepperProps {
    *  since it already names what it does: 放一個十元, 少一格) */
   decreaseSpeak?: string;
   increaseSpeak?: string;
+  /** a long button label with spaces between its words ('拿回 一個 十元'), shown under the icon in
+   *  large-button mode: a narrow button then breaks only between words (Zh words) */
+  decreaseDisplay?: string;
+  increaseDisplay?: string;
   size?: 'md' | 'lg';
 }
 
@@ -41,6 +45,8 @@ export function Stepper({
   increaseLabel = DEFAULT_INCREASE,
   decreaseSpeak,
   increaseSpeak,
+  decreaseDisplay,
+  increaseDisplay,
   size = 'md',
 }: StepperProps) {
   const id = useId();
@@ -54,6 +60,7 @@ export function Stepper({
       <div className="stepper__controls">
         <Button
           label={decreaseLabel}
+          display={decreaseDisplay}
           icon="minus"
           iconOnly
           variant="secondary"
@@ -66,6 +73,7 @@ export function Stepper({
         </output>
         <Button
           label={increaseLabel}
+          display={increaseDisplay}
           icon="plus"
           iconOnly
           variant="secondary"

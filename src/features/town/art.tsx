@@ -142,9 +142,9 @@ export function Shoe({ left = false, size = 44, tilt = 0 }: { left?: boolean; si
 }
 
 /** A box of 10 eggs: two rows of five, like a ten-frame. */
-export function EggBox() {
+export function EggBox({ className }: { className?: string } = {}) {
   return (
-    <svg className="egg-box" viewBox="0 0 92 44" aria-hidden="true" focusable="false">
+    <svg className={`egg-box${className ? ` ${className}` : ''}`} viewBox="0 0 92 44" aria-hidden="true" focusable="false">
       <rect x={1.5} y={1.5} width={89} height={41} rx={8} fill={SOFT} stroke={INK} strokeWidth={2.5} />
       {[0, 1, 2, 3, 4].map((c) =>
         [0, 1].map((r) => <ellipse key={`${c}-${r}`} cx={11 + c * 17.5} cy={13 + r * 18} rx={6.5} ry={7.5} fill={EGG} stroke={INK} strokeWidth={1.8} />),
@@ -154,18 +154,18 @@ export function EggBox() {
 }
 
 /** One loose egg. */
-export function LooseEgg() {
+export function LooseEgg({ className }: { className?: string } = {}) {
   return (
-    <svg className="egg" viewBox="0 0 20 24" aria-hidden="true" focusable="false">
+    <svg className={`egg${className ? ` ${className}` : ''}`} viewBox="0 0 20 24" aria-hidden="true" focusable="false">
       <ellipse cx={10} cy={12.5} rx={8} ry={10} fill={EGG} stroke={INK} strokeWidth={2} />
     </svg>
   );
 }
 
 /** One candy (party). */
-export function Candy() {
+export function Candy({ className }: { className?: string } = {}) {
   return (
-    <svg className="candy" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+    <svg className={`candy${className ? ` ${className}` : ''}`} viewBox="0 0 20 20" aria-hidden="true" focusable="false">
       <circle cx={10} cy={10} r={8} fill={EGG} stroke={INK} strokeWidth={2} />
       <path d="M6 10h8" stroke={INK} strokeWidth={1.5} strokeLinecap="round" />
     </svg>

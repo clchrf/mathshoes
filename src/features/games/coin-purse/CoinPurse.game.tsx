@@ -247,15 +247,17 @@ function CoinPurse({ state, setState, level, record, say, finishPiece }: GameApi
       <div className="cp" data-kind={task.kind} data-slot={s.done} data-solved={solved ? 'true' : 'false'}>
         <div className="cp__stage">
           <PurseBoard task={task} hint={solved ? 0 : s.hint} solved={solved} swaps={s.swaps} tray={s.tray} animate={motion} label={boardLabel(task, { swaps: s.swaps, tray: pictureTray })} />
-          {task.kind === 'purses' && !solved && swapped && (swapped.more || swapped.last) && (
+          {/* stays once found (switched off), so the question below never jumps up */}
+          {task.kind === 'purses' && swapped && (swapped.more || swapped.last) && (
             <div className="cp__tools cp__tools--swap">
               <p className="cp__note" aria-live="polite">
                 <Zh speak>{swapNote}</Zh>
               </p>
-              <Button ref={swapRef} label="換一換" icon="swap" size="lg" onClick={swap} disabled={!swapped.more} />
+              <Button ref={swapRef} label="換一換" icon="swap" size="lg" onClick={swap} disabled={solved || !swapped.more} />
             </div>
           )}
-          {tray && !solved && status && (
+          {/* the tray stays once found (its buttons off), so the question below never jumps up */}
+          {tray && status && (
             <div className="cp__tools">
               <p className="cp__status" data-tray={status} aria-live="polite">
                 <Zh speak>{trayText(task, status)}</Zh>
@@ -263,8 +265,8 @@ function CoinPurse({ state, setState, level, record, say, finishPiece }: GameApi
               {/* 減少在左，增加在右 (CLAUDE.md §5); coins small → large, left → right */}
               <div className="cp__tray-buttons">
                 <div className="cp__take" role="group" aria-label="拿走錢幣">
-                  <Button label="拿走一個" icon="minus" size="lg" onClick={takeOne} disabled={s.tray.length === 0} />
-                  <Button label="全部拿走" icon="undo" variant="ghost" size="lg" onClick={takeAll} disabled={s.tray.length < 2} />
+                  <Button label="拿走一個" icon="minus" size="lg" onClick={takeOne} disabled={solved || s.tray.length === 0} />
+                  <Button label="全部拿走" icon="undo" variant="ghost" size="lg" onClick={takeAll} disabled={solved || s.tray.length < 2} />
                 </div>
                 <div className="cp__put" role="group" aria-label="放錢幣">
                   {COIN_KINDS.map((k) => (
@@ -280,7 +282,7 @@ function CoinPurse({ state, setState, level, record, say, finishPiece }: GameApi
                         </span>
                       }
                       onClick={() => put(k)}
-                      disabled={full}
+                      disabled={solved || full}
                     />
                   ))}
                 </div>

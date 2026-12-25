@@ -5,6 +5,7 @@ import { TenBox } from '../../../components/math/BaseTen';
 import { Equation } from '../../../components/math/Equation';
 import { FrogSays } from '../../../components/branding/Brand';
 import { Zh } from '../../../components/zhuyin/ZhuyinText';
+import { arriveClass, useArrivalFrom } from '../../../components/motion/useArrivals';
 import { playChime } from '../../../components/speech/sfx';
 import { packTens } from '../../../engine/math/operations';
 import { useSettings } from '../../settings/SettingsContext';
@@ -34,6 +35,8 @@ const INITIAL = fresh(34);
 export default function AppleBoxGame() {
   const { settings } = useSettings();
   const [s, setS] = usePersistentState<AppleState>('play:applebox', INITIAL);
+  // 裝一箱: the new box arrives (.m-arrive)
+  const newBoxes = useArrivalFrom(s.boxes);
   const piece = usePieces('classic', 'applebox');
   const done = packingDone(s);
   const size = settings.largeButtons ? 30 : 26;
@@ -68,7 +71,7 @@ export default function AppleBoxGame() {
               </span>
             ) : (
               Array.from({ length: s.boxes }, (_, i) => (
-                <span key={i} className="pack-box">
+                <span key={i} className={['pack-box', arriveClass(i, newBoxes)].filter(Boolean).join(' ')}>
                   <TenBox size={56} />
                   {/* level-3 help counts along by tens — never under the last box: that number is the child's */}
                   {done && !right && hint >= 3 && i < s.boxes - 1 && <span className="pack-box__ten num">{(i + 1) * 10}</span>}

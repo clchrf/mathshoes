@@ -35,6 +35,8 @@
 .tt-bed__caption {
   font-weight: 800;
   text-align: center;
+  /* room for the found caption (one line longer), so the question below never jumps */
+  min-height: calc(2lh + 0.35em);
 }
 
 /* ---------- the table: one column per factor, a × 1 … a × 10 going down ---------- */

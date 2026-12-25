@@ -38,9 +38,12 @@
 .cp-coin {
   display: grid;
   grid-template-rows: 54px;
+  align-content: start;
   justify-items: center;
   gap: 4px;
   min-width: 40px;
+  /* room for a running total under it (hints, the answer), so the question below never jumps */
+  min-height: calc(54px + 4px + 1.5rem + 4px);
 }
 .cp-coin > svg {
   display: block;
@@ -217,21 +220,10 @@
 /* coins come in once (only when motion is allowed; instantly otherwise) */
 @media (prefers-reduced-motion: no-preference) {
   .cp-in {
-    animation: cp-in calc(var(--dur, 180ms) * 1.6) var(--ease, ease-out) both;
-    animation-delay: calc(var(--i, 0) * var(--dur, 180ms) * 0.6);
+    animation: m-arrive var(--t-move) var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * var(--t-press) * 0.6);
   }
 }
-@keyframes cp-in {
-  from {
-    opacity: 0;
-    transform: translateX(-12px) scale(0.9);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 /* ---------- buttons under the picture ---------- */
 .cp__tools {
   display: grid;

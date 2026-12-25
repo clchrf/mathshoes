@@ -26,7 +26,9 @@
   border-radius: var(--r-lg);
   color: inherit;
   text-decoration: none;
-  transition: transform var(--dur) var(--ease), border-color var(--dur) var(--ease);
+  transition:
+    transform var(--t-press) var(--ease),
+    border-color var(--t-press) var(--ease);
 }
 a.town-place:hover {
   border-color: var(--grid-line);
@@ -89,7 +91,7 @@ a.town-place:hover {
   display: flex;
   align-items: flex-end;
   gap: var(--s-3);
-  animation: town-walk-in calc(var(--dur) * 3) var(--ease) both;
+  animation: town-walk-in var(--t-move) var(--ease-out) both;
 }
 /* the customer's words: the site's one speech bubble (components.css) */
 .town-bubble {
@@ -148,10 +150,6 @@ a.town-place:hover {
   border-radius: 6px;
   background: var(--accent-soft);
 }
-.town-coin {
-  display: inline-flex;
-  animation: m-pop calc(var(--dur) * 1.6) var(--ease) both;
-}
 .town-hint {
   margin: 0;
   max-width: 40rem;
@@ -159,7 +157,7 @@ a.town-place:hover {
   border-radius: var(--r-md);
   background: var(--accent-soft);
   font-weight: 700;
-  animation: m-rise calc(var(--dur) * 1.6) var(--ease);
+  animation: m-rise var(--t-enter) var(--ease-out);
 }
 @keyframes town-walk-in {
   from {
@@ -201,7 +199,7 @@ a.town-place:hover {
 .shoe-slot__pair {
   display: inline-flex;
   padding-bottom: 6px;
-  animation: m-pop calc(var(--dur) * 1.6) var(--ease) both;
+  animation: m-arrive var(--t-move) var(--ease-out) both;
 }
 .shoe-slot__pair {
   gap: 2px;
@@ -212,7 +210,7 @@ a.town-place:hover {
   left: 4px;
   font-weight: 800;
   font-size: 0.95rem;
-  animation: m-rise calc(var(--dur) * 1.6) var(--ease) both;
+  animation: m-rise var(--t-enter) var(--ease-out) both;
 }
 .shoe-floor {
   display: flex;

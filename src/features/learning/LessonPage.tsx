@@ -3,7 +3,8 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { LESSONS, LESSON_BY_ID } from '../../curriculum/lessons';
 import { PHASE_LABELS, type Hint, type Lesson, type LessonStep } from '../../curriculum/types';
 import { useProgress, EMPTY_LESSON, type WidgetState } from '../progress/ProgressContext';
-import { useSettings } from '../settings/SettingsContext';
+import { useMotionAllowed, useSettings } from '../settings/SettingsContext';
+import { playEnter, scrollBehavior } from '../../components/motion/motionTokens';
 import { useSpeech } from '../../components/speech/SpeechProvider';
 import { playChime } from '../../components/speech/sfx';
 import { Zh } from '../../components/zhuyin/ZhuyinText';
@@ -77,11 +78,14 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
   // Saved with the lesson (reload / leave and come back shows the same stop).
   const pieceEnd = settings.shortPieces && !!lp.atPieceEnd;
   const pieceHeadingRef = useRef<HTMLHeadingElement>(null);
+  const motion = useMotionAllowed();
   useEffect(() => {
     if (pieceEnd) {
       pieceHeadingRef.current?.focus({ preventScroll: true });
-      pieceHeadingRef.current?.scrollIntoView?.({ block: 'nearest' });
+      pieceHeadingRef.current?.scrollIntoView?.({ block: 'nearest', behavior: scrollBehavior(motion) });
     }
+    // only when the stop arrives
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pieceEnd]);
   // An explainer marked explainerAfter is a summary: only after the goal is met.
   const explainer = step.explainer && (!step.explainerAfter || met || done) && hasExplainer(step.explainer) ? step.explainer : undefined;
@@ -90,6 +94,8 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
     if (explainer) loadExplainer(explainer).catch(() => {});
   }, [explainer]);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const firstStep = useRef(true);
   const feedbackRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -103,15 +109,23 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
     setFeedback(null);
     setExplainerOpen(false);
     // Scroll explicitly: focus() alone does nothing when the heading already had focus.
+    // It glides when motion is allowed (and jumps when it is not, WCAG 2.3.3).
     const h = headingRef.current;
     h?.focus({ preventScroll: true });
-    h?.scrollIntoView?.({ block: 'nearest' });
+    h?.scrollIntoView?.({ block: 'nearest', behavior: scrollBehavior(motion) });
+    // a new step's activity rises in once, like a new task in a game (the question rises with its own key)
+    if (!firstStep.current) playEnter(stageRef.current, 'change');
+    firstStep.current = false;
+    // only on a new step
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [index, lp.completed]);
 
-  // New feedback / hint / skip question below the stage: only if it is off-screen, bring it into view (instant, no motion).
+  // New feedback / hint / skip question below the stage: only if it is off-screen, bring it into view.
   const hintText = hintFor(step, lesson, hintLevel)?.text;
   useEffect(() => {
-    if (feedback || askSkip || hintText) feedbackRef.current?.scrollIntoView?.({ block: 'nearest' });
+    if (feedback || askSkip || hintText) feedbackRef.current?.scrollIntoView?.({ block: 'nearest', behavior: scrollBehavior(motion) });
+    // only when one of them changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [feedback, askSkip, hintText]);
 
   // New feedback or a new hint is read once, as the games do, when the speech
@@ -333,7 +347,7 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
           </div>
         )}
 
-        <div className="lesson__stage">
+        <div className="lesson__stage" ref={stageRef}>
           {/* key: a new step always starts a fresh widget (timers, sounds and local UI never carry over) */}
           {step.widget && Widget && (
             <Widget key={step.id} props={step.widget.props ?? {}} state={widgetState} setState={setWidgetState} hintLevel={hintLevel} mode="lesson" />

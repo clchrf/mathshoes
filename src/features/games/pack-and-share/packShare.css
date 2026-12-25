@@ -32,6 +32,8 @@
 .pk-pic__caption {
   font-weight: 800;
   text-align: center;
+  /* room for the found caption (longer), so the question below never jumps */
+  min-height: calc(3lh + 0.7em);
 }
 .pk-thing {
   display: block;
@@ -184,24 +186,17 @@
 /* a new thing drops in once; --dur is 0 when motion is off, and fromStep is only set with motion */
 .pk-plate .pk-item[data-new],
 .pk-bag[data-new] {
-  animation: pk-drop calc(var(--dur) * 3) var(--ease-out, ease-out) 1 both;
+  animation: m-arrive var(--t-move) var(--ease-out) 1 both;
 }
-@keyframes pk-drop {
-  from {
-    opacity: 0;
-    transform: translateY(-18px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 /* what happened, and the two buttons that act */
 .pk__status {
   margin: 0;
   font-weight: 700;
   text-align: center;
+}
+/* found: the line keeps its room (hidden), so the question below never jumps up */
+.pk__status.is-spent {
+  visibility: hidden;
 }
 .pk__ops {
   display: flex;

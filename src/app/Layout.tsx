@@ -82,7 +82,8 @@ export function Layout() {
       <a className="skip-link" href="#main">
         跳到主要內容
       </a>
-      <header className="site-header" ref={headerRef}>
+      {/* the lesson look is set from the address, so the header does not jump when the lesson arrives */}
+      <header className={`site-header${inLesson ? ' site-header--lesson' : ''}`} ref={headerRef}>
         <div className="site-header__inner">
           <Link to="/" className="site-header__logo" aria-label={`${BRAND.name} ${BRAND.nameZh} 首頁`} data-speak="回到首頁" data-speak-kind="ui">
             <Logo size={44} />

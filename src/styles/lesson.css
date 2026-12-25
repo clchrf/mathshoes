@@ -54,34 +54,35 @@
     grid-area: title;
   }
   /* The slim site header scrolls away on lesson pages (phones); the lesson has its own tools. */
-  body:has(main.lesson) .site-header {
+  /* (the header knows it is on a lesson from the address, before the lesson has loaded) */
+  .site-header.site-header--lesson {
     position: static;
   }
 }
 /* Phones, lesson pages: header = frog + menu + speech toggle on ONE row, so the question starts near the top. */
 @media (max-width: 520px) {
-  body:has(main.lesson) .site-header__quick {
+  .site-header--lesson .site-header__quick {
     order: 0;
     width: auto;
   }
-  body:has(main.lesson) .logo__text {
+  .site-header--lesson .logo__text {
     display: none;
   }
-  body:has(main.lesson) .site-header__inner .btn {
+  .site-header--lesson .site-header__inner .btn {
     padding-inline: var(--s-2);
     gap: var(--s-1);
     font-size: 0.85rem;
   }
-  body:has(main.lesson) .site-header__inner {
+  .site-header--lesson .site-header__inner {
     padding-inline: var(--s-3);
   }
-  body:has(main.lesson) .site-header__logo {
+  .site-header--lesson .site-header__logo {
     margin-inline-end: 0;
   }
-  body:has(main.lesson) .site-header__quick {
+  .site-header--lesson .site-header__quick {
     margin-inline-start: auto;
   }
-  body:has(main.lesson) .site-header__inner {
+  .site-header--lesson .site-header__inner {
     gap: var(--s-2);
   }
   .lesson {
