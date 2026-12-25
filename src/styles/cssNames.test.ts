@@ -46,13 +46,30 @@ function cssOf(file: string): string {
   return css;
 }
 
+/** Split a selector list at its top-level commas (not those inside :is(…) or :not(…)). */
+function splitTop(sel: string): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < sel.length; i++) {
+    if (sel[i] === '(') depth++;
+    else if (sel[i] === ')') depth--;
+    else if (sel[i] === ',' && depth === 0) {
+      parts.push(sel.slice(start, i).trim());
+      start = i + 1;
+    }
+  }
+  parts.push(sel.slice(start).trim());
+  return parts;
+}
+
 /** Each selector list in the file (at-rule preludes and keyframe steps left out). */
 function selectorsOf(css: string): string[] {
   const out: string[] = [];
   for (const m of css.matchAll(/([^{};]+)\{/g)) {
     const sel = m[1].trim();
     if (!sel || sel.startsWith('@') || /^(from|to|[\d.]+%)(\s*,|$)/.test(sel)) continue;
-    out.push(...sel.split(',').map((s) => s.trim()));
+    out.push(...splitTop(sel));
   }
   return out;
 }
@@ -73,16 +90,10 @@ const SCANNED = CSS.filter((f) => !/styles\/(motion|forced-colors)\.css$/.test(f
 const SHARED_BLOCKS: Record<string, string> = {
   activity: 'toolbox kit layout; world.css hides 我做完了 under a piece end',
   'activity-tile': 'toolbox tile; its preview variant lives with the previews',
-  'game-shell': 'the game shell; world.css styles its exit and stage text',
   hero: 'global hero; the home page adds its own parts',
-  lesson: 'lesson shell (lesson.css); components.css spaces its tool rows',
-  'pick-confirm': 'shared answer row; the game shell places its buttons',
-  'pref-chips': 'global chip row; the home page adds a note',
   'print-sheet': 'printables; the story sheet adjusts its own sheet',
-  row: 'global helper row and its spacing setting',
   'theater-stage': 'theater; the frog keeps still (no hop) on its stage, in frog-motion.css',
   tile: 'global tile; the home page adds an icon',
-  'today-card': 'today page; world.css lists it with the other white cards on dark',
 };
 
 describe('CSS class names', () => {

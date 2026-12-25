@@ -78,6 +78,8 @@ test.describe('on a phone', () => {
     await page.locator('.nm').waitFor();
     await solveNumberMatch(page);
     const before = (await saved(page, 'number-match')).done;
+    // 下一個 shows up near 確定: a tap there within 0.4 s still counts as a second tap on 確定 (ignored on purpose)
+    await page.waitForTimeout(450);
     const p = await tap(page, NEXT);
     await page.waitForTimeout(40);
     await page.touchscreen.tap(p.x, p.y);
