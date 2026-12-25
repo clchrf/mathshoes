@@ -84,7 +84,11 @@ export function TapGuard() {
     let lastEl: Element | null = null;
     // 不跳走
     let pressed: Pressed | null = null;
+    let pressedEvent: Event | null = null;
     let pointerType = '';
+    // when the finger (or button) last came up: the event's own time, which on a
+    // busy phone is earlier than when its click gets handled
+    let upAt: number | null = null;
 
     let held: Element | null = null;
     let heldTimer: number | undefined;
@@ -109,6 +113,10 @@ export function TapGuard() {
 
     const onPointerDown = (e: PointerEvent) => {
       pointerType = e.pointerType;
+      upAt = null;
+    };
+    const onPointerUp = (e: PointerEvent) => {
+      upAt = e.timeStamp;
     };
     const onClick = (e: MouseEvent) => {
       // keyboard and switch scanning: never blocked
@@ -128,11 +136,16 @@ export function TapGuard() {
 
       // 1. 不跳走
       const now = performance.now();
+      const lifted = upAt;
+      upAt = null;
+      const tapped = lifted !== null && lifted <= now ? lifted : now;
       const kind = (e as PointerEvent).pointerType || pointerType;
       const press = { at: now, el: target, role: roleOf(target), x: e.clientX, y: e.clientY, guardable: kind === 'touch' || kind === 'pen' || e.detail >= 2 };
       const changed = screenChangedAt();
       const screen: SettleWindow | null = changed === null ? null : { at: changed, el: null, role: 'none', x: null, y: null };
-      if (settleIgnores(screen, press, true) || (pressed && settleIgnores(pressed, press, screenMoved(pressed)))) {
+      // measured from when the last press had done its work to when this finger came up
+      const again = pressed ? { ...press, at: Math.max(tapped, pressed.at) } : press;
+      if (settleIgnores(screen, press, true) || (pressed && settleIgnores(pressed, again, screenMoved(pressed)))) {
         swallow(e, shown, SETTLE_MS - (now - (pressed?.at ?? now)));
         return;
       }
@@ -146,15 +159,27 @@ export function TapGuard() {
 
       const r = target.getBoundingClientRect();
       pressed = { ...press, node: target, left: r.left, top: r.top };
+      pressedEvent = e;
       last = e.timeStamp;
       lastEl = target;
       lastLabel = t instanceof HTMLInputElement ? null : t.closest('label');
     };
+    // The wait starts when the press has done its work — the new screen is
+    // drawn while the click is handled — not when it began: on a slow phone
+    // drawing the end of a piece can take longer than the wait itself, and a
+    // second tap made meanwhile is still the same double tap.
+    const onClickDone = (e: MouseEvent) => {
+      if (pressed && e === pressedEvent) pressed.at = performance.now();
+    };
     window.addEventListener('pointerdown', onPointerDown, true);
+    window.addEventListener('pointerup', onPointerUp, true);
     window.addEventListener('click', onClick, true);
+    window.addEventListener('click', onClickDone);
     return () => {
       window.removeEventListener('pointerdown', onPointerDown, true);
+      window.removeEventListener('pointerup', onPointerUp, true);
       window.removeEventListener('click', onClick, true);
+      window.removeEventListener('click', onClickDone);
       release();
     };
   }, []);

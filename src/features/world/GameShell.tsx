@@ -29,6 +29,7 @@ import { useMotionAllowed } from '../settings/SettingsContext';
 import { playEnter, scrollBehavior } from '../../components/motion/motionTokens';
 import { backdropOf, exitFor, useFromToday } from './worldNav';
 import { taskKeyOf } from './taskKey';
+import { readShell, useKeepShell } from './shellMemory';
 import './world.css';
 import './gameShell.css';
 
@@ -40,9 +41,14 @@ export function GameShell({ activity, game }: { activity: Activity; game: GameDe
   const backdrop = backdropOf(activity.placeId);
   const exit = exitFor(activity, fromToday);
 
+  // What the host last said and whether the piece's end is showing are kept
+  // through a reload of the page (shellMemory.ts), so a reload shows the same
+  // screen: the same end card, or the question or hint the host was on.
+  const [before] = useState(() => readShell(game.id));
   // n changes on every say(), so the same sentence said again is spoken again
-  const [line, setLine] = useState<{ text: string; mood: CharacterMood; n: number }>({ text: activity.invite, mood: 'default', n: 0 });
-  const [pieceEnd, setPieceEnd] = useState<string | null>(null);
+  const [line, setLine] = useState<{ text: string; mood: CharacterMood; n: number }>(() => ({ text: activity.invite, mood: 'default', n: 0, ...before.line }));
+  const [pieceEnd, setPieceEnd] = useState<string | null>(before.end);
+  useKeepShell(game.id, pieceEnd, line.n === 0 && line.text === activity.invite ? null : { text: line.text, mood: line.mood });
   const [round, setRound] = useState(0);
   const endRef = useRef<HTMLHeadingElement>(null);
   const topRef = useRef<HTMLElement>(null);

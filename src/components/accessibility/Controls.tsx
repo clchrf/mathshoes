@@ -186,6 +186,8 @@ export function SpeakButton({ text, label = '聽一次', iconOnly = false, size 
       size={size}
       variant="secondary"
       speak={false}
+      // listening is not doing the activity (world/visitWork.ts)
+      data-no-work=""
       onClick={(e) => say(text, 'manual', e.currentTarget)}
     />
   );
@@ -208,6 +210,16 @@ export interface ChoiceOption {
   display?: string;
   visual?: ReactNode;
 }
+
+/** A tap on the gap between two options lands here and does nothing (see .choices__gaps). */
+const ignoreGapTap = () => {};
+/** A native listener of its own makes the browser's touch adjustment treat the gap as a
+ *  target, so a finger between two options is not moved onto either of them. */
+const catchGapTaps = (el: HTMLSpanElement | null) => {
+  if (!el) return;
+  el.addEventListener('click', ignoreGapTap);
+  return () => el.removeEventListener('click', ignoreGapTap);
+};
 
 function ChoiceLabel({ option: o }: { option: ChoiceOption }) {
   if (o.numeric) return <span className="choice__label num">{o.label}</span>;
@@ -245,6 +257,9 @@ export function ChoiceGroup({
     <fieldset className="choices" disabled={disabled}>
       <legend className="sr-only">{legend}</legend>
       <div className="choices__grid" style={columns ? { gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` } : undefined}>
+        {/* the gaps between the options: a tap there chooses nothing (a finger between two
+            answers is not a choice); it sits under the options, which stay on top */}
+        <span className="choices__gaps" aria-hidden="true" ref={catchGapTaps} />
         {options.map((o) => {
           const isSel = selected === o.value;
           const fb = feedbackFor && feedbackFor.value === o.value ? feedbackFor : null;

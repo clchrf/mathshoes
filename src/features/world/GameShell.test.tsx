@@ -14,7 +14,7 @@ import { GameShell } from './GameShell';
 import { taskKeyOf } from './taskKey';
 
 /** A tiny game: a question, and 下一個 that goes on to the next task (and then disappears for a moment). */
-function Tiny({ state, setState, say }: GameApi) {
+function Tiny({ state, setState, say, finishPiece }: GameApi) {
   const done = typeof state?.done === 'number' ? state.done : 0;
   const solved = state?.solved === true;
   return (
@@ -25,6 +25,8 @@ function Tiny({ state, setState, say }: GameApi) {
       ) : (
         <Button key="next" label="下一個" variant="primary" onClick={() => (setState({ done: done + 1, solved: false }), say('再一題。'))} />
       )}
+      <Button label="提示" onClick={() => say('先看上面那一排。', 'hint')} />
+      <Button label="做完" onClick={() => finishPiece('一樣多就是一樣多。')} />
     </div>
   );
 }
@@ -48,6 +50,7 @@ const byLabel = (l: string) => document.querySelector<HTMLButtonElement>(`button
 afterEach(() => {
   cleanup();
   localStorage.clear();
+  sessionStorage.clear();
 });
 
 describe('GameShell', () => {
@@ -70,6 +73,41 @@ describe('GameShell', () => {
     expect(active.tagName).toBe('H2');
     expect(active.textContent).toBe('第 2 題');
     expect(active.getAttribute('tabindex')).toBe('-1');
+  });
+});
+
+describe('GameShell after a reload', () => {
+  // A reload: the page is built again while the old one is gone without
+  // unmounting (nothing it did on leaving runs), so the second mount stands for it.
+  it('the end of a piece is still showing, with its finding', () => {
+    mount();
+    act(() => byLabel('做完').click());
+    expect(document.querySelector('#game-end-title')?.textContent).toContain('一樣多就是一樣多');
+    mount();
+    const ends = document.querySelectorAll('#game-end-title');
+    expect(ends).toHaveLength(2);
+    expect(ends[1].textContent).toContain('剛剛你發現了：一樣多就是一樣多');
+  });
+
+  it('the host says the line it was on (a hint), not its invitation again', () => {
+    mount();
+    act(() => byLabel('提示').click());
+    mount();
+    const lines = [...document.querySelectorAll('.game-shell__host .host-line__text')].map((e) => e.textContent);
+    expect(lines[1]).toContain('先看上面那一排');
+    expect(lines[1]).not.toContain(ACTIVITY_BY_ID['number-match'].invite);
+  });
+
+  it('再一小段 ends the end card for good; leaving the game forgets the screen', () => {
+    const first = mount();
+    act(() => byLabel('做完').click());
+    act(() => byLabel('再一小段').click());
+    expect(document.querySelector('#game-end-title')).toBeNull();
+    first.unmount();
+    expect(sessionStorage.getItem('mathshoes:v1:shell:number-match')).toBeNull();
+    mount();
+    expect(document.querySelector('#game-end-title')).toBeNull();
+    expect(document.querySelector('.game-shell__host .host-line__text')?.textContent).toContain(ACTIVITY_BY_ID['number-match'].invite);
   });
 });
 

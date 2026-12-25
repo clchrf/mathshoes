@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { useSettings } from '../../features/settings/SettingsContext';
 import type { SpeechMode } from '../../features/settings/settingsModel';
 import { getSpeechManager, type SpeechSnapshot } from './speechManager';
+import { notYetText } from './notYet';
 
 /** ui = button/nav labels; content = lesson text & math objects; manual = explicit 🔊 button */
 export type SpeakKind = 'ui' | 'content' | 'manual';
@@ -61,16 +62,33 @@ export function SpeechProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     // A click on a <label> also fires a click on its <input>: speak once.
     let last: { el: Element; at: number } | null = null;
+    const once = (el: Element) => {
+      const now = Date.now();
+      if (last && last.el === el && now - last.at < 400) return false;
+      last = { el, at: now };
+      return true;
+    };
+    // A button that cannot be pressed yet says why, briefly (點什麼都念 only:
+    // 'ui'), so a child who cannot read the grey button is not left with silence.
+    const speakNotYet = (btn: Element) => {
+      if (once(btn)) say(notYetText(btn), 'ui', btn);
+    };
     const speakFor = (target: Element | null) => {
       const el = target?.closest?.('[data-speak]');
       if (!el) return;
       if ((el as HTMLButtonElement).disabled) return;
-      const now = Date.now();
-      if (last && last.el === el && now - last.at < 400) return;
-      last = { el, at: now };
+      if (el.getAttribute('aria-disabled') === 'true') return speakNotYet(el);
+      if (!once(el)) return;
       const text = el.getAttribute('data-speak');
       const kind = (el.getAttribute('data-speak-kind') as SpeakKind) || 'content';
       if (text) say(text, kind, el);
+    };
+    // A disabled button gets no click, only the pointer's own events (a touch
+    // or a mouse button lifted on it; a finger that scrolls away is cancelled
+    // instead, so scrolling over one stays quiet).
+    const onPointerUp = (e: PointerEvent) => {
+      const btn = (e.target as Element | null)?.closest?.('button');
+      if (btn && btn.matches(':disabled')) speakNotYet(btn);
     };
     const isInput = (t: EventTarget | null) => t instanceof HTMLInputElement;
     const early = (e: MouseEvent) => {
@@ -81,9 +99,11 @@ export function SpeechProvider({ children }: { children: ReactNode }) {
     };
     document.addEventListener('click', early, true);
     document.addEventListener('click', late);
+    document.addEventListener('pointerup', onPointerUp, true);
     return () => {
       document.removeEventListener('click', early, true);
       document.removeEventListener('click', late);
+      document.removeEventListener('pointerup', onPointerUp, true);
     };
   }, [say]);
 

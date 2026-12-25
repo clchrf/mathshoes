@@ -242,3 +242,86 @@ describe('click-to-speak reads the label first, then what the press says', () =>
     expect(document.querySelector('button[data-speak="增加數量"]')).not.toBeNull();
   });
 });
+
+describe('a grey button says why when tapped (點什麼都念)', () => {
+  /** A finger lifted on an element: what a disabled button still gets (no click). */
+  const lift = (el: Element) => {
+    const up = new Event('pointerup', { bubbles: true, cancelable: true });
+    Object.defineProperty(up, 'pointerType', { value: 'touch' });
+    el.dispatchEvent(up);
+  };
+  function spy() {
+    const spoken: string[] = [];
+    vi.spyOn(getSpeechManager(), 'speak').mockImplementation((t: string) => (spoken.push(t), true));
+    return spoken;
+  }
+
+  it('確定 and 重新選 before choosing: 「先選一個答案。」; other buttons: their name and 現在還不能按', () => {
+    localStorage.setItem('mathshoes:v1:settings', JSON.stringify({ speechMode: 'all' }));
+    const spoken = spy();
+    wrap(
+      <>
+        <Button label="重新選" disabled />
+        <Button label="確定" variant="primary" disabled />
+        <Button label="拿回來" disabled />
+      </>,
+    );
+    expect(byLabel('確定').getAttribute('data-disabled-speak')).toBe('先選一個答案。');
+    lift(byLabel('確定'));
+    lift(byLabel('重新選'));
+    lift(byLabel('拿回來'));
+    expect(spoken).toEqual(['先選一個答案。', '先選一個答案。', '拿回來，現在還不能按。']);
+  });
+
+  it('stays quiet in the other speech modes, and once the button can be pressed it says its name again', () => {
+    localStorage.setItem('mathshoes:v1:settings', JSON.stringify({ speechMode: 'manual' }));
+    const spoken = spy();
+    wrap(<Button label="確定" disabled />);
+    lift(byLabel('確定'));
+    expect(spoken).toEqual([]);
+    cleanup();
+    localStorage.setItem('mathshoes:v1:settings', JSON.stringify({ speechMode: 'all' }));
+    wrap(<Button label="確定" />);
+    expect(byLabel('確定').hasAttribute('data-disabled-speak')).toBe(false);
+    act(() => byLabel('確定').click());
+    expect(spoken).toEqual(['確定']);
+  });
+
+  it('an aria-disabled button (it keeps focus) says why on a click or a key', () => {
+    localStorage.setItem('mathshoes:v1:settings', JSON.stringify({ speechMode: 'all' }));
+    const spoken = spy();
+    wrap(<Button label="聽我敲的" aria-disabled />);
+    fireEvent.click(byLabel('聽我敲的'), { detail: 0 });
+    expect(spoken).toEqual(['聽我敲的，現在還不能按。']);
+  });
+});
+
+describe('a tap between two answers chooses nothing', () => {
+  it('the gaps are covered by a catcher under the options that does nothing', () => {
+    const onSelect = vi.fn();
+    render(wrapped(<ChoiceGroup legend="q" options={['1', '2'].map((v) => ({ value: v, label: v, numeric: true }))} selected={null} onSelect={onSelect} />));
+    const gaps = document.querySelector('.choices__grid > .choices__gaps')!;
+    expect(gaps).not.toBeNull();
+    // it comes first, so the options are painted over it
+    expect(gaps.parentElement!.firstElementChild).toBe(gaps);
+    expect(gaps.getAttribute('aria-hidden')).toBe('true');
+    fireEvent.click(gaps, { detail: 1 });
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(document.querySelectorAll('input:checked')).toHaveLength(0);
+  });
+});
+
+describe('不跳走 on a busy phone', () => {
+  it('the wait starts when the press has drawn its new screen: a second tap made meanwhile is still the same double tap', () => {
+    // 下一步 that takes longer to draw the next screen than the whole wait (a slow phone)
+    const next = vi.fn(() => {
+      const until = performance.now() + 450;
+      while (performance.now() < until);
+    });
+    wrap(<Button label="下一步" variant="primary" onClick={next} />);
+    tap(byLabel('下一步'));
+    tap(byLabel('下一步'));
+    expect(next).toHaveBeenCalledTimes(1);
+    expect(byLabel('下一步').hasAttribute('data-tap-held')).toBe(true);
+  });
+});

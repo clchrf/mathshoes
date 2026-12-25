@@ -6,6 +6,7 @@ import { playReceived } from '../speech/sfx';
 import { useSettings } from '../../features/settings/SettingsContext';
 import { settleRoleForLabel, type SettleRole } from '../../engine/input/settle';
 import { rescueFocus } from './focusRescue';
+import { notYetReason } from '../speech/notYet';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'quiet';
 
@@ -83,11 +84,14 @@ export type ButtonProps = CommonProps &
     /** where focus goes when this button turns itself off while it has focus
      *  (default: the nearest sensible control, focusRescue.ts) */
     focusFallback?: () => HTMLElement | null | undefined;
+    /** what a tap says while the button is disabled (點什麼都念), e.g. 「先選一個答案。」;
+     *  default: a reason for common buttons (speech/notYet.ts), else its name and 「現在還不能按」 */
+    disabledSpeak?: string;
   };
 
 /** The standard button: ≥48×48px, text label (with zhuyin), click-to-speak. */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { label, display, icon, iconAfter, variant = 'secondary', size = 'md', speak, iconOnly, block, extra, noZhuyin, className, type = 'button', receive, onClick, settle, focusFallback, ...rest },
+  { label, display, icon, iconAfter, variant = 'secondary', size = 'md', speak, iconOnly, block, extra, noZhuyin, className, type = 'button', receive, onClick, settle, focusFallback, disabledSpeak, ...rest },
   ref,
 ) {
   const { settings } = useSettings();
@@ -121,6 +125,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       data-speak={speakText}
       data-speak-kind="ui"
       data-settle={settleAttr(settle, label)}
+      data-disabled-speak={disabled || rest['aria-disabled'] ? (disabledSpeak ?? notYetReason(label)) : undefined}
       title={iconOnly ? label : undefined}
       onClick={
         received && onClick

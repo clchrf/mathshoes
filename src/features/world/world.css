@@ -278,6 +278,10 @@
 .done-bar {
   display: flex;
 }
+/* nothing done in this visit yet: its room stays, so nothing moves when it shows */
+.done-bar[data-ready='false'] {
+  visibility: hidden;
+}
 
 /* The end of a short piece in a town place or playground game (PieceEnd):
    the end card has its own ways on (換一個, 再一小段), so 我做完了 steps

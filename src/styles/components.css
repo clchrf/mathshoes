@@ -573,11 +573,19 @@ button.tile:hover {
   min-width: 0;
 }
 .choices__grid {
+  position: relative;
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
   gap: var(--s-3);
   row-gap: max(var(--s-3), 1.1em);
+}
+/* Under the options (they are positioned and come later): the gaps between
+   them. A tap there is caught here and does nothing, instead of the browser
+   moving it onto the nearest answer. */
+.choices__gaps {
+  position: absolute;
+  inset: 0;
 }
 @media (max-width: 400px) {
   .choices__grid {
