@@ -2,8 +2,9 @@ import { expect, test, devices, type Browser, type BrowserContext, type Page } f
 import { stubSpeech } from './helpers';
 
 // Phones, on the BUILT site (the build is what old phones get):
-//   npm run build && npx vite preview --port 5216
-//   PREVIEW_URL=http://localhost:5216 npx playwright test e2e/phones.spec.ts
+//   npm run test:preview          (builds, previews, runs this and offline.spec.ts)
+// Against another copy, e.g. the published site:
+//   PREVIEW_URL=https://mathshoes.clchrf.com npx playwright test -c playwright.preview.config.ts
 // Emulated phones (Safari's engine and Chrome's, narrow screens, touch, a slow
 // network) catch most layout and loading problems, but not everything an old
 // real phone does: see ACCESSIBILITY.md for the real-phone checklist.
