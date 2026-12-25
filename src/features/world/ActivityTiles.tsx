@@ -7,6 +7,7 @@ import { Button, LinkButton } from '../../components/accessibility/Button';
 import { Zh } from '../../components/zhuyin/ZhuyinText';
 import type { Activity } from '../../world/activities';
 import { ActivityPicture } from './ActivityPicture';
+import { tileNameWords } from './tileNames';
 import { activityHref } from './worldNav';
 import { LIGHT_LABELS, lightLevel } from '../town/townLogic';
 import { useTown } from '../town/townProgress';
@@ -41,7 +42,9 @@ export function ActivityTiles({ activities, max = 6, label, tone }: { activities
               >
                 <ActivityPicture activity={a} />
                 <span className="world-tile__name">
-                  <Zh>{a.name}</Zh>
+                  <Zh words center>
+                    {tileNameWords(a.name)}
+                  </Zh>
                 </span>
                 {mood && (
                   <span className="world-tile__mood">

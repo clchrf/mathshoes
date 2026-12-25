@@ -2,17 +2,18 @@
 // (shoes, dots, ten-frames, tens, coins, fireflies), so a child who cannot
 // read tells the doors apart by what they will do there. Decorative: the
 // name next to it is the accessible name, and no picture shows a total that
-// a question will ask about. Unknown ids fall back to the place badge.
+// a question will ask about. Every activity has its own picture (a test
+// checks it); an unknown id falls back to a neutral pair of units.
 import type { ReactNode } from 'react';
 import { BaseTenNumber, ClockFace, Coin, DotGroup, FireflyGroup, PlayBill, SteamerBasket, TenFrame, UnitDot } from '../../components/manipulatives';
 import { NumberPath } from '../../components/shoes/NumberPath';
 import { ShoeStairs } from '../../components/shoes/ShoeStairs';
 import { ShoeTrain } from '../../components/shoes/ShoeTrain';
-import { PlaceBadge } from '../../components/scenes/PlaceBadge';
-import { FROG, NEUTRAL } from '../../design/palette';
+import { FROG, MATERIAL, NEUTRAL } from '../../design/palette';
 import { TONE } from '../../components/scenes/sceneTones';
 import { PENCIL, RIBBON } from '../games/measure/colors';
 import { ShoeShape } from '../town/art';
+import { BonePiece } from '../fossil/fossilArt';
 import type { Activity } from '../../world/activities';
 
 const U = 22; // one unit in a tile picture
@@ -78,12 +79,12 @@ function BagsTile() {
     <Row gap={8}>
       {[0, 1].map((i) => (
         <svg key={i} viewBox="0 0 56 64" width={44} height={50} aria-hidden="true" focusable="false">
-          <rect x={1.5} y={1.5} width={53} height={61} rx={8} fill="#F1DFBD" stroke={NEUTRAL.ink} strokeWidth={2.5} />
+          <rect x={1.5} y={1.5} width={53} height={61} rx={8} fill={MATERIAL.basket} stroke={NEUTRAL.ink} strokeWidth={2.5} />
           <path d="M1.5 13H54.5" stroke={NEUTRAL.ink} strokeWidth={2} />
           {[0, 1, 2].map((k) => (
             <g key={k} transform={`translate(${6 + k * 15} ${28 + (k % 2) * 8})`}>
-              <path d="M7 3C3 3 1.2 5 1.7 7.6C2.3 10.4 4.9 13.6 7 13.6C9.1 13.6 11.7 10.4 12.3 7.6C12.8 5 11 3 7 3Z" fill="#F0605D" stroke={NEUTRAL.ink} strokeWidth={1.4} />
-              <path d="M3.6 3.6L5.6 1.6L7 3L8.4 1.6L10.4 3.6" fill="#5C9A2C" stroke={NEUTRAL.ink} strokeWidth={1.1} strokeLinejoin="round" />
+              <path d="M7 3C3 3 1.2 5 1.7 7.6C2.3 10.4 4.9 13.6 7 13.6C9.1 13.6 11.7 10.4 12.3 7.6C12.8 5 11 3 7 3Z" fill={MATERIAL.strawberry} stroke={NEUTRAL.ink} strokeWidth={1.4} />
+              <path d="M3.6 3.6L5.6 1.6L7 3L8.4 1.6L10.4 3.6" fill={MATERIAL.stalk} stroke={NEUTRAL.ink} strokeWidth={1.1} strokeLinejoin="round" />
             </g>
           ))}
         </svg>
@@ -145,11 +146,95 @@ function MeasureTile() {
   );
 }
 
+/** 恐龍化石挖掘: three dug-up bones lying in a row (no count asked). */
+function BonesTile() {
+  return (
+    <Row gap={2}>
+      {[0, 1, 2].map((k) => (
+        <BonePiece key={k} dino={0} k={k} size={40} rot={k === 1 ? 20 : -15} />
+      ))}
+    </Row>
+  );
+}
+
+/** 太空任務: a rocket beside its fuel tank (a ten-frame filling up). */
+function RocketTile() {
+  const ink = NEUTRAL.ink;
+  return (
+    <Row gap={10}>
+      <svg viewBox="0 0 40 70" width={34} height={60} aria-hidden="true" focusable="false">
+        <path d="M20 3C30 13 33 27 32 48H8C7 27 10 13 20 3Z" fill={NEUTRAL.surface} stroke={ink} strokeWidth={2.5} strokeLinejoin="round" />
+        <path d="M8 38L2 54H8ZM32 38L38 54H32Z" fill={MATERIAL.rocketFin} stroke={ink} strokeWidth={2.2} strokeLinejoin="round" />
+        <circle cx={20} cy={24} r={5.5} fill={NEUTRAL.sunken} stroke={ink} strokeWidth={2.2} />
+        <path d="M13 50H27L24 62L20 57L16 62Z" fill={MATERIAL.flame} stroke={ink} strokeWidth={2} strokeLinejoin="round" />
+      </svg>
+      <TenFrame a={7} unit={U - 8} />
+    </Row>
+  );
+}
+
+/** 奇數和偶數: units two by two in pairs, the last one alone (no count asked). */
+function PairsDotsTile() {
+  return (
+    <Row gap={10}>
+      {[2, 2, 1].map((n, i) => (
+        <span key={i} className="activity-picture__col" style={{ gap: 4, justifyContent: 'flex-start', alignSelf: 'flex-start' }}>
+          {Array.from({ length: n }, (_, k) => (
+            <UnitDot key={k} size={U} />
+          ))}
+        </span>
+      ))}
+    </Row>
+  );
+}
+
+/** 分餅乾: three plates with the same cookies on each (fair shares). */
+function PlatesTile() {
+  const ink = NEUTRAL.ink;
+  return (
+    <Row gap={6}>
+      {[0, 1, 2].map((i) => (
+        <svg key={i} viewBox="0 0 44 30" width={44} height={30} aria-hidden="true" focusable="false">
+          <ellipse cx={22} cy={18} rx={20} ry={10} fill={NEUTRAL.surface} stroke={ink} strokeWidth={2.2} />
+          {[14, 30].map((x) => (
+            <circle key={x} cx={x} cy={14} r={6} fill={MATERIAL.cookie} stroke={ink} strokeWidth={1.8} />
+          ))}
+        </svg>
+      ))}
+    </Row>
+  );
+}
+
+/** 如果就: if this, then that: one thing, an arrow, what follows. */
+function IfThenTile() {
+  const ink = NEUTRAL.ink;
+  return (
+    <Row gap={8}>
+      <UnitDot size={U + 4} />
+      <svg viewBox="0 0 34 20" width={34} height={20} aria-hidden="true" focusable="false">
+        <path d="M2 10H28M21 3L30 10L21 17" fill="none" stroke={ink} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+      <ShoeTrain sizes={[2]} stepPx={26} />
+    </Row>
+  );
+}
+
+/** A new activity without its own picture yet: the shared unit look, not a scene. */
+function FallbackTile() {
+  return (
+    <Row gap={6}>
+      <UnitDot size={U} />
+      <UnitDot size={U} variant="ring" />
+    </Row>
+  );
+}
+
 const PICTURES: Partial<Record<string, () => ReactNode>> = {
   // 數鞋步道
   'shoe-path': () => <NumberPath from={0} to={5} stepPx={34} frogAt={2} visited={[1, 2]} title="" />,
   'lily-pad': () => <NumberPath from={0} to={6} stepPx={30} jumps={[{ from: 0, to: 4 }]} title="" />,
   'number-line-frog': () => <NumberPath from={0} to={6} stepPx={30} frogAt={3} jumps={[{ from: 1, to: 3 }]} title="" />,
+  'space-mission': () => <RocketTile />,
   'frog-jump': () => <NumberPath from={0} to={7} stepPx={26} jumps={[{ from: 0, to: 5 }, { from: 5, to: 7 }]} title="" />,
   'hundred-chart': () => <NumberPath layout="hundred" from={1} to={30} stepPx={18} current={13} title="" />,
   measure: () => <MeasureTile />,
@@ -191,6 +276,7 @@ const PICTURES: Partial<Record<string, () => ReactNode>> = {
   'pack-tens': () => <BaseTenNumber value={24} unit={U - 6} />,
   'base-ten': () => <BaseTenNumber value={30} unit={U - 6} />,
   'apple-box': () => <SteamerBasket count={10} unit={U} />,
+  'fossil-dig': () => <BonesTile />,
   'make-ten-cards': () => <ShoeTrain sizes={[7, 3]} stepPx={20} />,
   'column-add': () => (
     <Row gap={10}>
@@ -269,6 +355,8 @@ const PICTURES: Partial<Record<string, () => ReactNode>> = {
     </Row>
   ),
   'town-elevator': () => <ShoeStairs sizes={[1, 2, 3, 4]} stepPx={22} showNumbers={false} />,
+  'town-cookies': () => <PlatesTile />,
+  'lab-oddeven': () => <PairsDotsTile />,
   'town-shop': () => (
     <Row gap={8}>
       <Coin value={10} size={52} />
@@ -297,6 +385,7 @@ const PICTURES: Partial<Record<string, () => ReactNode>> = {
       <DotGroup a={0} b={4} layout="line" unit={U - 2} />
     </span>
   ),
+  'ep-ifthen': () => <IfThenTile />,
   'ep-where': () => (
     <span className="activity-picture__col">
       <UnitDot size={U} />
@@ -309,7 +398,7 @@ export function ActivityPicture({ activity, className }: { activity: Activity; c
   const draw: (() => ReactNode) | undefined = PICTURES[activity.id];
   return (
     <span className={['activity-picture', className].filter(Boolean).join(' ')} aria-hidden="true" data-picture={draw ? activity.id : 'badge'}>
-      {draw ? draw() : <PlaceBadge place={activity.placeId} size={96} />}
+      {draw ? draw() : <FallbackTile />}
     </span>
   );
 }

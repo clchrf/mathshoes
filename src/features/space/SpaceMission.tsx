@@ -4,6 +4,7 @@ import { FrogSays } from '../../components/branding/Brand';
 import { Zh } from '../../components/zhuyin/ZhuyinText';
 import { playChime } from '../../components/speech/sfx';
 import { BALL_EDGE } from '../../components/math/Item';
+import { FROG, NEUTRAL, UI_V1 } from '../../design/palette';
 import { useMotionAllowed, useSettings } from '../settings/SettingsContext';
 import { Stage, usePersistentState } from '../toolbox/activityKit';
 import {
@@ -245,7 +246,7 @@ function FuelTank({ have, filled, hideNew }: { have: number; filled: number; hid
 function Fuel() {
   return (
     <svg className="space-fuel" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
-      <circle cx={20} cy={20} r={16} fill="#91D63B" stroke={BALL_EDGE} strokeWidth={2} />
+      <circle cx={20} cy={20} r={16} fill={FROG.body} stroke={BALL_EDGE} strokeWidth={2} />
     </svg>
   );
 }
@@ -253,11 +254,11 @@ function Fuel() {
 function Rocket({ launched = false, motion, small = false }: { launched?: boolean; motion: boolean; small?: boolean }) {
   return (
     <svg className={`space-rocket ${small ? 'space-rocket--small' : ''} ${launched ? 'is-launched' : ''} ${motion ? '' : 'no-motion'}`} viewBox="-18 -4 76 150" aria-hidden="true" focusable="false">
-      {launched && <path className="space-rocket__flame" d="M12 120h16l-8 24Z" fill="#91D63B" stroke="#FFFFFF" strokeWidth={2.5} strokeLinejoin="round" />}
-      <path d="M20 0C38 18 42 60 38 112H2C-2 60 2 18 20 0Z" fill="#FFFFFF" stroke="#171A16" strokeWidth={3} />
-      <circle cx={20} cy={44} r={10} fill="#91D63B" stroke="#171A16" strokeWidth={3} />
-      <path d="M2 84L-14 116H2ZM38 84L54 116H38Z" fill="#91D63B" stroke="#171A16" strokeWidth={3} strokeLinejoin="round" />
-      <path d="M10 112h20l-3 10h-14Z" fill="#ECEEE9" stroke="#171A16" strokeWidth={3} strokeLinejoin="round" />
+      {launched && <path className="space-rocket__flame" d="M12 120h16l-8 24Z" fill={FROG.body} stroke={NEUTRAL.surface} strokeWidth={2.5} strokeLinejoin="round" />}
+      <path d="M20 0C38 18 42 60 38 112H2C-2 60 2 18 20 0Z" fill={NEUTRAL.surface} stroke={UI_V1.ink} strokeWidth={3} />
+      <circle cx={20} cy={44} r={10} fill={FROG.body} stroke={UI_V1.ink} strokeWidth={3} />
+      <path d="M2 84L-14 116H2ZM38 84L54 116H38Z" fill={FROG.body} stroke={UI_V1.ink} strokeWidth={3} strokeLinejoin="round" />
+      <path d="M10 112h20l-3 10h-14Z" fill={UI_V1.ground} stroke={UI_V1.ink} strokeWidth={3} strokeLinejoin="round" />
     </svg>
   );
 }
@@ -412,6 +413,8 @@ function MissionButtons({
       <div className="tool-actions">
         <Button label="提示" icon="hint" variant="secondary" disabled={hintShown} onClick={onHint} />
         {extra}
+      </div>
+      <div className="skip-row" data-scan-group="tools">
         <Button label="換一個任務" icon="swap" onClick={onNext} />
       </div>
     </>
