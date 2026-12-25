@@ -155,7 +155,7 @@ function BigBills({ state, setState, level, record, say, finishPiece }: GameApi)
   useEffect(() => {
     const f = focus.current;
     focus.current = null;
-    (f === 'ask' ? askRef : f === 'next' ? nextRef : f === 'swap' ? swapRef : null)?.current?.focus();
+    (f === 'ask' ? askRef : f === 'next' ? nextRef : f === 'swap' ? swapRef : null)?.current?.focus({ preventScroll: true });
   });
 
   useEffect(() => {

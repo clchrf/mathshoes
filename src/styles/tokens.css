@@ -65,9 +65,20 @@
   --bw: 1.5px;
   --bw-strong: 3px;
 
-  /* Motion */
+  /* Motion (DESIGN_SYSTEM.md 「動態」). One unit, --dur; every time is a
+     multiple of it, so turning motion off (--dur: 0) turns all of them off.
+     Animate only transform and opacity. */
   --dur: 180ms;
-  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --t-press: var(--dur); /* a press, a colour or state change */
+  --t-enter: calc(var(--dur) * 1.6); /* something arrives: hint, feedback, bubble, dialog, badge */
+  --t-exit: var(--dur); /* something leaves (opacity only, or nothing) */
+  --t-change: calc(var(--dur) * 2); /* the picture or task changes: next task, end of a piece, caption */
+  --t-move: calc(var(--dur) * 3); /* an object travels or hops */
+  --t-explain: calc(var(--dur) * 4); /* one step of an explainer */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1); /* state and colour */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* enter, move */
+  --ease-in: cubic-bezier(0.4, 0, 1, 1); /* exit only */
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1); /* pops only: a small overshoot that settles once */
 
   --content-max: 1120px;
 }
@@ -96,4 +107,8 @@
   :root:not([data-motion='on']) {
     --dur: 0ms;
   }
+}
+/* 讓畫面簡單一點 stills everything too, the same as useMotionAllowed() */
+:root[data-focus='true'] {
+  --dur: 0ms;
 }

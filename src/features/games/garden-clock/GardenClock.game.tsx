@@ -129,7 +129,7 @@ function GardenClock({ state, setState, level, record, say, finishPiece }: GameA
   useEffect(() => {
     const f = focus.current;
     focus.current = null;
-    (f === 'ask' ? askRef : f === 'next' ? nextRef : null)?.current?.focus();
+    (f === 'ask' ? askRef : f === 'next' ? nextRef : null)?.current?.focus({ preventScroll: true });
   });
 
   useEffect(() => {

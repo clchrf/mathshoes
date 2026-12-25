@@ -145,7 +145,7 @@ function Measure({ state, setState, level, record, say, finishPiece }: GameApi) 
   useEffect(() => {
     const f = focus.current;
     focus.current = null;
-    (f === 'ask' ? askRef : f === 'next' ? nextRef : f === 'add' ? addRef : null)?.current?.focus();
+    (f === 'ask' ? askRef : f === 'next' ? nextRef : f === 'add' ? addRef : null)?.current?.focus({ preventScroll: true });
   });
 
   useEffect(() => {

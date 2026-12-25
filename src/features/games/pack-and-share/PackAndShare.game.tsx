@@ -139,7 +139,7 @@ function PackAndShare({ state, setState, level, record, say, finishPiece }: Game
     const el = f === 'ask' ? askRef.current : f === 'next' ? nextRef.current : f === 'step' ? stepRef.current : null;
     if (!el) return;
     focus.current = null;
-    el.focus();
+    el.focus({ preventScroll: true });
   });
 
   useEffect(() => {

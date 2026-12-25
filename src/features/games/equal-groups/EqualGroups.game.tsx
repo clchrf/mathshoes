@@ -126,7 +126,7 @@ function EqualGroups({ state, setState, level, record, say, finishPiece }: GameA
     const el = f === 'ask' ? askRef.current : f === 'next' ? nextRef.current : null;
     if (!el) return;
     focus.current = null;
-    el.focus();
+    el.focus({ preventScroll: true });
   });
 
   useEffect(() => {

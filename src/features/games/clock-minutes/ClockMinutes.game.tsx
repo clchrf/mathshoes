@@ -130,7 +130,7 @@ function ClockMinutes({ state, setState, level, record, say, finishPiece }: Game
     // wait for the render that shows the control (a busy page can render twice)
     if (!el) return;
     focus.current = null;
-    el.focus();
+    el.focus({ preventScroll: true });
   });
 
   useEffect(() => {

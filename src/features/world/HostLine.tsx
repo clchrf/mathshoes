@@ -32,11 +32,14 @@ export interface HostLineProps {
   layout?: 'row' | 'stack';
   /** announce changes to screen readers (lines that change while playing) */
   live?: boolean;
+  /** a host that keeps talking (a game): change it for every new line, even the same
+   *  sentence again. The host and the bubble stay; only the words fade in again. */
+  lineKey?: number;
   className?: string;
 }
 
-export function HostLine({ host, text, mood = 'default', pose, size = 96, arrive = true, layout = 'row', live, className }: HostLineProps) {
-  const { heard, canSpeak, listen } = useArrivalSpeech(text, arrive);
+export function HostLine({ host, text, mood = 'default', pose, size = 96, arrive = true, layout = 'row', live, lineKey, className }: HostLineProps) {
+  const { heard, canSpeak, listen } = useArrivalSpeech(text, arrive, lineKey);
   return (
     <div className={['host-line', `host-line--${layout}`, className].filter(Boolean).join(' ')} data-host={host}>
       <span className="host-line__figure" aria-hidden="true">
@@ -44,7 +47,13 @@ export function HostLine({ host, text, mood = 'default', pose, size = 96, arrive
       </span>
       <div className="host-line__bubble">
         <p className="host-line__text" aria-live={live ? 'polite' : undefined}>
-          <Zh speak>{text}</Zh>
+          {lineKey === undefined ? (
+            <Zh speak>{text}</Zh>
+          ) : (
+            <span className="host-line__words" key={lineKey}>
+              <Zh speak>{text}</Zh>
+            </span>
+          )}
         </p>
         {canSpeak &&
           (heard ? (
