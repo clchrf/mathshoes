@@ -15,6 +15,23 @@ import type { Activity } from '../../world/activities';
 
 const U = 22; // one unit in a tile picture
 
+/** A month page: a header band, four rows of seven days, one day framed thickly. */
+function MiniCalendar() {
+  const cell = 10;
+  const x0 = 6;
+  const y0 = 22;
+  return (
+    <svg viewBox="0 0 82 70" width={82} height={70} aria-hidden="true" focusable="false">
+      <rect x={2} y={2} width={78} height={66} rx={8} fill={NEUTRAL.surface} stroke={NEUTRAL.ink} strokeWidth={2.5} />
+      <rect x={2} y={2} width={78} height={16} rx={8} fill={NEUTRAL.sunken} stroke={NEUTRAL.ink} strokeWidth={2.5} />
+      {Array.from({ length: 28 }, (_, i) => (
+        <circle key={i} cx={x0 + (i % 7) * cell + cell / 2} cy={y0 + Math.floor(i / 7) * cell + cell / 2 + 2} r={2.2} fill={NEUTRAL.grid} />
+      ))}
+      <rect x={x0 + 3 * cell} y={y0 + cell + 1} width={cell} height={cell + 2} rx={2} fill="none" stroke={NEUTRAL.ink} strokeWidth={2.2} />
+    </svg>
+  );
+}
+
 function Row({ children, gap = 6 }: { children: ReactNode; gap?: number }) {
   return (
     <span className="activity-picture__row" style={{ gap }}>
@@ -114,6 +131,10 @@ const PICTURES: Partial<Record<string, () => ReactNode>> = {
   'garden-patterns': () => <Pattern />,
   // 花園時鐘: the play clock (short thick hand, long thin hand); decorative, not a question
   'garden-clock': () => <ClockFace minutes={120} size={84} />,
+  // 幾點幾分: 2:45, the long hand on 9 and the short hand almost at 3 (decorative, not a question)
+  'clock-minutes': () => <ClockFace minutes={165} size={84} />,
+  // 月曆: a small month page (a header band, rows of days) with the frog's day framed; decorative, not a question
+  calendar: () => <MiniCalendar />,
   'balls-explore': () => <DotGroup a={5} layout="scatter" seed={3} unit={U} counted={[0, 1]} />,
   conservation: () => (
     <span className="activity-picture__col">

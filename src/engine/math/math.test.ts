@@ -186,5 +186,17 @@ describe('speech text', () => {
     ['第 2 點', '第 二 點'],
     ['給 2 點點', '給 二 點點'], // 點點 is the leopard cat, not a time
     ['短針指著 2，長針指著 12。', '短針指著 二，長針指著 十二。'],
+    // the textbook form 幾時幾分: 2 時 is 兩時, like 兩點 (owner decision 2026-12-23)
+    ['2 時 15 分', '兩時 十五 分'],
+    ['課本上寫成 2 時 50 分。', '課本上寫成 兩時 五十 分。'],
+    ['2 時', '兩時'],
+    ['2時', '兩時'],
+    ['12 時 2 分', '十二 時 二 分'], // 2 分 on a clock is 二分, and 12 時 keeps its numeral
+    ['2 點 2 分', '兩點 二 分'],
+    ['第 2 時', '第 二 時'],
+    ['3＋2 時，先想一想', '三加二 時，先想一想'], // 時 here is "when", not a clock time
+    ['數到 2 時候', '數到 二 時候'],
+    ['過了 2 時間', '過了 二 時間'],
+    ['有 2 時鐘', '有 二 時鐘'],
   ])('%s → %s', (input, out) => expect(toSpeechText(input)).toBe(out));
 });

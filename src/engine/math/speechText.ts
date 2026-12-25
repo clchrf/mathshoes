@@ -26,6 +26,10 @@ export function toSpeechText(text: string): string {
   // Ordinals keep 二: "第 2 個" → 第二個. A clock time too: "2 點" → 兩點, "2 點半" → 兩點半
   // (but not before 點點, the leopard cat's name).
   let out = text.replace(/(^|[^\d第\s]|[^\d第]\s|^\s)2(?!\d)(\s*)(?=[個顆根隻張箱片下排次雙枝條塊格步盒層位件元杯盤碗份種本]|點(?!點))/g, (_m, before: string) => `${before}兩`);
+  // The textbook's clock time reads the same way: "2 時 15 分" → 兩時十五分, like 兩點 (owner
+  // decision 2026-12-23). Not the words 時候、時間、時鐘、時刻, and not after an operator
+  // ("3＋2 時" is "when adding 2"); ordinals and 12 時 keep their numerals.
+  out = out.replace(/(^|[^\d第\s＋+－−×÷＝=-]|[^\d第＋+－−×÷＝=-]\s|^\s)2(?!\d)(\s*)(?=時(?![候間鐘刻]))/g, (_m, before: string) => `${before}兩`);
   out = out.replace(/\d+/g, (m) => numberToChinese(parseInt(m, 10)));
   out = out.replace(/[+＋=＝×÷＜＞<>]/g, (op) => OPERATOR_WORDS[op] ?? op);
   out = out.replace(/([零一二三四五六七八九十百千\s])[-−－](?=[\s零一二三四五六七八九十百千])/g, (_m, before: string) => `${before}減`);

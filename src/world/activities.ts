@@ -76,6 +76,8 @@ export const ACTIVITIES: Activity[] = [
   { id: 'lab-oddeven', placeId: 'garden', kind: 'lab', ref: 'oddeven', name: '奇數和偶數', invite: '兩個兩個配成一對，每一顆都有伴嗎？', purpose: '奇數和偶數：兩個兩個配對，看有沒有落單（自由探索，沒有分數）。', skillIds: [], ages: [6, 8] },
   { id: 'conservation', placeId: 'garden', kind: 'lesson', ref: 'conservation', name: '排開還一樣多', invite: '排開了，數量有沒有變？', purpose: '數量守恆：排法變了，數量不變。', skillIds: lessonSkills('conservation'), ages: [4, 6] },
   { id: 'garden-clock', placeId: 'garden', kind: 'game', ref: 'garden-clock', name: '花園時鐘', invite: '太陽走到哪裡了？時鐘上是幾點？我們一起看時間！', purpose: '時間（108 課綱 N-1-6、N-2-13）：上午、中午、下午、晚上照順序走，過完了又是新的一天；看時鐘的整點和半點（3 點半的短針在 3 和 4 中間），用按鈕撥時鐘；從一個整點到另一個整點，數短針跳了幾次，就是過了幾個小時。', skillIds: ['G6', 'G7', 'G8', 'G9'], ages: [6, 8] },
+  { id: 'clock-minutes', placeId: 'garden', kind: 'game', ref: 'clock-minutes', name: '幾點幾分', invite: '短針說幾點，長針說幾分。我們一起看時鐘！', purpose: '時間（108 課綱 N-2-13）：認識「幾時幾分」（課本寫成 2 時 15 分）。長針走一大格是 5 分（長針指著 3 是 15 分，不是 3 分）；看短針和長針說出幾點幾分（2 點 50 分的短針快到 3，還是 2 點）；長針沒指著數字時先五個五個數、再數小格；用往回、往前 5 分和 1 分的按鈕撥時鐘，短針跟著長針慢慢走。', skillIds: ['G10', 'G11', 'G12', 'G13'], ages: [7, 9] },
+  { id: 'calendar', placeId: 'garden', kind: 'game', ref: 'calendar', name: '月曆', invite: '昨天、今天、明天，一個星期有 7 天。我們一起看月曆！', purpose: '日期和星期（108 課綱 N-1-6、N-2-14）：昨天在今天的左邊、明天在今天的右邊；看示範月曆說出幾月幾日（先說月再說日，8 日也說 8 號）和星期幾（找到那一格，往上看最上面一排）；一個星期有 7 天，再過一個星期是下一排的同一個星期幾，星期六的明天又是星期日。月曆是示範的，不看今天真的日期。', skillIds: ['G14', 'G15', 'G16', 'G17'], ages: [6, 8] },
 
   // 小鎮 · 藍鵲查查
   { id: 'how-think', placeId: 'town', kind: 'game', ref: 'how-think', name: '你怎麼想', invite: '同一題，大家想法不一樣，你怎麼想？', purpose: '多種策略：湊十、雙倍再加一、往上數；比較不同的想法。', skillIds: ['C6', 'D6'], ages: [6, 8] },
