@@ -163,3 +163,15 @@ describe('toSpeechText: what must not change', () => {
     for (const t of ['數一數有幾個', '3＋4＝7', '2 點 5 分', '第 2 天', '1、2、3……']) expect(readNotation(t)).toBe(t);
   });
 });
+
+describe('toSpeechText: math brackets are read through; a note in brackets is its own phrase', () => {
+  const say = (t: string) => toSpeechText(t).replace(/\s+/g, '');
+  it('reads math brackets without a pause', () => {
+    expect(say('5 − (−3)')).toBe('五減負三');
+    expect(say('(3 + 4) × 2 = 14')).toBe('三加四乘以二等於十四');
+  });
+  it('keeps the pause around a note and an answer blank', () => {
+    expect(say('盒子（一盒 10 顆）')).toBe('盒子，一盒十顆');
+    expect(say('81 − 45 = （　）。')).toBe('八十一減四十五等於。');
+  });
+});

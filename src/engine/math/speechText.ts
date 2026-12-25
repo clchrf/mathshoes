@@ -45,6 +45,8 @@ export function toSpeechText(text: string): string {
   });
   out = out.replace(/[+＋=＝×÷＜＞<>]/g, (op) => OPERATOR_WORDS[op] ?? op);
   out = out.replace(/([零一二三四五六七八九十百千\s])[-−－](?=[\s零一二三四五六七八九十百千])/g, (_m, before: string) => `${before}減`);
+  // Math brackets are read through, without a pause: 5 − (−3) → 五減負三.
+  out = out.replace(/[（(]\s*([負點又分之加減乘以除等於\s零一二三四五六七八九十百千萬億]*[零一二三四五六七八九十百千萬億][負點又分之加減乘以除等於\s零一二三四五六七八九十百千萬億]*?)\s*[）)]/g, ' $1 ');
   // A note in parentheses is its own short phrase, with a pause before and after it
   // (「盒子（一盒 10 顆）」 → 「盒子，一盒十顆」), not run into the words around it.
   out = out.replace(/\s*[（(]\s*/g, '，').replace(/\s*[）)]\s*/g, '，');
