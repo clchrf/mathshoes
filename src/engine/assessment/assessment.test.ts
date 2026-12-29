@@ -49,6 +49,27 @@ describe('skill status is conservative', () => {
     const o = addObservation(addObservation(undefined, 'independent'), 'skipped');
     expect(o).toMatchObject({ independent: 1, skipped: 1 });
   });
+  it('keeps the day the record first reached 學會, and keeps it after a later answer that does not fit', () => {
+    const day1 = new Date(2026, 11, 1, 10).getTime();
+    const day2 = new Date(2026, 11, 3, 10).getTime();
+    const day3 = new Date(2026, 11, 8, 10).getTime();
+    let o = addObservation(undefined, 'independent', day1, 'lesson:make-ten');
+    o = addObservation(o, 'independent', day2, 'lesson:make-ten');
+    expect(o.masteredOn).toBeUndefined();
+    o = addObservation(o, 'independent', day2 + 60_000, 'game:pack-tens');
+    expect(skillStatus(o)).toBe('independent');
+    expect(o.masteredOn).toBe('2026-12-03');
+    // later answers never move the day
+    o = addObservation(o, 'independent', day3, 'game:pack-tens');
+    for (let i = 0; i < 5; i++) o = addObservation(o, 'incorrect', day3, 'game:pack-tens');
+    expect(skillStatus(o)).not.toBe('independent');
+    o = addObservation(o, 'independent', day3, 'game:pack-tens');
+    expect(o.masteredOn).toBe('2026-12-03');
+  });
+  it('an older record that already counted as 學會 gets no made-up day', () => {
+    const o = addObservation(obs(3), 'independent', new Date(2026, 11, 5).getTime(), 'game:pack-tens');
+    expect(o.masteredOn).toBeUndefined();
+  });
 });
 
 describe('adaptive exploration', () => {

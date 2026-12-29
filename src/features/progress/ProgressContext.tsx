@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { clearAll, loadJSON, saveJSON } from '../../engine/persistence/storage';
 import { addObservation, type ObservationResult, type SkillObservation } from '../../engine/assessment/skillStatus';
 import { sanitizeProgress } from './sanitizeProgress';
+import { addPracticeDay, type PracticeDays } from './practiceDays';
 
 export type WidgetState = Record<string, unknown>;
 
@@ -66,6 +67,12 @@ export interface Progress {
   games: Record<string, GameSave>;
   /** v2 activities by activity id (src/world/activities.ts) */
   activityLog: Record<string, ActivityLogEntry>;
+  /**
+   * local days something was practised, by activity id or record context
+   * (practiceDays.ts); only the grown-ups' one-page summary reads it.
+   * Missing on records from before it was kept.
+   */
+  practiceDays?: PracticeDays;
 }
 
 export const EMPTY_PROGRESS: Progress = { version: 1, skills: {}, lessons: {}, assessment: null, recent: [], games: {}, activityLog: {} };
@@ -108,7 +115,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       const skills = { ...p.skills };
       const at = Date.now();
       for (const id of skillIds) skills[id] = addObservation(skills[id], result, at, context, firstTry);
-      return { ...p, skills };
+      return context ? { ...p, skills, practiceDays: addPracticeDay(p.practiceDays, context, at) } : { ...p, skills };
     });
   }, []);
 
@@ -143,7 +150,12 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   const logActivity = useCallback((activityId: string) => {
     setProgress((p) => {
       const prev = p.activityLog[activityId];
-      return { ...p, activityLog: { ...p.activityLog, [activityId]: { pieces: (prev?.pieces ?? 0) + 1, lastAt: Date.now() } } };
+      const at = Date.now();
+      return {
+        ...p,
+        activityLog: { ...p.activityLog, [activityId]: { pieces: (prev?.pieces ?? 0) + 1, lastAt: at } },
+        practiceDays: addPracticeDay(p.practiceDays, activityId, at),
+      };
     });
   }, []);
 
