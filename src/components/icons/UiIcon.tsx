@@ -216,6 +216,20 @@ const GLYPHS = {
     // 休息一下: a warm cup (not a moon: the moon belongs to the night sky).
     <path d="M5 9.5h11V14a4.5 4.5 0 0 1-4.5 4.5h-2A4.5 4.5 0 0 1 5 14zM16 10.8h1.1a2.2 2.2 0 0 1 0 4.4H16M8.6 3.6c-.9 1 .9 1.7 0 2.8M12.4 3.6c-.9 1 .9 1.7 0 2.8M4 21h13" />
   ),
+  mail: (
+    // 意見回饋 › 用電子郵件寄出: a closed envelope (wide keyline).
+    <>
+      <rect x="3.5" y="5.5" width="17" height="13" rx="2" />
+      <path d="M4.5 7.2l7.5 5.6 7.5-5.6" />
+    </>
+  ),
+  copy: (
+    // 複製內容: two sheets, the copy in front (lower right).
+    <>
+      <rect x="9" y="8.5" width="11.5" height="12" rx="2" />
+      <path d="M15 8.5V5.5a2 2 0 0 0-2-2H5.5a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2H9" />
+    </>
+  ),
 
   // --- reading & display preferences --------------------------------------
   zhuyin: (
