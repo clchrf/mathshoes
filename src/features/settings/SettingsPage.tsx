@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Zh } from '../../components/zhuyin/ZhuyinText';
-import { Button } from '../../components/accessibility/Button';
+import { Button, LinkButton } from '../../components/accessibility/Button';
 import { Segmented, Stepper, Switch } from '../../components/accessibility/Controls';
 import { BallGroup } from '../../components/math/BallGroup';
 import { Equation } from '../../components/math/Equation';
@@ -324,6 +324,12 @@ export function SettingsPage() {
             <p className="muted">
               <Zh>學習紀錄只存在這台裝置的瀏覽器裡，不會傳到網路上。</Zh>
             </p>
+            <p className="muted">
+              <Zh>要換手機或平板？可以先在家長角落把紀錄存成檔案，再到另一台裝置載入。</Zh>
+            </p>
+            <div className="row">
+              <LinkButton to="/grownups/backup" label="紀錄備份和搬家" icon="box" />
+            </div>
             <div className="row">
               <Button label="設定改回預設" icon="replay" onClick={resetOwn} />
               {grownup && !confirmClear ? (

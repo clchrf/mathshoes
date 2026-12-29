@@ -18,6 +18,7 @@ import { OnePageAdmin } from '../onepage/OnePageAdmin';
 import { OnePagePrint } from '../onepage/OnePagePrint';
 import { FeedbackPage } from '../feedback/FeedbackPage';
 import { SummaryPage } from './summary/SummaryPage';
+import { BackupPage } from '../backup/BackupPage';
 import { isGatePassed, rememberGate } from './gate';
 import { GROWNUPS_BASE } from './sections';
 
@@ -53,6 +54,7 @@ function CheckedRoutes() {
         <Route path="print/:sheetId" element={<PrintablesPage />} />
         <Route path="one-page" element={<OnePageAdmin />} />
         <Route path="one-page/print" element={<OnePagePrint />} />
+        <Route path="backup" element={<BackupPage />} />
         <Route path="*" element={<GrownupsNotFound />} />
       </Route>
     </Routes>

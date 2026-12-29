@@ -1,0 +1,52 @@
+/* 紀錄備份和搬家 (grown-ups corner): the same calm cards as the rest of the
+   corner. A note's kind is shown by its edge (a green bar, or a thick double
+   ink line for a problem), never by colour alone. */
+
+.backup__note {
+  margin: 0;
+  padding: var(--s-2) var(--s-4);
+  font-weight: 700;
+  max-width: 42em;
+}
+.backup__note--ok {
+  border-left: var(--bw-strong) solid var(--accent-rim);
+  background: var(--accent-soft);
+}
+.backup__note--problem {
+  border-left: 6px double var(--c-ink);
+  background: var(--surface-well);
+}
+.backup__note + .backup__note {
+  margin-top: var(--s-2);
+}
+
+/* the question before anything changes: a solid ink frame, like a page to read */
+.backup__confirm {
+  padding: var(--s-4);
+  border: var(--bw-strong) solid var(--c-ink);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+.backup__confirm > * + * {
+  margin-top: var(--s-3);
+}
+.backup__confirm-title {
+  margin: 0;
+  font-size: var(--fs-h3);
+}
+.backup__summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  margin-bottom: 0;
+  padding-left: 1.3em;
+}
+.backup__summary li::marker {
+  color: var(--accent-rim);
+}
+.backup__warn {
+  font-weight: 800;
+}
+.backup__choices {
+  margin-top: var(--s-4);
+}
