@@ -134,12 +134,26 @@ test.describe('on a phone', () => {
     // a slow phone: drawing the end of the piece takes longer than the 0.4 s wait
     const cdp = await page.context().newCDPSession(page);
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 8 });
-    const p = await tap(page, '.lesson__nav [data-speak="下一步"]');
-    await page.waitForTimeout(60);
-    await page.touchscreen.tap(p.x, p.y);
+    // A real finger: two taps 150 ms apart, stamped with the phone's own times and
+    // sent without waiting for the busy page (on a slow test machine, waiting for
+    // the first tap to be handled made the second come long after the first).
+    const next = page.locator('.lesson__nav [data-speak="下一步"]').first();
+    await next.scrollIntoViewIfNeeded();
+    const b = (await next.boundingBox())!;
+    const p = { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+    const t0 = Date.now() / 1000;
+    const finger = [{ x: p.x, y: p.y }];
+    await Promise.all([
+      cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: finger, timestamp: t0 }),
+      cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [], timestamp: t0 + 0.03 }),
+      cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: finger, timestamp: t0 + 0.15 }),
+      cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [], timestamp: t0 + 0.18 }),
+    ]);
     await page.waitForTimeout(400);
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
     try {
+      // the second tap reached the page and 不跳走 held it (the button showed it was waiting)
+      expect(await page.evaluate(() => (window as unknown as { __tapLog: string[] }).__tapLog.some((l) => /attr data-tap-held on=\S+ now=$/.test(l)))).toBe(true);
       await expect(page.getByRole('heading', { name: '這一小段做完了' })).toBeVisible();
       await expect(page.locator('.lesson__nav [data-speak="再一小段"]')).toBeVisible();
     } catch (err) {

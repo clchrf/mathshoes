@@ -138,7 +138,13 @@ export function TapGuard() {
       const now = performance.now();
       const lifted = upAt;
       upAt = null;
-      const tapped = lifted !== null && lifted <= now ? lifted : now;
+      // When this press happened: the finger's lift if we saw it, or the click's
+      // own time stamp (Chrome stamps a tap's click with the finger's time),
+      // whichever is earlier. On a busy phone both taps of a double tap can
+      // arrive before the first click is handled, so the lift we saw may be the
+      // second finger's, and the second click then has no lift of its own.
+      const own = e.timeStamp > 0 && e.timeStamp <= now ? e.timeStamp : now;
+      const tapped = lifted !== null && lifted <= now ? Math.min(lifted, own) : own;
       const kind = (e as PointerEvent).pointerType || pointerType;
       const press = { at: now, el: target, role: roleOf(target), x: e.clientX, y: e.clientY, guardable: kind === 'touch' || kind === 'pen' || e.detail >= 2 };
       const changed = screenChangedAt();
