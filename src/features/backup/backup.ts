@@ -50,7 +50,7 @@ const CHILD_PREFIX = /^c:[A-Za-z0-9_-]{1,40}:/;
 export const baseKey = (key: string): string => key.replace(CHILD_PREFIX, '');
 
 /** Keys about this device or this visit, not about the child (see isRecordKey). */
-const DEVICE_KEYS = new Set(['chunk-reload', 'grownups-ok', 'play-timer', 'backup-loaded']);
+const DEVICE_KEYS = new Set(['chunk-reload', 'grownups-ok', 'play-timer', 'backup-loaded', 'feedback-from']);
 const DEVICE_FAMILIES = ['test:', 'shell:', 'visit-work:'];
 
 /**
@@ -59,7 +59,8 @@ const DEVICE_FAMILIES = ['test:', 'shell:', 'visit-work:'];
  * place the rule lives; extend it here.
  *
  * In: every key under the prefix: learning records (progress), settings,
- * saved screens of tools, town places and games, print choices, 一題一頁 ...
+ * saved screens of tools, town places and games, print choices, 一題一頁,
+ * the grown-ups' 指定練習 (today-assigned) ...
  * Per-child keys `c:<id>:<key>` come along by pattern: they are judged by
  * the <key> after `c:<id>:`, so a child's progress is carried like progress
  * and a child's play timer is left out like the play timer. A key that lists
@@ -67,7 +68,8 @@ const DEVICE_FAMILIES = ['test:', 'shell:', 'visit-work:'];
  *
  * Out: keys about this device or this visit, never about the child:
  * - play-timer: the rest reminder's running clock on this device;
- * - chunk-reload, grownups-ok, backup-loaded, shell:*, visit-work:* live in
+ * - chunk-reload, grownups-ok, backup-loaded, feedback-from, shell:*,
+ *   visit-work:* live in
  *   sessionStorage (this visit only); they are listed so a file can never
  *   write them either;
  * - test:*: left behind by tests.
@@ -253,6 +255,8 @@ export interface LoadedBackup {
 export type ReadResult = { ok: true; backup: LoadedBackup } | { ok: false; problem: LoadProblem };
 
 const EARLIEST = Date.UTC(2024, 0, 1);
+/** The same, as a local day key (indDays, practiceDays). */
+const FIRST_DAY = '2024-01-01';
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** Check a records file's text. Nothing is written here. */
@@ -300,6 +304,10 @@ export function summarize(records: Readonly<Record<string, unknown>>, exportedAt
   const plausible = (t: unknown): t is number => typeof t === 'number' && Number.isFinite(t) && t >= EARLIEST && t <= latest;
   const days = new Set<string>();
   let last: number | null = null;
+  const lastDay = dayKey(latest);
+  const day = (d: string) => {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(d) && d >= FIRST_DAY && d <= lastDay) days.add(d);
+  };
   const saw = (t: unknown) => {
     if (!plausible(t)) return;
     days.add(dayKey(t));
@@ -326,8 +334,10 @@ export function summarize(records: Readonly<Record<string, unknown>>, exportedAt
       if (s.independent + s.supported + s.incorrect + s.skipped === 0) continue;
       skills++;
       saw(s.lastAt);
-      for (const d of s.indDays ?? []) if (/^\d{4}-\d{2}-\d{2}$/.test(d) && d <= dayKey(latest)) days.add(d);
+      for (const d of s.indDays ?? []) day(d);
     }
+    // the days the one-page summary counts (already checked by sanitizeProgress)
+    for (const list of Object.values(p.practiceDays ?? {})) for (const d of list) day(d);
     for (const l of Object.values(p.lessons)) {
       if (!(l.completed || l.stepIndex > 0 || l.doneSteps.length > 0)) continue;
       lessons++;

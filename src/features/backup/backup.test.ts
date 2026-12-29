@@ -66,12 +66,12 @@ afterEach(() => {
 
 describe('the one rule for what a records file carries', () => {
   it('carries learning records, settings and saved screens, per-child keys by pattern', () => {
-    for (const k of ['progress', 'settings', 'tool:beats', 'town', 'town:shoes', 'town:bus:piece', 'play:space', 'lab:balls', 'print:story', 'onepage', 'onepage-place', 'worksheet-options', 'explore-run', 'journey', 'heard-lines', 'c:k1:progress', 'c:k1:tool:beats', 'children'])
+    for (const k of ['progress', 'settings', 'tool:beats', 'town', 'town:shoes', 'town:bus:piece', 'play:space', 'lab:balls', 'print:story', 'onepage', 'onepage-place', 'worksheet-options', 'explore-run', 'journey', 'heard-lines', 'c:k1:progress', 'c:k1:tool:beats', 'children', 'today-assigned'])
       expect(isRecordKey(k), k).toBe(true);
   });
 
   it('leaves out this device’s and this visit’s keys, for every child too', () => {
-    for (const k of ['play-timer', 'chunk-reload', 'grownups-ok', 'backup-loaded', 'test:kit', 'shell:number-match', 'visit-work:town-bus', 'c:k1:play-timer', 'c:k1:test:kit'])
+    for (const k of ['play-timer', 'chunk-reload', 'grownups-ok', 'backup-loaded', 'feedback-from', 'test:kit', 'shell:number-match', 'visit-work:town-bus', 'c:k1:play-timer', 'c:k1:test:kit'])
       expect(isRecordKey(k), k).toBe(false);
   });
 
@@ -306,6 +306,12 @@ describe('what the page tells the grown-up before loading', () => {
     expect(s.practiceDays).toBe(0);
     expect(s.exportedAt).toBeNull();
     expect(noPractice(summarize({ progress: sanitizeProgress(null) }, NOW, NOW))).toBe(true);
+  });
+
+  it('counts the practice days the one-page summary keeps, once each, and only possible ones', () => {
+    const p = sanitizeProgress({ ...PROGRESS, practiceDays: { 'game:lily-pad': ['2026-12-01', '2026-12-28'], explore: ['2026-12-01', '2023-05-05', '2027-06-01'] } });
+    // the 1st is new; the 28th is already counted; 2023 and 2027 cannot be right
+    expect(summarize({ progress: p }, NOW, NOW).practiceDays).toBe(5);
   });
 
   it('a missing or impossible save time reads as unknown', () => {
