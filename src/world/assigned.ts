@@ -8,21 +8,29 @@
 import type { Activity } from './activities';
 
 /** A grown-up can choose at most this many. */
-export const MAX_ASSIGNED = 3;
+export const MAX_ASSIGNED = 2;
 
 /** Only reviewed activities can be chosen: 試用中 ones are not suggested anywhere yet (CLAUDE.md §7). */
 export function canAssign(a: Pick<Activity, 'trial'>): boolean {
   return !a.trial;
 }
 
-/** A saved list read defensively: strings only, no repeats, at most MAX_ASSIGNED, order kept. */
+/** How many saved ids are kept before checking them (a list saved before the limit was two, or holding ids that are 試用中 now). */
+const SAVED_KEEP = 8;
+
+/**
+ * A saved list read defensively: strings only, no repeats, order kept, at
+ * most SAVED_KEEP. Which of them count (and the limit of MAX_ASSIGNED) is
+ * decided by pickAssigned, so an id that is 試用中 now does not push out a
+ * good one after it.
+ */
 export function normalizeAssigned(raw: unknown): string[] {
   if (!Array.isArray(raw)) return [];
   const out: string[] = [];
   for (const id of raw) {
-    if (typeof id !== 'string' || !id || out.includes(id)) continue;
+    if (typeof id !== 'string' || !id || id.length > 64 || out.includes(id)) continue;
     out.push(id);
-    if (out.length === MAX_ASSIGNED) break;
+    if (out.length === SAVED_KEEP) break;
   }
   return out;
 }

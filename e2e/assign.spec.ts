@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { btn, fresh } from './helpers';
 
-// 指定今天的冒險 (大人指定練習): a grown-up passes 大人確認, chooses up to three
+// 指定今天的冒險 (大人指定練習): a grown-up passes 大人確認, chooses up to two
 // activities, and the child's 今天的冒險 starts with them (called 練一練) every
 // day until 清除指定. 試用中 activities cannot be chosen yet.
 
@@ -86,7 +86,7 @@ test('through 大人確認: choose two, 今天的冒險 starts with them; 試用
   expect(usual.join()).not.toContain('練一練');
 });
 
-test('keyboard only: open a place, choose with Space, three at most, take one off', async ({ page }) => {
+test('keyboard only: open a place, choose with Space, two at most, take one off', async ({ page }) => {
   await fresh(page);
   await page.addInitScript(() => sessionStorage.setItem('mathshoes:v1:grownups-ok', '1'));
   await page.goto('/grownups/assign');
@@ -108,25 +108,23 @@ test('keyboard only: open a place, choose with Space, three at most, take one of
   await expect(card(page, garden[0]).locator('.as-pick__tag--order .sr-only')).toHaveText('排第 1 個');
   await page.keyboard.press('Tab');
   await page.keyboard.press('Space');
-  await page.keyboard.press('Tab');
-  await page.keyboard.press('Space');
-  expect(JSON.parse((await saved(page))!).ids).toEqual(garden.slice(0, 3));
+  expect(JSON.parse((await saved(page))!).ids).toEqual(garden.slice(0, 2));
   // full: the others cannot be chosen, so Tab skips them and leaves the group
-  await expect(box(page, garden[3])).toBeDisabled();
+  await expect(box(page, garden[2])).toBeDisabled();
   await page.keyboard.press('Tab');
   await expect(page.locator(':focus')).not.toHaveAttribute('type', 'checkbox');
-  // take the second one off with the keyboard
-  await box(page, garden[1]).focus();
+  // take the first one off with the keyboard
+  await box(page, garden[0]).focus();
   await page.keyboard.press('Space');
-  expect(JSON.parse((await saved(page))!).ids).toEqual([garden[0], garden[2]]);
-  await expect(box(page, garden[3])).toBeEnabled();
+  expect(JSON.parse((await saved(page))!).ids).toEqual([garden[1]]);
+  await expect(box(page, garden[2])).toBeEnabled();
 });
 
 test('the picker and the route: axe, no sideways scroll at 320px, targets ≥ 48px', async ({ page }) => {
   await fresh(page);
   await page.addInitScript(() => sessionStorage.setItem('mathshoes:v1:grownups-ok', '1'));
   await page.addInitScript(() => {
-    if (!localStorage.getItem('mathshoes:v1:today-assigned')) localStorage.setItem('mathshoes:v1:today-assigned', JSON.stringify({ ids: ['calendar', 'coin-purse', 'measure'] }));
+    if (!localStorage.getItem('mathshoes:v1:today-assigned')) localStorage.setItem('mathshoes:v1:today-assigned', JSON.stringify({ ids: ['calendar', 'coin-purse'] }));
   });
   for (const width of [320, 1024]) {
     await page.setViewportSize({ width, height: 900 });
@@ -146,10 +144,10 @@ test('the picker and the route: axe, no sideways scroll at 320px, targets ≥ 48
     );
     expect(small, `${width}px`).toEqual([]);
   }
-  // 今天的冒險 with three picks at 320px
+  // 今天的冒險 with two picks at 320px
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto('/today');
-  expect((await route(page)).map((s) => s.split('|')[0])).toEqual(['assigned', 'assigned', 'assigned', 'ending']);
+  expect((await route(page)).map((s) => s.split('|')[0])).toEqual(['assigned', 'assigned', 'choice', 'ending']);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   expect(await axe(page)).toEqual([]);
 });

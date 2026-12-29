@@ -240,8 +240,8 @@ export function planDay(raw: JourneyInput): DayPlan {
 
   // 大人指定練習: the grown-up's picks come first, in their order (unknown,
   // unavailable and 試用中 ones are left out). They take the warm-up's place,
-  // then the main stop's, so the day keeps its length; the child's choice is
-  // the last to give way (only when all three play stops are picks).
+  // then the main stop's, so the day keeps its length. The child's choice
+  // never gives way: at most two picks (MAX_ASSIGNED), so 你來選 is always there.
   const assigned = pickAssigned(raw.assigned, activities);
   const room = DAY_PLAY_STOPS - assigned.length;
   const used = new Set<string>(assigned.map((a) => a.id));

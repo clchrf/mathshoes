@@ -1,4 +1,4 @@
-// 指定今天的冒險 (家長角落 › assign): behind 大人確認; up to three checkbox
+// 指定今天的冒險 (家長角落 › assign): behind 大人確認; up to two checkbox
 // cards in groups by place; 試用中 ones disabled with the reason; saved
 // through the storage layer in the order chosen; 清除指定 clears.
 import { afterEach, describe, expect, it } from 'vitest';
@@ -82,7 +82,7 @@ describe('指定今天的冒險', () => {
     expect(loadAssigned()).toEqual([]);
   });
 
-  it('choosing saves in the order chosen; three at most; 清除指定 clears', () => {
+  it('choosing saves in the order chosen; two at most; 清除指定 clears', () => {
     rememberGate();
     mount();
     expect(button('清除指定')!.disabled).toBe(true);
@@ -96,15 +96,15 @@ describe('指定今天的冒險', () => {
     // the summary lists them in order
     expect([...document.querySelectorAll('.as-now__name')].map((el) => said(el))).toEqual(['量一量', '月曆']);
 
-    fireEvent.click(box('coin-purse'));
-    expect(loadAssigned()).toEqual(['measure', 'calendar', 'coin-purse']);
     // full: the others wait (and say why), the chosen ones can still be taken off
-    expect(box('shoe-path').disabled).toBe(true);
-    expect(card('shoe-path').getAttribute('data-speak')).toContain('先取消一個');
+    expect(box('coin-purse').disabled).toBe(true);
+    expect(card('coin-purse').getAttribute('data-speak')).toContain('先取消一個');
     expect(box('calendar').disabled).toBe(false);
     fireEvent.click(box('calendar'));
+    expect(loadAssigned()).toEqual(['measure']);
+    expect(box('coin-purse').disabled).toBe(false);
+    fireEvent.click(box('coin-purse'));
     expect(loadAssigned()).toEqual(['measure', 'coin-purse']);
-    expect(box('shoe-path').disabled).toBe(false);
     expect(said(card('coin-purse').querySelector('.as-pick__tag--order'))).toBe('排第 2 個');
 
     fireEvent.click(button('清除指定')!);

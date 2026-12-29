@@ -80,9 +80,9 @@ describe('今天的冒險 with picks', () => {
   });
 
   it('nothing on the child’s screen says a grown-up chose them', () => {
-    saveAssigned(['calendar', 'measure', 'coin-purse']);
+    saveAssigned(['calendar', 'measure']);
     mount();
-    expect(stones().map((s) => s.dataset.kind)).toEqual(['assigned', 'assigned', 'assigned', 'ending']);
+    expect(stones().map((s) => s.dataset.kind)).toEqual(['assigned', 'assigned', 'choice', 'ending']);
     const words = [plain(document.body), ...[...document.querySelectorAll('[data-speak]')].map((el) => el.getAttribute('data-speak') ?? '')];
     for (const w of words) expect(w).not.toMatch(/指定|大人|老師|爸爸|媽媽|一定要|必須/);
   });

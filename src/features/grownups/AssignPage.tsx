@@ -1,5 +1,5 @@
 // 指定今天的冒險 (家長角落 › assign, 大人指定練習): a grown-up chooses up to
-// three activities that come first in the child's 今天的冒險, every day, until
+// two activities that come first in the child's 今天的冒險, every day, until
 // they change it or press 清除指定 (e.g. to follow what school teaches this
 // week). The whole corner is behind 大人確認. Each activity is a checkbox card
 // (keyboard, one-key scanning and large buttons work; nothing to drag), in a

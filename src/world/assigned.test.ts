@@ -25,9 +25,9 @@ const playStops = (plan: DayPlan) => plan.stops.filter((s) => s.kind !== 'ending
 const trialOf = (id: string): Activity => ({ ...ACTIVITY_BY_ID[id], id: `${id}-trial`, trial: true });
 
 describe('the saved picks, read defensively', () => {
-  it('keeps strings in order, without repeats, at most three', () => {
-    expect(MAX_ASSIGNED).toBe(3);
-    expect(normalizeAssigned(['calendar', 'calendar', 7, null, '', 'measure', 'coin-purse', 'big-bills'])).toEqual(['calendar', 'measure', 'coin-purse']);
+  it('keeps strings in order, without repeats; at most two count (the child always keeps 你來選)', () => {
+    expect(MAX_ASSIGNED).toBe(2);
+    expect(normalizeAssigned(['calendar', 'calendar', 7, null, '', 'measure', 'coin-purse', 'big-bills'])).toEqual(['calendar', 'measure', 'coin-purse', 'big-bills']);
     expect(normalizeAssigned('calendar')).toEqual([]);
     expect(normalizeAssigned(undefined)).toEqual([]);
     expect(normalizeAssigned({ ids: ['calendar'] })).toEqual([]);
@@ -35,7 +35,7 @@ describe('the saved picks, read defensively', () => {
 
   it('only reviewed activities that exist count, in the grown-up’s order', () => {
     const picked = pickAssigned(['nope', 'thousands', 'calendar', 'measure', 'calendar', 'coin-purse', 'big-bills'], ACTIVITIES);
-    expect(picked.map((a) => a.id)).toEqual(['calendar', 'measure', 'coin-purse']);
+    expect(picked.map((a) => a.id)).toEqual(['calendar', 'measure']);
     expect(canAssign(ACTIVITY_BY_ID['thousands'])).toBe(false);
     expect(canAssign(ACTIVITY_BY_ID['calendar'])).toBe(true);
     // an activity that is not in the list given (e.g. a game that is not available) is left out too
@@ -102,10 +102,10 @@ describe('planDay with picks: they come first, the day keeps its length', () => 
     expect(ids(plan, 'assigned')).toEqual(['coin-purse', 'garden-clock']);
   });
 
-  it('three picks: the day is the three picks and the ending', () => {
+  it('a third pick (an old list) is left out: the child’s choice always stays', () => {
     const plan = planDay(input({ assigned: ['calendar', 'coin-purse', 'measure'] }));
-    expect(kinds(plan)).toEqual(['assigned', 'assigned', 'assigned', 'ending']);
-    expect(ids(plan, 'assigned')).toEqual(['calendar', 'coin-purse', 'measure']);
+    expect(kinds(plan)).toEqual(['assigned', 'assigned', 'choice', 'ending']);
+    expect(ids(plan, 'assigned')).toEqual(['calendar', 'coin-purse']);
   });
 
   it('never more play stops than a usual day, never the same activity twice', () => {
@@ -118,8 +118,10 @@ describe('planDay with picks: they come first, the day keeps its length', () => 
           expect(playStops(plan).length).toBeLessThanOrEqual(DAY_PLAY_STOPS);
           expect(new Set(all(plan)).size).toBe(all(plan).length);
           // the picks first, in order; then the usual stops in their usual order
-          expect(plan.stops.slice(0, assigned.length).map((s) => s.activityIds[0])).toEqual(assigned);
-          const rest = kinds(plan).slice(assigned.length);
+          const kept = assigned.slice(0, MAX_ASSIGNED);
+          expect(plan.stops.slice(0, kept.length).map((s) => s.activityIds[0])).toEqual(kept);
+          expect(kinds(plan)).toContain('choice');
+          const rest = kinds(plan).slice(kept.length);
           const order = ['warmup', 'main', 'choice', 'ending'];
           expect(rest.map((k) => order.indexOf(k))).toEqual([...rest.map((k) => order.indexOf(k))].sort((a, b) => a - b));
           expect(rest).not.toContain('assigned');
@@ -153,7 +155,7 @@ describe('planDay with picks: they come first, the day keeps its length', () => 
 
   it('more than three picks: the first three that count', () => {
     const plan = planDay(input({ assigned: ['thousands', 'calendar', 'measure', 'coin-purse', 'big-bills'] }));
-    expect(ids(plan, 'assigned')).toEqual(['calendar', 'measure', 'coin-purse']);
+    expect(ids(plan, 'assigned')).toEqual(['calendar', 'measure']);
   });
 
   it('the rest of the day keeps its rules: the main step is not a pick again, the choice goes to other places', () => {
@@ -191,7 +193,7 @@ describe('planDay with picks: they come first, the day keeps its length', () => 
     expect(onNext.mainSkillId).toBe('A1');
     expect(onNext.endingPlaceId).toBe('night');
     // picks with no skills (free play, 如果就) pass the finding on to the next pick
-    const free = planDay(input({ assigned: ['lab-oddeven', 'ep-ifthen', 'calendar'] }));
+    const free = planDay(input({ assigned: ['lab-oddeven', 'calendar'] }));
     expect(free.mainSkillId).toMatch(/^G1[4-7]$/);
     const none = planDay(input({ assigned: ['lab-oddeven', 'ep-ifthen'] }));
     expect(endingFinding(none)).toBeTruthy();
