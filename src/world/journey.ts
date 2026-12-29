@@ -12,6 +12,10 @@
 //   ending   the host says what we found today and gives one small task to do
 //            at home (transfer, a clear end).
 //
+// A grown-up may choose up to three activities that come first (大人指定練習,
+// assigned.ts): they take the warm-up's place, then the main stop's, so the
+// day never gets longer; the child's choice stays while there is room.
+//
 // Conservative like the rest of the site: one right answer is not mastery,
 // one wrong answer is not "doesn't understand", a skip is no information.
 // Nothing here is a score, and nothing is ever locked.
@@ -19,27 +23,41 @@ import type { PlaceId } from '../components/scenes/places';
 import { SKILLS, SKILL_BY_ID } from '../curriculum/skills/skills';
 import { skillStatus, type SkillObservation } from '../engine/assessment/skillStatus';
 import { recommendable, type Activity, type ActivityKind } from './activities';
+import { pickAssigned } from './assigned';
 import { HOME_PLACES } from './places';
 
-export type StopKind = 'warmup' | 'main' | 'choice' | 'ending';
+/** assigned: one activity a grown-up chose (大人指定練習); the route calls it 練一練. */
+export type StopKind = 'assigned' | 'warmup' | 'main' | 'choice' | 'ending';
 
 export interface JourneyStop {
   kind: StopKind;
-  /** warm-up / main: one activity; choice: two to pick from; ending: none */
+  /** assigned / warm-up / main: one activity; choice: two to pick from; ending: none */
   activityIds: string[];
 }
 
 export interface DayPlan {
   /** local calendar day, YYYY-MM-DD */
   date: string;
-  /** always in the order warm-up → main → choice → ending (stops that found nothing are left out) */
+  /**
+   * always in the order assigned → warm-up → main → choice → ending (stops
+   * that found nothing, or that the assigned ones took the place of, are left out)
+   */
   stops: JourneyStop[];
-  /** the trajectory skill of the main stop, if one was found */
+  /**
+   * the skill the day is about: the trajectory skill of the main stop, if one
+   * was found; on a day the grown-up's picks fill instead, the skill they work on
+   */
   mainSkillId: string | null;
-  /** where the ending happens (the main stop's place): its host says goodbye */
+  /** where the ending happens (the main stop's place, else the picks'): its host says goodbye */
   endingPlaceId: PlaceId;
   /** HOME_TASKS id */
   homeTaskId: string;
+  /**
+   * the grown-up's picks the plan was made with (ids, in order; unknown and
+   * 試用中 ones left out). A saved plan made with other picks is made again.
+   * Missing in plans saved before 大人指定練習 (read as none).
+   */
+  assigned?: string[];
 }
 
 /** What the planner reads from progress.activityLog. */
@@ -54,7 +72,15 @@ export interface JourneyInput {
   activities: Activity[];
   skills: Record<string, SkillObservation | undefined>;
   activityLog: Record<string, ActivityLogLike | undefined>;
+  /**
+   * 大人指定練習: activity ids a grown-up chose, in their order. Unknown,
+   * unavailable and 試用中 ones are silently ignored (assigned.ts pickAssigned).
+   */
+  assigned?: readonly string[];
 }
+
+/** Play stops in a day (warm-up, main, choice): the grown-up's picks take their places, never add to them. */
+export const DAY_PLAY_STOPS = 3;
 
 // ---------------------------------------------------------------- days
 
@@ -211,29 +237,42 @@ export function planDay(raw: JourneyInput): DayPlan {
   const met = metSkills(input.skills);
   const today = (a: Activity) => (playedToday(activityLog[a.id], now) ? 1 : 0);
   const lastAt = (a: Activity) => activityLog[a.id]?.lastAt ?? 0;
-  const used = new Set<string>();
-  const stops: JourneyStop[] = [];
+
+  // 大人指定練習: the grown-up's picks come first, in their order (unknown,
+  // unavailable and 試用中 ones are left out). They take the warm-up's place,
+  // then the main stop's, so the day keeps its length; the child's choice is
+  // the last to give way (only when all three play stops are picks).
+  const assigned = pickAssigned(raw.assigned, activities);
+  const room = DAY_PLAY_STOPS - assigned.length;
+  const used = new Set<string>(assigned.map((a) => a.id));
+  const stops: JourneyStop[] = assigned.map((a) => ({ kind: 'assigned', activityIds: [a.id] }));
 
   // main first (the reason for the day), then a warm-up that is not the same activity
   // (warm-up: played before, preferably 2–7 days ago, then longer ago, then yesterday)
   const mainSkillId = nextSkill(input);
-  const mainActivity = mainSkillId
-    ? best(
-        activities.filter((a) => a.skillIds.includes(mainSkillId)),
-        (a) => [today(a), KIND_RANK[a.kind], unready(a, met), a.ages[0]],
-      )
-    : // nothing new is reachable: keep practising whatever was played longest ago
-      best(activities, (a) => [today(a), unready(a, met), lastAt(a) || 0, KIND_RANK[a.kind]]);
+  const rest = activities.filter((a) => !used.has(a.id));
+  const mainActivity =
+    room < 2
+      ? undefined
+      : mainSkillId
+        ? best(
+            rest.filter((a) => a.skillIds.includes(mainSkillId)),
+            (a) => [today(a), KIND_RANK[a.kind], unready(a, met), a.ages[0]],
+          )
+        : // nothing new is reachable: keep practising whatever was played longest ago
+          best(rest, (a) => [today(a), unready(a, met), lastAt(a) || 0, KIND_RANK[a.kind]]);
   if (mainActivity) used.add(mainActivity.id);
 
   const familiar = activities.filter((a) => !used.has(a.id) && a.skillIds.length > 0 && a.skillIds.every((id) => met.has(id)) && !today(a));
   const warmup =
-    best(familiar, (a) => [lastAt(a) ? 0 : 1, lastAt(a) ? revisitRank(lastAt(a), now) : 0, lastAt(a), KIND_RANK[a.kind]]) ??
-    // a first day: the easiest thing that is ready now
-    best(
-      activities.filter((a) => !used.has(a.id) && a.placeId !== 'shop'),
-      (a) => [today(a), a.ages[0], KIND_RANK[a.kind], unready(a, met)],
-    );
+    room < DAY_PLAY_STOPS
+      ? undefined
+      : (best(familiar, (a) => [lastAt(a) ? 0 : 1, lastAt(a) ? revisitRank(lastAt(a), now) : 0, lastAt(a), KIND_RANK[a.kind]]) ??
+        // a first day: the easiest thing that is ready now
+        best(
+          activities.filter((a) => !used.has(a.id) && a.placeId !== 'shop'),
+          (a) => [today(a), a.ages[0], KIND_RANK[a.kind], unready(a, met)],
+        ));
   if (warmup) {
     used.add(warmup.id);
     stops.push({ kind: 'warmup', activityIds: [warmup.id] });
@@ -241,7 +280,9 @@ export function planDay(raw: JourneyInput): DayPlan {
   if (mainActivity) stops.push({ kind: 'main', activityIds: [mainActivity.id] });
 
   // choice: two other places, rotated by day so the pair changes from day to day
-  const avoid = new Set<PlaceId>([mainActivity?.placeId, warmup?.placeId].filter((p): p is PlaceId => !!p));
+  // (away from the places the day already visits)
+  const visited = [...assigned, mainActivity, warmup].map((a) => a?.placeId);
+  const avoid = new Set<PlaceId>(visited.filter((p): p is PlaceId => !!p));
   const rotate = (ids: PlaceId[]) => {
     const k = ids.length ? dayNumber(now) % ids.length : 0;
     return [...ids.slice(k), ...ids.slice(0, k)];
@@ -252,7 +293,7 @@ export function planDay(raw: JourneyInput): DayPlan {
       (a) => [today(a), unready(a, met), lastAt(a), a.ages[0], KIND_RANK[a.kind]],
     );
   const choice: Activity[] = [];
-  const places = [...rotate(HOME_PLACES.filter((p) => !avoid.has(p))), ...rotate(HOME_PLACES.filter((p) => avoid.has(p) && p !== mainActivity?.placeId))];
+  const places = room < 1 ? [] : [...rotate(HOME_PLACES.filter((p) => !avoid.has(p))), ...rotate(HOME_PLACES.filter((p) => avoid.has(p) && p !== mainActivity?.placeId))];
   for (const place of places) {
     if (choice.length === 2) break;
     const a = pickIn(place);
@@ -263,9 +304,36 @@ export function planDay(raw: JourneyInput): DayPlan {
   }
   if (choice.length) stops.push({ kind: 'choice', activityIds: choice.map((a) => a.id) });
 
-  const endingPlaceId: PlaceId = mainActivity?.placeId ?? warmup?.placeId ?? 'path';
+  // the ending speaks about the main stop's skill; when there is none, about the picks'
+  const focus = assigned.length && !(mainActivity && mainSkillId) ? picksFocus(assigned, mainSkillId, met) : null;
+  const daySkillId = focus ? focus.skillId : mainSkillId;
+  const endingPlaceId: PlaceId = focus?.placeId ?? mainActivity?.placeId ?? warmup?.placeId ?? 'path';
   stops.push({ kind: 'ending', activityIds: [] });
-  return { date: dayKey(now), stops, mainSkillId, endingPlaceId, homeTaskId: homeTaskFor(mainSkillId, now).id };
+  return {
+    date: dayKey(now),
+    stops,
+    mainSkillId: daySkillId,
+    endingPlaceId,
+    homeTaskId: homeTaskFor(daySkillId, now).id,
+    assigned: assigned.map((a) => a.id),
+  };
+}
+
+/**
+ * What a day made of the grown-up's picks is about: the next trajectory skill
+ * if a pick works on it, else the first pick's skill nearest the child (ready
+ * now and not shown yet, then not shown yet, then its first skill). A pick
+ * with no skills (a free-play lab item) is passed over; none at all → null.
+ */
+function picksFocus(picks: Activity[], nextId: string | null, met: Set<string>): { skillId: string | null; placeId: PlaceId } {
+  const onNext = nextId ? picks.find((a) => a.skillIds.includes(nextId)) : undefined;
+  if (onNext && nextId) return { skillId: nextId, placeId: onNext.placeId };
+  for (const a of picks) {
+    const skill =
+      a.skillIds.find((id) => !met.has(id) && prereqsMet(id, met)) ?? a.skillIds.find((id) => !met.has(id)) ?? a.skillIds[0];
+    if (skill) return { skillId: skill, placeId: a.placeId };
+  }
+  return { skillId: null, placeId: picks[0].placeId };
 }
 
 /**
