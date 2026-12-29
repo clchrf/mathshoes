@@ -9,6 +9,7 @@ import { LinkButton } from '../../components/accessibility/Button';
 import { LearningPage } from './LearningPage';
 import { PrintablesPage } from '../printables/PrintablesPage';
 import { AdultGate } from './AdultGate';
+import { AssignPage } from './AssignPage';
 import { GrownupsLayout } from './GrownupsLayout';
 import { GrownupsHome } from './GrownupsHome';
 import { TogetherPage } from './TogetherPage';
@@ -42,6 +43,7 @@ function CheckedRoutes() {
       <Route element={<GrownupsLayout />}>
         <Route index element={<GrownupsHome />} />
         <Route path="learning" element={<LearningPage />} />
+        <Route path="assign" element={<AssignPage />} />
         <Route path="together" element={<TogetherPage />} />
         <Route path="stories" element={<StoriesPage />} />
         <Route path="stories/:storyId" element={<StoriesPage />} />

@@ -2,6 +2,9 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Zh } from '../../components/zhuyin/ZhuyinText';
 import { UiIcon } from '../../components/icons/UiIcon';
+import { pickAssigned } from '../../world/assigned';
+import { availableActivities } from '../world/available';
+import { loadAssigned } from '../world/assignedStore';
 import { storyFor } from './guide';
 import { GROWNUPS_SECTIONS, sectionTo } from './sections';
 import './grownups.css';
@@ -9,6 +12,8 @@ import './grownups.css';
 /** 家長角落 hub: one honest paragraph and a card for each section. */
 export function GrownupsHome() {
   const [tonight] = useState(() => storyFor(Date.now()));
+  // a small neutral note for grown-ups: what 今天的冒險 starts with now (大人指定練習)
+  const [assigned] = useState(() => pickAssigned(loadAssigned(), availableActivities()).map((a) => a.name));
   return (
     <div className="stack-lg gu-home">
       <div className="gu-intro">
@@ -25,7 +30,7 @@ export function GrownupsHome() {
       <ul className="gu-cards list-plain" aria-label="家長角落的地方">
         {GROWNUPS_SECTIONS.filter((s) => s.path).map((s) => {
           const title = s.title ?? s.label;
-          const extra = s.path === 'stories' ? `今晚：${tonight.title}` : null;
+          const extra = s.path === 'stories' ? `今晚：${tonight.title}` : s.path === 'assign' && assigned.length ? `現在指定：${assigned.join('、')}` : null;
           return (
             <li key={s.path}>
               <Link className="gu-card" to={sectionTo(s)} data-speak={`${title}。${s.description}`} data-speak-kind="ui">
