@@ -43,7 +43,7 @@ function sanitize(o: Partial<SheetOptions>): SheetOptions {
   if (s.op !== '+' && s.op !== '-') s.op = '+';
   if (!['with', 'without', 'mixed'].includes(s.regroup)) s.regroup = 'mixed';
   if (![4, 6, 8, 10, 12].includes(s.count)) s.count = 6;
-  if (!Object.hasOwn(VERSION_LABELS, s.version)) s.version = 'grid';
+  if (!Object.prototype.hasOwnProperty.call(VERSION_LABELS, s.version)) s.version = 'grid';
   if (s.op === '+' && s.version === 'borrow') s.version = 'carry';
   if (s.op === '-' && s.version === 'carry') s.version = 'borrow';
   if (!Number.isInteger(s.seed) || s.seed < 0) s.seed = DEFAULTS.seed;

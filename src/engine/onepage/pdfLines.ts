@@ -1,7 +1,8 @@
 // 一題一頁: turn the positioned text pieces of a PDF page (from pdf.js
 // getTextContent) into plain lines. Pure functions, no pdf.js import, so the
 // rules are tested without a PDF. Only layout is decided here (which pieces
-// share a line, where a line or paragraph ends); the characters are the PDF's.
+// share a line, where a line or paragraph ends); the characters are the PDF's,
+// except radical look-alikes (see plainHan).
 import { hasZhuyin, joinPair, readMarker } from './split';
 
 export interface PdfTextItem {
@@ -26,6 +27,15 @@ const CJK_CHAR = /[\p{Script=Han}，。、？！：；「」『』《》〈〉�
 const ENDS = /[。？！：:?!）)」』=＝]$/u;
 /** only a long line can have been wrapped (about 12 characters or more) */
 const WRAP_MIN = 12;
+
+/**
+ * Some PDFs (often made on Windows) store 一、二、小、用… as the Kangxi radical
+ * look-alikes (⼀ U+2F00, ⼆, ⼩, ⽤…): they look the same but are other
+ * characters, so 「⼀、計算題」 would not read as a section heading and the
+ * zhuyin would be missing. Each becomes the ordinary character (Unicode NFKC,
+ * only for these two radical blocks; full-width （ ） － stay as they are).
+ */
+export const plainHan = (s: string) => s.replace(/[\u2E80-\u2FDF]/g, (c) => c.normalize('NFKC'));
 
 const sizeOf = (it: PdfTextItem) => (it.height > 0 ? it.height : 10);
 
@@ -90,7 +100,7 @@ function isPageNumber(text: string, page: number): boolean {
  * with a question number; the page number is left out.
  */
 export function pageText(items: PdfTextItem[], pageNumber: number): string {
-  const lines = groupLines(items.filter(keep));
+  const lines = groupLines(items.filter(keep).map((it) => ({ ...it, str: plainHan(it.str) })));
   if (!lines.length) return '';
   const rows = lines.map((l) => {
     const last = l.items[l.items.length - 1];

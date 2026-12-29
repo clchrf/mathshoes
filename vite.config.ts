@@ -6,6 +6,8 @@ import { defineConfig, type Plugin } from 'vite';
 import { leanFonts } from './vite-plugins/fonts.ts';
 import { offline } from './vite-plugins/offline.ts';
 import { shellChunk } from './vite-plugins/chunks.ts';
+import { BROWSER_TARGET, containerFallback } from './vite-plugins/oldBrowsers.ts';
+import { bootScreen } from './vite-plugins/bootScreen.ts';
 
 // Content Security Policy for the published site. GitHub Pages cannot send
 // headers, so it goes in a <meta> tag, and only in the production build (the
@@ -62,14 +64,18 @@ function pdfjsCmaps(): Plugin {
 // base: set VITE_BASE=/repo-name/ when deploying to a sub-path (e.g. GitHub Pages)
 export default defineConfig({
   base: process.env.VITE_BASE ?? '/',
-  plugins: [react(), securityMeta(), pdfjsCmaps(), leanFonts(), offline()],
+  plugins: [react(), securityMeta(), pdfjsCmaps(), leanFonts(), offline(), bootScreen()],
   build: {
+    // old phones (iOS 15, older Chrome): see vite-plugins/oldBrowsers.ts
+    target: BROWSER_TARGET,
     // Never inline font files into the CSS: a page downloads only the font
     // slices it shows (see vite-plugins/fonts.ts). Other small assets as usual.
     assetsInlineLimit: (file) => (/\.woff2?$/.test(file) ? false : undefined),
     // stable file names across deploys: an update downloads only what changed (vite-plugins/chunks.ts)
     rolldownOptions: { output: { codeSplitting: { groups: [{ name: shellChunk() }] } } },
   },
+  // phone layouts for browsers without container queries (vite-plugins/oldBrowsers.ts)
+  css: { postcss: { plugins: [containerFallback()] } },
   // pdf.js is imported only when a PDF is opened; prebundle it at start so the
   // dev server does not reload the page the first time that happens.
   optimizeDeps: { include: ['pdfjs-dist/legacy/build/pdf.mjs'] },

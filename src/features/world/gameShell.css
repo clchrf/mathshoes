@@ -3,6 +3,7 @@
 .game-shell {
   position: relative;
   isolation: isolate;
+  min-height: 100vh; /* older browsers without dvh */
   min-height: 100dvh;
   /* the shell keeps the task still itself (GameShell.tsx); the browser's own
      scroll anchoring would move it a second time */

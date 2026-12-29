@@ -22,6 +22,8 @@ interface SpeechContextValue {
   pause: () => void;
   resume: () => void;
   replay: () => void;
+  /** 試聽: speak a sample with one voice without choosing it */
+  preview: (text: string, voiceId: string) => boolean;
   snapshot: SpeechSnapshot;
   mode: SpeechMode;
 }
@@ -37,8 +39,9 @@ export function SpeechProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     manager.rate = settings.speechRate;
     manager.volume = settings.speechVolume;
+    manager.setPreferredVoice(settings.speechVoice);
     if (settings.speechMode === 'off') manager.stop();
-  }, [manager, settings.speechRate, settings.speechVolume, settings.speechMode]);
+  }, [manager, settings.speechRate, settings.speechVolume, settings.speechVoice, settings.speechMode]);
 
   const say = useCallback(
     (text: string, kind: SpeakKind = 'content', el: Element | null = null) => {
@@ -114,6 +117,7 @@ export function SpeechProvider({ children }: { children: ReactNode }) {
       pause: () => manager.pause(),
       resume: () => manager.resume(),
       replay: () => manager.replay(),
+      preview: (text: string, voiceId: string) => manager.preview(text, voiceId),
     }),
     [manager],
   );

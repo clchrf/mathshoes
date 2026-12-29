@@ -105,10 +105,31 @@ test.describe('on a phone', () => {
       const lp = { stepIndex: 2, completed: false, doneSteps: ['tap', 'change', 'zero'], widgetState: {}, hintLevels: {}, updatedAt: 1 };
       localStorage.setItem('mathshoes:v1:progress', JSON.stringify({ version: 1, skills: {}, lessons: { 'balls-explore': lp }, assessment: null, recent: [] }));
     });
+    // what happened, printed only if the test fails (CI machines are slower than ours)
+    await page.addInitScript(() => {
+      const log: string[] = [];
+      (window as unknown as { __tapLog: string[] }).__tapLog = log;
+      const t0 = performance.now();
+      const at = () => Math.round(performance.now() - t0);
+      const name = (n: EventTarget | null) => (n instanceof Element ? (n.closest('[data-speak]')?.getAttribute('data-speak') ?? n.tagName) : String(n));
+      for (const type of ['pointerdown', 'pointerup', 'click']) {
+        window.addEventListener(type, (e) => log.push(`${at()} ${type} ts=${Math.round(e.timeStamp - t0)} on=${name(e.target)} detail=${(e as MouseEvent).detail}`), true);
+        window.addEventListener(type, (e) => log.push(`${at()} ${type} done prevented=${e.defaultPrevented}`));
+      }
+      new MutationObserver((ms) => {
+        for (const m of ms) {
+          if (m.type === 'attributes') log.push(`${at()} attr ${m.attributeName} on=${name(m.target)} now=${(m.target as Element).getAttribute(m.attributeName!)}`);
+          for (const n of m.addedNodes) if (n instanceof Element && (n.matches('.preparing, .preparing-page, h1, h2') || n.querySelector('.preparing, h1, h2'))) log.push(`${at()} added ${n.className || n.tagName} ${n.textContent?.slice(0, 30)}`);
+        }
+      }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-tap-held'] });
+    });
     await page.goto('/learn/balls-explore');
     await page.locator('.chunk-start').waitFor();
     // the third thing of the piece: take every ball away
     for (let k = 0; k < 3; k++) await btn(page, '拿走一顆').click();
+    // the screen has settled: the fonts are in (they move things when they arrive) and 下一步 can be pressed
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    await expect(page.locator('.lesson__nav [data-speak="下一步"]')).toBeEnabled();
     await page.waitForTimeout(450);
     // a slow phone: drawing the end of the piece takes longer than the 0.4 s wait
     const cdp = await page.context().newCDPSession(page);
@@ -118,8 +139,14 @@ test.describe('on a phone', () => {
     await page.touchscreen.tap(p.x, p.y);
     await page.waitForTimeout(400);
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
-    await expect(page.getByRole('heading', { name: '這一小段做完了' })).toBeVisible();
-    await expect(page.locator('.lesson__nav [data-speak="再一小段"]')).toBeVisible();
+    try {
+      await expect(page.getByRole('heading', { name: '這一小段做完了' })).toBeVisible();
+      await expect(page.locator('.lesson__nav [data-speak="再一小段"]')).toBeVisible();
+    } catch (err) {
+      const log = await page.evaluate(() => (window as unknown as { __tapLog: string[] }).__tapLog.slice(-60));
+      console.log(`tap at ${Math.round(p.x)},${Math.round(p.y)}; now at ${page.url()}\n${log.join('\n')}`);
+      throw err;
+    }
   });
 
   test('a grey 確定 says why in 點什麼都念, and stays quiet otherwise', async ({ page }) => {
