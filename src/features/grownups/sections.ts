@@ -34,6 +34,7 @@ export const GROWNUPS_SECTIONS: GrownupsSection[] = [
   { path: 'one-page', label: '一題一頁', description: '把學習單的題目一題一題分開：字大、有注音、可以聽題目，也能一頁一題印出來。都在這台裝置上做。', icon: 'eye' },
   { path: 'feedback', label: '意見回饋', description: '孩子在哪裡卡住、哪裡有壓力、注音或念法有錯，寫信告訴我們。信由你自己寄出。', icon: 'mail' },
   { path: 'backup', label: '紀錄備份', title: '紀錄備份和搬家', description: '把這台裝置的學習紀錄存成一個檔案，換手機或平板時再載入。檔案不會上傳到任何地方。', icon: 'box' },
+  { path: 'children', label: '孩子和示範', title: '幾個孩子一起用、大人示範', description: '兄弟姊妹或幾個學生用同一台裝置：每個孩子選一隻小動物，紀錄分開存。在孩子面前示範時用「大人示範」，不會記錄。', icon: 'children' },
   { path: 'tools', href: '/tools', label: '工具箱', description: '十格板、數線、百數表……大人和老師示範用的數學工具。', icon: 'tools' },
   { path: 'settings', href: '/settings', label: '設定', description: '注音、朗讀、大按鈕、操作方式和每天建議時間。', icon: 'settings' },
   { path: 'about', href: '/about', label: '關於數鞋', description: '數鞋的世界和角色、研究依據，還有隱私。', icon: 'shoe' },

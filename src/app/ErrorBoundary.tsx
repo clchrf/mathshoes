@@ -6,7 +6,7 @@
 // Nothing is sent anywhere: there is no error reporting service.
 import { Component, useState, type ErrorInfo, type ReactNode } from 'react';
 import { Zh } from '../components/zhuyin/ZhuyinText';
-import { clearAll } from '../engine/persistence/storage';
+import { clearAll, loadChildList } from '../engine/persistence/storage';
 import { isChunkLoadError } from './chunkLoad';
 
 interface Props {
@@ -81,7 +81,11 @@ function Oops({ retry, download }: { retry?: () => void; download: boolean }) {
           <Zh>給大人：一直打不開怎麼辦？</Zh>
         </summary>
         <p>
-          <Zh>這台裝置上存的學習紀錄可能壞掉了。清除後會從頭開始，學習設定會留著。</Zh>
+          <Zh>
+            {loadChildList().length > 1
+              ? '現在這個孩子的學習紀錄可能壞掉了。清除後他會從頭開始，學習設定會留著；其他孩子的紀錄不會改變。'
+              : '這台裝置上存的學習紀錄可能壞掉了。清除後會從頭開始，學習設定會留著。'}
+          </Zh>
         </p>
         {asking ? (
           <div className="row">

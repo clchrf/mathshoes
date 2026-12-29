@@ -190,6 +190,16 @@ const GLYPHS = {
       <path d="M14.4 20a2.9 2.9 0 0 1 5.8 0" />
     </>
   ),
+  children: (
+    // 幾個孩子: two children side by side, the same size (no one first), head-and-
+    // shoulders only, like 家長: no hair, clothes or other gender cues.
+    <>
+      <circle cx="7.5" cy="9.2" r="2.6" />
+      <path d="M3.3 20a4.2 4.2 0 0 1 8.4 0" />
+      <circle cx="16.5" cy="9.2" r="2.6" />
+      <path d="M12.3 20a4.2 4.2 0 0 1 8.4 0" />
+    </>
+  ),
   story: (
     // 故事: a little stage with curtains and a play triangle.
     <>
