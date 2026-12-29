@@ -196,7 +196,8 @@ export function FeedbackPage() {
         <div className="row">
           <a className="btn btn--primary btn--md" href={mail.href} data-speak="用電子郵件寄出" data-speak-kind="ui" data-testid="feedback-mailto">
             <Icon name="mail" />
-            <Zh>用電子郵件寄出</Zh>
+            {/* a narrow button breaks between the words only */}
+            <Zh words>{'用 電子郵件 寄出'}</Zh>
           </a>
           <Button label="複製內容" icon="copy" onClick={onCopy} />
         </div>
