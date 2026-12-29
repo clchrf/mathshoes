@@ -11,7 +11,7 @@ export const PROBLEM_TEXT: Record<Problem, string> = {
   'too-big': `這個檔案太大了，不是數鞋的紀錄檔。${UNCHANGED}`,
   'not-json': `這個檔案打不開。它可能不是數鞋的紀錄檔，或是檔案壞了。${UNCHANGED}`,
   unreadable: `這個檔案讀不出來。請再選一次，或換一個檔案試試。${UNCHANGED}`,
-  'not-ours': `這個檔案不是數鞋的紀錄檔。數鞋的紀錄檔名稱像「數鞋紀錄-2026-12-29.json」。${UNCHANGED}`,
+  'not-ours': `這個檔案不是數鞋的紀錄檔。數鞋的紀錄檔名稱像「mathshoes-records-2026-12-29.json」。${UNCHANGED}`,
   newer: `這個紀錄檔是比較新版的數鞋存的，這裡的數鞋還看不懂。請過一會兒重新整理這一頁（數鞋會自己換成最新版），再試一次。${UNCHANGED}`,
   broken: `這個紀錄檔有些地方壞了，沒有辦法載入。${UNCHANGED}`,
   empty: `這個紀錄檔裡沒有可以載入的紀錄。${UNCHANGED}`,

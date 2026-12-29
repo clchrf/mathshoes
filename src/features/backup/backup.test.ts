@@ -94,7 +94,7 @@ describe('download', () => {
   });
 
   it('is named after this device’s date', () => {
-    expect(backupFileName(NOW)).toBe('數鞋紀錄-2026-12-29.json');
+    expect(backupFileName(NOW)).toBe('mathshoes-records-2026-12-29.json');
   });
 });
 

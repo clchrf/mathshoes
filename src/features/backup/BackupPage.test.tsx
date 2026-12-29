@@ -38,7 +38,7 @@ function renderBackup() {
 }
 
 /** choose a file in the (hidden) file input, as the file dialog would */
-async function choose(text: string, name = '數鞋紀錄-2026-12-29.json') {
+async function choose(text: string, name = 'mathshoes-records-2026-12-29.json') {
   const input = document.querySelector<HTMLInputElement>('input[type="file"]')!;
   const f = new File([text], name, { type: 'application/json' });
   Object.defineProperty(input, 'files', { value: [f], configurable: true });
@@ -90,7 +90,7 @@ describe('紀錄備份和搬家 page', () => {
     expect(plain(screen.getByRole('heading', { level: 1 }))).toBe('紀錄備份和搬家');
     fireEvent.click(button('下載紀錄檔'));
     expect(clicked).toHaveLength(1);
-    expect(clicked[0].download).toMatch(/^數鞋紀錄-\d{4}-\d{2}-\d{2}\.json$/);
+    expect(clicked[0].download).toMatch(/^mathshoes-records-\d{4}-\d{2}-\d{2}\.json$/);
     expect(clicked[0].getAttribute('href')).toBe('blob:test');
     expect(clicked[0].isConnected).toBe(false); // removed again
     expect(blobs[0].type).toBe('application/json');

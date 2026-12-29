@@ -164,8 +164,16 @@ export function buildBackup(now = Date.now()): BackupFile {
   return { app: BACKUP_APP, kind: BACKUP_KIND, version: BACKUP_VERSION, exportedAt: new Date(now).toISOString(), data };
 }
 
-/** 數鞋紀錄-2026-12-29.json (the date on this device's calendar). */
-export const backupFileName = (now = Date.now()): string => `數鞋紀錄-${dayKey(now)}.json`;
+/**
+ * mathshoes-records-2026-12-29.json (the date on this device's calendar).
+ * Plain ASCII on purpose: Chromium replaced a Chinese name (數鞋紀錄-….json),
+ * and any other non-ASCII name, with a bare "download" with no extension
+ * whenever the system locale was not UTF-8 (seen in Linux Chromium under the
+ * C locale; kept as asked under C.UTF-8). A file without ".json" is hard to
+ * find and may be greyed out in the load dialog, and the old browsers the
+ * site supports could not be tried, so the name that works everywhere wins.
+ */
+export const backupFileName = (now = Date.now()): string => `mathshoes-records-${dayKey(now)}.json`;
 
 export const backupText = (file: BackupFile): string => JSON.stringify(file);
 
