@@ -1,0 +1,180 @@
+/* 「誰要玩？」, the animal in the top bar, and the 大人示範 note (features/profiles). */
+
+.who-plays {
+  display: grid;
+  gap: var(--s-5);
+  justify-items: center;
+  width: 100%;
+  max-width: 52rem;
+  margin-inline: auto;
+}
+.who-plays__ask {
+  justify-self: center;
+}
+.who-plays__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: var(--s-4);
+  width: 100%;
+}
+:root[data-button-spacing='true'] .who-plays__list {
+  gap: var(--s-6);
+}
+/* one big card per child: the animal and its name (≥ 64px in every mode) */
+.who-plays__pick {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--s-2);
+  width: 100%;
+  height: 100%;
+  min-height: max(var(--btn-min), 64px);
+  padding: var(--s-4) var(--s-3);
+  border: 0;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 var(--bw-ui) var(--line);
+  color: var(--text);
+  font: inherit;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  line-height: 1.3;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.who-plays__pick:hover {
+  box-shadow: inset 0 0 0 var(--bw-ui) var(--c-ink);
+}
+/* the child playing now (switching): the chosen look, plus a tick and words */
+.who-plays__pick[aria-current='true'] {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 3px var(--c-ink);
+}
+.who-plays__head {
+  width: clamp(64px, 20vw, 96px);
+  height: auto;
+}
+.who-plays__now {
+  /* as wide as the card, so the words never squeeze into one column */
+  justify-self: stretch;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--s-1);
+  flex-wrap: wrap;
+  font-family: var(--font-zh);
+  font-size: min(0.95rem, 4.4vw);
+  font-weight: 800;
+}
+.who-plays__back {
+  justify-self: start;
+}
+
+/* switching: a calm window over the page (the page stays as it was) */
+.who-dialog {
+  margin-top: max(4vh, var(--s-4));
+  margin-bottom: auto;
+  width: min(46rem, calc(100vw - 2 * var(--s-3)));
+  max-width: none;
+  border: 0;
+  border-radius: var(--r-lg);
+  padding: var(--s-5);
+  box-shadow: inset 0 0 0 var(--bw) var(--hairline);
+}
+.who-dialog::backdrop {
+  background: rgb(23 26 22 / 0.45);
+}
+@media (max-width: 520px) {
+  .who-dialog {
+    padding: var(--s-4) var(--s-3);
+  }
+  .who-plays__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-3);
+  }
+  .who-plays__pick {
+    padding: var(--s-3) var(--s-2);
+    font-size: min(1.25rem, 6vw);
+  }
+}
+
+/* the animal in the top bar: a round button just before 選單 */
+/* (stronger than the header's own side padding for buttons on phones) */
+.child-switch.btn.btn--icon {
+  padding: 4px;
+}
+.child-switch .animal-head {
+  display: block;
+}
+:root[data-large-buttons='true'] .child-switch .animal-head {
+  width: 44px;
+  height: 44px;
+}
+
+/* 大人示範: a strip above the header that stays in sight while scrolling.
+   Dashed, like everything "not for real" on the site; no colour of its own. */
+.demo-note {
+  position: sticky;
+  top: 0;
+  z-index: 21;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--s-1) var(--s-4);
+  padding: var(--s-1) var(--s-4);
+  background: var(--surface-well);
+  border-bottom: var(--bw-ui) dashed var(--c-ink);
+  font-weight: 800;
+}
+.demo-note__text {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+.demo-note .btn {
+  flex-shrink: 0;
+  background: var(--surface);
+}
+/* the sticky header sits just under the note (Layout measures it) */
+.demo-note ~ .site-header {
+  top: var(--demo-h, 0px);
+}
+@media (max-width: 520px) {
+  .demo-note {
+    padding-inline: var(--s-3);
+    gap: var(--s-1) var(--s-2);
+    font-size: 0.9rem;
+  }
+}
+
+/* 家長角落 › 孩子和示範 */
+.gu-children__list {
+  display: grid;
+  gap: var(--s-3);
+}
+.gu-children__item {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+}
+.gu-children__name {
+  flex: 1 1 8em;
+  font-weight: 800;
+  font-size: 1.15rem;
+}
+.gu-children__now {
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+.animal-radios__options {
+  gap: var(--s-2);
+}
+.animal-radios__box {
+  padding-inline: var(--s-2) var(--s-4);
+}
+.animal-radios__box .animal-head {
+  flex: none;
+}

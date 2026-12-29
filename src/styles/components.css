@@ -287,6 +287,14 @@
     font-size: 1.3rem;
   }
 }
+/* Two or more children share the device: the animal of the child playing sits
+   before 選單 (features/profiles). On phones the brand words make room for it,
+   as on lesson pages, so the header keeps its two rows. */
+@media (max-width: 480px) {
+  .site-header--child .logo__text {
+    display: none;
+  }
+}
 /* The narrowest phones (320–360px): smaller toggle labels keep both on one row. */
 @media (max-width: 360px) {
   .site-header__inner .btn {
