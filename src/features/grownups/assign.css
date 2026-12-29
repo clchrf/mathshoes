@@ -86,9 +86,16 @@
   border-color: var(--c-ink);
   background: var(--accent-soft);
 }
+/* focus: a frame round the whole card; browsers without :has() frame the box instead */
 .as-pick:has(input:focus-visible) {
   outline: var(--bw-strong) solid var(--focus);
   outline-offset: 3px;
+}
+@supports not selector(:has(a)) {
+  .as-pick input:focus-visible + .as-pick__box {
+    outline: var(--bw-strong) solid var(--focus);
+    outline-offset: 3px;
+  }
 }
 /* cannot be chosen now (試用中, or three are chosen): dashed, like a button that cannot be pressed */
 .as-pick.is-off {
