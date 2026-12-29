@@ -7,7 +7,7 @@
 
 - 沒有分數、排名、生命值或排行榜；預設不計時，只有孩子自己選的挑戰才可能計時，而且時間到不算錯。
 - 注音、朗讀、大按鈕、簡單畫面都是**學習偏好**，每個人都可以用，也不會影響任何紀錄。
-- 學習紀錄只存在瀏覽器的 `localStorage`，不需要帳號，不蒐集個人資料，沒有第三方追蹤。
+- 學習紀錄只存在瀏覽器的 `localStorage`，不需要帳號，不蒐集個人資料，沒有第三方追蹤。換手機或平板時，大人可以在家長角落把紀錄存成一個檔案，再到另一台裝置載入（見「紀錄備份和搬家」）。
 
 開發守則見 [CLAUDE.md](CLAUDE.md)；教學設計見 [PEDAGOGY.md](PEDAGOGY.md)；視覺規範見 [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md)；無障礙狀態見 [ACCESSIBILITY.md](ACCESSIBILITY.md)；文獻依據見 [EVIDENCE.md](EVIDENCE.md)；數鞋能力和 108 課綱（第一學習階段）、幼兒園教保活動課程大綱的對照見 [docs/CURRICULUM_MAP.md](docs/CURRICULUM_MAP.md)；台灣公開數學資源能不能用、要怎麼標示出處，見 [docs/OPEN_SOURCES.md](docs/OPEN_SOURCES.md)（網站上的說明在「關於數鞋 › 資料來源」）。
 
@@ -52,6 +52,7 @@ E2E 會在 port 5199 自己開一個開發伺服器，截圖輸出到 `docs/scre
 | `/grownups/summary` | 家長角落：給老師、治療師看的一頁（一頁 A4 的學習摘要：學會的和日子、正在練習的、常用提示的地方、玩過的活動和天數；不放分數，偏好預設不列出） |
 | `/settings` | 學習設定（即時預覽、清除紀錄） |
 | `/grownups/assign` | 家長角落 › 指定今天的冒險（先通過大人確認）：選 1～2 個活動，每天排在孩子今天的冒險最前面，直到清除指定；一天不會變長，孩子的畫面只寫「練一練」（見 PEDAGOGY.md §8.5） |
+| `/grownups/backup` | 家長角落 › 紀錄備份和搬家：把學習紀錄存成檔案、在另一台裝置載入（要先通過大人確認） |
 | `/about` | 關於數鞋 |
 | `/grownups/feedback` | 意見回饋：幫大人寫一封電子郵件給數鞋（頁尾、家長角落、關於數鞋都有連結；不用大人確認） |
 
@@ -152,6 +153,15 @@ scripts/               注音缺字檢查、截圖等開發工具
 1. `src/components/zhuyin/data/core.ts`（常用字與破音字詞）
 2. `src/components/zhuyin/data/extra/*.ts`（各區域新增字）
 3. 打開 `/design` 檢查單一、兩個、三個符號，一到四聲、輕聲、破音字、中英混合、數學符號、多行的排版。
+
+## 紀錄備份和搬家
+
+學習紀錄只存在這台裝置的瀏覽器，換裝置或清除瀏覽器資料就會不見。沒有伺服器，所以由大人自己搬：家長角落 › 紀錄備份（`/grownups/backup`，在大人確認後面）。程式在 `src/features/backup/`。
+
+- **下載紀錄檔**：一個 JSON 檔，檔名 `mathshoes-records-YYYY-MM-DD.json`（這台裝置的日期），內容是 `{ "app": "mathshoes", "kind": "records", "version": 1, "exportedAt": "<ISO 時間>", "data": { "<不含前綴的鍵>": <值>, … } }`。用 Blob、`URL.createObjectURL` 和 `<a download>` 下載，iOS 15 Safari、Chrome 87 都有這些功能，CSP 不用改（下載不是頁面載入的資源）。檔名原本想用中文（`數鞋紀錄-….json`），但 Chromium 在系統語系不是 UTF-8 的 Linux 上會把任何非 ASCII 檔名換成沒有副檔名的 `download`，所以用英文字母；要換回中文，只要改 `backupFileName`。
+- **哪些鍵會帶走**：只寫在一個函式 `isRecordKey`（`src/features/backup/backup.ts`）。`mathshoes:v1:` 底下全部帶走，只留下這台裝置、這次瀏覽自己的鍵：休息提醒的計時（`play-timer`）、大人確認、重新載入的記號、遊戲外框的暫存（這些多半在 `sessionStorage`）和測試留下的 `test:*`。每個孩子自己的鍵 `c:<id>:<鍵>` 照 `<鍵>` 的規則，不用另外寫。
+- **從檔案載入**：先檢查（見 `SECURITY.md`），再列出檔案裡有什麼（存檔時間、最近一次練習、紀錄裡有練習的日子、有紀錄的能力、上過的課程、玩過的遊戲和活動、有沒有學習設定），大人按「換成這個檔案的紀錄」才換。換的時候這台裝置上要帶走的鍵全部換成檔案裡的（檔案裡沒有設定時，這台裝置的設定留著）；不帶走的鍵不動。寫入經過 `storage.ts` 的 `replaceSaved`，全部成功或全部還原。換好以後重新整理一次，頁面上說「紀錄已經載入了」。
+- 只在 Chromium（開發伺服器，和建置後有 CSP 的網站）用模擬操作測過：`e2e/backup.spec.ts`、`src/features/backup/*.test.ts(x)`。iOS／Android 的下載和選檔案視窗沒有實機試過，也沒有和真的家長一起試用過。
 
 ## 部署
 
