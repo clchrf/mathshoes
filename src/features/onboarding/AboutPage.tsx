@@ -1,6 +1,7 @@
 import { Zh } from '../../components/zhuyin/ZhuyinText';
 import { FrogMascot } from '../../components/branding/FrogMascot';
 import { BRAND } from '../../components/branding/Brand';
+import { LinkButton } from '../../components/accessibility/Button';
 import '../progress/pages.css';
 
 const SECTIONS: Array<{ title: string; items: string[] }> = [
@@ -29,6 +30,7 @@ const SECTIONS: Array<{ title: string; items: string[] }> = [
       '學習紀錄只存在這台裝置的瀏覽器裡，可以在「學習設定」清除。',
       '打開過一次之後，沒有網路也可以玩（學習紀錄本來就只存在這台裝置）。',
       '沒有廣告，也沒有第三方追蹤。',
+      '「意見回饋」只是幫大人寫好一封電子郵件，由大人自己寄出；網站不會送出任何東西，信裡也不會附上學習紀錄。',
     ],
   },
 ];
@@ -100,6 +102,17 @@ export function AboutPage() {
           </ul>
         </section>
       ))}
+      <section className="panel stack" aria-labelledby="about-feedback">
+        <h2 id="about-feedback">
+          <Zh>意見回饋</Zh>
+        </h2>
+        <p>
+          <Zh speak>孩子在哪裡卡住、哪裡讓孩子覺得有壓力，或注音、念法有錯，都歡迎寫信告訴我們。</Zh>
+        </p>
+        <div>
+          <LinkButton to="/grownups/feedback" label="寫意見回饋" icon="mail" />
+        </div>
+      </section>
       <section className="panel stack" aria-labelledby="about-sources">
         <h2 id="about-sources">
           <Zh>資料來源</Zh>

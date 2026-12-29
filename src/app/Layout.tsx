@@ -12,6 +12,7 @@ import { BreakReminder } from '../features/wellbeing/BreakReminder';
 import { ScanController } from '../components/accessibility/ScanController';
 import { TapGuard } from '../components/accessibility/TapGuard';
 import { settleAfterScreenChange } from '../engine/input/settle';
+import { rememberPageForFeedback } from '../features/feedback/lastPage';
 
 export const NAV_ITEMS: Array<{ to: string; label: string; icon: IconName }> = [
   { to: '/', label: '池塘冒險', icon: 'home' },
@@ -75,6 +76,8 @@ export function Layout() {
     setMenuOpen(false);
     window.scrollTo?.(0, 0);
     settleAfterScreenChange();
+    // 意見回饋 names the page a grown-up came from (its path only, this tab only)
+    rememberPageForFeedback(location.pathname);
   }, [location.pathname]);
 
   return (
@@ -147,6 +150,10 @@ export function Layout() {
             </Link>
             <Link to="/grownups" data-speak="家長角落" data-speak-kind="ui">
               <Zh>家長角落</Zh>
+            </Link>
+            {/* a grown-ups' page that explains first, never a bare mailto: on a child's screen */}
+            <Link to="/grownups/feedback" data-speak="意見回饋" data-speak-kind="ui">
+              <Zh>意見回饋</Zh>
             </Link>
             <span className="muted">
               <Zh>學習紀錄只存在這台裝置，不需要帳號。</Zh>
