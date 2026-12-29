@@ -198,3 +198,23 @@ export const MATERIAL = {
   dirt: '#5E4633',
   dirtDot: '#4A3727',
 } as const;
+
+/** 誰要玩？: the small animal each child picks on a shared device
+ *  (features/profiles/animals.tsx). Real animal colours, used ONLY on these
+ *  heads, never on math objects, hosts or scenes. None is a MATH hue or the
+ *  frog's green; the animals are told apart by shape first (long ears,
+ *  floppy ears, snout, trunk, bill, pointed ears, round ears, horns) and by
+ *  their spoken, written name, colour only third. No frog, cat, bear,
+ *  pangolin or bird of the cast: a child must not think a host is them. */
+export const BUDDY = {
+  rabbit: { fur: '#F4EEE6', ear: '#F2B8C6', nose: '#E8909F' },
+  dog: { fur: '#C68B59', ear: '#7B4F31', muzzle: '#F3E2CB' },
+  pig: { skin: '#F7C3CE', snout: '#EE9FB2', nostril: '#B0566E' },
+  elephant: { skin: '#A4B2BF', ear: '#C9D3DC' },
+  duck: { feather: '#FFE89A', bill: '#F39C3D' },
+  fox: { fur: '#E98A43', white: '#FFF7EC', tip: '#4A3326' },
+  monkey: { fur: '#8F6548', face: '#F2D5BC' },
+  cow: { hide: '#FFFFFF', patch: '#3B3634', muzzle: '#F5BEC8', horn: '#EFE6C4' },
+  /** the round backdrop every head sits on (SCENE.pondDeep: they are at the pond) */
+  disc: '#B9DDD4',
+} as const;
