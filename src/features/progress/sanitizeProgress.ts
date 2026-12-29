@@ -39,6 +39,8 @@ function skill(v: unknown): SkillObservation | null {
   if (Array.isArray(v.indDays)) o.indDays = strings(v.indDays, 12);
   if (Array.isArray(v.indContexts)) o.indContexts = strings(v.indContexts, 12);
   if (typeof v.masteredOn === 'string' && DAY_KEY.test(v.masteredOn)) o.masteredOn = v.masteredOn;
+  // right on the first 確定 (the games' step-up counts only these); never more than the right answers
+  if (typeof v.firstTry === 'number' && Number.isFinite(v.firstTry)) o.firstTry = Math.min(count(v.firstTry), o.independent + o.supported);
   return o;
 }
 

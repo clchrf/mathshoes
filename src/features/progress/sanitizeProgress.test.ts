@@ -59,6 +59,20 @@ describe('saved learning records in any shape never break the site', () => {
     expect(q.practiceDays!.a.at(-1)).toBe(many.at(-1));
   });
 
+  it('keeps the count of answers right on the first try, so a reload does not change the games’ step-up', () => {
+    const p = sanitizeProgress({
+      version: 1,
+      skills: { A1: { independent: 3, supported: 1, incorrect: 2, skipped: 0, firstTry: 2 }, A2: { independent: 1, supported: 0, firstTry: 9 }, A3: { independent: 2, firstTry: 'x' } },
+      lessons: {},
+      recent: [],
+    });
+    expect(p.skills.A1.firstTry).toBe(2);
+    // never more than the right answers
+    expect(p.skills.A2.firstTry).toBe(1);
+    // not a number: left out (old records count every right answer, as before)
+    expect(p.skills.A3.firstTry).toBeUndefined();
+  });
+
   it('never copies __proto__ from parsed data', () => {
     const p = sanitizeProgress(JSON.parse('{"version":1,"skills":{"__proto__":{"independent":1}},"games":{"__proto__":{"updatedAt":1}}}'));
     expect(Object.keys(p.skills)).toEqual([]);
