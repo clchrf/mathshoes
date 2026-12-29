@@ -17,6 +17,7 @@ import { StoriesPage } from './StoriesPage';
 import { OnePageAdmin } from '../onepage/OnePageAdmin';
 import { OnePagePrint } from '../onepage/OnePagePrint';
 import { FeedbackPage } from '../feedback/FeedbackPage';
+import { SummaryPage } from './summary/SummaryPage';
 import { isGatePassed, rememberGate } from './gate';
 import { GROWNUPS_BASE } from './sections';
 
@@ -44,6 +45,7 @@ function CheckedRoutes() {
         <Route index element={<GrownupsHome />} />
         <Route path="learning" element={<LearningPage />} />
         <Route path="assign" element={<AssignPage />} />
+        <Route path="summary" element={<SummaryPage />} />
         <Route path="together" element={<TogetherPage />} />
         <Route path="stories" element={<StoriesPage />} />
         <Route path="stories/:storyId" element={<StoriesPage />} />

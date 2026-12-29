@@ -162,6 +162,13 @@ const GLYPHS = {
     </>
   ),
   print: <path d="M7.5 8.5v-4h9v4M7.5 17H5.5a2 2 0 0 1-2-2v-4.5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2V15a2 2 0 0 1-2 2h-2M7.5 13.5h9V20h-9z" />,
+  page: (
+    // 一頁: one sheet (the tall keyline) with a few lines of writing, the last one short.
+    <>
+      <rect x="5.5" y="3.5" width="13" height="17" rx="2" />
+      <path d="M9 8.5h6M9 12h6M9 15.5h3.5" />
+    </>
+  ),
   lab: <path d="M9 3.5h6M10 3.5v5.8L5 17.7A1.9 1.9 0 0 0 6.7 20.5h10.6a1.9 1.9 0 0 0 1.7-2.8L14 9.3V3.5M7.3 15h9.4" />,
   'play-area': (
     // 遊樂場: a swing. Every 4-year-old knows a playground swing.
