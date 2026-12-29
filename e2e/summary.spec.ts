@@ -134,6 +134,10 @@ test('no records: says so kindly, and there is no page to print', async ({ page 
   await expect(sheet(page)).toHaveCount(0);
   await expect(btn(page, '列印這一頁')).toHaveCount(0);
   await expect(page.locator('main a[href="/grownups/together"]')).toBeVisible();
+  // printed anyway (the browser's own menu): the note, never an empty sheet
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.getByRole('heading', { level: 2, name: '還沒有紀錄' })).toBeVisible();
+  await page.emulateMedia({ media: null });
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
   expect(results.violations.map((v) => `${v.id}: ${v.nodes[0]?.target.join(' ')}`)).toEqual([]);
 });
