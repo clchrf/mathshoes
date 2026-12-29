@@ -165,3 +165,31 @@ test('large buttons: every card is at least 64px tall', async ({ page }) => {
   expect(heights.length).toBeGreaterThan(0);
   for (const h of heights) expect(h).toBeGreaterThanOrEqual(63.5);
 });
+
+test('一個按鍵也能玩: each place is one stop; go in, light a card, choose it', async ({ page }) => {
+  await fresh(page, { scanMode: 'keys' });
+  await page.addInitScript(() => sessionStorage.setItem('mathshoes:v1:grownups-ok', '1'));
+  await page.goto('/grownups/assign');
+  await expect(page.locator('html')).toHaveAttribute('data-scan', 'keys');
+  // the corner is its own chunk: wait until the page is there before the first press
+  await page.getByRole('heading', { level: 1, name: '指定今天的冒險' }).waitFor();
+  const lit = () =>
+    page.evaluate(() => {
+      const el = document.querySelector('[data-scan-current]');
+      return el?.getAttribute('data-scan-block') ?? el?.getAttribute('data-activity') ?? el?.getAttribute('data-speak') ?? '';
+    });
+  const seen: string[] = [];
+  for (let i = 0; i < 20 && seen.at(-1) !== '規律花園'; i++) {
+    await page.keyboard.press(' ');
+    seen.push(await lit());
+  }
+  // the places come one stop each (the cards inside are not lit one by one)
+  expect(seen.slice(-4)).toEqual(['數鞋步道', '螢火蟲夜空', '熊熊倉庫', '規律花園']);
+  await page.keyboard.press('Enter');
+  await expect(group(page, 'garden')).toHaveAttribute('open', '');
+  for (let i = 0; i < 12 && (await lit()) !== 'calendar'; i++) await page.keyboard.press(' ');
+  expect(await lit()).toBe('calendar');
+  await page.keyboard.press('Enter');
+  await expect(box(page, 'calendar')).toBeChecked();
+  expect(JSON.parse((await saved(page))!).ids).toEqual(['calendar']);
+});
