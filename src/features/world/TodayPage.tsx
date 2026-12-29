@@ -4,6 +4,8 @@
 // has its own 出發. Stops tick off when their activity finished a piece
 // today. After the day's suggested time the frog says goodbye for today —
 // a gentle screen, never a lock (a grown-up can continue).
+// Activities a grown-up chose (大人指定練習) are the first stones, called
+// 練一練 like any other stop: the route never says who chose them.
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button, LinkButton } from '../../components/accessibility/Button';
@@ -15,12 +17,14 @@ import { FROG, SCENE } from '../../design/palette';
 import type { CastId } from '../../components/characters/cast';
 import { Zh } from '../../components/zhuyin/ZhuyinText';
 import { ACTIVITY_BY_ID, type Activity } from '../../world/activities';
+import { sameAssigned } from '../../world/assigned';
 import { WORLD_PLACE_BY_ID } from '../../world/places';
 import { HOME_TASK_BY_ID, currentStop, dailyCap, dayTimeUp, endingFinding, homeTaskFor, planDay, stopDone, type HomeTask, type JourneyStop, type StopKind } from '../../world/journey';
 import { useProgress } from '../progress/ProgressContext';
 import { useSettings } from '../settings/SettingsContext';
 import { ActivityPicture } from './ActivityPicture';
 import { HostLine } from './HostLine';
+import { loadAssigned } from './assignedStore';
 import { availableActivities } from './available';
 import { loadDayClock, loadJourneyDay, saveJourneyDay, type JourneyDay } from './dayStore';
 import { activityHref } from './worldNav';
@@ -37,6 +41,8 @@ const ROUTE_COLORS = {
 } as CSSProperties;
 
 const STOP_LABEL: Record<StopKind, string> = {
+  // a grown-up's pick: a calm name for what it is, not who chose it (PEDAGOGY.md §8.5)
+  assigned: '練一練',
   warmup: '先暖身',
   main: '新的一步',
   choice: '你來選',
@@ -45,8 +51,13 @@ const STOP_LABEL: Record<StopKind, string> = {
 /** the same names with a space where a narrow stone may break the line (今天的／發現) */
 const STOP_DISPLAY: Record<StopKind, string> = { ...STOP_LABEL, ending: '今天的 發現' };
 
-function frogLine(stop: JourneyStop | undefined): string {
+function frogLine(stop: JourneyStop | undefined, index: number): string {
   switch (stop?.kind) {
+    case 'assigned': {
+      const a = ACTIVITY_BY_ID[stop.activityIds[0]];
+      const where = a ? `去${WORLD_PLACE_BY_ID[a.placeId].name}` : '';
+      return index === 0 ? `今天的冒險開始囉！我們先${where}練一練。` : `接下來${where}練一練。`;
+    }
     case 'warmup':
       return '今天的冒險開始囉！我們先暖暖身。';
     case 'main': {
@@ -64,14 +75,14 @@ export function TodayPage() {
   const { progress } = useProgress();
   const { settings } = useSettings();
   const [now] = useState(() => Date.now());
-  const [day, setDay] = useState<JourneyDay>(
-    () =>
-      loadJourneyDay(now) ?? {
-        plan: planDay({ now, activities: availableActivities(), skills: progress.skills, activityLog: progress.activityLog }),
-        endedAt: null,
-        capOverride: false,
-      },
-  );
+  const [day, setDay] = useState<JourneyDay>(() => {
+    const plan = planDay({ now, activities: availableActivities(), skills: progress.skills, activityLog: progress.activityLog, assigned: loadAssigned() });
+    const saved = loadJourneyDay(now);
+    // the same day keeps its plan, unless a grown-up changed the picks since it was made
+    // (then the route is planned again; the day's end and 再玩一下 stay as they were)
+    if (saved && sameAssigned(saved.plan.assigned, plan.assigned)) return saved;
+    return { plan, endedAt: saved?.endedAt ?? null, capOverride: saved?.capOverride ?? false };
+  });
   useEffect(() => saveJourneyDay(day), [day]);
 
   const { plan } = day;
@@ -106,7 +117,7 @@ export function TodayPage() {
         <h1 className="today__title">
           <Zh>今天的冒險</Zh>
         </h1>
-        {!(ended && stop.kind === 'ending') && <HostLine host="frog" text={frogLine(plan.stops[current])} arrive="once" size={72} className="today__frog" />}
+        {!(ended && stop.kind === 'ending') && <HostLine host="frog" text={frogLine(plan.stops[current], current)} arrive="once" size={72} className="today__frog" />}
 
         <ol className="today-route list-plain" aria-label="今天的路線" style={ROUTE_COLORS}>
           {plan.stops.map((s, i) => {
@@ -117,7 +128,7 @@ export function TodayPage() {
             const after = `${names ? `，${names}` : ''}${done ? '，完成了' : ''}${here ? '，小青蛙在這裡' : ''}`;
             const name = `${before}${STOP_LABEL[s.kind]}${after}`;
             return (
-              <li key={s.kind} className="today-stone" data-kind={s.kind} data-done={done || undefined} data-here={here || undefined}>
+              <li key={`${s.kind}-${i}`} className="today-stone" data-kind={s.kind} data-done={done || undefined} data-here={here || undefined}>
                 <button type="button" className="today-stone__btn" aria-pressed={viewing === i} onClick={() => setViewing(i)} data-speak={name} data-speak-kind="ui">
                   <span className="today-stone__mark" aria-hidden="true">
                     <StopBadge stop={s} />
@@ -276,7 +287,7 @@ function StopCard({
         )}
       </header>
 
-      {(stop.kind === 'warmup' || stop.kind === 'main') && options[0] && <ActivityGo activity={options[0]} primary={isCurrent && !done} />}
+      {(stop.kind === 'assigned' || stop.kind === 'warmup' || stop.kind === 'main') && options[0] && <ActivityGo activity={options[0]} primary={isCurrent && !done} />}
 
       {stop.kind === 'choice' && (
         <>
