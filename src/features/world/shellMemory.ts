@@ -6,6 +6,7 @@
 // Leaving the game forgets it: the next visit starts with the invitation.
 import { useEffect } from 'react';
 import { CHARACTER_MOODS, type CharacterMood } from '../../components/characters/types';
+import { loadSession, removeSession, saveSession } from '../../engine/persistence/storage';
 
 export interface ShellLine {
   text: string;
@@ -18,14 +19,15 @@ export interface ShellSnapshot {
   line: ShellLine | null;
 }
 
-export const shellKey = (gameId: string) => `mathshoes:v1:shell:${gameId}`;
+/** This child's sessionStorage key (storage.ts adds the prefix). */
+export const shellKey = (gameId: string) => `shell:${gameId}`;
 
 const MOODS = new Set<string>(CHARACTER_MOODS);
 
 export function readShell(gameId: string): ShellSnapshot {
   const none: ShellSnapshot = { end: null, line: null };
   try {
-    const raw = JSON.parse(globalThis.sessionStorage?.getItem(shellKey(gameId)) ?? 'null') as Partial<ShellSnapshot> | null;
+    const raw = JSON.parse(loadSession(shellKey(gameId)) ?? 'null') as Partial<ShellSnapshot> | null;
     if (!raw || typeof raw !== 'object') return none;
     const end = typeof raw.end === 'string' ? raw.end : null;
     const l = raw.line;
@@ -37,12 +39,9 @@ export function readShell(gameId: string): ShellSnapshot {
 }
 
 function writeShell(gameId: string, snap: ShellSnapshot | null) {
-  try {
-    if (!snap || (snap.end === null && snap.line === null)) globalThis.sessionStorage?.removeItem(shellKey(gameId));
-    else globalThis.sessionStorage?.setItem(shellKey(gameId), JSON.stringify(snap));
-  } catch {
-    /* no sessionStorage: a reload starts the piece's screen afresh, as before */
-  }
+  // no sessionStorage: a reload starts the piece's screen afresh, as before (storage.ts ignores the failure)
+  if (!snap || (snap.end === null && snap.line === null)) removeSession(shellKey(gameId));
+  else saveSession(shellKey(gameId), JSON.stringify(snap));
 }
 
 /** Keep the shell's screen (`end`, `line`) for a reload of this game's page. */

@@ -7,6 +7,7 @@
 // anything that cannot be pressed. Never a judgement: it only decides whether
 // there is something to record yet.
 import { useEffect, useState } from 'react';
+import { loadSession, removeSession, saveSession } from '../../engine/persistence/storage';
 
 const PRESSABLE = 'button, input, label, select, [role="button"], [role="radio"]';
 const NOT_WORK = '.activity-head, [data-scan-group="tools"], [data-no-work], .switch, [role="switch"], .site-header, .site-footer';
@@ -22,23 +23,16 @@ export function isWorkPress(target: EventTarget | null): boolean {
   return role !== 'advance' && role !== 'leave';
 }
 
-/** sessionStorage key: kept through a reload of the page, gone when the child leaves it. */
-export const visitWorkKey = (activityId: string) => `mathshoes:v1:visit-work:${activityId}`;
+/** This child's sessionStorage key (storage.ts adds the prefix): kept through a reload of the page, gone when the child leaves it. */
+export const visitWorkKey = (activityId: string) => `visit-work:${activityId}`;
 
 function readWorked(activityId: string): boolean {
-  try {
-    return globalThis.sessionStorage?.getItem(visitWorkKey(activityId)) === '1';
-  } catch {
-    return false;
-  }
+  return loadSession(visitWorkKey(activityId)) === '1';
 }
 function writeWorked(activityId: string, on: boolean) {
-  try {
-    if (on) globalThis.sessionStorage?.setItem(visitWorkKey(activityId), '1');
-    else globalThis.sessionStorage?.removeItem(visitWorkKey(activityId));
-  } catch {
-    /* no sessionStorage: this visit is remembered in memory only */
-  }
+  // no sessionStorage: this visit is remembered in memory only (storage.ts ignores the failure)
+  if (on) saveSession(visitWorkKey(activityId), '1');
+  else removeSession(visitWorkKey(activityId));
 }
 
 /**
