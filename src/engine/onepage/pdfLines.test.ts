@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { documentText, pageText, type PdfTextItem } from './pdfLines';
+import { documentText, pageText, plainHan, type PdfTextItem } from './pdfLines';
 import { splitProblems } from './split';
 
 /** A piece of text at (x, y) in a 12pt font; CJK characters are 12 wide, others 6. */
@@ -60,5 +60,19 @@ describe('pageText', () => {
 describe('documentText', () => {
   it('puts a blank line between pages and skips empty pages', () => {
     expect(documentText(['1. 2 + 2 =', '', '2. 3 + 3 ='])).toBe('1. 2 + 2 =\n\n2. 3 + 3 =');
+  });
+});
+
+describe('plainHan', () => {
+  it('turns Kangxi radical look-alikes into ordinary characters, and leaves full-width marks alone', () => {
+    expect(plainHan('\u2F00、計算題')).toBe('一、計算題');
+    expect(plainHan('\u2F06、應\u2F64題 \u2F29明')).toBe('二、應用題 小明');
+    expect(plainHan('81 － 45 = （　）')).toBe('81 － 45 = （　）');
+  });
+
+  it('lets a section heading made of radicals be read as one', () => {
+    const items = [item('\u2F00、計算題', 40, 700), item('1. 36 + 27 =', 40, 680), item('2. 81 － 45 =', 40, 660)];
+    const problems = splitProblems(documentText([pageText(items, 1)]));
+    expect(problems).toEqual(['計算題\n36 + 27 =', '計算題\n81 － 45 =']);
   });
 });

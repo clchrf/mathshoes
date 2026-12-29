@@ -3,7 +3,7 @@ import { act, render, screen } from '@testing-library/react';
 import { DEFAULT_SETTINGS, sanitizeSettings } from './settingsModel';
 import { SettingsProvider, useSettings } from './SettingsContext';
 import { shouldSpeak } from '../../components/speech/SpeechProvider';
-import { SpeechManager } from '../../components/speech/speechManager';
+import { SpeechManager, voiceLabel } from '../../components/speech/speechManager';
 import { LESSONS } from '../../curriculum/lessons';
 import { WIDGETS } from '../learning/widgets/registry';
 import { EXPLAINER_REGISTRY } from '../learning/explainers/registry';
@@ -117,6 +117,57 @@ describe('speech modes', () => {
     expect(m.getSnapshot().lastText).toBe('下一步');
     m.replay();
     expect(spoken[2]).toBe('下一步');
+  });
+
+  it('offers the Taiwan voices, uses the chosen one, and previews without choosing', () => {
+    const used: (string | undefined)[] = [];
+    const voices = [
+      { lang: 'en-US', name: 'English', voiceURI: 'en' },
+      { lang: 'zh-CN', name: 'Mandarin CN', voiceURI: 'cn' },
+      { lang: 'zh-TW', name: 'Microsoft Hanhan - Chinese (Traditional, Taiwan)', voiceURI: 'hanhan' },
+      { lang: 'zh-TW', name: 'Microsoft Zhiwei - Chinese (Traditional, Taiwan)', voiceURI: 'zhiwei' },
+    ] as SpeechSynthesisVoice[];
+    const fake = {
+      getVoices: () => voices,
+      addEventListener: () => {},
+      cancel: () => {},
+      speak: (u: SpeechSynthesisUtterance) => used.push((u.voice as SpeechSynthesisVoice | null)?.voiceURI),
+      pause: () => {},
+      resume: () => {},
+    } as unknown as SpeechSynthesis;
+    const m = new SpeechManager(fake);
+    // only Taiwan voices are offered when the device has any
+    expect(m.getSnapshot().voices.map((v) => v.id)).toEqual(['hanhan', 'zhiwei']);
+    expect(m.getSnapshot().voiceId).toBe('hanhan');
+
+    m.setPreferredVoice('zhiwei');
+    expect(m.getSnapshot().voiceId).toBe('zhiwei');
+    m.speak('你好');
+    expect(used.at(-1)).toBe('zhiwei');
+
+    // 試聽 plays another voice once, without changing the choice
+    m.preview('你好', 'hanhan');
+    expect(used.at(-1)).toBe('hanhan');
+    expect(m.getSnapshot().voiceId).toBe('zhiwei');
+
+    // a voice this device does not have falls back to automatic
+    m.setPreferredVoice('gone');
+    expect(m.getSnapshot().voiceId).toBe('hanhan');
+    m.setPreferredVoice('');
+    expect(m.getSnapshot().voiceId).toBe('hanhan');
+  });
+
+  it('shortens voice names for the picker', () => {
+    expect(voiceLabel('Microsoft Hanhan - Chinese (Traditional, Taiwan)')).toBe('Hanhan');
+    expect(voiceLabel('Microsoft HsiaoChen Online (Natural) - Chinese (Taiwan)')).toBe('HsiaoChen');
+    expect(voiceLabel('Google 國語（臺灣）')).toBe('國語（臺灣）');
+    expect(voiceLabel('Mei-Jia')).toBe('Mei-Jia');
+  });
+
+  it('keeps a chosen voice id and drops a broken one', () => {
+    expect(sanitizeSettings({}).speechVoice).toBe('');
+    expect(sanitizeSettings({ speechVoice: 'zhiwei' }).speechVoice).toBe('zhiwei');
+    expect(sanitizeSettings({ speechVoice: 42 }).speechVoice).toBe('');
   });
 
   it('reports unsupported devices instead of pretending', () => {

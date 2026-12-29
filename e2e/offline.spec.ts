@@ -2,10 +2,8 @@ import { expect, test, type ConsoleMessage, type Request } from '@playwright/tes
 
 // The offline copy (service worker) exists only in the BUILT site, so this
 // test runs only against a preview of it:
-//   npm run build && npx vite preview --port 5216
-//   PREVIEW_URL=http://localhost:5216 npx playwright test e2e/offline.spec.ts
-// (with a config whose baseURL is the preview). The normal run (dev server)
-// skips it.
+//   npm run test:preview          (builds, previews, runs this and phones.spec.ts)
+// The normal run (`npm run test:e2e`, dev server) skips it.
 const PREVIEW_URL = process.env.PREVIEW_URL;
 test.skip(!PREVIEW_URL, 'needs the built site: set PREVIEW_URL (see the comment above)');
 
