@@ -12,6 +12,9 @@ import { ANIMALS } from './animals';
 import { addChild, enterStartScope, loadChildren, pickerSettings, removeChild } from './profiles';
 import { ProfilesProvider, useProfiles } from './ProfilesContext';
 import { ChildrenPage } from './ChildrenPage';
+import { GrownupsRoutes } from '../grownups/GrownupsRoutes';
+import { rememberGate } from '../grownups/gate';
+import { Route, Routes } from 'react-router-dom';
 
 const LIST = 'mathshoes:v1:device:children';
 const progressOf = (skills: string[]) =>
@@ -107,6 +110,10 @@ function Probe() {
       </button>
       <button type="button" onClick={() => update({ largeButtons: !settings.largeButtons, textScale: 1.25 })}>
         toggle
+      </button>
+      <p data-testid="voice">{settings.speechVoice}</p>
+      <button type="button" onClick={() => update({ speechVoice: 'Mei-Jia' })}>
+        voice
       </button>
       {p.children.map((c) => (
         <button type="button" key={c.id} onClick={() => p.choose(c.id)}>{`choose-${c.animal}`}</button>
@@ -205,6 +212,25 @@ describe('switching child', () => {
     expect(sessionStorage.getItem('mathshoes:v1:demo')).toBeNull();
   });
 
+  it('the reading voice: inside settings on a one-child device, shared by every child once there are two', () => {
+    renderSite();
+    click('voice');
+    expect(localStorage.getItem('mathshoes:v1:device:speech-voice')).toBeNull();
+    expect(JSON.parse(localStorage.getItem('mathshoes:v1:settings')!).speechVoice).toBe('Mei-Jia');
+    cleanup();
+    resetScope();
+    localStorage.clear();
+
+    addChild([], 'fox', 'rabbit');
+    renderSite();
+    click('choose-fox');
+    expect(text('voice')).toBe('');
+    click('voice');
+    expect(JSON.parse(localStorage.getItem('mathshoes:v1:device:speech-voice')!)).toBe('Mei-Jia');
+    click('choose-rabbit');
+    expect(text('voice')).toBe('Mei-Jia');
+  });
+
   it('a reload during 大人示範 keeps it on, fresh', () => {
     localStorage.setItem('mathshoes:v1:progress', progressOf(['A1']));
     renderSite();
@@ -269,5 +295,55 @@ describe('孩子和示範 (grown-ups)', () => {
     fireEvent.click(button('確定刪除'));
     expect(loadChildList().map((c) => c.animal)).toEqual(['rabbit']);
     expect(localStorage.getItem('mathshoes:v1:progress')).toBe(progressOf(['A1']));
+  });
+});
+
+describe('the rest of 家長角落 with several children and in 大人示範', () => {
+  function renderCorner(path: string) {
+    rememberGate();
+    return render(
+      <ProfilesProvider>
+        <SettingsProvider>
+          <SpeechProvider>
+            <ProgressProvider>
+              <MemoryRouter initialEntries={[path]}>
+                <Routes>
+                  <Route path="/grownups/*" element={<GrownupsRoutes />} />
+                </Routes>
+              </MemoryRouter>
+            </ProgressProvider>
+          </SpeechProvider>
+        </SettingsProvider>
+      </ProfilesProvider>,
+    );
+  }
+  const speaks = (name: string) => document.querySelector(`main button[data-speak="${name}"]`);
+  const said = () => [...document.querySelectorAll('.sr-only')].map((e) => e.textContent).join('');
+
+  it('says whose records the pages show, and the backup file holds every child', () => {
+    const list = addChild([], 'fox', 'rabbit')!;
+    sessionStorage.setItem('mathshoes:v1:child', list[1].id);
+    renderCorner('/grownups/backup');
+    expect(said()).toContain('這裡看到的是小狐狸的紀錄和設定');
+    expect(said()).toContain('這台裝置有 2 個孩子');
+    expect(speaks('下載紀錄檔')).not.toBeNull();
+  });
+
+  it('one child: no line about whose records', () => {
+    renderCorner('/grownups/backup');
+    expect(said()).not.toContain('這裡看到的是');
+    expect(said()).not.toContain('個孩子：檔案裡');
+  });
+
+  it('大人示範: no download and no load; it says why and can end the demo', () => {
+    sessionStorage.setItem('mathshoes:v1:demo', '1');
+    renderCorner('/grownups/backup');
+    expect(speaks('下載紀錄檔')).toBeNull();
+    expect(speaks('從檔案載入')).toBeNull();
+    expect(document.querySelector('input[type="file"]')).toBeNull();
+    expect(said()).toContain('不能下載紀錄檔，也不能載入紀錄檔');
+    act(() => void fireEvent.click(speaks('結束示範')!));
+    expect(speaks('下載紀錄檔')).not.toBeNull();
+    expect(sessionStorage.getItem('mathshoes:v1:demo')).toBeNull();
   });
 });

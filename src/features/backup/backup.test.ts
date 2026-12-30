@@ -16,7 +16,7 @@ import {
   readFileText,
   summarize,
 } from './backup';
-import { replaceSaved } from '../../engine/persistence/storage';
+import { loadChildList, replaceSaved, resetScope, saveJSON, setChildScope, setMemoryScope } from '../../engine/persistence/storage';
 import { sanitizeProgress } from '../progress/sanitizeProgress';
 import { DEFAULT_SETTINGS } from '../settings/settingsModel';
 
@@ -59,6 +59,7 @@ function seedDevice() {
 }
 
 afterEach(() => {
+  resetScope();
   localStorage.clear();
   sessionStorage.clear();
   vi.restoreAllMocks();
@@ -66,12 +67,12 @@ afterEach(() => {
 
 describe('the one rule for what a records file carries', () => {
   it('carries learning records, settings and saved screens, per-child keys by pattern', () => {
-    for (const k of ['progress', 'settings', 'tool:beats', 'town', 'town:shoes', 'town:bus:piece', 'play:space', 'lab:balls', 'print:story', 'onepage', 'onepage-place', 'worksheet-options', 'explore-run', 'journey', 'heard-lines', 'c:k1:progress', 'c:k1:tool:beats', 'children', 'today-assigned'])
+    for (const k of ['progress', 'settings', 'tool:beats', 'town', 'town:shoes', 'town:bus:piece', 'play:space', 'lab:balls', 'print:story', 'onepage', 'onepage-place', 'worksheet-options', 'explore-run', 'journey', 'heard-lines', 'c:k1:progress', 'c:k1:tool:beats', 'children', 'today-assigned', 'c:k3x9ab:today-assigned', 'c:k3x9ab:settings', 'device:children', 'device:speech-voice'])
       expect(isRecordKey(k), k).toBe(true);
   });
 
   it('leaves out this device’s and this visit’s keys, for every child too', () => {
-    for (const k of ['play-timer', 'chunk-reload', 'grownups-ok', 'backup-loaded', 'feedback-from', 'test:kit', 'shell:number-match', 'visit-work:town-bus', 'c:k1:play-timer', 'c:k1:test:kit'])
+    for (const k of ['play-timer', 'chunk-reload', 'grownups-ok', 'backup-loaded', 'feedback-from', 'test:kit', 'shell:number-match', 'visit-work:town-bus', 'c:k1:play-timer', 'c:k1:test:kit', 'child', 'demo', 'c:k1:shell:number-match'])
       expect(isRecordKey(k), k).toBe(false);
   });
 
@@ -162,6 +163,59 @@ describe('load: round trip', () => {
     expect(replaceSaved(['progress', 'tool:beats'], { progress: { version: 1 }, town: { helps: {} }, 'tool:hands': { up: 1 } })).toBe(false);
     vi.restoreAllMocks();
     expect(storageNow()).toEqual(before);
+  });
+});
+
+describe('several children on one device (features/profiles)', () => {
+  const LIST = { v: 1, children: [{ id: 'first', animal: 'rabbit' }, { id: 'k3x9ab', animal: 'fox' }] };
+  function seedTwo() {
+    put('device:children', LIST);
+    put('progress', PROGRESS);
+    put('settings', { ...DEFAULT_SETTINGS, largeButtons: true });
+    put('c:k3x9ab:progress', PROGRESS);
+    put('c:k3x9ab:settings', DEFAULT_SETTINGS);
+    put('c:k3x9ab:today-assigned', { day: '2026-12-29', ids: ['number-match'] });
+    put('c:k3x9ab:play-timer', { activeMs: 1, lastTick: NOW, restStartedAt: null, remindAtMs: null });
+  }
+
+  it('a file carries every child and the list of children; a new device gets them all', () => {
+    seedTwo();
+    const f = buildBackup(NOW);
+    expect(Object.keys(f.data)).toEqual(['c:k3x9ab:progress', 'c:k3x9ab:settings', 'c:k3x9ab:today-assigned', 'device:children', 'progress', 'settings']);
+    const text = backupText(f);
+    localStorage.clear();
+    const r = readBackup(text, NOW);
+    if (!r.ok) throw new Error(r.problem);
+    expect(applyBackup(r.backup)).toBe(true);
+    expect(loadChildList()).toEqual(LIST.children);
+    expect(JSON.parse(localStorage.getItem(P + 'c:k3x9ab:today-assigned')!)).toEqual({ day: '2026-12-29', ids: ['number-match'] });
+    // the summary counts both children's records
+    expect(r.backup.summary.activities).toBe(4);
+  });
+
+  it('a file never writes who plays in this tab or 大人示範', () => {
+    const r = readBackup(file({ progress: PROGRESS, child: 'k3x9ab', demo: '1' }), NOW);
+    if (!r.ok) throw new Error(r.problem);
+    expect(Object.keys(r.backup.records)).toEqual(['progress']);
+    expect(r.backup.skipped).toBe(2);
+  });
+
+  it('大人示範: the file holds the real records, never the demo’s; loading writes nothing', () => {
+    seedTwo();
+    const before = storageNow();
+    setMemoryScope('demo');
+    saveJSON('progress', { demo: true });
+    saveJSON('tool:beats', { count: 9 });
+    const f = buildBackup(NOW);
+    expect(f.data['tool:beats']).toBeUndefined();
+    expect(f.data.progress).toEqual(PROGRESS);
+    const r = readBackup(file({ progress: PROGRESS }), NOW);
+    if (!r.ok) throw new Error(r.problem);
+    expect(applyBackup(r.backup)).toBe(false);
+    expect(storageNow()).toEqual(before);
+    // with a child chosen it works again
+    setChildScope('k3x9ab');
+    expect(applyBackup(r.backup)).toBe(true);
   });
 });
 

@@ -1,4 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
+import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import { btn, fresh } from './helpers';
 
@@ -294,4 +295,57 @@ test('the grown-ups page and the demo note pass axe', async ({ page }) => {
   await btn(page, '開始大人示範').click();
   await expect(page.locator('.demo-note')).toBeVisible();
   await axe(page);
+});
+
+test('a records file carries every child to a new device; 大人示範 can neither save nor load one', async ({ page }) => {
+  await twoChildren(page);
+  await page.addInitScript((fox) => {
+    if (sessionStorage.getItem('e2e-seeded')) return;
+    sessionStorage.setItem('e2e-seeded', '1');
+    sessionStorage.setItem('mathshoes:v1:grownups-ok', '1');
+    sessionStorage.setItem('mathshoes:v1:child', fox);
+  }, FOX);
+  // the fox plays a little
+  await playALittle(page);
+  expect((await readJSON(page, `mathshoes:v1:c:${FOX}:progress`)).activityLog).toHaveProperty('make-ten-cards');
+
+  await page.goto('/grownups/backup');
+  await expect(page.locator('.whose-records')).toContainText('這裡看到的是小狐狸的紀錄和設定');
+  const [download] = await Promise.all([page.waitForEvent('download'), btn(page, '下載紀錄檔').click()]);
+  const path = `${test.info().outputDir}/records.json`;
+  await download.saveAs(path);
+  const saved = JSON.parse(await readFile(path, 'utf8'));
+  expect(Object.keys(saved.data)).toEqual(expect.arrayContaining([`c:${FOX}:progress`, 'device:children']));
+  expect(Object.keys(saved.data)).not.toContain('child');
+
+  // a new device: nothing saved, nobody chosen
+  await page.evaluate(() => {
+    localStorage.clear();
+    sessionStorage.removeItem('mathshoes:v1:child');
+  });
+  await page.reload();
+  await expect(page.locator('.child-switch')).toHaveCount(0);
+  const chooser = page.waitForEvent('filechooser');
+  await btn(page, '從檔案載入').click();
+  await (await chooser).setFiles(path);
+  await btn(page, '換成這個檔案的紀錄').click();
+  // both children are back: the site asks who is playing, then goes on to the page
+  await expect(whoPlays(page)).toBeVisible();
+  await pickAnimal(page, 'fox').click();
+  await expect(page.locator('main .backup__note--ok', { hasText: '紀錄已經載入了' })).toBeVisible();
+  expect((await readJSON(page, LIST)).children.map((c: { animal: string }) => c.animal)).toEqual(['rabbit', 'fox']);
+  expect((await readJSON(page, `mathshoes:v1:c:${FOX}:progress`)).activityLog).toHaveProperty('make-ten-cards');
+
+  // 大人示範: nothing to save, and no file may land over a child
+  await page.goto('/grownups/children');
+  await btn(page, '開始大人示範').click();
+  await expect(page.locator('.demo-note')).toBeVisible();
+  await page.goto('/grownups/backup');
+  await expect(page.locator('.whose-records')).toContainText('大人示範中');
+  await expect(btn(page, '下載紀錄檔')).toHaveCount(0);
+  await expect(btn(page, '從檔案載入')).toHaveCount(0);
+  await expect(page.locator('main')).toContainText('不能下載紀錄檔');
+  await axe(page);
+  await btn(page, '結束示範').click();
+  await expect(btn(page, '下載紀錄檔')).toBeVisible();
 });

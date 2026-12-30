@@ -149,6 +149,18 @@
   }
 }
 
+/* 家長角落 with two or more children: whose records the pages show */
+.whose-records {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  padding-block: var(--s-2) 0;
+}
+.whose-records .animal-head {
+  flex: none;
+}
+
 /* 家長角落 › 孩子和示範 */
 .gu-children__list {
   display: grid;

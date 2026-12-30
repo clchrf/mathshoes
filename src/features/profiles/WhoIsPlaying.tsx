@@ -5,7 +5,7 @@
 // buttons in the same order every time; they are the first stop for the keys
 // and for one-key scanning (data-scan-start). Choosing goes straight on.
 import { useEffect, useRef, type Ref } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Button } from '../../components/accessibility/Button';
 import { Icon } from '../../components/accessibility/Icon';
 import { Zh } from '../../components/zhuyin/ZhuyinText';
@@ -68,6 +68,7 @@ export function WhoIsPlayingPage() {
 export function WhoIsPlayingDialog() {
   const { children, current, pickerOpen, closePicker, choose } = useProfiles();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current;
@@ -76,8 +77,9 @@ export function WhoIsPlayingDialog() {
     else if (!pickerOpen && d.open) d.close();
   }, [pickerOpen]);
   const pick = (id: string) => {
-    // another child starts at the pond, not in the middle of someone else's game
-    if (id !== current?.id) navigate('/');
+    // another child starts at the pond, not in the middle of someone else's
+    // game; a grown-up looking at the records stays where they are
+    if (id !== current?.id && !/^\/grownups(\/|$)/.test(pathname)) navigate('/');
     choose(id);
   };
   return (
@@ -127,6 +129,29 @@ export function ChildSwitch() {
         <Zh>換人</Zh>
       </span>
     </button>
+  );
+}
+
+/** 家長角落 with two or more children (or 大人示範): whose records these pages show. */
+export function WhoseRecords({ className }: { className?: string }) {
+  const { shared, current, mode } = useProfiles();
+  if (mode === 'demo')
+    return (
+      <div className={className}>
+        <p className="whose-records">
+          <Zh>大人示範中：這裡看到的是示範的紀錄，從頭開始，不會存下來。</Zh>
+        </p>
+      </div>
+    );
+  if (!shared || !current) return null;
+  const name = animalName(current.animal);
+  return (
+    <div className={className}>
+      <p className="whose-records">
+        <AnimalHead animal={current.animal} size={40} />
+        <Zh>{`這裡看到的是${name}的紀錄和設定。要看別的孩子，按最上面的小動物換人。`}</Zh>
+      </p>
+    </div>
   );
 }
 

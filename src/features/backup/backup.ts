@@ -50,7 +50,7 @@ const CHILD_PREFIX = /^c:[A-Za-z0-9_-]{1,40}:/;
 export const baseKey = (key: string): string => key.replace(CHILD_PREFIX, '');
 
 /** Keys about this device or this visit, not about the child (see isRecordKey). */
-const DEVICE_KEYS = new Set(['chunk-reload', 'grownups-ok', 'play-timer', 'backup-loaded', 'feedback-from']);
+const DEVICE_KEYS = new Set(['chunk-reload', 'grownups-ok', 'play-timer', 'backup-loaded', 'feedback-from', 'child', 'demo']);
 const DEVICE_FAMILIES = ['test:', 'shell:', 'visit-work:'];
 
 /**
@@ -65,11 +65,16 @@ const DEVICE_FAMILIES = ['test:', 'shell:', 'visit-work:'];
  * the <key> after `c:<id>:`, so a child's progress is carried like progress
  * and a child's play timer is left out like the play timer. A key that lists
  * the children (whatever its name) is carried like any other record.
+ * The layout is storage.ts's (features/profiles): the first child keeps the
+ * plain keys, `device:children` lists every child (carried, so a new device
+ * gets every child) and `device:speech-voice` is the voice all children share
+ * (carried, like the voice inside settings; a device without that voice
+ * falls back to its own).
  *
  * Out: keys about this device or this visit, never about the child:
  * - play-timer: the rest reminder's running clock on this device;
- * - chunk-reload, grownups-ok, backup-loaded, feedback-from, shell:*,
- *   visit-work:* live in
+ * - chunk-reload, grownups-ok, backup-loaded, feedback-from, child (who
+ *   plays in this tab), demo (大人示範 is on), shell:*, visit-work:* live in
  *   sessionStorage (this visit only); they are listed so a file can never
  *   write them either;
  * - test:*: left behind by tests.
