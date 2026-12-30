@@ -163,6 +163,8 @@ test('a broken, foreign or newer file gets a kind message and changes nothing', 
 });
 
 test('keyboard only: download, open the file dialog, read the summary, say no', async ({ page }) => {
+  // many steps, a download and a file dialog: on a busy machine this takes longer than one usual test
+  test.slow();
   await asGrownup(page);
   await page.addInitScript(() => {
     if (localStorage.getItem('mathshoes:v1:tool:beats')) return;

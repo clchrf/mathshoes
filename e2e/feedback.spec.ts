@@ -19,7 +19,8 @@ async function openFromFooter(page: Page, from = '/tools/hundredchart') {
   await page.locator('h1').first().waitFor();
   await page.locator('footer a[href$="/grownups/feedback"]').click();
   await expect(page).toHaveURL(/\/grownups\/feedback$/);
-  await page.locator('h1').first().waitFor();
+  // the page loads on its own: wait for its heading, not the old page's
+  await expect(page.getByRole('heading', { level: 1, name: /意見回饋/ })).toBeVisible();
 }
 
 test('footer link opens the page; it shows the page, device and preferences it will send', async ({ page }) => {
