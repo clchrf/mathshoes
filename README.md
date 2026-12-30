@@ -164,7 +164,7 @@ scripts/               注音缺字檢查、截圖等開發工具
 學習紀錄只存在這台裝置的瀏覽器，換裝置或清除瀏覽器資料就會不見。沒有伺服器，所以由大人自己搬：家長角落 › 紀錄備份（`/grownups/backup`，在大人確認後面）。程式在 `src/features/backup/`。
 
 - **下載紀錄檔**：一個 JSON 檔，檔名 `mathshoes-records-YYYY-MM-DD.json`（這台裝置的日期），內容是 `{ "app": "mathshoes", "kind": "records", "version": 1, "exportedAt": "<ISO 時間>", "data": { "<不含前綴的鍵>": <值>, … } }`。用 Blob、`URL.createObjectURL` 和 `<a download>` 下載，iOS 15 Safari、Chrome 87 都有這些功能，CSP 不用改（下載不是頁面載入的資源）。檔名原本想用中文（`數鞋紀錄-….json`），但 Chromium 在系統語系不是 UTF-8 的 Linux 上會把任何非 ASCII 檔名換成沒有副檔名的 `download`，所以用英文字母；要換回中文，只要改 `backupFileName`。
-- **哪些鍵會帶走**：只寫在一個函式 `isRecordKey`（`src/features/backup/backup.ts`）。`mathshoes:v1:` 底下全部帶走（學習紀錄、學習設定、大人指定的練習、工具和小鎮存下來的畫面、列印的選擇……），只留下這台裝置、這次瀏覽自己的鍵：休息提醒的計時（`play-timer`）、大人確認、重新載入的記號、遊戲外框的暫存、意見回饋記住的上一頁（這些多半在 `sessionStorage`）和測試留下的 `test:*`。每個孩子自己的鍵 `c:<id>:<鍵>` 照 `<鍵>` 的規則，不用另外寫。
+- **哪些鍵會帶走**：只寫在一個函式 `isRecordKey`（`src/features/backup/backup.ts`）。`mathshoes:v1:` 底下全部帶走（學習紀錄、學習設定、大人指定的練習、工具和小鎮存下來的畫面、列印的選擇……），只留下這台裝置、這次瀏覽自己的鍵：休息提醒的計時（`play-timer`）、大人確認、重新載入的記號、遊戲外框的暫存、意見回饋記住的上一頁、這個分頁現在是哪個孩子（`child`）和是否在大人示範（`demo`）（這些多半在 `sessionStorage`）和測試留下的 `test:*`。每個孩子自己的鍵 `c:<id>:<鍵>` 照 `<鍵>` 的規則，不用另外寫；孩子的清單（`device:children`）和共用的朗讀聲音（`device:speech-voice`）也會帶走，所以換到新裝置時每個孩子都在。大人示範時不能下載也不能載入紀錄檔（頁面會說明，先結束示範）。
 - **從檔案載入**：先檢查（見 `SECURITY.md`），再列出檔案裡有什麼（存檔時間、最近一次練習、紀錄裡有練習的日子、有紀錄的能力、上過的課程、玩過的遊戲和活動、有沒有學習設定），大人按「換成這個檔案的紀錄」才換。換的時候這台裝置上要帶走的鍵全部換成檔案裡的（檔案裡沒有設定時，這台裝置的設定留著）；不帶走的鍵不動。寫入經過 `storage.ts` 的 `replaceSaved`，全部成功或全部還原。換好以後重新整理一次，頁面上說「紀錄已經載入了」。
 - 只在 Chromium（開發伺服器，和建置後有 CSP 的網站）用模擬操作測過：`e2e/backup.spec.ts`、`src/features/backup/*.test.ts(x)`。iOS／Android 的下載和選檔案視窗沒有實機試過，也沒有和真的家長一起試用過。
 
