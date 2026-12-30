@@ -155,7 +155,7 @@ export function enterStartScope(list: readonly ChildProfile[]): PlayState {
   }
   const chosen = readTab(TAB_KEYS.child);
   if (chosen && list.some((c) => c.id === chosen)) {
-    setChildScope(chosen);
+    setChildScope(chosen, true);
     return { mode: 'child', childId: chosen };
   }
   setMemoryScope('picking', { settings: pickerSettings(everyonesSettings(list)) });
@@ -165,7 +165,8 @@ export function enterStartScope(list: readonly ChildProfile[]): PlayState {
 /** This child plays in this tab from now on. */
 export function enterChild(id: string): PlayState {
   writeTab(TAB_KEYS.child, id);
-  setChildScope(id);
+  // only offered (「誰要玩？」) when two or more children share the device
+  setChildScope(id, true);
   return { mode: 'child', childId: id };
 }
 

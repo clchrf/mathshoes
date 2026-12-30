@@ -42,7 +42,7 @@ afterEach(() => {
 
 describe('key scoping', () => {
   it('the first child (every device before children existed) uses exactly the old keys', () => {
-    expect(currentScope()).toEqual({ kind: 'child', childId: FIRST_CHILD_ID });
+    expect(currentScope()).toEqual({ kind: 'child', childId: FIRST_CHILD_ID, shared: false });
     saveJSON('progress', { a: 1 });
     saveSession('shell:bus', 'x');
     expect(localStorage.getItem('mathshoes:v1:progress')).toBe('{"a":1}');

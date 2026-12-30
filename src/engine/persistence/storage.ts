@@ -301,6 +301,8 @@ interface Scope {
   kind: ScopeKind;
   /** the child (kind 'child' only) */
   childId: string | null;
+  /** two or more children use this device (set by features/profiles, which reads the list) */
+  shared: boolean;
   local: Area;
   session: Area;
   device: Area;
@@ -308,16 +310,21 @@ interface Scope {
   prefix: string;
 }
 
-function childScope(id: string): Scope {
-  return { kind: 'child', childId: id, local: LOCAL, session: SESSION, device: LOCAL, prefix: childKeyPrefix(id) };
+function childScope(id: string, shared = false): Scope {
+  return { kind: 'child', childId: id, shared, local: LOCAL, session: SESSION, device: LOCAL, prefix: childKeyPrefix(id) };
 }
 
 let scope: Scope = childScope(FIRST_CHILD_ID);
 const DEVICE_AREA = () => scope.device;
 
-/** Read and write this child's keys from now on. */
-export function setChildScope(id: string): void {
-  scope = childScope(isChildId(id) ? id : FIRST_CHILD_ID);
+/**
+ * Read and write this child's keys from now on. `shared`: two or more
+ * children use this device (features/profiles knows; a page rendered without
+ * it, such as a test, is the one child of a one-child device and never reads
+ * the list of children).
+ */
+export function setChildScope(id: string, shared = false): void {
+  scope = childScope(isChildId(id) ? id : FIRST_CHILD_ID, shared);
 }
 
 /**
@@ -328,12 +335,12 @@ export function setChildScope(id: string): void {
 export function setMemoryScope(kind: 'demo' | 'picking', seed: Record<string, unknown> = {}): void {
   const start: Record<string, string> = {};
   for (const [k, v] of Object.entries(seed)) start[PREFIX + k] = JSON.stringify(v);
-  scope = { kind, childId: null, local: memory(start), session: memory(), device: overlay(LOCAL), prefix: PREFIX };
+  scope = { kind, childId: null, shared: kind === 'picking', local: memory(start), session: memory(), device: overlay(LOCAL), prefix: PREFIX };
 }
 
 /** What is active now. */
-export function currentScope(): { kind: ScopeKind; childId: string | null } {
-  return { kind: scope.kind, childId: scope.childId };
+export function currentScope(): { kind: ScopeKind; childId: string | null; shared: boolean } {
+  return { kind: scope.kind, childId: scope.childId, shared: scope.shared };
 }
 
 /** Back to the first child (tests, and a device that never added a child). */

@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { DEVICE_KEYS, FIRST_CHILD_ID, currentScope, loadChildList, loadDeviceJSON, loadJSON, readChildJSON, saveDeviceJSON, saveJSON } from '../../engine/persistence/storage';
+import { DEVICE_KEYS, FIRST_CHILD_ID, currentScope, loadDeviceJSON, loadJSON, readChildJSON, saveDeviceJSON, saveJSON } from '../../engine/persistence/storage';
 import { DEFAULT_SETTINGS, sanitizeSettings, type Settings } from './settingsModel';
 
 interface SettingsContextValue {
@@ -40,11 +40,19 @@ function deviceVoice(): string {
   return sanitizeSettings(readChildJSON<unknown>(FIRST_CHILD_ID, 'settings', null)).speechVoice;
 }
 
+/**
+ * Whether the voice lives in the device key: not on a one-child device (its
+ * one child keeps the voice in its settings, and nothing else is read).
+ */
+function voiceOnDevice(): boolean {
+  const scope = currentScope();
+  return scope.kind !== 'child' || scope.childId !== FIRST_CHILD_ID || scope.shared;
+}
+
 /** This child's settings (storage.ts decides whose), with the device's voice. */
 function loadSettings(): Settings {
   const s = sanitizeSettings(loadJSON('settings', DEFAULT_SETTINGS));
-  const scope = currentScope();
-  if (scope.kind !== 'child' || scope.childId !== FIRST_CHILD_ID || loadChildList().length) s.speechVoice = deviceVoice();
+  if (voiceOnDevice()) s.speechVoice = deviceVoice();
   return s;
 }
 
@@ -58,8 +66,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     // a one-child device keeps the voice in its settings only (no new key)
     if (settings.speechVoice !== savedVoice.current) {
       savedVoice.current = settings.speechVoice;
-      const scope = currentScope();
-      if (scope.kind !== 'child' || scope.childId !== FIRST_CHILD_ID || loadChildList().length) saveDeviceJSON(DEVICE_KEYS.speechVoice, settings.speechVoice);
+      if (voiceOnDevice()) saveDeviceJSON(DEVICE_KEYS.speechVoice, settings.speechVoice);
     }
   }, [settings]);
 

@@ -7,7 +7,7 @@
 // last cleanups still belong to the old child), then the scope changes and
 // the pages mount again for the new one.
 import { Fragment, createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { FIRST_CHILD_ID, TAB_KEYS, writeTab } from '../../engine/persistence/storage';
+import { FIRST_CHILD_ID, TAB_KEYS, setChildScope, writeTab } from '../../engine/persistence/storage';
 import type { AnimalId } from './animals';
 import { addChild, enterChild, enterDemo, enterStartScope, leaveDemo, loadChildren, removeChild, type ChildProfile, type PlayMode, type PlayState } from './profiles';
 
@@ -93,7 +93,11 @@ export function ProfilesProvider({ children }: { children: ReactNode }) {
       const next = addChild(list, animal, firstAnimal);
       if (!next) return false;
       // the child of this tab stays chosen through a reload (no question for them now)
-      if (play.mode === 'child') writeTab(TAB_KEYS.child, play.childId ?? FIRST_CHILD_ID);
+      if (play.mode === 'child') {
+        writeTab(TAB_KEYS.child, play.childId ?? FIRST_CHILD_ID);
+        // same keys; storage now knows the device is shared (the voice moves to the device key)
+        setChildScope(play.childId ?? FIRST_CHILD_ID, true);
+      }
       setList(next);
       return true;
     },
@@ -114,6 +118,7 @@ export function ProfilesProvider({ children }: { children: ReactNode }) {
       }
       const next = removeChild(list, id);
       if (!next) return false;
+      if (play.mode === 'child') setChildScope(play.childId ?? FIRST_CHILD_ID, next.length >= 2);
       setList(next);
       return true;
     },
