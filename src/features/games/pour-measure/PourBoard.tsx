@@ -301,8 +301,9 @@ function LitreBoard({ work, hint, chosen, zoom, animate }: PourView) {
 
 /* ---------------------------------------------------------------- rung 3 */
 
-function ConvertBoard({ task, hint, chosen, animate }: PourView & { task: Extract<PourTaskAny, { kind: 'convert' }> }) {
-  const tags = hint >= 3;
+function ConvertBoard({ task, hint, solved, chosen, animate }: PourView & { task: Extract<PourTaskAny, { kind: 'convert' }> }) {
+  // what each bottle or cup holds: from hint 3, and once it is found
+  const tags = hint >= 3 || solved;
   const pick = chosen ? parseCompoundKey(chosen) : null;
   return (
     <>

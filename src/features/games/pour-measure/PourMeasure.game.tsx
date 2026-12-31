@@ -300,7 +300,7 @@ function PourMeasure({ state, setState, level, record, say, finishPiece }: GameA
 
   // ---- the picture
   const hint = solved ? 0 : s.hint;
-  const tags = task.kind === 'add' || task.kind === 'sub' || (task.kind === 'convert' && hint >= 3);
+  const tags = task.kind === 'add' || task.kind === 'sub' || (task.kind === 'convert' && (hint >= 3 || solved));
   const pick = chosen && (task.kind === 'read' || task.kind === 'litre' || task.kind === 'convert' || task.kind === 'add' || task.kind === 'sub') ? parseCompoundKey(chosen) : null;
   const chosenWords = pick ? `旁邊是「你選的」：${amountText(pick)}。` : '';
   const label = `${boardLabel(task, { poured: s.work, tags })}${chosenWords}`;
