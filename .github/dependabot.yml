@@ -13,3 +13,11 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # @fontsource major versions: 6.x was measured on 2026-12-31 and every page
+      # downloaded more font data (home 620 → 737 kB, 小鎮市場 180 → 362 kB, font
+      # CSS 677 → 823 kB), a step back for old phones and metered data. Minor and
+      # patch updates still come. Before adopting a new major, build both and
+      # compare the font bytes each page downloads.
+      - dependency-name: "@fontsource/*"
+        update-types: ["version-update:semver-major"]
