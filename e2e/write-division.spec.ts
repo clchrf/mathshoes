@@ -337,7 +337,7 @@ test.describe('motion', () => {
     });
 });
 
-test('寫成除法: the tile is on the 小鎮 page, last (試用中), and opens the game', async ({ page }) => {
+test('寫成除法: the tile is on the 小鎮 page, with the 試用中 ones at the end, and opens the game', async ({ page }) => {
   await start(page, 0);
   await page.goto('/place/town');
   await page.locator('h1').first().waitFor();
@@ -345,9 +345,9 @@ test('寫成除法: the tile is on the 小鎮 page, last (試用中), and opens 
   if (await more.count()) await more.click();
   const tile = page.locator('li[data-activity="write-division"]');
   await expect(tile).toBeVisible();
-  // 試用中: listed after the reviewed ones
+  // 試用中: listed after the reviewed ones (切一切 comes after it)
   const order = await page.locator('li[data-activity]').evaluateAll((els) => els.map((e) => e.getAttribute('data-activity')));
-  expect(order[order.length - 1]).toBe('write-division');
+  expect(order.slice(-2)).toEqual(['write-division', 'cut-fractions']);
   await tile.locator('.world-tile__pick').click();
   await tile.locator('a[href^="/go/write-division"]').click();
   await page.locator('main .wd').waitFor();
