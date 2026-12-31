@@ -144,14 +144,20 @@ test.describe('on a phone', () => {
           // visit if the piece ended here)
           if (await page.locator(NEXT).count()) await page.locator(NEXT).click();
           else await page.goto(`/go/${id}`);
+          // a piece that ended stays on its finding (再一小段 starts the next one);
           // two right answers step a game up, and some steps have no answer cards
           // (千的倉庫 builds the number with 減少｜增加): start the game over then
           const choices = page.locator('.game-shell__stage label.choice').first();
+          const again = page.getByRole('button', { name: '再一小段' });
+          await choices.or(again).first().waitFor();
+          if (await again.isVisible()) await again.click();
           try {
             await choices.waitFor({ timeout: 5000 });
           } catch {
             await page.evaluate(() => localStorage.removeItem('mathshoes:v1:progress'));
             await page.goto(`/go/${id}`);
+            await choices.or(again).first().waitFor();
+            if (await again.isVisible()) await again.click();
             await choices.waitFor();
           }
           await page.waitForTimeout(500);
