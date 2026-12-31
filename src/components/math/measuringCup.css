@@ -1,0 +1,72 @@
+/* 量杯 (MeasuringCup.tsx): a box of fixed size per `size`; the unit above
+   the scale on its own line, so zooming or a new level never moves anything.
+   The level moves by one transform; --t-move is 0 with 動畫 off or reduced
+   motion (tokens.css), so the water is simply there then. */
+.mcup {
+  --mcup-w: 132px;
+  display: inline-grid;
+  grid-template-rows: auto auto;
+  justify-items: center;
+  width: var(--mcup-w);
+  max-width: 100%;
+  flex: none;
+}
+.mcup--md {
+  --mcup-w: 108px;
+}
+.mcup--sm {
+  --mcup-w: 76px;
+}
+.mcup--xs {
+  --mcup-w: 52px;
+}
+.mcup svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 120 / 180;
+  overflow: hidden;
+}
+/* the unit (毫升 / 公升) above the numbers: small, but never below the body
+   text's 14px; a blank line keeps the room when there is no unit */
+.mcup__unit {
+  justify-self: start;
+  min-height: 1.6em;
+  padding-inline-start: 2px;
+  font-size: var(--fs-sm, 0.9rem);
+  line-height: 1.6;
+  color: var(--text, #1d2522);
+}
+.mcup--sm .mcup__unit,
+.mcup--xs .mcup__unit {
+  font-size: 0.85rem;
+}
+.mcup__number {
+  font-family: var(--font-num);
+  font-weight: 700;
+}
+/* zoomed: a frame says "this is the close-up", not only the bigger lines */
+.mcup--zoom svg {
+  border-radius: 14px;
+  outline: 2px dashed var(--text, #1d2522);
+  outline-offset: -2px;
+  background: var(--surface, #fff);
+}
+.mcup--animate .mcup__level {
+  transition: transform var(--t-move) var(--ease-out);
+}
+.mcup__water[data-empty='true'] {
+  visibility: hidden;
+}
+
+/* 放大看｜縮小看: the same width whichever it says */
+.mcup-zoom {
+  min-width: 8.5em;
+}
+
+/* Windows high contrast: the cup keeps its drawing (ink lines on white) */
+@media (forced-colors: active) {
+  .mcup svg {
+    forced-color-adjust: none;
+  }
+}

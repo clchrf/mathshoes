@@ -197,6 +197,15 @@ export const MATERIAL = {
   hole: '#6F523B',
   dirt: '#5E4633',
   dirtDot: '#4A3727',
+  // water in a cup, bottle or measuring cup (倒一倒). Added 2026-12-31: no
+  // colour above is water on a math object (SCENE.pond is a backdrop wash).
+  // A pale aqua tint, much lighter and greener than MATH.ten (lake blue), so
+  // water never reads as "a ten". The tint is only 1.45:1 on white and is
+  // never what tells the amount: the top line (waterLine) and the ink scale
+  // do (WCAG 1.4.11).
+  water: '#B5DDEB',
+  // the water's top line: 6.1:1 on white, 4.2:1 on the water
+  waterLine: '#2A6A7E',
 } as const;
 
 /** 切一切 (cut-fractions): the foods cut into equal parts and what is spread
