@@ -1,0 +1,92 @@
+/* A fraction as the textbooks write it: numerator, a bar, denominator, centred
+   on each other, tabular figures (so 1/10 and 7/10 line up), the number font.
+   The bar is a border in the text colour, so it stays in Windows high
+   contrast. Sizes grow with the text setting and stop where a narrow phone
+   still fits them (like .equation). */
+.frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  font-family: var(--font-num);
+  font-weight: var(--fw-math);
+  font-variant-numeric: tabular-nums lining-nums;
+  line-height: 1.02;
+  letter-spacing: 0;
+  white-space: nowrap;
+  color: inherit;
+}
+.frac__n,
+.frac__d {
+  display: block;
+  padding-inline: 0.14em;
+}
+.frac__bar {
+  display: block;
+  align-self: stretch;
+  height: 0;
+  margin-block: 0.08em;
+  border-top: max(2px, 0.075em) solid currentColor;
+  border-radius: 1px;
+}
+.frac--whole {
+  line-height: 1;
+}
+.frac--sm {
+  font-size: min(1.1rem, 6vw);
+}
+.frac--md {
+  font-size: min(1.45rem, 7.5vw);
+}
+.frac--lg {
+  font-size: min(1.9rem, 9vw);
+}
+.frac--xl {
+  font-size: min(2.5rem, 11vw);
+}
+
+/* 2/5 + 1/5 = ?: fractions and signs on one line; it may wrap only before "=". */
+.frac-eq {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  column-gap: 0.3em;
+  row-gap: 0.2em;
+  max-width: 100%;
+}
+.frac-eq--sm {
+  font-size: min(1.1rem, 6vw);
+}
+.frac-eq--md {
+  font-size: min(1.45rem, 7.5vw);
+}
+.frac-eq--lg {
+  font-size: min(1.9rem, 9vw);
+}
+.frac-eq--xl {
+  font-size: min(2.5rem, 11vw);
+}
+.frac-eq .frac {
+  font-size: 1em;
+}
+.frac-eq__group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  white-space: nowrap;
+}
+.frac-eq__op {
+  font-family: var(--font-num);
+  font-weight: var(--fw-math);
+  line-height: 1;
+}
+/* the blank keeps a fraction's size: the answer takes its place, nothing moves */
+.frac-eq__blank {
+  display: inline-block;
+  box-sizing: border-box;
+  width: 1.5em;
+  height: 2.2em;
+  border: max(2px, 0.07em) dashed currentColor;
+  border-radius: 0.2em;
+}
