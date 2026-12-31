@@ -132,9 +132,10 @@ function optionsFor(t: PourTaskAny): ChoiceOption[] {
     return { value: k, label, display: label.replace(/ (?=[公毫])/g, '') };
   });
 }
-/** Four amounts, or long ones (公升 and 毫升), sit two by two: still small → large, left → right, then top → bottom. */
+/** Four options, or any amount in 公升/毫升, sit two by two on a phone: three across leaves no room for
+ *  「700 毫升」 (毫 and 升 would land on two lines). Still small → large, left → right, then top → bottom. */
 function twoByTwo(options: ChoiceOption[]): boolean {
-  return options.length === 4 || options.some((o) => o.label.replace(/\s/g, '').length > 6);
+  return options.length === 4 || options.some((o) => /[公毫]升/.test(o.label));
 }
 
 /** What the stage looks like once the answer is found: the pouring done. */

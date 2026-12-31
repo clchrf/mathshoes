@@ -108,6 +108,8 @@ test.describe('on a phone', () => {
   });
 
   test('確定 never makes the task jump: no layout shift, 確定 stays under the finger, 再想想 has no check', async ({ page }) => {
+    // seven games, each until a wrong answer turns up: more than a minute on a busy machine
+    test.slow();
     await recordShifts(page);
     await fresh(page);
     for (const id of ['number-match', 'fact-friends', 'times-tables', 'garden-clock', 'thousands', 'cut-fractions', 'pour-measure']) {

@@ -223,8 +223,14 @@
   justify-items: center;
   gap: 2px;
 }
+/* the bottles grow with the stage (76px on a phone, about 110px on a wide screen) */
 .pm-bottles .pm-bottle {
-  height: 76px;
+  height: calc(var(--vh) * 0.55);
+}
+@container (min-width: 600px) {
+  .pm-bottles {
+    max-width: 560px;
+  }
 }
 .pm-cups,
 .pm-chosen {
@@ -233,9 +239,21 @@
   gap: 4px;
   --mcup-w: 48px;
 }
+.pm-board .pm-chosen {
+  --mcup-w: 36px;
+}
 @container (min-width: 380px) {
   .pm-cups {
     --mcup-w: 64px;
+  }
+}
+/* a wide stage has room: the cups (and 「你選的」) grow so the stage is not mostly empty */
+@container (min-width: 600px) {
+  .pm-cups {
+    --mcup-w: 80px;
+  }
+  .pm-board .pm-chosen {
+    --mcup-w: 48px;
   }
 }
 .pm-cups .mcup,
@@ -257,9 +275,6 @@
 /* 「你選的」 cups are small: the amount is written above them */
 .pm-chosen .pm-cups__row {
   gap: 4px;
-}
-.pm-board .pm-chosen {
-  --mcup-w: 36px;
 }
 .pm-chosen {
   padding: 4px 10px 8px;
