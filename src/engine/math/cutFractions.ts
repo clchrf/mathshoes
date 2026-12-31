@@ -556,7 +556,8 @@ export const YES_NO_OPTIONS = [
 /** One row, fixed (CLAUDE.md §5, the vertical form of 左邊｜一樣多｜右邊). */
 export const SIDE_OPTIONS = [
   { value: 'top', label: '上面' },
-  { value: 'same', label: '一樣大' },
+  // a narrow box (320px, 150% text) breaks 一樣大 between its words, never off the screen
+  { value: 'same', label: '一樣大', display: '一樣 大' },
   { value: 'bottom', label: '下面' },
 ];
 const sideWord = (s: Side) => SIDE_OPTIONS.find((o) => o.value === s)!.label;
@@ -857,7 +858,7 @@ export function cutHints(t: FracTask): string[] {
         return [
           `仔細看：${name}切成的 ${k} 塊，每一塊一樣大嗎？`,
           '平分，就是切成的每一份都一樣大。一塊一塊比比看。',
-          '看：邊上畫了小格子，數一數每一塊有幾格。',
+          `看：${isRound(t.food) ? '邊上' : '下面'}畫了一格一格的記號，數一數每一塊有幾格。`,
           `第一塊有 ${first} 格，第二塊呢？一塊一塊數下去。`,
           ok ? `每一塊都是 ${first} 格，一樣大，是平分。` : `每一塊的格數不一樣多（${t.parts.join('、')}），不一樣大，不是平分。`,
         ];
@@ -866,7 +867,7 @@ export function cutHints(t: FracTask): string[] {
       return [
         `塗色的一份，和其他的${k === 2 ? '那一份' : '每一份'}比一比，一樣大嗎？`,
         k === 2 ? '一半，是平分成 2 份，其中的一份。兩份要一樣大。' : `${target}，是平分成 ${k} 份，其中的一份。要先平分。`,
-        '看：邊上畫了小格子，數一數每一塊有幾格。',
+        `看：${isRound(t.food) ? '邊上' : '下面'}畫了一格一格的記號，數一數每一塊有幾格。`,
         `全部有 ${all} 格，塗色的一份有 ${first} 格。其他的呢？`,
         ok
           ? `每一份都是 ${first} 格，是平分，塗色的一份是${k === 2 ? halfOf(t.food) : target}。`
