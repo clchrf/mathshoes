@@ -12,7 +12,10 @@
 //          quantities are only added and subtracted, and the cups are the 1 公升 and
 //          3 公升 measuring cups.
 //
-// Rungs (POUR_LEVELS), each a short piece of POUR_PIECE tasks, one skill each:
+// Rungs (POUR_LEVELS), each a short piece of POUR_PIECE tasks, one skill each.
+// Slot 0 always comes first (the gentle start); slots 1–3 come in an order
+// drawn from the piece's seed (pieceSlots), so no kind of task, and no
+// 一樣多, sits at a fixed point of the piece.
 //   0  K1  比容量: one container (full) poured into the other with a button;
 //          does it overflow, fill just, or stay not full? (左邊｜一樣多｜右邊)
 //   1  K2  用杯子量: 倒一杯 until full and count the cups; two containers by
@@ -42,6 +45,15 @@
 //   - the smaller 毫升 taken from the bigger one (2 公升 200 毫升 − 500 毫升 → 2 公升
 //     300 毫升), or a 公升 opened and not taken away (→ 2 公升 700 毫升)
 //   - the 公升 forgotten (2 公升 800 毫升 − 300 毫升 → 500 毫升)
+// Beside the slips, a few options are near amounts, also as hypotheses: a cup
+// or a bottle more or fewer, a small line or two of the scale off, 100 毫升
+// (or 1 公升) off in one column. They let the answer be the smallest, a
+// middle or the largest option (placed): with slips alone it sat at the same
+// place every time (most slips are smaller than the answer), and a child could
+// learn the place instead of the math. A near amount could be the result (a
+// sum more than each part, what is left less than what was there and not what
+// was poured out). Only 1 公升 = 1000 毫升 keeps its answer last (readingTask).
+// The retry line for any wrong option only says what was chosen.
 // No timers, nothing counts right answers. Number and amount options: small →
 // large, left → right; 左邊｜一樣多｜右邊 and 比較少｜一樣多｜比較多 fixed. Hints 1–4, the
 // picture's name and the retry lines never name the answer; only hint 5 and the
@@ -230,28 +242,60 @@ export const changeWord = (c: Change) => CHANGE_OPTIONS.find((o) => o.value === 
 const sideOf = (left: number, right: number, ask: 'more' | 'less' = 'more'): Side => (left === right ? 'same' : (left > right) === (ask === 'more') ? 'left' : 'right');
 
 const ml = (n: number): Compound => ({ big: 0, small: n });
-/** Amount options: distinct, positive, small → large (by what they hold), as keys. */
-function amountOptions(answer: Compound, slips: Compound[]): string[] {
-  const seen = new Set<number>([toSmall(answer)]);
-  const out: Compound[] = [answer];
-  for (const s of slips) {
-    const v = toSmall(s);
-    if (v <= 0 || seen.has(v)) continue;
+/** The most an option may hold: under 10 公升 (N-3-15 備註: 公升數限個位數). */
+const MAX_AMOUNT = (MAX_LITRES + 1) * 1000 - 1;
+
+/**
+ * Amounts `step`, 2·`step` … `steps`·`step` away from `around`, nearest first,
+ * below before above; only those `fits` allows (a sum is more than each part,
+ * what is left is less than what was there and not what was poured out).
+ */
+function nearAmounts(around: Compound, step: number, steps: number, fits: (n: number) => boolean = () => true): Compound[] {
+  const v = toSmall(around);
+  return Array.from({ length: steps }, (_, i) => [v - (i + 1) * step, v + (i + 1) * step])
+    .flat()
+    .filter((n) => n > 0 && n <= MAX_AMOUNT && fits(n))
+    .map((n) => fromSmall(n));
+}
+
+/**
+ * `n` amount options, small → large (by what they hold), as keys, with the
+ * answer at a seeded place. On each side of the answer the named slips come
+ * first, then the near amounts, in the order given. The place is drawn evenly
+ * from the places these allow: with two candidates above and three below, four
+ * options can put the answer second, third or last, not first. Every option is
+ * positive and at most `max` (a cup's top line, or under 10 公升).
+ */
+function placed(rand: Rand, answer: Compound, slips: Compound[], near: Compound[], n: number, max = MAX_AMOUNT): string[] {
+  const a = toSmall(answer);
+  const seen = new Set<number>([a]);
+  const below: Compound[] = [];
+  const above: Compound[] = [];
+  for (const c of [...slips, ...near]) {
+    const v = toSmall(c);
+    if (v <= 0 || v > max || seen.has(v)) continue;
     seen.add(v);
-    out.push(s);
+    (v < a ? below : above).push(c);
   }
-  return out.sort((a, b) => toSmall(a) - toSmall(b)).map(compoundKey);
+  const lo = Math.max(0, n - 1 - above.length);
+  const k = between(rand, lo, Math.max(lo, Math.min(n - 1, below.length)));
+  return [...below.slice(0, k), answer, ...above.slice(0, n - 1 - k)].sort((x, y) => toSmall(x) - toSmall(y)).map(compoundKey);
 }
 
 /* ---------------------------------------------------------- the tasks */
 
-/** Rung 0. slot 0: the tall one is left and holds less; 1: same, different shapes; 2: the tall one holds more; 3: like 0, either side, sometimes 「比較少」. */
+/**
+ * Rung 0, the tall one on either side every time. slot 0: the tall one holds
+ * less; 1: different shapes that hold the same about half the time, else one
+ * cup apart either way (pour to see); 2: the tall one holds more; 3: like 0,
+ * sometimes 「比較少」.
+ */
 function pourTask(rand: Rand, slot: number): PourTask {
   let a: Vessel;
   let b: Vessel;
   if (slot === 1) {
     const cap = between(rand, 4, 6);
-    a = make(pick(rand, TALL), cap);
+    a = make(pick(rand, TALL), cap + (rand() < 0.5 ? 0 : pick(rand, [-1, 1])));
     b = make(pick(rand, SHORT), cap);
   } else if (slot === 2) {
     a = make(pick(rand, MIDDLE), between(rand, 6, 7));
@@ -261,9 +305,16 @@ function pourTask(rand: Rand, slot: number): PourTask {
     a = make(pick(rand, TALL), cap);
     b = make(pick(rand, SHORT), cap + between(rand, 1, 2));
   }
-  const [left, right] = slot === 0 || rand() < 0.5 ? [a, b] : [b, a];
+  const [left, right] = rand() < 0.5 ? [a, b] : [b, a];
   const ask = slot === 3 && rand() < 0.5 ? 'less' : 'more';
   return { kind: 'pour', left, right, ask, answer: sideOf(left.cap, right.cap, ask) };
+}
+
+/** Counting cups: three numbers in a row around the answer, the answer first, second or third (at least 1, at most MAX_CUPS + 1). */
+function countOptions(rand: Rand, n: number): number[] {
+  const starts = [n - 2, n - 1, n].filter((s) => s >= 1 && s + 2 <= MAX_CUPS + 1);
+  const s = pick(rand, starts);
+  return [s, s + 1, s + 2];
 }
 
 /** Rung 1. */
@@ -271,7 +322,7 @@ function cupsTask(rand: Rand, slot: number): PourTaskAny {
   switch (slot) {
     case 0: {
       const v = make(pick(rand, [...MIDDLE, SHORT[0], TALL[0]]), between(rand, 4, MAX_CUPS));
-      return { kind: 'count', vessel: v, answer: v.cap, options: [v.cap - 1, v.cap, v.cap + 1] };
+      return { kind: 'count', vessel: v, answer: v.cap, options: countOptions(rand, v.cap) };
     }
     case 1: {
       // the taller one holds fewer cups (now and then the same)
@@ -309,37 +360,43 @@ export function lineBelow(cup: 1000 | 3000, level: number): { below: number; tic
 /**
  * The slips for reading a level, in the order they are kept: the labelled
  * line under the water read (or the line above), one small line off, and the
- * small lines counted as 10 毫升 each (300 and one small line read as 310).
+ * small lines counted as 10 毫升 each (300 and one small line read as 310); on
+ * the 3 公升 cup also only the 公升 under the water read (1 公升 200 毫升 as
+ * 1 公升), or the 公升 above it.
  */
 export function readSlips(cup: 1000 | 3000, level: number): Compound[] {
   const { below, ticks, tick } = lineBelow(cup, level);
   const asTens = below + ticks * 10;
-  const out = cup === 1000 && level % 100 === 0 ? [level - 100, level - tick, level + 100] : [level - tick, asTens, level + tick];
-  return out.filter((v) => v > 0 && v <= cup).map((v) => (cup === 1000 ? ml(v) : fromSmall(v)));
+  const out = cup === 1000 && level % 100 === 0 ? [level - 100, level - tick, level + 100] : [level - tick, asTens, level + tick, ...(cup === 3000 ? [below, below + 1000] : [])];
+  return [...new Set(out)].filter((v) => v > 0 && v <= cup).map((v) => (cup === 1000 ? ml(v) : fromSmall(v)));
 }
-function readTask(cup: 1000 | 3000, level: number): ReadTask {
+/** Four amounts the cup can show: the slips, then the lines one, two, three small lines off. */
+function readTask(rand: Rand, cup: 1000 | 3000, level: number): ReadTask {
   const answer = cup === 1000 ? ml(level) : fromSmall(level);
-  return { kind: 'read', cup, ml: level, options: trimmed(answer, readSlips(cup, level), 4) };
+  const { tick } = lineBelow(cup, level);
+  const near = nearAmounts(answer, tick, 3).map((c) => (cup === 1000 ? ml(toSmall(c)) : c));
+  return { kind: 'read', cup, ml: level, options: placed(rand, answer, readSlips(cup, level), near, 4, cup) };
 }
-/** Keep the answer and the first slips (by kind order), at most `n`, small → large. */
-function trimmed(answer: Compound, slips: Compound[], n: number): string[] {
-  const kept = amountOptions(answer, slips);
-  if (kept.length <= n) return kept;
-  const keep = new Set([compoundKey(answer), ...slips.map(compoundKey)].filter((k) => kept.includes(k)).slice(0, n));
-  return kept.filter((k) => keep.has(k));
-}
+
+/** 1 公升 = 100 毫升, the labelled line under the top, and 1000 毫升. */
+const LITRE_OPTIONS = [ml(100), ml(900), ml(1000)];
 
 /** Rung 2. slot 0: 100s on the 1 公升 cup; 1: the 1 公升 bottle; 2: 50s on the 1 公升 cup; 3: 公升 and 毫升 on the 3 公升 cup. */
 function readingTask(rand: Rand, slot: number): PourTaskAny {
   switch (slot) {
     case 0:
-      return readTask(1000, between(rand, 2, 9) * 100);
+      return readTask(rand, 1000, between(rand, 2, 9) * 100);
     case 1:
-      return { kind: 'litre', options: [ml(100), ml(900), ml(1000)].map(compoundKey) };
+      // The one slot whose answer keeps its place (last): 1000 毫升 is the top
+      // line of the 1 公升 cup, and every option is drawn in that cup for
+      // 「你選的」, so no option can be more. The question and its answer are
+      // the same every time (a fact to know, 1 公升 = 1000 毫升), and the slot
+      // moves around the piece, so its place is not a pattern of the piece.
+      return { kind: 'litre', options: LITRE_OPTIONS.map(compoundKey) };
     case 2:
-      return readTask(1000, between(rand, 1, 9) * 100 + 50);
+      return readTask(rand, 1000, between(rand, 1, 9) * 100 + 50);
     default:
-      return readTask(3000, between(rand, 1, 2) * 1000 + between(rand, 1, 9) * 100);
+      return readTask(rand, 3000, between(rand, 1, 2) * 1000 + between(rand, 1, 9) * 100);
   }
 }
 
@@ -350,13 +407,21 @@ export function convertSlips(from: Compound): Compound[] {
   const squash = m % 100 === 0 ? Number(`${l}${m / 10}`) : Number(`${l}${m}`); // 1 公升 300 毫升 → 130; 1 公升 50 毫升 → 150
   return [ml(l * 100 + m), ml(squash), ml(l + m)]; // → 400 毫升; → 130 毫升; 公升 added to 毫升 → 301 毫升
 }
+/** Near amounts of an answer in 毫升 (convert): a bottle or a cup more or fewer; with 毫升 too, the last cup a line or two off. */
+function convertNear(from: Compound): Compound[] {
+  const answer = ml(toSmall(from));
+  const cup = nearAmounts(answer, 1000, 1);
+  const line = from.small % 100 === 0 ? 100 : 50;
+  const near = from.small === 0 ? cup : [...nearAmounts(answer, line, 1), ...cup, ...nearAmounts(answer, 2 * line, 1)];
+  return near.map((c) => ml(toSmall(c)));
+}
 function convertTask(rand: Rand): ConvertTask {
   if (rand() < 0.4) {
     const from = { big: between(rand, 2, MAX_LITRES), small: 0 };
-    return { kind: 'convert', from, whole: true, options: amountOptions(ml(toSmall(from)), convertSlips(from)) };
+    return { kind: 'convert', from, whole: true, options: placed(rand, ml(toSmall(from)), convertSlips(from), convertNear(from), 3) };
   }
   const from = { big: between(rand, 1, 3), small: rand() < 0.2 ? 50 : between(rand, 1, 9) * 100 };
-  return { kind: 'convert', from, whole: false, options: trimmed(ml(toSmall(from)), convertSlips(from), 4) };
+  return { kind: 'convert', from, whole: false, options: placed(rand, ml(toSmall(from)), convertSlips(from), convertNear(from), 4) };
 }
 
 /** The slips for a + b. */
@@ -390,6 +455,22 @@ export function subSlips(a: Compound, b: Compound): Compound[] {
   ];
 }
 
+/**
+ * Near amounts of a sum or a difference: 100 毫升 off (the 毫升 column), then
+ * 1 公升 off (the 公升 column). Only ones that could be the result: a sum more
+ * than each part; what is left less than what was there, and not the amount
+ * poured out.
+ */
+function columnNear(kind: 'add' | 'sub', answer: Compound, a: Compound, b: Compound): Compound[] {
+  const [va, vb] = [toSmall(a), toSmall(b)];
+  const fits = kind === 'add' ? (n: number) => n > va && n > vb : (n: number) => n < va && n !== vb;
+  return [...nearAmounts(answer, 100, 1, fits), ...nearAmounts(answer, 1000, 1, fits)];
+}
+function addTask(rand: Rand, a: Compound, b: Compound): AddTask {
+  const { sum } = addCompound(a, b);
+  return { kind: 'add', a, b, options: placed(rand, sum, addSlips(a, b), columnNear('add', sum, a, b), 3) };
+}
+
 /** Rung 3. slot 0: write in 毫升; 1: add without regrouping; 2: add with regrouping; 3: subtract (mostly with regrouping). */
 function unitsTask(rand: Rand, slot: number): PourTaskAny {
   switch (slot) {
@@ -398,12 +479,12 @@ function unitsTask(rand: Rand, slot: number): PourTaskAny {
     case 1: {
       const a = { big: between(rand, 1, 2), small: between(rand, 1, 6) * 100 };
       const b = { big: rand() < 0.3 ? 1 : 0, small: between(rand, 1, 9 - a.small / 100) * 100 };
-      return { kind: 'add', a, b, options: trimmed(addCompound(a, b).sum, addSlips(a, b), 3) };
+      return addTask(rand, a, b);
     }
     case 2: {
       const a = { big: between(rand, 1, 2), small: between(rand, 4, 9) * 100 };
       const b = { big: a.big === 1 && rand() < 0.3 ? 1 : 0, small: between(rand, 10 - a.small / 100, 9) * 100 };
-      return { kind: 'add', a, b, options: trimmed(addCompound(a, b).sum, addSlips(a, b), 3) };
+      return addTask(rand, a, b);
     }
     default: {
       const borrow = rand() < 0.65;
@@ -423,7 +504,8 @@ function unitsTask(rand: Rand, slot: number): PourTaskAny {
       const d = subCompound(a, b)!.difference;
       // a − b = b would put the answer in the question: take a little less
       if (toSmall(d) === toSmall(b)) b = { ...b, small: b.small - 100 };
-      return { kind: 'sub', a, b, options: trimmed(subCompound(a, b)!.difference, subSlips(a, b), 3) };
+      const difference = subCompound(a, b)!.difference;
+      return { kind: 'sub', a, b, options: placed(rand, difference, subSlips(a, b), columnNear('sub', difference, a, b), 3) };
     }
   }
 }
@@ -453,15 +535,40 @@ export function taskKey(t: PourTaskAny): string {
   }
 }
 
-/** The task for one slot (0 … POUR_PIECE − 1) of a piece on `level`; never the same as `prev`. */
-export function pourTaskFor(level: number, seed: number, slot: number, prev?: PourTaskAny): PourTaskAny {
+const clampSlot = (n: number) => Math.max(0, Math.min(POUR_PIECE - 1, Math.floor(n) || 0));
+
+/** The task of one slot (0 … POUR_PIECE − 1, the skill steps listed at the top) on `level`; never the same as `prev`. */
+export function pourSlotTask(level: number, seed: number, slot: number, prev?: PourTaskAny): PourTaskAny {
   const rung = clampPourLevel(level);
-  const i = Math.max(0, Math.min(POUR_PIECE - 1, Math.floor(slot) || 0));
+  const i = clampSlot(slot);
   const rand = seededRandom(seed * 7 + i * 101 + rung * 1009);
   const build = (): PourTaskAny => (rung === 0 ? pourTask(rand, i) : rung === 1 ? cupsTask(rand, i) : rung === 2 ? readingTask(rand, i) : unitsTask(rand, i));
   let t = build();
   for (let k = 0; k < 24 && prev && t.kind !== 'litre' && taskKey(t) === taskKey(prev); k++) t = build();
   return t;
+}
+
+/** The slots of a piece in the order they come: slot 0 first, then 1–3 shuffled by the piece's seed. */
+export function pieceSlots(level: number, pieceSeed: number): number[] {
+  const rand = seededRandom(pieceSeed * 13 + clampPourLevel(level) * 7919 + 5);
+  const rest = [1, 2, 3];
+  for (let i = rest.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [rest[i], rest[j]] = [rest[j], rest[i]];
+  }
+  return [0, ...rest];
+}
+
+/**
+ * The task at `position` (0 … POUR_PIECE − 1) of a piece on `level`; never the
+ * same as `prev`. The game gives the task at position k the seed
+ * pieceSeed + k (each 下一個 adds 1, PourMeasure.game.tsx), so `seed −
+ * position` is the same for the whole piece: its order (pieceSlots) holds, and
+ * a saved piece goes on in the same order.
+ */
+export function pourTaskFor(level: number, seed: number, position: number, prev?: PourTaskAny): PourTaskAny {
+  const p = clampSlot(position);
+  return pourSlotTask(level, seed, pieceSlots(level, seed - p)[p], prev);
 }
 
 /* ------------------------------------------------------------ checking */
@@ -472,13 +579,17 @@ const isVessel = (v: unknown): v is Vessel =>
 const isSide = (s: unknown): s is Side => s === 'left' || s === 'same' || s === 'right';
 /** Small amounts and at most 9 公升 (a slip may write 2 公升 1200 毫升). */
 const isAmount = (c: unknown): c is Compound => isCompound(c) && c.big <= MAX_LITRES && c.small <= 9999;
-const isAmountOptions = (o: unknown, answer: Compound): o is string[] => {
+/** 3–4 amounts, positive, small → large, at most `max` (a cup's top line, or under 10 公升), the answer among them (at any place). */
+const isAmountOptions = (o: unknown, answer: Compound, max = MAX_AMOUNT): o is string[] => {
   if (!Array.isArray(o) || o.length < 3 || o.length > 4 || !o.every((k) => typeof k === 'string')) return false;
   const parsed = o.map((k) => parseCompoundKey(k));
   if (!parsed.every((c): c is Compound => !!c && isAmount(c))) return false;
   const values = parsed.map((c) => toSmall(c));
-  return values.every((v, i) => v > 0 && (i === 0 || values[i - 1] < v)) && o.includes(compoundKey(answer));
+  return values.every((v, i) => v > 0 && v <= max && (i === 0 || values[i - 1] < v)) && o.includes(compoundKey(answer));
 };
+/** Three numbers in a row with the answer among them (at any place; the old [n − 1, n, n + 1] too), at least 1, at most MAX_CUPS + 1. */
+const isCountOptions = (o: unknown, answer: number): o is number[] =>
+  Array.isArray(o) && o.length === 3 && o.every((n, i) => int(n, 1, MAX_CUPS + 1) && (i === 0 || n === o[i - 1] + 1)) && o.includes(answer);
 const isLitreAmount = (c: unknown, min = 1): c is Compound => isAmount(c) && isCanonical(c) && toSmall(c) >= min;
 
 /** A saved task we can show again (every derived value re-checked), or false. */
@@ -489,7 +600,7 @@ export function isPourTask(raw: unknown): raw is PourTaskAny {
     case 'pour':
       return isVessel(t.left) && isVessel(t.right) && (t.ask === 'more' || t.ask === 'less') && t.answer === sideOf(t.left.cap, t.right.cap, t.ask);
     case 'count':
-      return isVessel(t.vessel) && t.vessel.cap <= MAX_CUPS && t.answer === t.vessel.cap && Array.isArray(t.options) && t.options.join() === [t.answer - 1, t.answer, t.answer + 1].join();
+      return isVessel(t.vessel) && t.vessel.cap <= MAX_CUPS && t.answer === t.vessel.cap && isCountOptions(t.options, t.answer);
     case 'cups':
       return isVessel(t.left) && isVessel(t.right) && t.left.cap <= MAX_CUPS && t.right.cap <= MAX_CUPS && t.answer === sideOf(t.left.cap, t.right.cap);
     case 'big-cup':
@@ -501,9 +612,9 @@ export function isPourTask(raw: unknown): raw is PourTaskAny {
       return big.cap % BIG_CUP === 0 && big.cap / BIG_CUP <= MAX_CUPS && small.cap <= MAX_CUPS && t.answer === sideOf(t.left.cap, t.right.cap) && isSide(t.answer);
     }
     case 'read':
-      return (t.cup === 1000 || t.cup === 3000) && int(t.ml, 50, t.cup) && t.ml % 50 === 0 && (t.cup === 1000 || t.ml % 100 === 0) && isAmountOptions(t.options, readAnswer(t));
+      return (t.cup === 1000 || t.cup === 3000) && int(t.ml, 50, t.cup) && t.ml % 50 === 0 && (t.cup === 1000 || t.ml % 100 === 0) && isAmountOptions(t.options, readAnswer(t), t.cup);
     case 'litre':
-      return isAmountOptions(t.options, ml(1000));
+      return isAmountOptions(t.options, ml(1000), 1000);
     case 'convert':
       return isLitreAmount(t.from, 1000) && t.whole === (t.from.small === 0) && isAmountOptions(t.options, ml(toSmall(t.from)));
     case 'add':
@@ -909,7 +1020,9 @@ export function retryLine(t: PourTaskAny, chosen: string): string {
       const c = parseCompoundKey(chosen);
       if (!c) return '再看一看量杯。';
       const what = amountText(c);
-      const extra = !isCanonical(c) ? `${c.small} 毫升比 1 公升多。` : toSmall(c) < 20 ? `${what}只有一點點。` : '';
+      // a slip written with 公升 and 1000 毫升 or more (2 公升 1200 毫升) says so; an amount in 毫升
+      // only (a slip or a near amount: 1200 毫升) is just named, like every other option
+      const extra = c.big > 0 && !isCanonical(c) ? `${c.small} 毫升比 1 公升多。` : toSmall(c) < 20 ? `${what}只有一點點。` : '';
       return `你選了 ${what}。${extra}「你選的」量杯裡就是 ${what}，和題目的水比一比。`;
     }
   }

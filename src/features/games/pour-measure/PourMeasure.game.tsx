@@ -288,6 +288,8 @@ function PourMeasure({ state, setState, level, record, say, finishPiece }: GameA
       finishPiece(findingLine(s.level));
       return;
     }
+    // seed + 1 with done + 1: seed − done stays the piece's seed, which keeps the
+    // order of its slots (pourTaskFor, pieceSlots), also after a reload
     const nextTask = taskState(s.level, s.seed + 1, done, task);
     setState({ ...nextTask, done, fresh: false, greet: false });
     say(lookLine(nextTask.task));

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   BIG_CUP_VESSEL,
+  MAX_CUPS,
   MAX_LITRES,
   POUR_LEVELS,
   POUR_PIECE,
@@ -24,7 +25,9 @@ import {
   lookLine,
   namesAnswer,
   optionLabel,
+  pieceSlots,
   pourHints,
+  pourSlotTask,
   pourTaskFor,
   readSlips,
   resultCups,
@@ -37,11 +40,24 @@ import {
   type PourTaskAny,
   type SubTask,
 } from './pourMeasure';
-import { amountText, parseCompoundKey, toSmall } from './units';
+import { amountText, compoundKey, parseCompoundKey, toSmall, type Compound } from './units';
 
 const SEEDS = Array.from({ length: 160 }, (_, i) => i + 1);
-const all = (level: number) => SEEDS.flatMap((seed) => Array.from({ length: POUR_PIECE }, (_, slot) => pourTaskFor(level, seed, slot)));
+/** Every slot's task for each seed. */
+const all = (level: number) => SEEDS.flatMap((seed) => Array.from({ length: POUR_PIECE }, (_, slot) => pourSlotTask(level, seed, slot)));
 const optionsOf = (t: PourTaskAny): string[] => ('options' in t ? t.options.map(String) : t.kind === 'big-cup' ? ['fewer', 'same', 'more'] : ['left', 'same', 'right']);
+/** Where the answer sits among the options (0 = the first, the leftmost / smallest). */
+const place = (t: PourTaskAny) => optionsOf(t).indexOf(answerValue(t));
+/** Pieces as the game plays them: the task at position k has the seed pieceSeed + k and follows the one before. */
+function pieces(level: number, count: number): PourTaskAny[][] {
+  return Array.from({ length: count }, (_, i) => {
+    const out: PourTaskAny[] = [];
+    for (let p = 0; p < POUR_PIECE; p++) out.push(pourTaskFor(level, 10 * i + 1 + p, p, out[p - 1]));
+    return out;
+  });
+}
+/** How often each value turns up. */
+const tally = <T>(xs: T[]) => xs.reduce((m, x) => m.set(x, (m.get(x) ?? 0) + 1), new Map<T, number>());
 /** Every text a task can show or say before it is answered (hints 1–4 included). */
 const before = (t: PourTaskAny, poured: number) => [askText(t), lookLine(t), boardLabel(t, { poured }), boardLabel(t, { poured, tags: true }), ...pourHints(t).slice(0, 4)];
 
@@ -53,7 +69,7 @@ describe('倒一倒: the ladder', () => {
   });
 
   it('gives the planned kinds on every rung and slot', () => {
-    const kinds = (level: number, slot: number) => [...new Set(SEEDS.map((s) => pourTaskFor(level, s, slot).kind))].sort();
+    const kinds = (level: number, slot: number) => [...new Set(SEEDS.map((s) => pourSlotTask(level, s, slot).kind))].sort();
     expect([0, 1, 2, 3].map((s) => kinds(0, s))).toEqual([['pour'], ['pour'], ['pour'], ['pour']]);
     expect([0, 1, 2, 3].map((s) => kinds(1, s))).toEqual([['count'], ['cups'], ['big-cup'], ['mixed']]);
     expect([0, 1, 2, 3].map((s) => kinds(2, s))).toEqual([['read'], ['litre'], ['read'], ['read']]);
@@ -65,12 +81,20 @@ describe('倒一倒: the ladder', () => {
       for (const t of all(level)) {
         expect(isPourTask(t), JSON.stringify(t)).toBe(true);
         expect(optionsOf(t)).toContain(answerValue(t));
-        if (t.kind === 'count') expect(t.options).toEqual([t.answer - 1, t.answer, t.answer + 1]);
+        if (t.kind === 'count') {
+          const [lo] = t.options;
+          expect(t.options).toEqual([lo, lo + 1, lo + 2]);
+          expect(lo).toBeGreaterThanOrEqual(1);
+          expect(lo + 2).toBeLessThanOrEqual(MAX_CUPS + 1);
+        }
         if ('options' in t && t.kind !== 'count') {
           const values = t.options.map((k) => toSmall(parseCompoundKey(k)!));
           expect(values).toEqual([...values].sort((a, b) => a - b));
           expect(new Set(values).size).toBe(values.length);
           expect(t.options.length).toBeGreaterThanOrEqual(3);
+          // 「你選的」 is drawn in the same cup: never more than it holds
+          if (t.kind === 'read') expect(Math.max(...values)).toBeLessThanOrEqual(t.cup);
+          if (t.kind === 'litre') expect(Math.max(...values)).toBeLessThanOrEqual(1000);
         }
       }
   });
@@ -78,19 +102,175 @@ describe('倒一倒: the ladder', () => {
   it('a task is not the same as the one before it', () => {
     for (const level of [0, 1, 3])
       for (const seed of SEEDS.slice(0, 40)) {
-        const prev = pourTaskFor(level, seed, 3);
-        expect(taskKey(pourTaskFor(level, seed + 1, 3, prev))).not.toBe(taskKey(prev));
+        const prev = pourSlotTask(level, seed, 3);
+        expect(taskKey(pourSlotTask(level, seed + 1, 3, prev))).not.toBe(taskKey(prev));
       }
   });
 
   it('rejects saved tasks that do not add up', () => {
-    const t = pourTaskFor(3, 5, 1) as AddTask;
+    const t = pourSlotTask(3, 5, 1) as AddTask;
     expect(isPourTask(t)).toBe(true);
     expect(isPourTask({ ...t, options: [...t.options].reverse() })).toBe(false);
     expect(isPourTask({ ...t, a: { big: 12, small: 0 } })).toBe(false);
     expect(isPourTask({ kind: 'read', cup: 1000, ml: 1234, options: ['0:1234', '0:1300', '0:1400'] })).toBe(false);
     expect(isPourTask({ kind: 'pour', left: { shape: 'jar', cap: 3, h: 70 }, right: { shape: 'vase', cap: 5, h: 140 }, ask: 'more', answer: 'left' })).toBe(false);
     expect(isPourTask({ kind: 'rob' })).toBe(false);
+    const count = (options: number[]) => ({ kind: 'count', vessel: { shape: 'kettle', cap: 8, h: 110 }, answer: 8, options });
+    expect(isPourTask(count([9, 10, 11]))).toBe(false); // the answer is not there
+    expect(isPourTask(count([8, 9, 10]))).toBe(false); // more than MAX_CUPS + 1
+    expect(isPourTask(count([6, 8, 9]))).toBe(false); // not in a row
+    expect(isPourTask({ ...count([0, 1, 2]), vessel: { shape: 'kettle', cap: 2, h: 110 }, answer: 2 })).toBe(false); // 0 cups
+    // 「你選的」 is drawn in the task's cup, so no option holds more than the cup
+    expect(isPourTask({ kind: 'read', cup: 1000, ml: 900, options: ['0:800', '0:900', '0:1100'] })).toBe(false);
+    expect(isPourTask({ kind: 'litre', options: ['0:900', '0:1000', '0:1100'] })).toBe(false);
+  });
+
+  it('still loads tasks saved before the answer moved (the old option sets), and the new ones', () => {
+    const old: unknown[] = [
+      { kind: 'count', vessel: { shape: 'kettle', cap: 6, h: 110 }, answer: 6, options: [5, 6, 7] },
+      { kind: 'count', vessel: { shape: 'kettle', cap: 8, h: 110 }, answer: 8, options: [7, 8, 9] },
+      { kind: 'read', cup: 1000, ml: 400, options: ['0:300', '0:350', '0:400', '0:500'] },
+      { kind: 'read', cup: 1000, ml: 350, options: ['0:300', '0:310', '0:350', '0:400'] },
+      { kind: 'read', cup: 3000, ml: 1200, options: ['1:20', '1:100', '1:200', '1:300'] },
+      { kind: 'litre', options: ['0:100', '0:900', '0:1000'] },
+      { kind: 'convert', from: { big: 1, small: 300 }, whole: false, options: ['0:130', '0:301', '0:400', '0:1300'] },
+      { kind: 'convert', from: { big: 2, small: 0 }, whole: true, options: ['0:2', '0:200', '0:2000'] },
+      { kind: 'add', a: { big: 1, small: 300 }, b: { big: 0, small: 500 }, options: ['0:801', '0:900', '1:800'] },
+      { kind: 'add', a: { big: 1, small: 700 }, b: { big: 0, small: 500 }, options: ['1:200', '2:200', '2:1200'] },
+      { kind: 'sub', a: { big: 2, small: 200 }, b: { big: 0, small: 500 }, options: ['1:700', '2:300', '2:700'] },
+    ];
+    for (const t of old) expect(isPourTask(t), JSON.stringify(t)).toBe(true);
+    const fresh: unknown[] = [
+      { kind: 'count', vessel: { shape: 'kettle', cap: 6, h: 110 }, answer: 6, options: [4, 5, 6] },
+      { kind: 'count', vessel: { shape: 'kettle', cap: 6, h: 110 }, answer: 6, options: [6, 7, 8] },
+      { kind: 'read', cup: 1000, ml: 400, options: ['0:400', '0:450', '0:500', '0:550'] },
+      { kind: 'add', a: { big: 1, small: 300 }, b: { big: 0, small: 500 }, options: ['1:800', '1:900', '2:800'] },
+    ];
+    for (const t of fresh) expect(isPourTask(t), JSON.stringify(t)).toBe(true);
+  });
+});
+
+describe('倒一倒: the answer is not always in the same place', () => {
+  // 400 seeds a slot, 400 pieces a rung
+  const MANY = 400;
+  const bySlot = (level: number, slot: number) => Array.from({ length: MANY }, (_, i) => pourSlotTask(level, i + 1, slot));
+  const most = (xs: unknown[]) => Math.max(...tally(xs).values()) / xs.length;
+
+  it('a piece is slot 0 first, then slots 1–3 once each, in an order that changes from piece to piece and stays for the piece', () => {
+    for (const level of [0, 1, 2, 3]) {
+      const orders = Array.from({ length: 60 }, (_, i) => pieceSlots(level, i + 1));
+      for (const o of orders) expect([o[0], [...o.slice(1)].sort().join()]).toEqual([0, '1,2,3']);
+      expect(new Set(orders.map((o) => o.join())).size).toBe(6);
+      expect(pieceSlots(level, 17)).toEqual(pieceSlots(level, 17));
+      // the game's seed is pieceSeed + position, so every task of a piece sees the same order
+      for (let p = 0; p < POUR_PIECE; p++) expect(pourTaskFor(level, 40 + p, p)).toEqual(pourSlotTask(level, 40 + p, pieceSlots(level, 40)[p]));
+    }
+  });
+
+  it('in every slot the answer is at more than one place, and at no place most of the time; only 1 公升 = 1000 毫升 keeps its place', () => {
+    for (const level of [0, 1, 2, 3])
+      for (const slot of [0, 1, 2, 3]) {
+        const tasks = bySlot(level, slot);
+        const places = tasks.map(place);
+        const where = `rung ${level} slot ${slot}: ${JSON.stringify([...tally(places)])}`;
+        if (level === 2 && slot === 1) {
+          // The 1 公升 bottle: 1000 毫升 is the top line of the 1 公升 cup and every option is
+          // drawn in that cup, so the answer is always the largest. The question is the same
+          // every time, and the slot moves around the piece (next test).
+          expect(tasks.every((t) => t.kind === 'litre' && place(t) === optionsOf(t).length - 1), where).toBe(true);
+          continue;
+        }
+        expect(new Set(places).size, where).toBeGreaterThan(1);
+        expect(most(places), where).toBeLessThanOrEqual(0.65);
+      }
+  });
+
+  it('at every position of a piece (after the shuffle) the answer is at more than one place, and so is the kind of task', () => {
+    for (const level of [0, 1, 2, 3]) {
+      const ps = pieces(level, MANY);
+      for (let p = 0; p < POUR_PIECE; p++) {
+        const places = ps.map((piece) => place(piece[p]));
+        const where = `rung ${level} position ${p}: ${JSON.stringify([...tally(places)])}`;
+        expect(new Set(places).size, where).toBeGreaterThan(1);
+        expect(most(places), where).toBeLessThanOrEqual(0.6);
+        if (p > 0 && level > 0) expect(new Set(ps.map((piece) => piece[p].kind)).size, `rung ${level} position ${p}`).toBeGreaterThan(1);
+      }
+    }
+  });
+
+  it('left and right: neither side is always the answer, in any slot (the tall one is on either side)', () => {
+    for (const level of [0, 1])
+      for (const slot of [0, 1, 2, 3]) {
+        const tasks = bySlot(level, slot).filter((t) => t.kind === 'pour' || t.kind === 'cups' || t.kind === 'mixed' || t.kind === 'big-cup');
+        if (!tasks.length) continue;
+        const answers = new Set(tasks.map((t) => answerValue(t)));
+        const ends = tasks[0].kind === 'big-cup' ? ['fewer', 'more'] : ['left', 'right'];
+        for (const end of ends) expect(answers.has(end), `rung ${level} slot ${slot}: ${[...answers]}`).toBe(true);
+        if (level === 0) {
+          const tallLeft = tasks.map((t) => t.kind === 'pour' && t.left.h > t.right.h);
+          expect(new Set(tallLeft).size, `rung 0 slot ${slot}: the tall one on both sides`).toBe(2);
+        }
+      }
+  });
+
+  it('一樣多 is still an answer now and then, at more than one position of a piece, never most of the time', () => {
+    for (const level of [0, 1]) {
+      const ps = pieces(level, MANY);
+      const positions = new Set(ps.flatMap((piece) => piece.flatMap((t, p) => (answerValue(t) === 'same' ? [p] : []))));
+      expect(positions.size, `rung ${level}`).toBeGreaterThan(1);
+      const same = ps.flat().filter((t) => answerValue(t) === 'same').length / ps.flat().length;
+      expect(same).toBeGreaterThan(0.05);
+      expect(same).toBeLessThan(0.34);
+    }
+    // rung 0 slot 1 (等容量不同形狀): the same about half the time, else one cup apart
+    const look = bySlot(0, 1).map((t) => answerValue(t));
+    expect(tally(look).get('same')! / look.length).toBeGreaterThan(0.35);
+    expect(tally(look).get('same')! / look.length).toBeLessThan(0.65);
+  });
+
+  it('amounts and cups: the answer is sometimes the smallest option and sometimes the largest (1 公升 = 1000 毫升 aside)', () => {
+    for (const [level, slot] of [[1, 0], [2, 0], [2, 2], [2, 3], [3, 0], [3, 1], [3, 2], [3, 3]]) {
+      const tasks = bySlot(level, slot);
+      expect(tasks.some((t) => place(t) === 0), `rung ${level} slot ${slot}: smallest`).toBe(true);
+      expect(tasks.some((t) => place(t) === optionsOf(t).length - 1), `rung ${level} slot ${slot}: largest`).toBe(true);
+    }
+  });
+
+  it('every wrong amount is a named slip or a near amount that could be the result (no silly ones)', () => {
+    const near = (t: PourTaskAny, v: number, answer: number): boolean => {
+      const d = Math.abs(v - answer);
+      switch (t.kind) {
+        case 'read':
+          return [1, 2, 3].some((j) => d === j * lineBelow(t.cup, t.ml).tick);
+        case 'convert':
+          return d === 1000 || (!t.whole && (t.from.small % 100 === 0 ? [100, 200] : [50, 100]).includes(d));
+        case 'add':
+          return (d === 100 || d === 1000) && v > toSmall(t.a) && v > toSmall(t.b);
+        case 'sub':
+          return (d === 100 || d === 1000) && v < toSmall(t.a) && v !== toSmall(t.b);
+        default:
+          return false;
+      }
+    };
+    const slips = (t: PourTaskAny): Compound[] =>
+      t.kind === 'read' ? readSlips(t.cup, t.ml) : t.kind === 'convert' ? convertSlips(t.from) : t.kind === 'add' ? addSlips(t.a, t.b) : t.kind === 'sub' ? subSlips(t.a, t.b) : [];
+    let nears = 0;
+    for (const level of [2, 3])
+      for (const t of all(level)) {
+        if (t.kind === 'litre' || t.kind === 'count' || !('options' in t)) continue;
+        const answer = toSmall(answerAmount(t)!);
+        const named = new Set(slips(t).map((c) => compoundKey(c)));
+        for (const k of t.options) {
+          if (k === answerValue(t)) continue;
+          const v = toSmall(parseCompoundKey(k)!);
+          const ok = named.has(k) || near(t, v, answer);
+          if (!named.has(k)) nears++;
+          expect(ok, `${JSON.stringify(t)}: ${k}`).toBe(true);
+        }
+      }
+    expect(nears).toBeGreaterThan(100);
+    // counting cups: the two numbers next to the answer, or the one after them
+    for (const t of all(1)) if (t.kind === 'count') for (const n of t.options) expect(Math.abs(n - t.answer)).toBeLessThanOrEqual(2);
   });
 });
 
@@ -145,7 +325,7 @@ describe('倒一倒: N-2-12 and N-3-15 as written', () => {
   });
 
   it('rung 2 reads the 1 公升 cup in 100s, then 50s, and 公升 with 毫升 on the 3 公升 cup', () => {
-    const tasks = SEEDS.map((s) => [pourTaskFor(2, s, 0), pourTaskFor(2, s, 2), pourTaskFor(2, s, 3)]);
+    const tasks = SEEDS.map((s) => [pourSlotTask(2, s, 0), pourSlotTask(2, s, 2), pourSlotTask(2, s, 3)]);
     for (const [a, b, c] of tasks) {
       if (a.kind !== 'read' || b.kind !== 'read' || c.kind !== 'read') throw new Error('reading tasks');
       expect([a.cup, a.ml % 100]).toEqual([1000, 0]);
@@ -157,14 +337,14 @@ describe('倒一倒: N-2-12 and N-3-15 as written', () => {
   });
 
   it('rung 3 adds with and without regrouping and subtracts both ways', () => {
-    const adds = SEEDS.map((s) => pourTaskFor(3, s, 1) as AddTask);
+    const adds = SEEDS.map((s) => pourSlotTask(3, s, 1) as AddTask);
     expect(adds.every((t) => t.a.small + t.b.small < 1000)).toBe(true);
-    const regroup = SEEDS.map((s) => pourTaskFor(3, s, 2) as AddTask);
+    const regroup = SEEDS.map((s) => pourSlotTask(3, s, 2) as AddTask);
     expect(regroup.every((t) => t.a.small + t.b.small >= 1000)).toBe(true);
-    const subs = SEEDS.map((s) => pourTaskFor(3, s, 3) as SubTask);
+    const subs = SEEDS.map((s) => pourSlotTask(3, s, 3) as SubTask);
     expect(subs.some((t) => t.a.small < t.b.small)).toBe(true);
     expect(subs.some((t) => t.a.small >= t.b.small)).toBe(true);
-    const converts = SEEDS.map((s) => pourTaskFor(3, s, 0));
+    const converts = SEEDS.map((s) => pourSlotTask(3, s, 0));
     expect(converts.some((t) => t.kind === 'convert' && t.whole)).toBe(true);
     expect(converts.some((t) => t.kind === 'convert' && !t.whole && t.from.small === 50)).toBe(true);
   });
@@ -178,7 +358,8 @@ describe('倒一倒: the slips', () => {
     expect(lineBelow(3000, 1200)).toEqual({ below: 1000, ticks: 2, tick: 100 });
     expect(readSlips(1000, 400).map((c) => amountText(c))).toEqual(['300 毫升', '350 毫升', '500 毫升']);
     expect(readSlips(1000, 350).map((c) => amountText(c))).toEqual(['300 毫升', '310 毫升', '400 毫升']);
-    expect(readSlips(3000, 1200).map((c) => amountText(c))).toEqual(['1 公升 100 毫升', '1 公升 20 毫升', '1 公升 300 毫升']);
+    expect(readSlips(3000, 1200).map((c) => amountText(c))).toEqual(['1 公升 100 毫升', '1 公升 20 毫升', '1 公升 300 毫升', '1 公升', '2 公升']);
+    expect(readSlips(3000, 2900).map((c) => amountText(c))).toEqual(['2 公升 800 毫升', '2 公升 90 毫升', '3 公升', '2 公升']);
     expect(levelWords(1000, 400)).toBe('水面在 300 那條線再往上 2 小格');
     expect(levelWords(3000, 1200)).toBe('水面在 1 公升那條線再往上 2 小格');
     expect(levelWords(1000, 100)).toBe('水面在杯底再往上 2 小格');

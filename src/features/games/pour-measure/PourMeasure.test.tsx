@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render } from '@testing-library/react';
 import { useState } from 'react';
 import { SettingsProvider } from '../../settings/SettingsContext';
 import { SpeechProvider } from '../../../components/speech/SpeechProvider';
-import { POUR_PIECE, POUR_SKILLS, answerValue, findingLine, namesAnswer, pourTaskFor, retryLine, type PourTaskAny } from '../../../engine/math/pourMeasure';
+import { POUR_PIECE, POUR_SKILLS, answerValue, findingLine, namesAnswer, pieceSlots, pourSlotTask, pourTaskFor, retryLine, type PourTaskAny } from '../../../engine/math/pourMeasure';
 import type { SkillStatus } from '../../../engine/assessment/skillStatus';
 import type { GameApi } from '../types';
 import { game, maxWork, newPourPiece, readPourState, type PourState } from './PourMeasure.game';
@@ -45,7 +45,7 @@ const pick = (v: string) => fireEvent.click(document.querySelector<HTMLInputElem
 const at = (level: number, seed: number) => newPourPiece(level, seed) as unknown as State;
 /** A state on `level` whose current task is `task` (or slot `slot`'s task). */
 function slotState(level: number, seed: number, slot: number, task?: PourTaskAny): State {
-  return { ...newPourPiece(level, seed), done: slot, task: task ?? pourTaskFor(level, seed, slot), fresh: false } as unknown as State;
+  return { ...newPourPiece(level, seed), done: slot, task: task ?? pourSlotTask(level, seed, slot), fresh: false } as unknown as State;
 }
 const values = (t: PourTaskAny) => ('options' in t ? t.options.map(String) : t.kind === 'big-cup' ? ['fewer', 'same', 'more'] : ['left', 'same', 'right']);
 const radios = (c: HTMLElement) => [...c.querySelectorAll<HTMLInputElement>('input[type=radio]')].map((r) => r.value);
@@ -263,6 +263,34 @@ describe('倒一倒 (pour-measure)', () => {
       expect(st(box).greet).toBe(true);
       unmount();
     }
+  });
+
+  it('a piece goes slot 0 first, then slots 1–3 in the piece\'s own order, the same after a reload', () => {
+    // rung 1 has one kind per slot, so the kinds show the order
+    const KIND = ['count', 'cups', 'big-cup', 'mixed'];
+    const orders = new Set<string>();
+    for (const seed of [11, 12, 13, 14, 15, 16, 17, 18]) {
+      const expected = pieceSlots(1, seed).map((slot) => KIND[slot]);
+      orders.add(expected.join());
+      let saved: State = at(1, seed);
+      const seen: string[] = [];
+      let prev: PourTaskAny | undefined;
+      for (let i = 0; i < POUR_PIECE; i++) {
+        // a new visit for every task: the saved piece goes on where it was
+        const { box, unmount } = mount({ state: saved, level: 1 });
+        const t = st(box).task;
+        seen.push(t.kind);
+        expect(t).toEqual(pourTaskFor(1, seed + i, i, prev));
+        prev = t;
+        pick(answerValue(t));
+        fireEvent.click(btn('確定'));
+        fireEvent.click(btn(i === POUR_PIECE - 1 ? '完成這一小段' : '下一個'));
+        saved = box.state;
+        unmount();
+      }
+      expect(seen).toEqual(expected);
+    }
+    expect(orders.size).toBeGreaterThan(2);
   });
 
   it('with motion off, the water is just there (no move)', () => {

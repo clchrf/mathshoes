@@ -18,7 +18,7 @@ import {
   lookLine,
   optionLabel,
   pourHints,
-  pourTaskFor,
+  pourSlotTask,
   retryLine,
 } from '../../../engine/math/pourMeasure';
 import { amountText } from '../../../engine/math/units';
@@ -79,7 +79,7 @@ export function allPourLines(): string[] {
     add(findingLine(level));
     for (let slot = 0; slot < 4; slot++)
       for (let seed = 1; seed <= 120; seed++) {
-        const t = pourTaskFor(level, seed, slot);
+        const t = pourSlotTask(level, seed, slot);
         [askText(t), lookLine(t), foundLine(t), foundEquation(t), ...pourHints(t)].forEach(add);
         for (const poured of [0, 1, 2, 8]) for (const tags of [false, true]) add(boardLabel(t, { poured, tags }));
         const values = 'options' in t ? t.options.map(String) : t.kind === 'big-cup' ? ['fewer', 'same', 'more'] : ['left', 'same', 'right'];
