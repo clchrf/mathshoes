@@ -82,40 +82,6 @@
 .shop-item__price .num {
   font-size: 2.6rem;
 }
-.coin-tray {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--s-3);
-  width: 100%;
-}
-.coin-tray__side {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-2);
-  padding: var(--s-3);
-  min-height: 120px;
-  border-radius: var(--r-md);
-  background: var(--surface-sunken);
-  min-width: 0;
-}
-.coin-tray__title {
-  font-weight: 800;
-}
-.coin-tray__coins {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-@media (max-width: 420px) {
-  .coin-tray__coins .coin--10 {
-    width: 40px;
-    height: 40px;
-  }
-  .coin-tray__coins .coin--1 {
-    width: 30px;
-    height: 30px;
-  }
-}
 
 /* 公平分配 */
 .share-pile {
@@ -163,7 +129,8 @@
 /* 數字拼圖 */
 .num-cards {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  /* five a row, fewer on a narrow phone with large buttons (never under the button size) */
+  grid-template-columns: repeat(auto-fit, minmax(max(var(--btn-min), calc((100% - 4 * var(--s-2)) / 5)), 1fr));
   gap: var(--s-2);
   width: 100%;
   max-width: 560px;
@@ -192,8 +159,9 @@
   line-height: 1.1;
 }
 .num-card.is-selected {
+  /* chosen: the shared look (soft green, ink frame), not the main-action green */
   border: 3px solid var(--c-ink);
-  background: var(--accent);
+  background: var(--accent-soft);
 }
 .num-card.is-used {
   border-style: dashed;

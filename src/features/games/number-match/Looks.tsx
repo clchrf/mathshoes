@@ -1,5 +1,5 @@
 // The three looks of one number for 同一個數: a numeral, a ten-frame of
-// yellow units (MATH.one, round = a unit), and a 0–10 number line with the
+// green counting balls (the brand 圓球), and a 0–10 number line with the
 // frog standing on one spot. Drawn as SVG with fixed proportions so a card
 // can be small; every picture is aria-hidden — the option / caption around
 // it carries the words (frameWords / lineWords), never the total.

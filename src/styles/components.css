@@ -16,7 +16,9 @@
   line-height: 1.3;
   text-decoration: none;
   cursor: pointer;
-  transition: background var(--dur) var(--ease), transform var(--dur) var(--ease);
+  transition:
+    background-color var(--t-press) var(--ease),
+    transform var(--t-press) var(--ease);
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
@@ -29,22 +31,19 @@
 .btn:active:not(:disabled) {
   transform: translateY(1px);
 }
-.btn:disabled,
-.btn[aria-disabled='true'] {
-  cursor: not-allowed;
-  opacity: 0.45;
-}
 .btn--primary {
   background: var(--accent);
   color: var(--accent-ink);
 }
 .btn--primary:hover:not(:disabled) {
-  background: #a3df55;
+  background: var(--accent-hover);
 }
-.btn--primary:disabled,
-.btn--primary[aria-disabled='true'] {
-  /* "not yet", not "broken": an empty white button with a dashed edge and
-     readable text, instead of a washed-out green one */
+/* One "not yet" look for every button (primary, secondary, ghost): an empty
+   white button with a dashed edge and readable text (5.8:1 or more), not a
+   washed-out one. */
+.btn:disabled,
+.btn[aria-disabled='true'] {
+  cursor: not-allowed;
   opacity: 1;
   background: var(--c-white);
   color: var(--text-muted);
@@ -54,9 +53,20 @@
 }
 .confirm-hint {
   margin: var(--s-2) 0 0;
-  text-align: end;
+  text-align: start;
   color: var(--text-muted);
   font-weight: 700;
+  /* one line on a phone, so the room it keeps (below) stays small */
+  font-size: 0.9rem;
+}
+@media (max-width: 360px) {
+  .confirm-hint {
+    font-size: 0.84rem;
+  }
+}
+/* not needed now, but its room stays, so nothing around it moves */
+.confirm-hint[data-shown='false'] {
+  visibility: hidden;
 }
 .btn--ghost {
   box-shadow: inset 0 0 0 var(--bw) var(--line);
@@ -101,8 +111,9 @@
   line-height: 1.2;
 }
 .btn[aria-pressed='true'] {
+  /* "on" / chosen: the same look as a chosen answer (soft green, ink frame) */
   background: var(--accent-soft);
-  box-shadow: inset 0 0 0 2px var(--accent-strong);
+  box-shadow: inset 0 0 0 2px var(--c-ink);
 }
 .toggle-state {
   display: inline-block;
@@ -233,10 +244,12 @@
   }
 }
 /* Phones: two short rows (logo + 選單, then the two toggles side by side), and the
-   header scrolls away with the page instead of covering a third of the screen. */
+   header scrolls away with the page instead of covering a third of the screen.
+   It stays positioned (relative, z-index 20), so a game's fixed backdrop never
+   paints over it. */
 @media (max-width: 520px) {
   .site-header {
-    position: static;
+    position: relative;
   }
   .site-header__inner {
     padding-inline: var(--s-3);
@@ -250,9 +263,20 @@
     width: 100%;
     gap: var(--s-1);
   }
-  /* Each toggle keeps its label on one line; if two don't fit side by side, they stack. */
+  /* Each toggle keeps its label on one line; if two don't fit side by side, they stack.
+     With zhuyin on 注音 and on the 開／關 chips, a little less padding and no
+     speaker icon (the words say 點擊朗讀) keep both on one row from 360px up. */
   .site-header__quick .btn {
     flex: 1 1 auto;
+    padding-inline: var(--s-2);
+    gap: var(--s-1);
+  }
+  .site-header__quick .btn > svg.icon {
+    display: none;
+  }
+  .site-header__quick .toggle-state {
+    min-width: 0;
+    padding: 0 0.2em;
   }
   .site-header__quick .zy-run {
     flex-wrap: nowrap;
@@ -276,8 +300,18 @@
 }
 
 .site-footer {
+  /* positioned above a game's fixed backdrop (gameShell.css), so it is seen and can be pressed */
+  position: relative;
+  z-index: 1;
   border-top: var(--bw) solid var(--hairline);
   background: var(--surface);
+}
+/* A short screen (a phone on its side, or 200% zoom: 640×400) keeps the whole
+   height for the page: the header scrolls away instead of covering a third of it. */
+@media (max-height: 500px) {
+  .site-header {
+    position: relative;
+  }
 }
 .site-footer__inner {
   max-width: var(--content-max);
@@ -313,15 +347,47 @@
     height: auto;
   }
 }
+/* One speech bubble for every speaker: the pond hosts (world.css
+   .host-line__bubble), the frog (FrogSays), the lesson's question and the
+   town's customers. White, a 1px control line, a tail toward the speaker,
+   the words in the host's size. */
 .frog-says__bubble {
   position: relative;
+  min-width: 0;
+  max-width: 100%;
+  margin-bottom: var(--s-3);
   background: var(--surface);
-  border: var(--bw) solid var(--hairline);
+  border: var(--bw) solid var(--line);
   border-radius: var(--r-lg);
   padding: var(--s-3) var(--s-4);
-  font-size: 1.15rem;
-  font-weight: 700;
-  max-width: 100%;
+  font-size: clamp(1.15rem, 1rem + 0.6vw, 1.45rem);
+  font-weight: var(--fw-title);
+  line-height: 1.55;
+}
+.frog-says__bubble::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  bottom: 18px;
+  width: 14px;
+  height: 14px;
+  background: var(--surface);
+  border-left: var(--bw) solid var(--line);
+  border-bottom: var(--bw) solid var(--line);
+  transform: rotate(45deg);
+}
+@media (max-width: 520px) {
+  /* the full-body frog stands above its bubble: the tail points up */
+  .frog-says--body .frog-says__bubble::before {
+    left: 40px;
+    top: -8px;
+    bottom: auto;
+    border-bottom: 0;
+    border-top: var(--bw) solid var(--line);
+  }
+}
+:root[data-focus='true'] .frog-says:has(.frog-says__frog.is-decorative) .frog-says__bubble::before {
+  display: none;
 }
 :root[data-focus='true'] .frog-says__frog.is-decorative {
   display: none;
@@ -431,7 +497,9 @@ button.tile:hover {
   background: var(--pill-hover);
 }
 .segmented__option input:checked + .segmented__box {
-  background: var(--accent);
+  /* chosen: soft green, ink frame and ✓, like a chosen answer; bright green
+     is kept for the one main action */
+  background: var(--accent-soft);
   box-shadow: inset 0 0 0 2px var(--c-ink);
 }
 .segmented__option input:focus-visible + .segmented__box {
@@ -481,7 +549,7 @@ button.tile:hover {
   border-radius: 50%;
   background: var(--c-ink);
   /* transform, not left: slides on the compositor without re-laying out the row */
-  transition: transform var(--dur) var(--ease);
+  transition: transform var(--t-press) var(--ease);
 }
 .switch__state {
   position: absolute;
@@ -510,14 +578,25 @@ button.tile:hover {
 .choices {
   border: 0;
   margin: 0;
-  padding: 0;
+  /* room under the options for the 答對了／再想想 tag that hangs on the bottom
+     edge: reserved from the start, so confirming moves nothing */
+  padding: 0 0 0.75em;
   min-width: 0;
 }
 .choices__grid {
+  position: relative;
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
   gap: var(--s-3);
+  row-gap: max(var(--s-3), 1.1em);
+}
+/* Under the options (they are positioned and come later): the gaps between
+   them. A tap there is caught here and does nothing, instead of the browser
+   moving it onto the nearest answer. */
+.choices__gaps {
+  position: absolute;
+  inset: 0;
 }
 @media (max-width: 400px) {
   .choices__grid {
@@ -565,6 +644,61 @@ button.tile:hover {
   font-size: 0.85rem;
   font-weight: 800;
 }
+/* After 確定: the tag hangs on the option's bottom edge, out of the flow
+   (.choices reserves the room below), so nothing moves. The selector is strong
+   enough to keep games' narrow-screen rules from wrapping it. */
+.choices .choice > .choice__mark {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  translate: -50% 50%;
+  z-index: 1;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  padding: 1px 3px;
+  border: 2px solid var(--c-ink);
+  border-radius: var(--r-pill);
+  background: var(--accent);
+  color: var(--c-ink);
+  line-height: 1.3;
+}
+/* tight, so the words fit under the narrowest option (three side by side on a 320px phone) */
+.choices .choice > .choice__mark .zy-run {
+  flex-wrap: nowrap;
+  column-gap: 0;
+}
+.choices .choice > .choice__mark .zy-unit {
+  margin-inline-end: 0.12em;
+}
+.choices .choice > .choice__mark .zy-unit:last-child {
+  margin-inline-end: 0;
+}
+/* A 320px phone, three answers side by side: the tag must stay inside its
+   answer. It gives up its side padding and most of the room between pairs, and
+   only here its zhuyin may go under the 8px floor (zhuyin.css), to 6px —
+   still larger than the 4.5px it was. The corner badge shows the same mark. */
+@media (max-width: 360px) {
+  .choices .choice > .choice__mark {
+    --zy-min: 6px;
+    padding-inline: 1px;
+  }
+  .choices .choice > .choice__mark .zy-unit {
+    margin-inline-end: 0.04em;
+  }
+  .choices .choice > .choice__mark .zy-col {
+    margin-inline-start: 0.05em;
+  }
+}
+.choices .choice > .choice__mark--retry {
+  border-style: dashed;
+  background: var(--surface);
+}
+/* 再想想: the option goes back to white with a dashed frame (shape, not colour) */
+.choice.is-retry {
+  border-style: dashed;
+  background: var(--surface);
+  box-shadow: none;
+}
 .choice__badge {
   position: absolute;
   top: -10px;
@@ -579,6 +713,12 @@ button.tile:hover {
   color: var(--c-white);
   box-shadow: 0 0 0 3px var(--surface);
   pointer-events: none;
+}
+/* after 確定, 再想想: a try-again arrow in a white, dashed ring (not the check) */
+.choice__badge--retry {
+  border: 2px dashed var(--c-ink);
+  background: var(--surface);
+  color: var(--c-ink);
 }
 /* Narrow phones: three options side by side still fit two characters with zhuyin on one line. */
 @media (max-width: 400px) {
@@ -595,10 +735,13 @@ button.tile:hover {
   gap: var(--s-3);
   margin-top: var(--s-4);
 }
-/* 重新選｜確定 keep their labels on one line; on a narrow card 確定 moves to
-   its own row, still on the right (forward is always on the right). */
+/* 重新選｜確定 keep their labels on one line and stay side by side: on a narrow
+   card (a 320px phone) each puts its icon above its label, as the lesson bar
+   does; only if even that cannot fit does 確定 move to its own row, still on
+   the right (forward is always on the right). */
 :is(.choice-task__actions, .pick-confirm__actions) {
   flex-wrap: wrap;
+  container: actions / inline-size;
 }
 :is(.choice-task__actions, .pick-confirm__actions) > .btn {
   flex: none;
@@ -608,8 +751,18 @@ button.tile:hover {
   margin-inline-start: auto;
 }
 @media (max-width: 420px) {
+  :is(.choice-task__actions, .pick-confirm__actions) {
+    gap: var(--s-2);
+  }
   :is(.choice-task__actions, .pick-confirm__actions) > .btn {
     padding-inline: var(--s-3);
+  }
+}
+@container actions (max-width: 300px) or (max-width: 14em) {
+  :is(.choice-task__actions, .pick-confirm__actions) > .btn {
+    flex-direction: column;
+    gap: 2px;
+    padding: var(--s-1) var(--s-2);
   }
 }
 
@@ -782,7 +935,10 @@ button.tile:hover {
   margin: 0;
 }
 .preparing-page {
-  min-height: 60vh;
+  /* a whole screen: the footer stays below the fold while the page loads, so it
+     never flashes up and jumps away when the page arrives */
+  min-height: 100vh;
+  min-height: 100dvh;
 }
 
 /* ErrorBoundary: a calm note when a page cannot be shown */

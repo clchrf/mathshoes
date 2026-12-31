@@ -111,7 +111,7 @@ describe('皮夾 (big-bills)', () => {
     expect(pick({ C10: 2, C11: 2 })).toBe(2);
     expect(pick({ C10: 2, C11: 2, C12: 2 })).toBe(3);
     expect(pick({ C10: 2, C11: 2 }, (id) => (id === 'C11' ? 'practice' : 'emerging'))).toBe(1);
-    expect(game.pickLevel?.(() => 'emerging', (id) => rightAnswers({ C10: { supported: 2 } }[id]))).toBe(1);
+    expect(game.pickLevel?.(() => 'emerging', (id) => rightAnswers({ C10: { supported: 2, firstTry: 2 } }[id]))).toBe(1);
   });
 
   it('數大錢: four numbers small → large; the number of bills gets its observation and is recorded once', () => {
@@ -124,7 +124,7 @@ describe('皮夾 (big-bills)', () => {
     pick(t.money.length);
     fireEvent.click(btn('確定'));
     expect(st(box).correct).toBe(false);
-    expect(box.say).toHaveBeenLastCalledWith(expect.stringMatching(/是皮夾裡有幾張紙鈔|一共有幾張、幾個/), 'hint');
+    expect(box.say).toHaveBeenLastCalledWith(expect.stringMatching(/皮夾裡有 \d+ 張紙鈔|一共有幾張、幾個/), 'hint');
     expect(box.say.mock.lastCall?.[0]).not.toMatch(/答錯/);
     fireEvent.click(btn('重新選'));
     pick(t.money.length);

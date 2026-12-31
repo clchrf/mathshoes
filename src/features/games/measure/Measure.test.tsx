@@ -105,13 +105,18 @@ describe('量一量 (measure)', () => {
     expect(pick({ B7: 2, B8: 2 }, (id) => (id === 'B8' ? 'practice' : 'emerging'))).toBe(1);
   });
 
-  it('a right answer after a hint counts toward the next rung (owner decision 2026-12-23)', () => {
-    type Rec = { independent?: number; supported?: number };
+  it('a right answer on the first 確定 counts toward the next rung, after a hint too (owner decisions 2026-12-23, 2026-12-25)', () => {
+    type Rec = { independent?: number; supported?: number; firstTry?: number };
     const pick = (recs: Record<string, Rec>) => game.pickLevel?.(() => 'emerging', (id) => rightAnswers(recs[id]));
-    expect(pick({ B7: { supported: 1 } })).toBe(0);
+    expect(pick({ B7: { supported: 1, firstTry: 1 } })).toBe(0);
+    expect(pick({ B7: { independent: 1, supported: 1, firstTry: 2 } })).toBe(1);
+    expect(pick({ B7: { supported: 2, firstTry: 2 } })).toBe(1);
+    expect(pick({ B7: { supported: 2, firstTry: 2 }, B8: { independent: 1, supported: 1, firstTry: 2 } })).toBe(2);
+    // right only after wrong tries: recorded, but not a step up
+    expect(pick({ B7: { supported: 3, firstTry: 0 } })).toBe(0);
+    expect(pick({ B7: { independent: 1, supported: 3, firstTry: 1 } })).toBe(0);
+    // records from before the count keep their old count (no child loses a rung)
     expect(pick({ B7: { independent: 1, supported: 1 } })).toBe(1);
-    expect(pick({ B7: { supported: 2 } })).toBe(1);
-    expect(pick({ B7: { supported: 2 }, B8: { independent: 1, supported: 1 } })).toBe(2);
   });
 
   it('not lined up: no answers until 對齊左邊, then 上面｜一樣長｜下面 in that order', () => {

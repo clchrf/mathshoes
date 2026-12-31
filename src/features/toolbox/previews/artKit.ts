@@ -1,11 +1,13 @@
 // Constants and the timing helper shared by every tile picture.
+import { FROG as FROG_PALETTE, NEUTRAL } from '../../../design/palette';
+
 import type { CSSProperties } from 'react';
 
-export const INK = '#171A16';
-export const FROG = '#91D63B';
-export const BALL_EDGE = '#5C9A2C';
-export const DARK = '#41682B';
-export const GRID = '#878C82';
+export const INK = NEUTRAL.ink;
+export const FROG = FROG_PALETTE.body;
+export const BALL_EDGE = FROG_PALETTE.rim;
+export const DARK = FROG_PALETTE.deep;
+export const GRID = NEUTRAL.grid;
 /** the one outline width of every picture (see DESIGN_SYSTEM.md, tile previews) */
 export const OUTLINE = 3.2;
 

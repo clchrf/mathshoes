@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Zh } from '../zhuyin/ZhuyinText';
 import { Button } from '../accessibility/Button';
 import { useSpeech } from '../speech/SpeechProvider';
@@ -41,6 +41,36 @@ export function ExplainerPlayer({ def, onClose }: { def: ExplainerDef; onClose?:
   const last = def.frames.length - 1;
   const frame = def.frames[index];
   const first = useRef(true);
+
+  // Every frame gets the room of the tallest picture and the longest caption,
+  // so 上一格／下一格 never move under the child's finger. The frames are laid
+  // out once, hidden and still, to measure them; again when the width changes
+  // (turning the phone, a bigger text size) or the fonts arrive.
+  const measureRef = useRef<HTMLDivElement>(null);
+  const roomRef = useRef<HTMLDivElement>(null);
+  const [room, setRoom] = useState<{ picture: number; caption: number } | null>(null);
+  const [measuring, setMeasuring] = useState(true);
+  useLayoutEffect(() => {
+    const box = measureRef.current;
+    if (!measuring || !box) return;
+    const tallest = (sel: string) => Math.max(0, ...[...box.querySelectorAll<HTMLElement>(sel)].map((el) => Math.ceil(el.getBoundingClientRect().height)));
+    setRoom({ picture: tallest('.explainer__picture'), caption: tallest('.explainer__caption') });
+    setMeasuring(false);
+  }, [measuring]);
+  useEffect(() => {
+    const box = roomRef.current;
+    if (!box) return;
+    let width = box.clientWidth;
+    let alive = true;
+    const again = () => alive && setMeasuring(true);
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => box.clientWidth !== width && ((width = box.clientWidth), again())) : null;
+    ro?.observe(box);
+    document.fonts?.ready.then(again, () => {});
+    return () => {
+      alive = false;
+      ro?.disconnect();
+    };
+  }, []);
 
   // Read the caption of each new frame (obeys the speech mode: silent in 按喇叭才念).
   useEffect(() => {
@@ -85,11 +115,29 @@ export function ExplainerPlayer({ def, onClose }: { def: ExplainerDef; onClose?:
         {onClose && <Button label="關閉動畫說明" icon="close" iconOnly variant="ghost" onClick={onClose} />}
       </div>
 
-      <div className="explainer__stage" key={`${index}-${round}`}>
-        <div className="explainer__picture">{frame.render()}</div>
-        <p className="explainer__caption" aria-live="polite">
-          <Zh speak={frame.speech ?? frame.caption}>{frame.caption}</Zh>
-        </p>
+      <div className="explainer__room" ref={roomRef}>
+        {/* Only what changes moves: the parts of the picture that differ carry
+            their own ex-* motion, so the rest of the picture never blinks. */}
+        <div className="explainer__stage" key={`${index}-${round}`}>
+          <div className="explainer__picture" style={room ? { minHeight: room.picture } : undefined}>
+            {frame.render()}
+          </div>
+          <p className="explainer__caption" aria-live="polite" style={room ? { minHeight: room.caption } : undefined}>
+            <Zh speak={frame.speech ?? frame.caption}>{frame.caption}</Zh>
+          </p>
+        </div>
+        {measuring && (
+          <div className="explainer__measure" ref={measureRef} aria-hidden="true" inert>
+            {def.frames.map((f, i) => (
+              <div className="explainer__stage" key={i}>
+                <div className="explainer__picture">{f.render()}</div>
+                <p className="explainer__caption">
+                  <Zh>{f.caption}</Zh>
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       <ol className="explainer__dots" aria-hidden="true">

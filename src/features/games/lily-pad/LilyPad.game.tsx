@@ -53,7 +53,7 @@ function taskLine(s: LilyState): string {
 
 function LilyPadGame(api: GameApi) {
   const motion = useMotionAllowed();
-  const { stop } = useSpeech();
+  const { stop, say: speak } = useSpeech();
   const [boot] = useState(() => (readLilyState(api.state) ? null : startLily(api.state, api.level, Math.random)));
   const s: LilyState = readLilyState(api.state) ?? boot ?? startLily(undefined, api.level, Math.random);
   const primaryRef = useRef<HTMLButtonElement>(null);
@@ -79,7 +79,7 @@ function LilyPadGame(api: GameApi) {
   }, [boot, say]);
 
   useEffect(() => {
-    if (focusPrimary.current) primaryRef.current?.focus();
+    if (focusPrimary.current) primaryRef.current?.focus({ preventScroll: true });
     focusPrimary.current = false;
   });
 
@@ -111,10 +111,10 @@ function LilyPadGame(api: GameApi) {
     save(next);
     if (matched) {
       focusPrimary.current = true;
-      setTimeout(() => api.say(`對，這是 ${t.n}。${describePosition(t.n, max)}`, 'happy'), 0);
+      api.say(`對，這是 ${t.n}。${describePosition(t.n, max)}`, 'happy');
     } else {
       const line = `${s.selected} 在這裡，和荷葉${gapLabel(s.selected, t.n)}。再看看！`;
-      setTimeout(() => api.say(line, 'thinking'), 0);
+      api.say(line, 'thinking');
     }
   };
 
@@ -258,7 +258,17 @@ function LilyPadGame(api: GameApi) {
         />
       )}
 
-      {(placing || reading) && <HintHand hints={hints} level={s.hint} onLevel={(lv) => save(hintAt(s, lv))} />}
+      {(placing || reading) && (
+        <HintHand
+          hints={hints}
+          level={s.hint}
+          onLevel={(lv) => {
+            save(hintAt(s, lv));
+            // read like every other game's hint (the speech preference decides)
+            speak(hints[lv - 1], 'content');
+          }}
+        />
+      )}
 
       {shown && (
         <div className="lp__next">

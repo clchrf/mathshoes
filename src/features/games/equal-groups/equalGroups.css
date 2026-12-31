@@ -31,6 +31,8 @@
 .eg-pic__caption {
   font-weight: 800;
   text-align: center;
+  /* room for the found caption (one line longer), so the question below never jumps */
+  min-height: calc(2lh + 0.35em);
 }
 
 /* one box per group; boxes wrap on a phone, in reading order */
@@ -60,24 +62,27 @@
 }
 /* a box of eggs looks like the market's egg box */
 .eg-group--egg .eg-group__box {
-  background: #eaf5db;
+  background: var(--accent-soft);
 }
 .eg-thing {
   display: block;
 }
 /* the running total under a group (hint 3, and after the answer) */
 .eg-group__tag {
-  min-height: 1.6em;
+  /* one line and its frame (border-box), so the number arrives without moving anything */
+  min-height: calc(1.6em + 4px);
   min-width: 2.2em;
   font-size: 1.2rem;
   font-weight: 800;
   line-height: 1.6;
   text-align: center;
+  /* the frame is there (unseen) before the number comes, so nothing below moves */
+  border: 2px dashed transparent;
+  border-radius: 999px;
+  padding-inline: 6px;
 }
 .eg-group__tag:not(:empty) {
-  border-radius: 999px;
-  border: 2px dashed var(--c-ink, #1d2522);
-  padding-inline: 6px;
+  border-color: var(--c-ink, #1d2522);
 }
 
 /* ---------- the frogs ---------- */
@@ -105,15 +110,15 @@
   width: 100%;
   height: auto;
 }
-/* the turn: once, from the old direction; --dur is 0 when motion is off, so it simply appears */
+/* the turn: once, from the old direction (one explaining step long); the tokens are 0 when motion is off, so it simply appears */
 .eg-array__turn[data-spin='turn'] {
-  animation: eg-turn calc(var(--dur) * 5) var(--ease-out, ease-out) 1 both;
+  animation: eg-turn var(--t-explain) var(--ease-in-out) 1 both;
 }
 .eg-array__turn[data-spin='back'] {
-  animation: eg-turn-back calc(var(--dur) * 5) var(--ease-out, ease-out) 1 both;
+  animation: eg-turn-back var(--t-explain) var(--ease-in-out) 1 both;
 }
 .eg-array__turn[data-spin] .eg-array__row {
-  animation: m-fade calc(var(--dur) * 2) var(--ease-out, ease-out) calc(var(--dur) * 5) 1 both;
+  animation: m-fade var(--t-change) var(--ease-out) var(--t-explain) 1 both;
 }
 @keyframes eg-turn {
   from {
@@ -148,19 +153,6 @@
 }
 .eg__ask:focus {
   outline: none;
-}
-.eg__found {
-  display: grid;
-  gap: var(--s-3);
-  justify-items: start;
-}
-.eg__found-line {
-  margin: 0;
-  font-weight: 700;
-}
-/* forward is always on the right (CLAUDE.md §5) */
-.eg__found > .btn {
-  justify-self: end;
 }
 
 /* answers: one row, small → large, each label on one line */

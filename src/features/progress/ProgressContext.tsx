@@ -75,7 +75,8 @@ export const EMPTY_LESSON: LessonProgress = { stepIndex: 0, completed: false, do
 interface ProgressContextValue {
   progress: Progress;
   /** context: where it happened (lesson:<id>, game:<id>…), for the two-activities rule */
-  recordSkills: (skillIds: string[], result: ObservationResult, context?: string) => void;
+  /** `firstTry`: the answer was right on the task's first 確定 (counts toward a game's next rung) */
+  recordSkills: (skillIds: string[], result: ObservationResult, context?: string, firstTry?: boolean) => void;
   updateLesson: (lessonId: string, fn: (p: LessonProgress) => LessonProgress) => void;
   resetLesson: (lessonId: string) => void;
   setAssessment: (a: AssessmentRecord | null) => void;
@@ -102,11 +103,11 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     saveJSON('progress', progress);
   }, [progress]);
 
-  const recordSkills = useCallback((skillIds: string[], result: ObservationResult, context?: string) => {
+  const recordSkills = useCallback((skillIds: string[], result: ObservationResult, context?: string, firstTry?: boolean) => {
     setProgress((p) => {
       const skills = { ...p.skills };
       const at = Date.now();
-      for (const id of skillIds) skills[id] = addObservation(skills[id], result, at, context);
+      for (const id of skillIds) skills[id] = addObservation(skills[id], result, at, context, firstTry);
       return { ...p, skills };
     });
   }, []);

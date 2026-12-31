@@ -7,7 +7,7 @@ import { readJourneyDay, type JourneyDay } from './dayRecord';
 
 export { loadDayClock, saveJourneyDay, type JourneyDay } from './dayRecord';
 
-/** Today's saved plan, or null (another day, or it points at activities that no longer exist). */
+/** Today's saved plan, or null (another day, or it points at activities that no longer exist or are 試用中 now). */
 export function loadJourneyDay(now: number): JourneyDay | null {
-  return readJourneyDay(now, (id) => !!ACTIVITY_BY_ID[id]);
+  return readJourneyDay(now, (id) => !!ACTIVITY_BY_ID[id] && !ACTIVITY_BY_ID[id].trial);
 }

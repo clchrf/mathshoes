@@ -139,7 +139,7 @@ function PackAndShare({ state, setState, level, record, say, finishPiece }: Game
     const el = f === 'ask' ? askRef.current : f === 'next' ? nextRef.current : f === 'step' ? stepRef.current : null;
     if (!el) return;
     focus.current = null;
-    el.focus();
+    el.focus({ preventScroll: true });
   });
 
   useEffect(() => {
@@ -163,7 +163,8 @@ function PackAndShare({ state, setState, level, record, say, finishPiece }: Game
   const lastOfPiece = s.done + 1 >= PACK_PIECE;
   const label = pictureLabel(task, solved);
   const tags = bagTags(task, s.steps, s.hint, solved);
-  const status = solved ? null : statusLine(task, s.steps, s.last);
+  // once found the line stays, hidden, so the question below never jumps up
+  const status = statusLine(task, s.steps, s.last);
 
   const step = () => {
     if (solved || s.steps >= max) return;
@@ -218,7 +219,7 @@ function PackAndShare({ state, setState, level, record, say, finishPiece }: Game
         <div key={`${s.done}:${taskKey(task)}`} className="pk__stage">
           <PackPicture t={task} steps={s.steps} hint={s.hint} solved={solved} label={label} fromStep={fromStep} tags={tags} srTags={tagsWords(task, s.steps, s.hint, solved)} />
           {status && (
-            <p className="pk__status" aria-live="polite">
+            <p className={`pk__status${solved ? ' is-spent' : ''}`} aria-live="polite" aria-hidden={solved || undefined}>
               <Zh speak>{status}</Zh>
             </p>
           )}
@@ -252,8 +253,8 @@ function PackAndShare({ state, setState, level, record, say, finishPiece }: Game
             onConfirm={confirmPick}
           />
           {solved ? (
-            <div className="pk__found">
-              <p className="pk__found-line" data-speak={found} data-speak-kind="content">
+            <div className="pk__found game-found">
+              <p className="pk__found-line game-found__line" data-speak={found} data-speak-kind="content">
                 {sentenceParts(found).map((part, i) =>
                   part.eq ? (
                     <span key={i} className="pk-eq">

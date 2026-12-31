@@ -195,12 +195,17 @@ export function EpisodePlayer({ episode, save, onSave, onRecord, onFinish, onExi
 
       <div className="theater-controls">
         <Button label="上一格" icon="arrow-left" size="lg" onClick={() => go(st.frame - 1)} disabled={st.frame === 0} />
-        <Button label="重看" icon="replay" variant="ghost" size="lg" onClick={replay} disabled={st.frame === 0} />
         {isLast && onExit ? (
           <Button label={exitLabel} iconAfter="arrow-right" variant="primary" size="lg" onClick={onExit} className="theater-exit" />
         ) : (
           <Button label="下一格" iconAfter="arrow-right" variant="primary" size="lg" onClick={() => go(st.frame + 1)} disabled={isLast || blocked} />
         )}
+      </div>
+      {/* Leaving and starting over sit in their own row at the bottom left, well
+          away from 下一格 (pressed again and again), and come last when scanning. */}
+      <div className="theater-tools" data-scan-group="tools">
+        {onExit && !isLast && <Button label={exitLabel} icon="arrow-left" variant="ghost" onClick={onExit} />}
+        <Button label="重看" icon="replay" variant="ghost" onClick={replay} disabled={st.frame === 0} />
       </div>
     </section>
   );

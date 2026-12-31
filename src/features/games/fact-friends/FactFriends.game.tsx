@@ -203,8 +203,8 @@ function FactFriends({ state, setState, level, record, say, finishPiece }: GameA
             onConfirm={confirm}
           />
           {solved ? (
-            <div className="ff__found">
-              <p className="ff__found-line">
+            <div className="ff__found game-found">
+              <p className="ff__found-line game-found__line">
                 <Zh speak>{found}</Zh>
               </p>
               <Button label={lastOfPiece ? '完成這一小段' : '下一個'} iconAfter="arrow-right" variant="primary" size="lg" onClick={next} />

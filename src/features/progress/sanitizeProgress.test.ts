@@ -52,4 +52,17 @@ describe('saved learning records in any shape never break the site', () => {
     expect(readTimer('x')).toEqual(INITIAL_TIMER);
     expect(readTimer({ activeMs: 'a', lastTick: 5, restStartedAt: -1, remindAtMs: 7 })).toEqual({ activeMs: 0, lastTick: 5, restStartedAt: null, remindAtMs: 7 });
   });
+  it('keeps the count of answers right on the first try, so a reload does not change the games’ step-up', () => {
+    const p = sanitizeProgress({
+      version: 1,
+      skills: { A1: { independent: 3, supported: 1, incorrect: 2, skipped: 0, firstTry: 2 }, A2: { independent: 1, supported: 0, firstTry: 9 }, A3: { independent: 2, firstTry: 'x' } },
+      lessons: {},
+      recent: [],
+    });
+    expect(p.skills.A1.firstTry).toBe(2);
+    // never more than the right answers
+    expect(p.skills.A2.firstTry).toBe(1);
+    // not a number: left out (old records count every right answer, as before)
+    expect(p.skills.A3.firstTry).toBeUndefined();
+  });
 });

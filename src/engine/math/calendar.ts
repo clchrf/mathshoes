@@ -487,16 +487,14 @@ export function retryLine(t: CalendarTask, chosen: string): string {
       const you = `你選了 ${valueWord(c)}。`;
       if (cm !== t.cal.month) return `${you}${valueWord(c)}是 ${monthWord(cm)}裡的一天。這一頁月曆是幾月，要看最上面寫的字。`;
       const wd = weekdayOf(t.cal, t.day);
-      if (cd === wd) return `${you}最上面一排寫的是星期幾，「${WEEKDAY_CHARS[cd]}」是${weekdayWord(cd)}，不是 ${dayWord(cd)}。幾日要看圈起來的格子裡寫的數。`;
+      if (cd === wd) return `${you}「${WEEKDAY_CHARS[cd]}」是${weekdayWord(cd)}。幾日要看圈起來的格子裡的數。`;
       return `${you}${dayWord(cd)}的格子沒有圈起來。找到圈起來的那一格，看格子裡寫的數。`;
     }
     case 'weekday': {
       const d = t.day;
       const row = rowOf(t.cal, d) + 1;
       const you = `你選了${weekdayWord(c)}。`;
-      const look = `從 ${dayWord(d)}的格子往上看，最上面一排寫的字才是星期幾。`;
-      if (c === row) return `${you}${dayWord(d)}在月曆的第 ${row} 排，第幾排不是星期幾。${look}`;
-      if (c === d) return `${you}${dayWord(d)}的 ${d} 是幾日，不是星期幾。${look}`;
+      if (c === row || c === d) return `${you}從 ${dayWord(d)}的格子往上看，最上面的字才是星期幾。`;
       return `${you}從 ${dayWord(d)}的格子往上看，最上面寫的是「${WEEKDAY_CHARS[c]}」嗎？`;
     }
     case 'week': {

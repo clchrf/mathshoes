@@ -379,9 +379,9 @@ export function clockHints(t: ClockTask): string[] {
         night: '天黑了，太陽下山了。下午過了以後，是什麼時候？',
       };
       const full: Record<DayPart, string> = {
-        morning: '太陽在左邊，還沒爬到最高（中午），是上午。',
+        morning: '太陽在左邊，還沒爬到最高的地方，是上午。',
         noon: '太陽在最高的地方，是中午。',
-        afternoon: '太陽已經過了最高的地方（中午），往右邊下去，是下午。',
+        afternoon: '太陽已經過了最高的地方，往右邊下去，是下午。',
         night: '天黑了，太陽下山了，是晚上。',
       };
       return [
@@ -496,7 +496,7 @@ export function retryLine(t: ClockTask, chosen: string, turns = 0): string {
     }
     case 'hours': {
       const c = Number(chosen);
-      if (c === t.answer + 1) return `從 ${t.from} 到 ${t.to}，數字有 ${c} 個。可是過了幾個小時，要數短針跳了幾次：從一個數字跳到下一個數字，才是 1 個小時。`;
+      if (c === t.answer + 1) return `從 ${t.from} 到 ${t.to}，數字有 ${c} 個。過了幾個小時，要數短針跳了幾次。`;
       return `再數一次短針跳了幾次：從 ${t.from} 點開始，每跳一次是 1 個小時，一直跳到 ${t.to} 點。`;
     }
   }

@@ -33,13 +33,13 @@ async function start(page: Page, shown: string[], settings: Record<string, unkno
   );
   await stubSpeech(page);
   await page.goto('/go/clock-minutes');
-  await page.locator('.cm').waitFor();
+  await page.locator('.cmin').waitFor();
 }
 
 /** Every name, speech text and visible text outside the answer options and the clock's numerals (hint marks included). */
 const exposed = (page: Page) =>
   page.evaluate(() => {
-    const root = document.querySelector('main .cm')!.cloneNode(true) as HTMLElement;
+    const root = document.querySelector('main .cmin')!.cloneNode(true) as HTMLElement;
     root.querySelectorAll('.choices, [data-numeral]').forEach((e) => e.remove());
     const parts: string[] = [];
     const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -96,11 +96,11 @@ test('幾點幾分 長針和幾分: minutes small → large; nothing names them 
     await expect(page.locator('[data-minute-label="?"]')).toHaveCount(1);
     if (i === 0) {
       // tap the clock: it says what any clock has, not the time
-      await page.locator('.cm-board').click();
+      await page.locator('.cmin-board').click();
       await expect.poll(async () => (await spoken(page)).some((t) => t.startsWith('一個時鐘'))).toBe(true);
     }
     await answerByKeyboard(page, answerOf(s.task));
-    await expect(page.locator('.cm__found-line')).toContainText(`課本上寫成 ${hourOf(s.task.at!)} 時 ${m} 分`);
+    await expect(page.locator('.cmin__found-line')).toContainText(`課本上寫成 ${hourOf(s.task.at!)} 時 ${m} 分`);
     await expect(btn(page, i === 3 ? '完成這一小段' : '下一個')).toBeFocused();
     await page.keyboard.press('Enter');
   }
@@ -131,7 +131,7 @@ test('幾點幾分 5 分 5 分: the next hour (2:50 → 3 點 50 分) gets a kin
       await btn(page, '重新選').click();
     }
     await answerByKeyboard(page, answerOf(s.task));
-    await expect(page.locator('.cm__found-line')).toContainText(`是 ${timeWord(s.task.at!)}`);
+    await expect(page.locator('.cmin__found-line')).toContainText(`是 ${timeWord(s.task.at!)}`);
     await page.keyboard.press('Enter');
   }
 });
@@ -145,7 +145,7 @@ test('幾點幾分 數到 1 分: hint 4 dots the small ticks; nothing names the 
   await expect(page.locator('[data-mark="tick-dot"]')).toHaveCount(minuteOf(s.task.at!) % 5);
   expect(leaks(s.task, await exposed(page))).toBe(false);
   await answerByKeyboard(page, answerOf(s.task));
-  await expect(page.locator('.cm__found-line')).toContainText(`是 ${timeWord(s.task.at!)}`);
+  await expect(page.locator('.cmin__found-line')).toContainText(`是 ${timeWord(s.task.at!)}`);
 });
 
 test('幾點幾分 撥時鐘: 往回 on the left, 往前 on the right, 5 分 above 1 分; set four times with the keyboard; a piece ends with one finding', async ({ page }) => {
@@ -168,7 +168,7 @@ test('幾點幾分 撥時鐘: 往回 on the left, 往前 on the right, 5 分 abo
     expect(Number(await page.locator('svg.clock-face').getAttribute('data-hour-angle'))).not.toBe(before);
     await btn(page, '撥好了').focus();
     await page.keyboard.press('Enter');
-    await expect(page.locator('.cm__found-line')).toContainText(`是 ${timeWord(s.task.to!)}，課本上寫成`);
+    await expect(page.locator('.cmin__found-line')).toContainText(`是 ${timeWord(s.task.to!)}，課本上寫成`);
     await page.keyboard.press('Enter'); // 下一個 / 完成這一小段 has the focus
   }
   await expect(btn(page, '再一小段')).toBeVisible();
@@ -187,7 +187,7 @@ test('幾點幾分: the tile is on the 規律花園 page, next to 花園時鐘',
   expect(order.indexOf('clock-minutes')).toBe(order.indexOf('garden-clock') + 1);
   await tile.locator('.world-tile__pick').click();
   await tile.locator('a[href^="/go/clock-minutes"]').click();
-  await page.locator('.cm').waitFor();
+  await page.locator('.cmin').waitFor();
 });
 
 /** Each answer's label fits inside its button; returns the buttons' boxes. */
@@ -251,15 +251,15 @@ test('幾點幾分 on a 320px phone: the three times stack, small → large from
 test('幾點幾分 on a 320px phone: 往回｜往前 5 分 and 1 分 fit two by two, every word whole', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await start(page, ['G10', 'G11', 'G12']);
-  await page.locator('.cm__turns').waitFor();
-  const buttons = await page.locator('.cm__turns .btn').evaluateAll((els) => els.map((b) => ({ inside: b.scrollWidth <= b.clientWidth + 1, left: Math.round(b.getBoundingClientRect().left), top: Math.round(b.getBoundingClientRect().top), right: b.getBoundingClientRect().right, h: b.getBoundingClientRect().height, w: b.getBoundingClientRect().width })));
+  await page.locator('.cmin__turns').waitFor();
+  const buttons = await page.locator('.cmin__turns .btn').evaluateAll((els) => els.map((b) => ({ inside: b.scrollWidth <= b.clientWidth + 1, left: Math.round(b.getBoundingClientRect().left), top: Math.round(b.getBoundingClientRect().top), right: b.getBoundingClientRect().right, h: b.getBoundingClientRect().height, w: b.getBoundingClientRect().width })));
   expect(buttons).toHaveLength(4);
   expect(buttons.every((b) => b.inside && b.right <= 320 && b.h >= 48 && b.w >= 48)).toBe(true);
   expect(buttons[0].top).toBe(buttons[1].top);
   expect(buttons[2].top).toBe(buttons[3].top);
   expect(buttons[0].left).toBe(buttons[2].left);
   expect(buttons[0].left).toBeLessThan(buttons[1].left);
-  const wordLines = await page.locator('.cm__turns .btn').evaluateAll((els) => els.map((b) => new Set([...b.querySelectorAll('.zy-unit')].map((u) => Math.round(u.getBoundingClientRect().top))).size));
+  const wordLines = await page.locator('.cmin__turns .btn').evaluateAll((els) => els.map((b) => new Set([...b.querySelectorAll('.zy-unit')].map((u) => Math.round(u.getBoundingClientRect().top))).size));
   expect(wordLines).toEqual([1, 1, 1, 1]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
@@ -288,5 +288,5 @@ test('幾點幾分 with one key (掃描): Space moves the light, Enter presses �
   await expect.poll(async () => (await state(page)).turns).not.toBe(0);
   await scanTo((el) => el.speak === '撥好了');
   await page.keyboard.press('Enter');
-  await expect(page.locator('.cm__found-line')).toContainText(`是 ${timeWord(s.task.to!)}`);
+  await expect(page.locator('.cmin__found-line')).toContainText(`是 ${timeWord(s.task.to!)}`);
 });

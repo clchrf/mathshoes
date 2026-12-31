@@ -5,6 +5,7 @@ import { Button } from '../components/accessibility/Button';
 import { Equation } from '../components/math/Equation';
 import { BallGroup } from '../components/math/BallGroup';
 import { TenFrame } from '../components/math/TenFrame';
+import { FROG, NEUTRAL } from '../design/palette';
 
 const MOODS: Array<{ mood: FrogMood; label: string }> = [
   { mood: 'default', label: '自然微笑' },
@@ -21,14 +22,14 @@ const POSES: Array<{ pose: FrogPose; mood: FrogMood; label: string }> = [
 ];
 
 const COLORS = [
-  ['#FFFFFF', '白色'],
-  ['#F5F6F3', '背景淺灰'],
-  ['#171A16', '墨黑'],
-  ['#91D63B', '品牌青蛙綠'],
-  ['#EAF5DB', '淺綠'],
-  ['#D5D8D2', '邊框灰'],
-  ['#62665F', '次要文字'],
-  ['#41682B', '深綠'],
+  [NEUTRAL.surface, '白色'],
+  [NEUTRAL.canvas, '背景淺灰'],
+  [NEUTRAL.ink, '墨黑'],
+  [FROG.body, '品牌青蛙綠'],
+  [FROG.soft, '淺綠'],
+  [NEUTRAL.line, '邊框灰'],
+  [NEUTRAL.ink2, '次要文字'],
+  [FROG.deep, '深綠'],
 ];
 
 /** Candidate zhuyin sizes shown side by side for the brand decision. */

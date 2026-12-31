@@ -29,6 +29,9 @@ test('a paused walk with the frog is picked up from the pond home', async ({ pag
 test('我做完了 goes back to the game’s place and records only that it was done', async ({ page }) => {
   await fresh(page);
   await page.goto('/play/maketen');
+  // offered once the child has done something here (one number card is enough)
+  await expect(page.locator('main button[data-speak="我做完了"]')).toBeHidden();
+  await page.locator('main .num-cards button').first().click();
   await page.locator('main button[data-speak="我做完了"]').click();
   await expect(page).toHaveURL(/\/place\/warehouse$/);
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('mathshoes:v1:progress') ?? '{}'));

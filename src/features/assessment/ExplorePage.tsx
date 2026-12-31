@@ -15,6 +15,7 @@ import { DEMO_QUESTION, EXPLORE_BANK, type ExploreQuestion, type ExploreVisual }
 import { MAX_TASKS, nextLevel, pickQuestion, recommend } from '../../engine/assessment/explore';
 import type { ObservationResult } from '../../engine/assessment/skillStatus';
 import { LESSON_BY_ID } from '../../curriculum/lessons';
+import { activityFor } from '../../world/activities';
 import { useProgress } from '../progress/ProgressContext';
 import { clearExploreRun, loadExploreRun, NEW_RUN, saveExploreRun, type ExploreRun } from './exploreRun';
 import './explore.css';
@@ -132,7 +133,8 @@ export function ExplorePage() {
 
   const finish = (base: ExploreRun) => {
     const rec = recommend(base.answers);
-    const lessonIds = rec.lessonIds.filter((id) => LESSON_BY_ID[id]);
+    // a 試用中 lesson is never suggested (src/world/activities.ts)
+    const lessonIds = rec.lessonIds.filter((id) => LESSON_BY_ID[id] && !activityFor('lesson', id)?.trial);
     for (const a of base.answers) recordSkills(a.skillIds, a.result, 'explore');
     setAssessment({ status: 'completed', answers: base.answers, recommendedLessonIds: lessonIds, note: rec.note, updatedAt: Date.now() });
     setRun({ ...base, phase: 'done', current: null, selected: null, settled: null });
@@ -205,7 +207,7 @@ export function ExplorePage() {
   // ---------- Results ----------
   if (run.phase === 'done') {
     const rec = recommend(run.answers);
-    const lessons = rec.lessonIds.map((id) => LESSON_BY_ID[id]).filter(Boolean);
+    const lessons = rec.lessonIds.filter((id) => !activityFor('lesson', id)?.trial).map((id) => LESSON_BY_ID[id]).filter(Boolean);
     return (
       <main id="main" className="page explore">
         <section className="panel stack explore-done" aria-labelledby="done-title">

@@ -4,7 +4,6 @@
 // The episode's file is loaded the first time it is opened (PondShell's Suspense).
 import { useCallback } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
-import { Button } from '../../components/accessibility/Button';
 import { Zh } from '../../components/zhuyin/ZhuyinText';
 import { useProgress } from '../progress/ProgressContext';
 import { EpisodePlayer, type EpisodeSave } from './EpisodePlayer';
@@ -40,7 +39,6 @@ export function TheaterEpisode({ episodeId }: { episodeId: string }) {
             <Zh speak>{episode.title}</Zh>
           </h1>
         </div>
-        <Button label="回到小鞋店" icon="arrow-left" variant="ghost" onClick={back} />
       </header>
       <EpisodePlayer
         key={episode.id}

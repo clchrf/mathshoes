@@ -38,7 +38,7 @@
   align-items: center;
   /* Every unit is as tall as the tallest column (3 symbols), so lines keep
      the same spacing whatever the syllables are. */
-  min-height: calc(var(--zy-scale) * 3.3em);
+  min-height: calc(3.3 * max(var(--zy-scale) * 1em, var(--zy-min, 8px)));
   /* The gap BETWEEN pairs is clearly wider than the gap inside a pair
      (hanzi → its zhuyin), so each zhuyin reads as belonging to its hanzi. */
   margin-inline-end: 0.22em;
@@ -54,9 +54,11 @@
   flex-direction: column;
   align-items: center;
   /* Relative to the hanzi (default 35%: three stacked symbols ≈ one hanzi
-     tall). --zy-min can set a floor in px; none by default, so the
-     proportion stays the same for every text size. */
-  font-size: max(calc(var(--zy-scale) * 1em), var(--zy-min, 0px));
+     tall), but never below 8px (--zy-min): on small labels (返回, 星期日,
+     十位) 35% would be about 5px, too small to read. Body text (18px → 6.3px)
+     is raised to the floor too; captions keep their size, only their zhuyin
+     grows. */
+  font-size: max(calc(var(--zy-scale) * 1em), var(--zy-min, 8px));
   font-family: var(--font-zh);
   /* Same weight and colour as the hanzi it belongs to (grey text → grey
      zhuyin, titles → heavier zhuyin). A small stroke makes up for the

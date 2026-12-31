@@ -60,7 +60,7 @@ test('一題一頁: paste a worksheet, split it, the child goes through it, then
 
   // 聽題目 goes through the one speech manager; numbers are read in Chinese
   await page.getByRole('button', { name: '聽題目' }).click();
-  await expect.poll(async () => (await spoken(page)).at(-1)).toBe('計算題。八十一 減 四十五 等於 。');
+  await expect.poll(async () => (await spoken(page)).at(-1)).toBe('計算題。八十一 減 四十五 等於。');
 
   // the four steps: big toggles, a check mark (a shape) when ticked
   const beforeTicks = await savedNow(page);

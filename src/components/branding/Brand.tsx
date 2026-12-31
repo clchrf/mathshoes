@@ -11,7 +11,7 @@ export const BRAND = {
 export function Logo({ size = 40, showZh = true }: { size?: number; showZh?: boolean }) {
   return (
     <span className="logo">
-      <FrogMascot size={size} />
+      <FrogMascot size={size} still />
       <span className="logo__text">
         <span className="logo__word">mathshoes</span>
         {showZh && (

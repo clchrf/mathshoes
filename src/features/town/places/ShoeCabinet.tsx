@@ -145,10 +145,15 @@ export default function ShoeCabinet() {
         ) : (
           <>
             {s.placed > 0 && <Button label="提示" icon="hint" variant="secondary" disabled={s.hint} onClick={() => setS({ ...s, hint: true })} />}
-            <Button label="換一堆鞋子" icon="swap" onClick={() => setS(fresh(s.size))} />
           </>
         )}
       </div>
+      {/* skipping to a new one: its own row, away from the answer and 提示 */}
+      {!correct && (
+        <div className="skip-row" data-scan-group="tools">
+          <Button label="換一堆鞋子" icon="swap" onClick={() => setS(fresh(s.size))} />
+        </div>
+      )}
     </Stage>
   );
 }

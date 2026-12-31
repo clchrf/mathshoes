@@ -114,7 +114,7 @@ export function ShoeTrainsGame(api: GameApi) {
             : f === 'reselect'
               ? stageRef.current?.querySelector<HTMLButtonElement>('button[data-speak="重新選"]')
               : null;
-    el?.focus();
+    el?.focus({ preventScroll: true });
   });
 
   // Say the task when the game opens on a saved screen or a new piece. The

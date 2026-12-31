@@ -6,7 +6,7 @@ import { removeKey } from '../../engine/persistence/storage';
 import { getWidget } from '../learning/widgets/registry';
 import { DoneBar } from '../world/DoneBar';
 import { activityFor } from '../../world/activities';
-import { ActivityHeader, ActivityIndex, ItemNotFound, Stage, usePersistentState, useRecordRecent } from '../toolbox/activityKit';
+import { ActivityExit, ActivityHeader, ActivityIndex, ItemNotFound, Stage, usePersistentState, useRecordRecent } from '../toolbox/activityKit';
 import { LAB_ITEMS, type LabItem } from './labItems';
 import { OddEvenView } from './OddEvenView';
 import './lab.css';
@@ -37,7 +37,7 @@ function LabItemView({ item }: { item: LabItem }) {
   };
   return (
     <>
-      <ActivityHeader {...BACK} title={item.title} purpose={item.purpose} onReset={reset} />
+      <ActivityHeader title={item.title} purpose={item.purpose} onReset={reset} done={<DoneBar activity={activityFor('lab', item.id)} />} />
       <FrogSays mood="thinking" size={64}>
         {item.question}
       </FrogSays>
@@ -48,7 +48,7 @@ function LabItemView({ item }: { item: LabItem }) {
           <OddEvenView key={version} storageKey={stateKey(item.id)} />
         )}
       </Stage>
-      <DoneBar activity={activityFor('lab', item.id)} />
+      <ActivityExit {...BACK} />
     </>
   );
 }

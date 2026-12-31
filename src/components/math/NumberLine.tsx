@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { FrogMascot } from '../branding/FrogMascot';
 import { numberToChinese } from '../../engine/math/numbers';
 import { useMotionAllowed } from '../../features/settings/SettingsContext';
@@ -138,10 +138,13 @@ export function NumberLine({ min = 0, max = 10, frogAt = null, target = null, ju
           })}
         <div className="number-line__frog-row" aria-hidden="true">
           {frogAt !== null && (
-            <span className={`number-line__frog ${atTarget ? 'is-home' : ''}`} style={{ left: `${x(frogAt)}%` }}>
-              {/* the inner key restarts the hop for every move */}
-              <span key={hops} className={`number-line__hop ${motion && hops > 0 ? 'is-hopping' : ''}`}>
-                <FrogMascot size={44} mood={atTarget ? 'happy' : 'default'} />
+            // --at is the frog's place in % of the line; the CSS turns it into a translateX, so it travels by transform only
+            <span className="number-line__frog-track" style={{ '--at': x(frogAt) } as CSSProperties}>
+              <span className={`number-line__frog ${atTarget ? 'is-home' : ''}`}>
+                {/* the inner key restarts the hop for every move */}
+                <span key={hops} className={`number-line__hop ${motion && hops > 0 ? 'is-hopping' : ''}`}>
+                  <FrogMascot size={44} mood={atTarget ? 'happy' : 'default'} />
+                </span>
               </span>
             </span>
           )}

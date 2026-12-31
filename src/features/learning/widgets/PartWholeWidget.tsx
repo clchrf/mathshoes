@@ -115,19 +115,19 @@ export default function PartWholeWidget({ props, state, setState, hintLevel, mod
 
   const tray = (side: 'left' | 'right', n: number) => (
     <div
-      className="cp-tray tray"
+      className="comp-tray tray"
       role="img"
       aria-label={assessment ? `${side === 'left' ? '左邊' : '右邊'}的盤子` : `${side === 'left' ? '左邊' : '右邊'}${n}${words.measure}${words.name}`}
       data-speak={ballsSpeech(side === 'left' ? '左邊' : '右邊', n)}
       data-speak-kind="content"
     >
       {n === 0 ? (
-        <span className="cp-tray__empty" aria-hidden="true">
+        <span className="comp-tray__empty" aria-hidden="true">
           <Zh>空的</Zh>
         </span>
       ) : (
         Array.from({ length: n }, (_, i) => (
-          <span key={i} className={`cp-ball ${motion && arrived === side && i === n - 1 ? 'cp-arrive' : ''}`}>
+          <span key={i} className={`comp-ball ${motion && arrived === side && i === n - 1 ? 'comp-arrive' : ''}`}>
             <Item kind={kind} size={size} />
           </span>
         ))
@@ -140,28 +140,28 @@ export default function PartWholeWidget({ props, state, setState, hintLevel, mod
   const showMissingSlots = hintLevel >= 3;
 
   return (
-    <div className="widget cp-widget cp-partwhole">
+    <div className="widget comp-widget comp-partwhole">
       {totalControl && (
         <Stepper label="全部的數量" value={s.total} min={1} max={maxTotal} onChange={changeTotal} decreaseLabel="少一顆" increaseLabel="多一顆" />
       )}
 
       {showEquation && (
-        <div className="math-card cp-eq-card" aria-live="polite">
+        <div className="math-card comp-eq-card" aria-live="polite">
           <Equation text={eq} size="xl" />
         </div>
       )}
 
-      <div className="cp-sides">
-        <div className="cp-side">
+      <div className="comp-sides">
+        <div className="comp-side">
           {tray('left', s.left)}
-          <p className="cp-side__count num" aria-hidden="true">
+          <p className="comp-side__count num" aria-hidden="true">
             {s.left}
           </p>
           {!hideRight && <Button label="移到左邊" icon="arrow-left" size="lg" onClick={() => move('left')} disabled={s.right === 0} speak="移一顆到左邊" />}
         </div>
-        <div className="cp-side">
+        <div className="comp-side">
           {hideRight ? (
-            <div className="cp-tray tray cp-tray--covered" role="img" aria-label="蓋起來的盤子" data-speak="蓋起來的盤子" data-speak-kind="content">
+            <div className="comp-tray tray comp-tray--covered" role="img" aria-label="蓋起來的盤子" data-speak="蓋起來的盤子" data-speak-kind="content">
               <span className="num" aria-hidden="true">
                 ?
               </span>
@@ -169,7 +169,7 @@ export default function PartWholeWidget({ props, state, setState, hintLevel, mod
           ) : (
             tray('right', s.right)
           )}
-          <p className="cp-side__count num" aria-hidden="true">
+          <p className="comp-side__count num" aria-hidden="true">
             {rightText}
           </p>
           {!hideRight && <Button label="移到右邊" iconAfter="arrow-right" size="lg" onClick={() => move('right')} disabled={s.left === 0} speak="移一顆到右邊" />}
@@ -178,30 +178,30 @@ export default function PartWholeWidget({ props, state, setState, hintLevel, mod
 
       {showDiagram && (
         <div
-          className="cp-diagram"
+          className="comp-diagram"
           role="img"
           aria-label={`整體是${s.total}，兩個部分是${s.left}和${rightText}`}
           data-speak={`整體是${s.total}，兩個部分是${s.left}和${hideRight ? '多少' : s.right}`}
           data-speak-kind="content"
         >
-          <div className="cp-diagram__whole">
-            <span className="cp-diagram__tag">
+          <div className="comp-diagram__whole">
+            <span className="comp-diagram__tag">
               <Zh>整體</Zh>
             </span>
             <span className="num">{s.total}</span>
           </div>
-          <svg className="cp-diagram__lines" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <svg className="comp-diagram__lines" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true" focusable="false">
             <path d="M50 0 L25 24 M50 0 L75 24" fill="none" stroke="currentColor" strokeWidth={2} vectorEffect="non-scaling-stroke" />
           </svg>
-          <div className="cp-diagram__parts">
-            <div className="cp-diagram__part">
-              <span className="cp-diagram__tag">
+          <div className="comp-diagram__parts">
+            <div className="comp-diagram__part">
+              <span className="comp-diagram__tag">
                 <Zh>部分</Zh>
               </span>
               <span className="num">{s.left}</span>
             </div>
-            <div className="cp-diagram__part">
-              <span className="cp-diagram__tag">
+            <div className="comp-diagram__part">
+              <span className="comp-diagram__tag">
                 <Zh>部分</Zh>
               </span>
               <span className="num">{rightText}</span>
@@ -211,18 +211,18 @@ export default function PartWholeWidget({ props, state, setState, hintLevel, mod
       )}
 
       {showFound && (
-        <section className="cp-found" aria-label="找到的拆法">
-          <h3 className="cp-found__title">
+        <section className="comp-found" aria-label="找到的拆法">
+          <h3 className="comp-found__title">
             <Zh>{s.allFound ? `全部找到了！一共${s.found.length}種拆法` : `已經找到${s.found.length}種拆法`}</Zh>
           </h3>
-          <ol className="cp-found__list">
+          <ol className="comp-found__list">
             {Array.from({ length: s.total + 1 }, (_, a) => a)
               .filter((a) => showMissingSlots || s.found.includes(a))
               .map((a) => {
                 const isFound = s.found.includes(a);
                 const isNow = a === s.left;
                 return (
-                  <li key={a} className={`cp-found__item ${isFound ? '' : 'is-missing'} ${isNow ? 'is-current' : ''}`}>
+                  <li key={a} className={`comp-found__item ${isFound ? '' : 'is-missing'} ${isNow ? 'is-current' : ''}`}>
                     {isFound ? (
                       <Equation text={splitEquation(s.total, a)} size="md" />
                     ) : (
@@ -231,7 +231,7 @@ export default function PartWholeWidget({ props, state, setState, hintLevel, mod
                       </span>
                     )}
                     {isNow && (
-                      <span className="cp-found__now">
+                      <span className="comp-found__now">
                         <Zh>現在</Zh>
                       </span>
                     )}

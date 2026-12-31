@@ -1,3 +1,5 @@
+import { FROG, NEUTRAL } from '../../../design/palette';
+
 import { Button } from '../../../components/accessibility/Button';
 import { Segmented } from '../../../components/accessibility/Controls';
 import { FrogSays } from '../../../components/branding/Brand';
@@ -55,8 +57,8 @@ function soFar(from: number, at: number): string {
 function LiftCar() {
   return (
     <svg className="lift-car" viewBox="0 0 44 22" aria-hidden="true" focusable="false">
-      <rect x={1.5} y={1.5} width={41} height={19} rx={3} fill="#91D63B" stroke="#171A16" strokeWidth={2.5} />
-      <path d="M22 4V18" stroke="#171A16" strokeWidth={2} />
+      <rect x={1.5} y={1.5} width={41} height={19} rx={3} fill={FROG.body} stroke={NEUTRAL.ink} strokeWidth={2.5} />
+      <path d="M22 4V18" stroke={NEUTRAL.ink} strokeWidth={2} />
     </svg>
   );
 }
@@ -213,10 +215,15 @@ export default function Elevator() {
             {drive && s.hint >= 4 && s.at === r.from && (
               <Button label="小青蛙開一層" icon="eye" variant="ghost" onClick={() => setS({ ...s, at: r.from + step, confirmed: null })} />
             )}
-            <Button label="換一位客人" icon="swap" onClick={() => setS(fresh(s.level))} />
           </>
         )}
       </div>
+      {/* skipping to a new one: its own row, away from the answer and 提示 */}
+      {!s.done && (
+        <div className="skip-row" data-scan-group="tools">
+          <Button label="換一位客人" icon="swap" onClick={() => setS(fresh(s.level))} />
+        </div>
+      )}
     </Stage>
   );
 }

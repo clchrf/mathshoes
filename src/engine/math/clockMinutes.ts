@@ -441,7 +441,7 @@ export function retryLine(t: MinutesTask, chosen: string, turns = 0): string {
   const m = minuteOf(t.at);
   const look = (cm: number) => `${cm} 分的時候，${longHandAt(cm)}。`;
   if (t.kind === 'five') {
-    if (c === m / 5) return `你選了 ${c} 分。${look(c)}長針走一大格是 5 分，不是 1 分。`;
+    if (c === m / 5) return `你選了 ${c} 分。長針走一大格是 5 分，再數一次。`;
     return `你選了 ${c} 分。${look(c)}看看長針現在指著哪一個數字？`;
   }
   const h = hourOf(t.at);
@@ -451,7 +451,7 @@ export function retryLine(t: MinutesTask, chosen: string, turns = 0): string {
     if (ch === wrapHour(h + 1)) return `你選了 ${timeWord(c)}。看短針：它快到 ${ch} 了，可是還沒到。短針走到 ${ch}，才是 ${ch} 點。`;
     return `你選了 ${timeWord(c)}。再看一次短針：它剛走過的是哪一個數字？`;
   }
-  if (m % 5 === 0 && cm === m / 5) return `你選了 ${timeWord(c)}。${look(cm)}長針走一大格是 5 分，不是 1 分。`;
+  if (m % 5 === 0 && cm === m / 5) return `你選了 ${timeWord(c)}。長針走一大格是 5 分，再數一次。`;
   return `你選了 ${timeWord(c)}。${look(cm)}看看長針現在在哪裡？`;
 }
 

@@ -117,9 +117,9 @@ export default function MakeTenWidget({ props, state, setState, hintLevel, mode 
   const frameLabel = (n: 1 | 2) => (n === 1 ? '第一個十格板' : '第二個十格板');
 
   return (
-    <div className="widget cp-widget cp-maketen">
+    <div className="widget comp-widget comp-maketen">
       {controls && (
-        <div className="cp-controls">
+        <div className="comp-controls">
           <Stepper label="第一個數" value={s.a} min={1} max={9} onChange={(v) => setState(fresh(v, s.b))} />
           <Stepper label="第二個數" value={s.b} min={1} max={9} onChange={(v) => setState(fresh(s.a, v))} />
           {!isPair && (
@@ -130,34 +130,34 @@ export default function MakeTenWidget({ props, state, setState, hintLevel, mode 
         </div>
       )}
 
-      <div className="cp-frames">
-        <figure className={`cp-frame ${s.linesShown >= 3 && plan ? 'is-ten' : ''}`}>
-          <figcaption className="cp-frame__name">
+      <div className="comp-frames">
+        <figure className={`comp-frame ${s.linesShown >= 3 && plan ? 'is-ten' : ''}`}>
+          <figcaption className="comp-frame__name">
             <Zh>第一個</Zh>
           </figcaption>
           <TenFrame solid={s.a} ring={s.moved} size={size} label={frameLabel(1)} highlightEmpty={hintLevel >= 3 && !s.tenFull} />
-          <p className="cp-frame__caption num" aria-live="polite">
+          <p className="comp-frame__caption num" aria-live="polite">
             {firstCaption}
           </p>
           {s.tenFull && (
-            <p className="cp-badge">
+            <p className="comp-badge">
               <Zh>滿了！</Zh>
             </p>
           )}
         </figure>
-        <figure className="cp-frame">
-          <figcaption className="cp-frame__name">
+        <figure className="comp-frame">
+          <figcaption className="comp-frame__name">
             <Zh>第二個</Zh>
           </figcaption>
           <TenFrame solid={0} ring={s.second} size={size} label={frameLabel(2)} />
-          <p className="cp-frame__caption num" aria-live="polite">
+          <p className="comp-frame__caption num" aria-live="polite">
             {secondCaption}
           </p>
         </figure>
       </div>
 
       {allowMove && (
-        <div className="cp-move-row">
+        <div className="comp-move-row">
           <Button label="拿回一顆" icon="undo" variant="ghost" onClick={back} disabled={s.moved === 0 || s.linesShown > 1} speak="拿回一顆到第二個十格板" />
           <Button
             label="放進十格板"
@@ -176,23 +176,23 @@ export default function MakeTenWidget({ props, state, setState, hintLevel, mode 
         </p>
       )}
 
-      <div className="math-card cp-lines" aria-label="算式">
-        <ol className="cp-lines__list">
+      <div className="math-card comp-lines" aria-label="算式">
+        <ol className="comp-lines__list">
           {lines.map((line, i) => {
             const shown = i < s.linesShown;
             return (
-              <li key={i} className={`cp-lines__item ${shown ? '' : 'is-hidden'}`}>
+              <li key={i} className={`comp-lines__item ${shown ? '' : 'is-hidden'}`}>
                 {shown ? (
-                  <span className="cp-lines__text">
+                  <span className="comp-lines__text">
                     <Equation text={i === 0 ? line : `＝${line}`} size={i === lines.length - 1 ? 'xl' : 'lg'} />
                     {explain(i) && (
-                      <span className="cp-lines__explain">
+                      <span className="comp-lines__explain">
                         <Zh speak={assessment ? undefined : explain(i)}>{explain(i)}</Zh>
                       </span>
                     )}
                   </span>
                 ) : (
-                  <span className="cp-lines__blank">
+                  <span className="comp-lines__blank">
                     <span aria-hidden="true">{'　'}</span>
                     <span className="sr-only">還沒寫</span>
                   </span>
@@ -211,7 +211,7 @@ export default function MakeTenWidget({ props, state, setState, hintLevel, mode 
           />
         )}
         {maxLine > 1 && !s.moveDone && (
-          <p className="muted cp-lines__note">
+          <p className="muted comp-lines__note">
             <Zh>先把第一個十格板裝滿，再寫算式。</Zh>
           </p>
         )}

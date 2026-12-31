@@ -12,4 +12,4 @@ export { ClockFace, type ClockJump, type ClockMarks, type ClockMinuteLabel } fro
 export { SteamerBasket, SteamerBasketShape, SteamerStack } from './SteamerBasket';
 export { Firefly, FireflyGroup, FireflyShape, FIREFLY_PITCH } from './Firefly';
 export { LilyPad, LilyPadShape } from './LilyPad';
-export { DEFAULT_UNIT, pitchOf, DICE_PIPS, type UnitCounts, type UnitVariant, type FrameKind } from './geometry';
+export { DEFAULT_UNIT, pitchOf, DICE_PIPS, type UnitCounts, type UnitVariant, type UnitTone, type FrameKind } from './geometry';

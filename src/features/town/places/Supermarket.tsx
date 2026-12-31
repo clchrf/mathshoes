@@ -3,6 +3,7 @@ import { Segmented, Stepper } from '../../../components/accessibility/Controls';
 import { FrogSays } from '../../../components/branding/Brand';
 import { FrogMascot } from '../../../components/branding/FrogMascot';
 import { Zh } from '../../../components/zhuyin/ZhuyinText';
+import { arriveClass, useArrivalFrom } from '../../../components/motion/useArrivals';
 import { playChime } from '../../../components/speech/sfx';
 import { ChoiceTask } from '../../learning/ChoiceTask';
 import { useSettings } from '../../settings/SettingsContext';
@@ -83,6 +84,9 @@ export default function Supermarket() {
   const { settings } = useSettings();
   const { helpOut } = useTown();
   const [s, setS] = usePersistentState<MarketState>('town:market', () => fresh('eggs'));
+  // a box or an egg the child puts in arrives (.m-arrive)
+  const newBoxes = useArrivalFrom(s.boxes);
+  const newLoose = useArrivalFrom(s.loose);
   const piece = usePieces('town', 'market');
 
   const finish = (next: MarketState) => {
@@ -138,7 +142,7 @@ export default function Supermarket() {
               </span>
               <div className="market-basket__items">
                 {Array.from({ length: s.boxes }, (_, i) => (
-                  <EggBox key={i} />
+                  <EggBox key={i} className={arriveClass(i, newBoxes)} />
                 ))}
               </div>
             </div>
@@ -148,7 +152,7 @@ export default function Supermarket() {
               </span>
               <div className="market-basket__items market-basket__items--loose">
                 {Array.from({ length: s.loose }, (_, i) => (
-                  <LooseEgg key={i} />
+                  <LooseEgg key={i} className={arriveClass(i, newLoose)} />
                 ))}
               </div>
             </div>

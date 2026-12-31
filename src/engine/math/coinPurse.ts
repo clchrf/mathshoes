@@ -586,7 +586,7 @@ export function changeCoins(t: ChangeTask): CoinKind[] {
 export function retryLine(t: PurseTask, chosen: string, tray: readonly number[] = []): string {
   switch (t.kind) {
     case 'count': {
-      if (Number(chosen) === t.coins.length) return `${chosen} 是錢包裡錢幣的個數。可是每個錢幣不一定是 1 元：要看錢幣上的數字，從大的錢幣開始往上數。`;
+      if (Number(chosen) === t.coins.length) return `錢包裡有 ${chosen} 個錢幣。再看看每個錢幣上的數字。`;
       return '再數一次：從最大的錢幣開始，先數十元，再數五元，最後一元一元往上數。';
     }
     case 'trade':

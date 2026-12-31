@@ -50,17 +50,11 @@
 /* a new shoe slides in from the left once (only when motion is allowed) */
 @media (prefers-reduced-motion: no-preference) {
   .st-shoe-in {
-    animation: st-shoe-in calc(var(--dur, 180ms) * 1.6) var(--ease, ease-out) both;
+    animation: m-arrive var(--t-move) var(--ease-out) both;
     transform-box: fill-box;
+    transform-origin: center;
   }
 }
-@keyframes st-shoe-in {
-  from {
-    opacity: 0;
-    transform: translateX(-14px);
-  }
-}
-
 /* ---------- the shelf: 1–9, small → large, left → right ---------- */
 .st-shelf {
   display: grid;

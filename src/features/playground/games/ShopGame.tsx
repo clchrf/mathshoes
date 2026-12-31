@@ -1,7 +1,10 @@
+import { FROG, NEUTRAL } from '../../../design/palette';
+
 import { Button } from '../../../components/accessibility/Button';
 import { Stepper } from '../../../components/accessibility/Controls';
 import { FrogSays } from '../../../components/branding/Brand';
 import { Zh } from '../../../components/zhuyin/ZhuyinText';
+import { arriveClass, useArrivalFrom } from '../../../components/motion/useArrivals';
 import { playChime } from '../../../components/speech/sfx';
 import { useSettings } from '../../settings/SettingsContext';
 import { Stage, usePersistentState } from '../../toolbox/activityKit';
@@ -12,13 +15,13 @@ import { PieceEnd } from '../../world/PieceEnd';
 import { SHOP_FINDING } from '../../world/pieceFindings';
 
 /** Simple flat coin: a circle with its value. 10 is bigger and has a double ring. */
-export function Coin({ value, size }: { value: 10 | 1; size?: number }) {
+export function Coin({ value, size, className }: { value: 10 | 1; size?: number; className?: string }) {
   const d = size ?? (value === 10 ? 52 : 40);
   return (
-    <svg className={`coin coin--${value}`} width={d} height={d} viewBox="0 0 40 40" aria-hidden="true" focusable="false">
-      <circle cx={20} cy={20} r={18} fill={value === 10 ? '#EAF5DB' : '#FFFFFF'} stroke="#171A16" strokeWidth={2.5} />
-      {value === 10 && <circle cx={20} cy={20} r={14} fill="none" stroke="#171A16" strokeWidth={1.5} />}
-      <text x={20} y={value === 10 ? 25 : 26} textAnchor="middle" fontFamily="Poppins, sans-serif" fontWeight={800} fontSize={value === 10 ? 13 : 16} fill="#171A16">
+    <svg className={`coin coin--${value}${className ? ` ${className}` : ''}`} width={d} height={d} viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+      <circle cx={20} cy={20} r={18} fill={value === 10 ? FROG.soft : NEUTRAL.surface} stroke={NEUTRAL.ink} strokeWidth={2.5} />
+      {value === 10 && <circle cx={20} cy={20} r={14} fill="none" stroke={NEUTRAL.ink} strokeWidth={1.5} />}
+      <text x={20} y={value === 10 ? 25 : 26} textAnchor="middle" fontFamily="Nunito, sans-serif" fontWeight={800} fontSize={value === 10 ? 13 : 16} fill={NEUTRAL.ink}>
         {value}
       </text>
     </svg>
@@ -41,6 +44,9 @@ const INITIAL: ShopState = { item: 2, tens: 0, ones: 0, hint: 0 };
 export default function ShopGame() {
   const { settings } = useSettings();
   const [s, setS] = usePersistentState<ShopState>('play:shop', INITIAL);
+  // a coin the child puts down arrives (.m-arrive); coins already there do not move
+  const newTens = useArrivalFrom(s.tens);
+  const newOnes = useArrivalFrom(s.ones);
   const piece = usePieces('classic', 'shop');
   const item = SHOP_ITEMS[s.item % SHOP_ITEMS.length];
   const status = paymentStatus(item.price, s.tens, s.ones);
@@ -89,7 +95,7 @@ export default function ShopGame() {
           </span>
           <div className="coin-tray__coins">
             {Array.from({ length: s.tens }, (_, i) => (
-              <Coin key={i} value={10} />
+              <Coin key={i} value={10} className={arriveClass(i, newTens)} />
             ))}
           </div>
         </div>
@@ -99,7 +105,7 @@ export default function ShopGame() {
           </span>
           <div className="coin-tray__coins">
             {Array.from({ length: s.ones }, (_, i) => (
-              <Coin key={i} value={1} />
+              <Coin key={i} value={1} className={arriveClass(i, newOnes)} />
             ))}
           </div>
         </div>
@@ -110,8 +116,8 @@ export default function ShopGame() {
       </FrogSays>
 
       <div className="tool-controls tool-controls--pair">
-        <Stepper label="十元" value={s.tens} min={0} max={9} onChange={(tens) => change({ tens })} decreaseLabel="拿回一個十元" increaseLabel="放一個十元" size="lg" />
-        <Stepper label="一元" value={s.ones} min={0} max={20} onChange={(ones) => change({ ones })} decreaseLabel="拿回一個一元" increaseLabel="放一個一元" size="lg" />
+        <Stepper label="十元" value={s.tens} min={0} max={9} onChange={(tens) => change({ tens })} decreaseLabel="拿回一個十元" increaseLabel="放一個十元" decreaseDisplay="拿回 一個 十元" increaseDisplay="放 一個 十元" size="lg" />
+        <Stepper label="一元" value={s.ones} min={0} max={20} onChange={(ones) => change({ ones })} decreaseLabel="拿回一個一元" increaseLabel="放一個一元" decreaseDisplay="拿回 一個 一元" increaseDisplay="放 一個 一元" size="lg" />
       </div>
       {hint > 0 && status !== 'exact' && (
         <p className="game-hint" role="note" aria-live="polite">
@@ -121,12 +127,15 @@ export default function ShopGame() {
       <div className="tool-actions">
         {status !== 'exact' && <Button label="提示" icon="hint" disabled={hint >= 5} onClick={showHint} />}
         <Button label="把錢拿回來" icon="undo" disabled={s.tens === 0 && s.ones === 0} onClick={() => setS({ ...s, tens: 0, ones: 0 })} />
-        {status === 'exact' && piece.last ? (
-          <Button label="完成這一小段" iconAfter="arrow-right" variant="primary" size="lg" onClick={() => piece.next(true, nextItem)} />
-        ) : (
-          <Button label="換一樣東西" icon="swap" onClick={() => piece.next(status === 'exact', nextItem)} />
+        {status === 'exact' && (
+          <Button label={piece.last ? '完成這一小段' : '換一樣東西'} iconAfter="arrow-right" variant="primary" size="lg" onClick={() => piece.next(true, nextItem)} />
         )}
       </div>
+      {status !== 'exact' && (
+        <div className="skip-row" data-scan-group="tools">
+          <Button label="換一樣東西" icon="swap" onClick={() => piece.next(false, nextItem)} />
+        </div>
+      )}
     </Stage>
   );
 }

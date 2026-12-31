@@ -1,3 +1,5 @@
+import { FROG, NEUTRAL } from '../../design/palette';
+
 import { handsSplit } from '../../engine/math/hands';
 import { useSpeechScope } from '../speech/SpeechProvider';
 
@@ -7,9 +9,9 @@ import { useSpeechScope } from '../speech/SpeechProvider';
 // the SHAPE, not only the colour. Fingers go up left to right across both
 // hands, the same order a ten-frame fills: 5 = one whole hand.
 
-const RAISED = { fill: '#91D63B', stroke: '#5C9A2C' };
-const FOLDED = { fill: '#FFFFFF', stroke: '#878C82' };
-const PALM = { fill: '#EAF5DB', stroke: '#5C9A2C' };
+const RAISED = { fill: FROG.body, stroke: FROG.rim };
+const FOLDED = { fill: NEUTRAL.surface, stroke: NEUTRAL.grid };
+const PALM = { fill: FROG.soft, stroke: FROG.rim };
 
 /** The four long fingers of a LEFT hand, left to right: pinky, ring, middle, index. */
 const LONG = [
@@ -73,7 +75,7 @@ function LeftHand({ up, ring = false }: { up: (k: number) => boolean; ring?: boo
       })()}
       <rect x={20} y={PALM_TOP} width={80} height={62} rx={24} fill={PALM.fill} stroke={PALM.stroke} strokeWidth={2} />
       {/* hint: one whole hand (= the top row of the ten-frame) */}
-      {ring && <rect x={10} y={0} width={124} height={142} rx={26} fill="none" stroke="#171A16" strokeWidth={3} strokeDasharray="8 6" />}
+      {ring && <rect x={10} y={0} width={124} height={142} rx={26} fill="none" stroke={NEUTRAL.ink} strokeWidth={3} strokeDasharray="8 6" />}
     </g>
   );
 }

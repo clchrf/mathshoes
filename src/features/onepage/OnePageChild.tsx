@@ -81,7 +81,7 @@ export function OnePageChild() {
           aria-pressed={place.circle}
           extra={
             <span className="toggle-state" aria-hidden="true">
-              {place.circle ? '開' : '關'}
+              <Zh>{place.circle ? '開' : '關'}</Zh>
             </span>
           }
           onClick={() => setPlace((p) => ({ ...p, circle: !p.circle }))}

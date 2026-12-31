@@ -1,5 +1,5 @@
 /* 幾點幾分 — the clock on top (with its buttons), then the question and the answers. */
-.cm {
+.cmin {
   display: grid;
   gap: var(--s-4);
   width: 100%;
@@ -9,7 +9,7 @@
 }
 
 /* ---------- the clock ---------- */
-.cm__stage {
+.cmin__stage {
   display: grid;
   gap: var(--s-3);
   min-width: 0;
@@ -17,20 +17,20 @@
   border-radius: 24px;
   background: var(--surface-sunken, #f3f6f4);
 }
-.cm-board {
+.cmin-board {
   display: grid;
   justify-items: center;
   min-width: 0;
 }
 /* room outside the rim for the minute labels; as big as the phone allows, so numerals and labels stay readable */
-.cm-board .cm-clock {
+.cmin-board .cmin-clock {
   display: block;
   width: min(100%, 340px);
   height: auto;
 }
 
 /* 往回 5 分｜往前 5 分 above 往回 1 分｜往前 1 分: back on the left, forward on the right */
-.cm__turns {
+.cmin__turns {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: var(--s-2) var(--s-3);
@@ -40,69 +40,56 @@
 }
 
 /* ---------- the question ---------- */
-.cm__card {
+.cmin__card {
   display: grid;
   gap: var(--s-4);
   min-width: 0;
 }
-.cm__ask {
+.cmin__ask {
   margin: 0;
   font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem);
 }
-.cm__ask:focus {
+.cmin__ask:focus {
   outline: none;
 }
-.cm__note {
+.cmin__note {
   margin: 0;
   font-weight: 700;
 }
 /* 撥好了: forward, on the right */
-.cm__hand {
+.cmin__hand {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: var(--s-3);
 }
-.cm__hand .cm__note {
+.cmin__hand .cmin__note {
   flex: 1 1 12em;
 }
-.cm__mark {
+.cmin__mark {
   margin: 0;
   padding: 2px 14px;
   border: 2px dashed var(--c-ink, #1d2522);
   border-radius: 999px;
   font-weight: 800;
 }
-.cm__found {
-  display: grid;
-  gap: var(--s-3);
-  justify-items: start;
-}
-.cm__found-line {
-  margin: 0;
-  font-weight: 700;
-}
-/* forward is always on the right (CLAUDE.md §5) */
-.cm__found > .btn {
-  justify-self: end;
-}
 
 /* answers: one row, small → large, each label on one line */
-.cm .choices__grid {
+.cmin .choices__grid {
   grid-auto-columns: minmax(min-content, 1fr);
 }
-.cm .choice__label .zy-run {
+.cmin .choice__label .zy-run {
   flex-wrap: nowrap;
 }
 
 /* 2 點 50 分 is long: on a phone the three times stack, small → large from top to bottom */
 @media (max-width: 600px) {
-  .cm__card--read .choices__grid {
+  .cmin__card--read .choices__grid {
     grid-auto-flow: row;
     grid-template-columns: minmax(0, 1fr);
   }
-  .cm__card--read .choice {
+  .cmin__card--read .choice {
     flex-direction: row;
     flex-wrap: wrap;
     min-height: calc(var(--btn-min) + 12px);
@@ -110,53 +97,54 @@
   }
 }
 @media (max-width: 420px) {
-  .cm__stage {
+  .cmin__stage {
     padding: var(--s-3) var(--s-2) var(--s-2);
   }
-  .cm__turns {
+  .cmin__turns {
     gap: var(--s-2);
   }
   /* 往回 5 分｜往前 5 分: the arrow above the words, the words on one line */
-  .cm__turns > .btn {
+  .cmin__turns > .btn {
     flex-direction: column;
     padding-inline: 6px;
     gap: 2px;
     font-size: 0.95rem;
   }
-  .cm__turns > .btn:nth-child(even) {
+  .cmin__turns > .btn:nth-child(even) {
     flex-direction: column-reverse;
   }
-  .cm__turns > .btn .zy-run {
+  .cmin__turns > .btn .zy-run {
     flex-wrap: nowrap;
   }
-  .cm .choice {
+  .cmin .choice {
     padding-inline: 4px;
   }
   /* 3 分｜15 分｜20 分: three equal columns, whatever the badge under one says */
-  .cm__card--five .choices__grid {
+  .cmin__card--five .choices__grid {
     grid-auto-columns: minmax(0, 1fr);
   }
-  .cm__card--five .choice__label {
-    font-size: 1.1rem;
+  .cmin__card--five .choice__label {
+    font-size: min(1.1rem, 5.4vw);
   }
   /* 答對了／再想想: the check above the words, the words on one line */
-  .cm .choice__mark {
+  .cmin .choice__mark {
     flex-wrap: wrap;
     justify-content: center;
     font-size: 0.8rem;
   }
-  .cm .choice__mark .zy-run {
+  .cmin .choice__mark .zy-run {
     flex-wrap: nowrap;
   }
 }
 @media (max-width: 360px) {
-  .cm__card--five .choice__label {
-    font-size: 1rem;
+  .cmin__card--five .choice__label {
+    /* 150% text: stops growing where three answers still fit in one row */
+    font-size: min(1rem, 4.9vw);
   }
-  .cm .choice {
+  .cmin .choice {
     padding-inline: 2px;
   }
-  .cm .choice__mark {
+  .cmin .choice__mark {
     font-size: 0.72rem;
   }
 }

@@ -73,7 +73,7 @@ export default function FairShareGame() {
             <span className="share-frog__name">
               <Zh>{FROG_NAMES[i]}</Zh>
             </span>
-            <span className="share-frog__count" data-speak={`${FROG_NAMES[i]}有 ${g} 片`} data-speak-kind="content">
+            <span className="share-frog__count" data-speak={g === 0 ? `${FROG_NAMES[i]}還沒有餅乾` : `${FROG_NAMES[i]}有 ${g} 片`} data-speak-kind="content">
               <span className="num">{g}</span> <Zh>片</Zh>
             </span>
             <div className="share-frog__plate">{g > 0 && <BallGroup count={g} kind="cookie" size={24} groupLabel={false} />}</div>
@@ -94,12 +94,15 @@ export default function FairShareGame() {
       </div>
       <div className="tool-actions">
         <Button label="全部收回" icon="undo" disabled={left === s.total} onClick={() => setS(fresh(s.total, s.frogs))} />
-        {finished && piece.last ? (
-          <Button label="完成這一小段" iconAfter="arrow-right" variant="primary" size="lg" onClick={() => piece.next(true, () => setS(fresh(newCookieCount(), s.frogs)))} />
-        ) : (
-          <Button label="新的一局" icon="replay" onClick={() => piece.next(finished, () => setS(fresh(newCookieCount(), s.frogs)))} />
+        {finished && (
+          <Button label={piece.last ? '完成這一小段' : '新的一局'} iconAfter="arrow-right" variant="primary" size="lg" onClick={() => piece.next(true, () => setS(fresh(newCookieCount(), s.frogs)))} />
         )}
       </div>
+      {!finished && (
+        <div className="skip-row" data-scan-group="tools">
+          <Button label="新的一局" icon="replay" onClick={() => piece.next(false, () => setS(fresh(newCookieCount(), s.frogs)))} />
+        </div>
+      )}
     </Stage>
   );
 }

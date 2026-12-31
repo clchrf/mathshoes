@@ -11,7 +11,7 @@
 import { FrogMascot, type FrogMood } from '../../../components/branding/FrogMascot';
 import { NumberPath } from '../../../components/shoes/NumberPath';
 import { STEP } from '../../../components/shoes/NumberShoe';
-import { MATH, NEUTRAL } from '../../../design/palette';
+import { FROG, NEUTRAL } from '../../../design/palette';
 
 import { boardGeometry, LIFT, TILE, TILE_H } from './boardGeometry';
 
@@ -93,7 +93,7 @@ export function PathBoard({ from, to, layout, stepPx, pos, visited, hopFrom, dot
           {dots.map((v, i) =>
             layout === 'row' ? (
               <g key={v} data-part="die-dot">
-                <circle cx={cx(v)} cy={top(v) - 14} r={countDots ? 9.5 : 7.5} fill={MATH.one} stroke={MATH.oneRim} strokeWidth={1.8} />
+                <circle cx={cx(v)} cy={top(v) - 14} r={countDots ? 9.5 : 7.5} fill={FROG.body} stroke={FROG.rim} strokeWidth={1.8} />
                 {countDots && (
                   <text x={cx(v)} y={top(v) - 10} textAnchor="middle" fontSize={12} fontWeight={800} fill={NEUTRAL.ink} style={{ fontFamily: 'var(--font-num)' }}>
                     {i + 1}
@@ -101,7 +101,7 @@ export function PathBoard({ from, to, layout, stepPx, pos, visited, hopFrom, dot
                 )}
               </g>
             ) : (
-              <circle key={v} data-part="die-dot" cx={g.stone(v).x + TILE - 6.5} cy={top(v) + 6.5} r={4.6} fill={MATH.one} stroke={MATH.oneRim} strokeWidth={1.4} />
+              <circle key={v} data-part="die-dot" cx={g.stone(v).x + TILE - 6.5} cy={top(v) + 6.5} r={4.6} fill={FROG.body} stroke={FROG.rim} strokeWidth={1.4} />
             ),
           )}
           <g className={motion ? 'sp-frog sp-frog--moving' : 'sp-frog'} style={{ transform: `translate(${frog.x}px, ${frog.y}px)` }} data-part="frog">

@@ -660,13 +660,11 @@ export function retryLine(t: BillTask, chosen: string, tray: readonly number[] =
       const s = countSlips(t.money);
       if (v === s.items)
         return hasBillsOnly(t.money)
-          ? `你選了 ${v}。${v} 是皮夾裡有幾張紙鈔。一張紙鈔不是 1 元：要看紙鈔上的數字，一百、兩百……往上數。`
-          : `你選了 ${v}。${v} 是紙鈔和錢幣一共有幾張、幾個。一張紙鈔不是 1 元：要看上面的數字。`;
+          ? `你選了 ${v}，皮夾裡有 ${v} 張紙鈔。看看紙鈔上的數字，再數一次。`
+          : `你選了 ${v}，是紙鈔和錢幣一共有幾張、幾個。看看上面的數字，再數一次。`;
       if (v === s.asTen)
-        return t.money.includes(500)
-          ? `你選了 ${v}。如果一張五百元只算 50 元、一張一百元只算 10 元，才是 ${v} 元。紙鈔上寫著 500 和 100。`
-          : `你選了 ${v}。如果每張一百元都只算 10 元，才是 ${v} 元。紙鈔上寫著 100：一張是一百元。`;
-      if (v === s.coinsAsOnes) return `你選了 ${v}。如果每個錢幣都只算 1 元，才是 ${v} 元。錢幣也要看上面的數字：一個十元是 10 元。`;
+        return t.money.includes(500) ? `你選了 ${v}。紙鈔上寫著 500 和 100，再數一次。` : `你選了 ${v}。紙鈔上寫著 100，一張是一百元。`;
+      if (v === s.coinsAsOnes) return `你選了 ${v}。錢幣也要看上面的數字：一個十元是 10 元。`;
       return `你選了 ${v}。再數一次：先數紙鈔，再接著數錢幣，每一張、每一個都要數到。`;
     }
     case 'trade': {

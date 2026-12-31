@@ -86,11 +86,6 @@
 }
 
 /* after the match: the three looks of the number */
-.nm__found {
-  display: grid;
-  gap: var(--s-3);
-  justify-items: start;
-}
 .nm__three {
   display: flex;
   flex-wrap: wrap;
@@ -106,10 +101,6 @@
   border-radius: var(--r-md, 16px);
   background: var(--c-white, #fff);
 }
-.nm__found-line {
-  margin: 0;
-  font-weight: 800;
-}
 
 /* number-line cards are wide: one per row, so the frog and the ticks stay big */
 .nm[data-to='line'] .choices__grid {
@@ -122,9 +113,4 @@
     grid-auto-flow: row;
     grid-template-columns: minmax(0, 1fr) !important;
   }
-}
-
-/* forward is always on the right (CLAUDE.md §5) */
-.nm__found > .btn {
-  justify-self: end;
 }

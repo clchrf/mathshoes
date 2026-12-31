@@ -48,7 +48,8 @@ export interface ArrivalSpeech {
   listen: (el?: Element | null) => void;
 }
 
-export function useArrivalSpeech(text: string, enabled: ArriveMode = true): ArrivalSpeech {
+/** `nonce`: change it to speak the same text again (a host saying the same sentence twice). */
+export function useArrivalSpeech(text: string, enabled: ArriveMode = true, nonce?: number): ArrivalSpeech {
   const { say, mode, snapshot } = useSpeech();
   const sayRef = useRef(say);
   useEffect(() => {
@@ -56,7 +57,7 @@ export function useArrivalSpeech(text: string, enabled: ArriveMode = true): Arri
   }, [say]);
   const [heardText, setHeardText] = useState<string | null>(null);
 
-  // Once per arrival (or when the line itself changes) — never on re-render.
+  // Once per arrival (or when the line itself changes, or is said again) — never on re-render.
   useEffect(() => {
     if (!enabled || !text) return;
     if (enabled === 'once' && alreadyHeard(text)) return;
@@ -64,7 +65,7 @@ export function useArrivalSpeech(text: string, enabled: ArriveMode = true): Arri
       setHeardText(text);
       if (enabled === 'once') rememberHeard(text);
     }
-  }, [text, enabled]);
+  }, [text, enabled, nonce]);
 
   const listen = useCallback(
     (el?: Element | null) => {

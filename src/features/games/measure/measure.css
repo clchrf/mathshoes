@@ -31,26 +31,16 @@
 
 /* 對齊左邊: the things slide to the start line once (instantly when motion is off: --dur is 0) */
 .msr-slide {
-  transition: transform calc(var(--dur, 180ms) * 3) var(--ease, ease-out);
+  transition: transform var(--t-move) var(--ease-out);
 }
 /* a new shoe slides in from the left once (only when motion is allowed) */
 @media (prefers-reduced-motion: no-preference) {
   .msr-shoe-in {
-    animation: msr-shoe-in calc(var(--dur, 180ms) * 1.6) var(--ease, ease-out) both;
+    animation: m-arrive var(--t-move) var(--ease-out) both;
     transform-box: fill-box;
+    transform-origin: center;
   }
 }
-@keyframes msr-shoe-in {
-  from {
-    opacity: 0;
-    transform: translateX(-14px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 /* ---------- buttons under the picture ---------- */
 .msr__tools {
   display: grid;
@@ -114,21 +104,8 @@
 .msr__ask:focus {
   outline: none;
 }
-.msr__found {
-  display: grid;
-  gap: var(--s-3);
-  justify-items: start;
-}
-.msr__equation,
-.msr__found-line {
+.msr__equation {
   margin: 0;
-}
-.msr__found-line {
-  font-weight: 700;
-}
-/* forward is always on the right (CLAUDE.md §5) */
-.msr__found > .btn {
-  justify-self: end;
 }
 
 /* 比長短 on a phone: three answers with zhuyin do not fit side by side, so

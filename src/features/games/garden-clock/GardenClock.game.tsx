@@ -129,7 +129,7 @@ function GardenClock({ state, setState, level, record, say, finishPiece }: GameA
   useEffect(() => {
     const f = focus.current;
     focus.current = null;
-    (f === 'ask' ? askRef : f === 'next' ? nextRef : null)?.current?.focus();
+    (f === 'ask' ? askRef : f === 'next' ? nextRef : null)?.current?.focus({ preventScroll: true });
   });
 
   useEffect(() => {
@@ -267,13 +267,13 @@ function GardenClock({ state, setState, level, record, say, finishPiece }: GameA
             </div>
           )}
           {solved ? (
-            <div className="gc__found">
+            <div className="gc__found game-found">
               {equation && (
                 <p className="gc__equation">
                   <Equation text={equation} size="lg" />
                 </p>
               )}
-              <p className="gc__found-line">
+              <p className="gc__found-line game-found__line">
                 <Zh speak>{found}</Zh>
               </p>
               <Button ref={nextRef} label={lastOfPiece ? '完成這一小段' : '下一個'} iconAfter="arrow-right" variant="primary" size="lg" onClick={next} />

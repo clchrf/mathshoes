@@ -34,8 +34,8 @@ export default function Tool() {
         <Equation text={`${s.tens * 10}＋${s.ones}＝${value}`} size="lg" />
       </div>
       <div className="tool-controls tool-controls--pair">
-        <Stepper label="十條" value={s.tens} min={0} max={9} onChange={(tens) => setS({ ...s, tens })} decreaseLabel="拿走一條十" increaseLabel="放上一條十" size="lg" />
-        <Stepper label="一個" value={s.ones} min={0} max={19} onChange={(ones) => setS({ ...s, ones })} decreaseLabel="拿走一個一" increaseLabel="放上一個一" size="lg" />
+        <Stepper label="十條" value={s.tens} min={0} max={9} onChange={(tens) => setS({ ...s, tens })} decreaseLabel="拿走一條十" increaseLabel="放上一條十" decreaseDisplay="拿走 一條十" increaseDisplay="放上 一條十" size="lg" />
+        <Stepper label="一個" value={s.ones} min={0} max={19} onChange={(ones) => setS({ ...s, ones })} decreaseLabel="拿走一個一" increaseLabel="放上一個一" decreaseDisplay="拿走 一個一" increaseDisplay="放上 一個一" size="lg" />
       </div>
       <div className="tool-actions">
         <Button label="1 個十換成 10 個一" icon="unbox" disabled={s.tens < 1 || s.ones > 9} onClick={() => setS({ tens: s.tens - 1, ones: s.ones + 10 })} />

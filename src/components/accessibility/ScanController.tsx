@@ -76,10 +76,11 @@ function scanItems(inside: HTMLElement | null): HTMLElement[] {
   return [...inMain.filter((el) => !isTool(el)), ...inMain.filter(isTool), ...head];
 }
 
-/** Where a fresh scan starts: the first control in a lesson's task area
- *  ([data-scan-start] can mark another), past 聽題目／看動畫說明; else the top. */
+/** Where a fresh scan starts: the first control in a lesson's task area or a
+ *  game's stage ([data-scan-start] can mark another), past 聽題目／聽 and
+ *  看動畫說明; else the top. */
 function startIndex(items: HTMLElement[]): number {
-  const stage = items.findIndex((el) => !!el.closest('.lesson__stage, [data-scan-start]'));
+  const stage = items.findIndex((el) => !!el.closest('.lesson__stage, .game-shell__stage, [data-scan-start]'));
   return stage >= 0 ? stage : items.length ? 0 : -1;
 }
 
@@ -194,8 +195,17 @@ export function ScanController() {
       }
       const list = items();
       const at = cur && list.includes(cur) ? list.indexOf(cur) : -1;
+      // The lit thing turned itself off (確定 after an answer) but is still on
+      // the page: go on from where it was, never back to the top.
+      if (at < 0 && cur?.isConnected && list.length) {
+        const here = cur;
+        const later = list.findIndex((el) => here.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING);
+        const next = dir === 1 ? Math.max(0, later) : (later < 0 ? list.length : later) - 1;
+        show(list[(next + list.length) % list.length], true);
+        return;
+      }
       // From "nothing lit" (a new question), start on the answers, not on
-      // 聽題目／看動畫說明: fewer presses per answer (each press costs effort).
+      // 聽題目／聽／看動畫說明: fewer presses per answer (each press costs effort).
       const first = at < 0 && dir === 1 && !inside ? startIndex(list) : -1;
       const next = first >= 0 ? first : scanStep(at, list.length, dir);
       show(next >= 0 ? list[next] : null, true);
@@ -230,6 +240,9 @@ export function ScanController() {
         return;
       }
       picked.click();
+      // the light never stays on something that just turned itself off (確定
+      // after an answer): it goes out, and the next press goes on from there
+      if (cur === picked && !usable(picked)) box?.removeAttribute('data-scan-current');
       // 先選取再確定 stays, but after picking an answer the light goes straight
       // to the enabled 確定 after it (one press to confirm, or 'next' to keep looking).
       if (picked.matches('input[type="radio"]')) {

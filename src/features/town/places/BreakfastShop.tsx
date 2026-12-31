@@ -3,6 +3,7 @@ import { Segmented, Stepper } from '../../../components/accessibility/Controls';
 import { FrogSays } from '../../../components/branding/Brand';
 import { FrogMascot } from '../../../components/branding/FrogMascot';
 import { Zh } from '../../../components/zhuyin/ZhuyinText';
+import { arriveClass, useArrivalFrom } from '../../../components/motion/useArrivals';
 import { playChime } from '../../../components/speech/sfx';
 import { useSettings } from '../../settings/SettingsContext';
 import { Stage, usePersistentState } from '../../toolbox/activityKit';
@@ -35,6 +36,9 @@ export default function BreakfastShop() {
   const { settings } = useSettings();
   const { helpOut } = useTown();
   const [s, setS] = usePersistentState<ShopState>('town:breakfast', () => fresh('one'));
+  // a coin the child puts down arrives (.m-arrive), as in 小小商店
+  const newTens = useArrivalFrom(s.tens);
+  const newOnes = useArrivalFrom(s.ones);
   const piece = usePieces('town', 'breakfast');
   const { text, status } = breakfastMessage(s.order, s.tens, s.ones);
   const isChange = s.order.level === 'change';
@@ -99,9 +103,7 @@ export default function BreakfastShop() {
           </span>
           <div className="coin-tray__coins">
             {Array.from({ length: s.tens }, (_, i) => (
-              <span key={i} className="town-coin">
-                <Coin value={10} />
-              </span>
+              <Coin key={i} value={10} className={arriveClass(i, newTens)} />
             ))}
           </div>
         </div>
@@ -111,9 +113,7 @@ export default function BreakfastShop() {
           </span>
           <div className="coin-tray__coins">
             {Array.from({ length: s.ones }, (_, i) => (
-              <span key={i} className="town-coin">
-                <Coin value={1} />
-              </span>
+              <Coin key={i} value={1} className={arriveClass(i, newOnes)} />
             ))}
           </div>
         </div>
@@ -131,8 +131,8 @@ export default function BreakfastShop() {
 
       {!s.served && (
         <div className="tool-controls tool-controls--pair">
-          <Stepper label="十元" value={s.tens} min={0} max={9} onChange={(tens) => change({ tens })} decreaseLabel="拿回一個十元" increaseLabel="放一個十元" size="lg" />
-          <Stepper label="一元" value={s.ones} min={0} max={20} onChange={(ones) => change({ ones })} decreaseLabel="拿回一個一元" increaseLabel="放一個一元" size="lg" />
+          <Stepper label="十元" value={s.tens} min={0} max={9} onChange={(tens) => change({ tens })} decreaseLabel="拿回一個十元" increaseLabel="放一個十元" decreaseDisplay="拿回 一個 十元" increaseDisplay="放 一個 十元" size="lg" />
+          <Stepper label="一元" value={s.ones} min={0} max={20} onChange={(ones) => change({ ones })} decreaseLabel="拿回一個一元" increaseLabel="放一個一元" decreaseDisplay="拿回 一個 一元" increaseDisplay="放 一個 一元" size="lg" />
         </div>
       )}
       <div className="tool-actions">
@@ -142,10 +142,15 @@ export default function BreakfastShop() {
           <>
             <Button label="提示" icon="hint" variant="secondary" disabled={s.hint} onClick={() => setS({ ...s, hint: true })} />
             <Button label="把錢拿回來" icon="undo" disabled={s.tens === 0 && s.ones === 0} onClick={() => setS({ ...s, tens: 0, ones: 0 })} />
-            <Button label="換一位客人" icon="swap" onClick={() => setS(fresh(s.level))} />
           </>
         )}
       </div>
+      {/* skipping to a new one: its own row, away from the answer and 提示 */}
+      {!s.served && (
+        <div className="skip-row" data-scan-group="tools">
+          <Button label="換一位客人" icon="swap" onClick={() => setS(fresh(s.level))} />
+        </div>
+      )}
     </Stage>
   );
 }

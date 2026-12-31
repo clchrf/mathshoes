@@ -29,7 +29,8 @@
 @media (max-width: 700px) {
   /* Phones: 返回 and the tools share the first row; the title takes the second. */
   .lesson__bar {
-    grid-template-columns: auto 1fr;
+    /* 返回 keeps its own width (its label never spills out); the tools take the rest */
+    grid-template-columns: max-content minmax(0, 1fr);
     grid-template-areas: 'back tools' 'title title';
     gap: var(--s-2);
   }
@@ -38,7 +39,8 @@
   }
   .lesson__tools {
     grid-area: tools;
-    flex-wrap: nowrap;
+    /* with large buttons or large text, 暫停 moves under 注音 instead of off the screen */
+    flex-wrap: wrap;
     gap: var(--s-1);
   }
   .lesson__back,
@@ -52,34 +54,35 @@
     grid-area: title;
   }
   /* The slim site header scrolls away on lesson pages (phones); the lesson has its own tools. */
-  body:has(main.lesson) .site-header {
+  /* (the header knows it is on a lesson from the address, before the lesson has loaded) */
+  .site-header.site-header--lesson {
     position: static;
   }
 }
 /* Phones, lesson pages: header = frog + menu + speech toggle on ONE row, so the question starts near the top. */
 @media (max-width: 520px) {
-  body:has(main.lesson) .site-header__quick {
+  .site-header--lesson .site-header__quick {
     order: 0;
     width: auto;
   }
-  body:has(main.lesson) .logo__text {
+  .site-header--lesson .logo__text {
     display: none;
   }
-  body:has(main.lesson) .site-header__inner .btn {
+  .site-header--lesson .site-header__inner .btn {
     padding-inline: var(--s-2);
     gap: var(--s-1);
     font-size: 0.85rem;
   }
-  body:has(main.lesson) .site-header__inner {
+  .site-header--lesson .site-header__inner {
     padding-inline: var(--s-3);
   }
-  body:has(main.lesson) .site-header__logo {
+  .site-header--lesson .site-header__logo {
     margin-inline-end: 0;
   }
-  body:has(main.lesson) .site-header__quick {
+  .site-header--lesson .site-header__quick {
     margin-inline-start: auto;
   }
-  body:has(main.lesson) .site-header__inner {
+  .site-header--lesson .site-header__inner {
     gap: var(--s-2);
   }
   .lesson {
@@ -88,6 +91,15 @@
   }
   .lesson__task {
     padding: var(--s-3);
+  }
+  /* 返回｜注音｜暫停 like the bottom bar: icon on top, one-line label below, so the
+     row fits at 320px even with large buttons and 150% text */
+  .lesson__back,
+  .lesson__tools .btn {
+    flex-direction: column;
+    gap: 2px;
+    padding: var(--s-1) var(--s-2);
+    font-size: min(0.85rem, 5.6vw);
   }
 }
 .lesson__progress {
@@ -165,38 +177,79 @@
   gap: var(--s-3);
   flex: 1;
 }
+/* The frog asks in the site's one speech bubble (the same look as a pond
+   host's line, components.css): the frog on the left, the question and
+   聽題目 in a white bubble whose tail points at the frog. */
 .lesson__prompt {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   gap: var(--s-3);
-}
-.lesson__prompt {
-  flex-wrap: wrap;
 }
 .lesson__frog {
   flex: none;
 }
+.lesson__bubble {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+  margin-bottom: var(--s-3);
+  padding: var(--s-3) var(--s-4);
+  background: var(--surface);
+  border: var(--bw) solid var(--line);
+  border-radius: var(--r-lg);
+}
+.lesson__bubble::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  bottom: 18px;
+  width: 14px;
+  height: 14px;
+  background: var(--surface);
+  border-left: var(--bw) solid var(--line);
+  border-bottom: var(--bw) solid var(--line);
+  transform: rotate(45deg);
+}
+:root[data-focus='true'] .lesson__bubble::before {
+  display: none;
+}
 .lesson__prompt-text {
-  flex: 1 1 14em;
+  flex: 1 1 10em;
 }
 .lesson__listen {
   margin-inline-start: auto;
   flex: none;
 }
+@media (max-width: 520px) {
+  .lesson__frog {
+    width: 48px;
+    height: auto;
+  }
+  .lesson__bubble {
+    padding-inline: var(--s-3);
+  }
+}
 /* the piece marks and "第 2 件，共 3 件" share one row */
 .lesson__progress .chunk-start {
   flex: 1;
 }
+/* the question reads like a host's line: body face, the host's size */
 .lesson__prompt-text {
-  font-size: 1.35rem;
+  font-family: var(--font-zh);
+  -webkit-text-stroke-width: 0;
+  font-size: clamp(1.15rem, 1rem + 0.6vw, 1.45rem);
+  line-height: 1.55;
   margin: 0;
-  font-weight: 800;
+  font-weight: var(--fw-title);
 }
+/* focus is moved here by code on every step (base.css: no frame for that);
+   the controls keep their keyboard focus rings */
 .lesson__prompt-text:focus {
   outline: none;
-}
-.lesson__prompt-text:focus-visible {
-  outline: 3px solid var(--focus);
 }
 :root[data-focus='true'] .lesson__frog {
   display: none;
@@ -278,11 +331,13 @@
     padding-inline: var(--s-2);
   }
   .lesson__nav .btn {
-    min-width: 0;
+    min-width: var(--btn-min);
     flex-direction: column;
     gap: 2px;
     padding: var(--s-1) var(--s-2);
-    font-size: 0.85rem; /* ≈15px with the 18px base */
+    /* ≈15px with the 18px base; with 150% text it stops growing where three
+       labels would no longer fit side by side (320px: ≈18px) */
+    font-size: min(0.85rem, 5.6vw);
   }
   .lesson__nav .zy-run {
     flex-wrap: nowrap;

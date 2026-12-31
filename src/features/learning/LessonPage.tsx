@@ -3,7 +3,8 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { LESSONS, LESSON_BY_ID } from '../../curriculum/lessons';
 import { PHASE_LABELS, type Hint, type Lesson, type LessonStep } from '../../curriculum/types';
 import { useProgress, EMPTY_LESSON, type WidgetState } from '../progress/ProgressContext';
-import { useSettings } from '../settings/SettingsContext';
+import { useMotionAllowed, useSettings } from '../settings/SettingsContext';
+import { playEnter, scrollBehavior } from '../../components/motion/motionTokens';
 import { useSpeech } from '../../components/speech/SpeechProvider';
 import { playChime } from '../../components/speech/sfx';
 import { Zh } from '../../components/zhuyin/ZhuyinText';
@@ -55,7 +56,7 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
   const navigate = useNavigate();
   const { progress, updateLesson, recordSkills, resetLesson, addRecent, logActivity } = useProgress();
   const { settings } = useSettings();
-  const { stop } = useSpeech();
+  const { stop, say } = useSpeech();
   const lp = progress.lessons[lesson.id] ?? EMPTY_LESSON;
   const steps = lesson.instructionSteps;
   const starts = useMemo(() => pieceStarts(steps.length, lesson.pieces, settings.pieceSize), [steps.length, lesson.pieces, settings.pieceSize]);
@@ -77,11 +78,14 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
   // Saved with the lesson (reload / leave and come back shows the same stop).
   const pieceEnd = settings.shortPieces && !!lp.atPieceEnd;
   const pieceHeadingRef = useRef<HTMLHeadingElement>(null);
+  const motion = useMotionAllowed();
   useEffect(() => {
     if (pieceEnd) {
       pieceHeadingRef.current?.focus({ preventScroll: true });
-      pieceHeadingRef.current?.scrollIntoView?.({ block: 'nearest' });
+      pieceHeadingRef.current?.scrollIntoView?.({ block: 'nearest', behavior: scrollBehavior(motion) });
     }
+    // only when the stop arrives
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pieceEnd]);
   // An explainer marked explainerAfter is a summary: only after the goal is met.
   const explainer = step.explainer && (!step.explainerAfter || met || done) && hasExplainer(step.explainer) ? step.explainer : undefined;
@@ -90,6 +94,8 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
     if (explainer) loadExplainer(explainer).catch(() => {});
   }, [explainer]);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const firstStep = useRef(true);
   const feedbackRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -103,16 +109,36 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
     setFeedback(null);
     setExplainerOpen(false);
     // Scroll explicitly: focus() alone does nothing when the heading already had focus.
+    // It glides when motion is allowed (and jumps when it is not, WCAG 2.3.3).
     const h = headingRef.current;
     h?.focus({ preventScroll: true });
-    h?.scrollIntoView?.({ block: 'nearest' });
+    h?.scrollIntoView?.({ block: 'nearest', behavior: scrollBehavior(motion) });
+    // a new step's activity rises in once, like a new task in a game (the question rises with its own key)
+    if (!firstStep.current) playEnter(stageRef.current, 'change');
+    firstStep.current = false;
+    // only on a new step
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [index, lp.completed]);
 
-  // New feedback / hint / skip question below the stage: only if it is off-screen, bring it into view (instant, no motion).
+  // New feedback / hint / skip question below the stage: only if it is off-screen, bring it into view.
   const hintText = hintFor(step, lesson, hintLevel)?.text;
   useEffect(() => {
-    if (feedback || askSkip || hintText) feedbackRef.current?.scrollIntoView?.({ block: 'nearest' });
+    if (feedback || askSkip || hintText) feedbackRef.current?.scrollIntoView?.({ block: 'nearest', behavior: scrollBehavior(motion) });
+    // only when one of them changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [feedback, askSkip, hintText]);
+
+  // New feedback or a new hint is read once, as the games do, when the speech
+  // preference reads content (點什麼都念, 只念題目和教材); never on arrival or reload.
+  // It runs after the press's own label (click-to-speak runs first), so it replaces it.
+  const heard = useRef({ step: step.id, hint: hintText, feedback: feedback?.text });
+  useEffect(() => {
+    const prev = heard.current;
+    heard.current = { step: step.id, hint: hintText, feedback: feedback?.text };
+    if (prev.step !== step.id) return;
+    if (feedback?.text && feedback.text !== prev.feedback) say(feedback.text, 'content');
+    else if (hintText && hintText !== prev.hint) say(hintText, 'content');
+  }, [step.id, hintText, feedback?.text, say]);
 
   const setWidgetState = useCallback(
     (next: WidgetState) => updateLesson(lesson.id, (p) => ({ ...p, widgetState: { ...p.widgetState, [key]: next } })),
@@ -123,11 +149,15 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
     [updateLesson, lesson.id, choiceKey],
   );
 
+  // Steps answered wrong at least once on this visit (see the record below).
+  const wrongSteps = useRef(new Set<string>());
+
   // Goal reached → record once, celebrate quietly.
   useEffect(() => {
     if (!hasGoal(step) || !met || done) return;
     updateLesson(lesson.id, (p) => ({ ...p, doneSteps: [...new Set([...p.doneSteps, step.id])] }));
-    if (step.skillIds?.length) recordSkills(step.skillIds, hintLevel > 0 ? 'supported' : 'independent', `lesson:${lesson.id}`);
+    // right only after a wrong 確定 on this step: recorded, but not counted toward a game's next rung
+    if (step.skillIds?.length) recordSkills(step.skillIds, hintLevel > 0 ? 'supported' : 'independent', `lesson:${lesson.id}`, !wrongSteps.current.has(step.id));
     setFeedback({ text: step.doneFeedback ?? step.choice?.correctFeedback ?? '完成了！', mood: 'happy' });
     playChime(settings.soundEffects);
   }, [met, done, step, hintLevel, lesson.id, recordSkills, updateLesson, settings.soundEffects]);
@@ -179,6 +209,7 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
     setChoice({ __choiceSelected: c.selected, __choiceConfirmed: c.selected });
     if (c.selected !== step.choice.answer) {
       if (step.skillIds?.length) recordSkills(step.skillIds, 'incorrect', `lesson:${lesson.id}`);
+      wrongSteps.current.add(step.id);
       setFeedback({ text: step.choice.retryFeedback, mood: 'thinking' });
     }
   };
@@ -294,11 +325,13 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
         {/* key: a new step replays the prompt's entrance */}
         <div className="lesson__prompt" key={step.id}>
           <FrogMascot size={64} mood={hint ? 'hint' : met && hasGoal(step) ? 'happy' : 'default'} className="lesson__frog" />
-          <h2 id="task-heading" ref={headingRef} tabIndex={-1} className="lesson__prompt-text">
-            <Zh speak={speechText}>{step.prompt}</Zh>
-          </h2>
-          <div className="lesson__listen">
-            <SpeakButton text={speechText} label="聽題目" />
+          <div className="lesson__bubble">
+            <h2 id="task-heading" ref={headingRef} tabIndex={-1} className="lesson__prompt-text">
+              <Zh speak={speechText}>{step.prompt}</Zh>
+            </h2>
+            <div className="lesson__listen">
+              <SpeakButton text={speechText} label="聽題目" />
+            </div>
           </div>
         </div>
 
@@ -314,7 +347,7 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
           </div>
         )}
 
-        <div className="lesson__stage">
+        <div className="lesson__stage" ref={stageRef}>
           {/* key: a new step always starts a fresh widget (timers, sounds and local UI never carry over) */}
           {step.widget && Widget && (
             <Widget key={step.id} props={step.widget.props ?? {}} state={widgetState} setState={setWidgetState} hintLevel={hintLevel} mode="lesson" />
@@ -370,7 +403,16 @@ function LessonRunner({ lesson }: { lesson: Lesson }) {
 
       <nav className="lesson__nav" aria-label="步驟">
         <Button label="上一步" icon="arrow-left" onClick={() => goTo(index - 1)} disabled={index === 0} size="lg" />
-        <Button label="提示" icon="hint" onClick={showHint} disabled={hintLevel >= 5} size="lg" variant="ghost" />
+        <Button
+          label="提示"
+          icon="hint"
+          onClick={showHint}
+          disabled={hintLevel >= 5}
+          size="lg"
+          variant="ghost"
+          // the last hint: focus goes to it (the button turns off)
+          focusFallback={() => feedbackRef.current?.querySelector<HTMLElement>('.hint-box')}
+        />
         <Button label={index === steps.length - 1 ? '完成' : '下一步'} iconAfter="arrow-right" variant={hasGoal(step) && !met && !done ? 'secondary' : 'primary'} onClick={() => next()} size="lg" />
       </nav>
       </>

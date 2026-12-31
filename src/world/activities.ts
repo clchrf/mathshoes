@@ -37,6 +37,22 @@ export interface Activity {
   skillIds: string[];
   /** suggested ages (BLUEPRINT §12: the core is 4–6) — a hint for 今天的冒險, never a gate */
   ages: [number, number];
+  /**
+   * 試用中: a person has not yet reviewed this activity's math and zhuyin
+   * (owner decision 2026-12-25, docs/ROADMAP.md「審核」). It stays in its place
+   * and plays like any other, but 今天的冒險 never picks it, a place lists it
+   * after the reviewed ones, and only the grown-ups corner says 試用中 — the
+   * child's tile never does. A reviewer clears it by deleting this line.
+   */
+  trial?: true;
+}
+
+/** The grown-ups' note beside a trial activity (never shown on a child's tile). */
+export const TRIAL_NOTE = '試用中';
+
+/** Reviewed activities only: what 今天的冒險 and other suggestions may pick from. */
+export function recommendable<T extends Pick<Activity, 'trial'>>(activities: T[]): T[] {
+  return activities.filter((a) => !a.trial);
 }
 
 const lessonSkills = (id: string) => LESSON_BY_ID[id]?.skillIds ?? [];

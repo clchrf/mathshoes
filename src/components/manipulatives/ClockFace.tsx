@@ -113,7 +113,7 @@ const turn = (deg: number, animate?: boolean): CSSProperties => ({
   transform: `rotate(${r2(deg)}deg)`,
   transformOrigin: '0px 0px',
   transformBox: 'view-box',
-  transition: animate ? 'transform calc(var(--dur, 180ms) * 4) ease-in-out' : undefined,
+  transition: animate ? 'transform var(--t-explain) var(--ease-in-out)' : undefined,
 });
 
 export function ClockFace({ minutes, size = 260, outer = false, marks = {}, animate = false, title, speak, className }: ClockFaceProps) {

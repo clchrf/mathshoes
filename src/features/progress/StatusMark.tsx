@@ -1,3 +1,5 @@
+import { FROG, NEUTRAL } from '../../design/palette';
+
 import { Zh } from '../../components/zhuyin/ZhuyinText';
 import { SKILL_STATUS_LABELS, type SkillStatus } from '../../engine/assessment/skillStatus';
 
@@ -6,8 +8,8 @@ import { SKILL_STATUS_LABELS, type SkillStatus } from '../../engine/assessment/s
  * These describe the record, not the child.
  */
 export function StatusShape({ status, size = 28 }: { status: SkillStatus; size?: number }) {
-  const ink = '#171A16';
-  const green = '#91D63B';
+  const ink = NEUTRAL.ink;
+  const green = FROG.body;
   return (
     <svg width={size} height={size} viewBox="0 0 28 28" aria-hidden="true" focusable="false" className="status-shape">
       {status === 'unexplored' && <circle cx={14} cy={14} r={11} fill="none" stroke={ink} strokeWidth={2} strokeDasharray="3 3" />}

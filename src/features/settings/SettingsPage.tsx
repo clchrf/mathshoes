@@ -29,11 +29,12 @@ function Preview() {
   return (
     <div className="settings-preview" aria-label="預覽">
       <p className="settings-preview__text">
-        <Zh speak>數一數，池塘裡有幾片荷葉？</Zh>
+        <Zh speak>3 顆加 4 顆，一共是 7 顆。</Zh>
       </p>
       <div className="row">
+        {/* the picture is the equation: 3 solid and 4 hollow-with-a-dot (the second group) */}
         <span className="tray">
-          <BallGroup count={3} size={32} />
+          <BallGroup count={7} ringCount={4} size={32} groupLabel="3 顆圓球和 4 顆圓球" />
         </span>
         <Equation text="3＋4＝7" size="md" />
       </div>

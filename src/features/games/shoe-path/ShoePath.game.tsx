@@ -6,7 +6,7 @@
 // - 擲骰子: the die shows its face at once (a ≤300 ms settle only when motion
 //   is allowed). The frog says 「從 4 開始，往上數！」.
 // - 走一步: ONE stone per press; each landing number is spoken and its stone
-//   lights up. A row of yellow dots under the die fills with the numbers
+//   lights up. A row of green dots under the die fills with the numbers
 //   said, so "three dots on the die" becomes "5, 6, 7".
 // - From the second turn on (and always from 1–20 up) the frog asks
 //   「會走到幾？」 before walking: three numbers small → large, select →
@@ -90,8 +90,8 @@ function ShoePathGame(api: GameApi) {
   useEffect(() => {
     const want = focusNext.current;
     focusNext.current = null;
-    if (want === 'primary') primaryRef.current?.focus();
-    if (want === 'panel') panelRef.current?.querySelector<HTMLInputElement>('input[type="radio"]')?.focus();
+    if (want === 'primary') primaryRef.current?.focus({ preventScroll: true });
+    if (want === 'panel') panelRef.current?.querySelector<HTMLInputElement>('input[type="radio"]')?.focus({ preventScroll: true });
   });
 
   const save = (next: ShoePathState) => api.setState(next as unknown as Record<string, unknown>);
@@ -140,9 +140,8 @@ function ShoePathGame(api: GameApi) {
     focusNext.current = 'primary';
     if (next.phase !== 'walk') return afterMove(next);
     save(next);
-    // after the click finishes, so a spoken 確定 label never cuts the frog off
-    const line = countOnLine(next.from);
-    setTimeout(() => api.say(line), 0);
+    // (click-to-speak reads the 確定 label first, in the capture phase, so the frog's line replaces it)
+    api.say(countOnLine(next.from));
   };
 
   const onHint = (level: number) => {

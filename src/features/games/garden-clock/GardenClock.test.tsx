@@ -103,7 +103,7 @@ describe('花園時鐘 (garden-clock)', () => {
     expect(pickLevel({ G6: 2, G7: 2 })).toBe(2);
     expect(pickLevel({ G6: 2, G7: 2, G8: 2 })).toBe(3);
     expect(pickLevel({ G6: 2, G7: 2, G8: 2 }, (id) => (id === 'G8' ? 'practice' : 'emerging'))).toBe(2);
-    expect(game.pickLevel?.(() => 'emerging', (id) => rightAnswers({ G6: { supported: 2 } }[id]))).toBe(1);
+    expect(game.pickLevel?.(() => 'emerging', (id) => rightAnswers({ G6: { supported: 2, firstTry: 2 } }[id]))).toBe(1);
   });
 
   it('一天的時段: 上午｜中午｜下午｜晚上 in time order; a wrong part gets what the sky shows, recorded once', () => {

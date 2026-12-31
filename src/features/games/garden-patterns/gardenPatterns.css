@@ -72,19 +72,6 @@
 .gp .choice__label {
   font-size: 1.05rem;
 }
-.gp__found {
-  display: grid;
-  gap: var(--s-4);
-  justify-items: end;
-  padding-top: var(--s-4);
-  border-top: var(--bw, 1px) solid var(--hairline, #dde3e0);
-}
-.gp__found-line {
-  justify-self: stretch;
-  margin: 0;
-  font-size: var(--fs-host, 1.3rem);
-  font-weight: 800;
-}
 /* 哪一段: parts get the whole width on small screens, short → long from the top */
 @media (max-width: 560px) {
   .gp__card--parts .choices__grid {

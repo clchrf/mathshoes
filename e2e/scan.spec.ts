@@ -272,7 +272,7 @@ test('分組掃描: on 學習設定 each group is one stop; choosing a closed gr
   await expect(page.locator('[data-scan-exit]')).toHaveCount(0);
 });
 
-test('分組掃描: on the skill map each stage with lessons is one stop, and going in reaches its lessons', async ({ page }) => {
+test('分組掃描: on the skill map each stage is one closed fold and one stop; going in opens it and reaches its lessons', async ({ page }) => {
   await page.addInitScript(() => {
     if (sessionStorage.getItem('e2e-init')) return;
     sessionStorage.setItem('e2e-init', '1');
@@ -285,7 +285,7 @@ test('分組掃描: on the skill map each stage with lessons is one stop, and go
   await page.keyboard.press(' ');
   const first = await lit();
   expect(first.length).toBeGreaterThan(0);
-  expect(await page.evaluate(() => !!document.querySelector('section[data-scan-block][data-scan-current]'))).toBe(true);
+  expect(await page.evaluate(() => !!document.querySelector('details[data-scan-block][data-scan-current]'))).toBe(true);
   // a whole round of the page is far fewer stops than its links
   const seen = new Set<string>();
   for (let i = 0; i < 30; i++) {
@@ -295,7 +295,10 @@ test('分組掃描: on the skill map each stage with lessons is one stop, and go
   const links = await page.locator('main a[href]').count();
   expect(seen.size).toBeLessThan(links);
   // go into a stage: the light lands on one of its lesson links
-  while (!(await page.evaluate(() => !!document.querySelector('section[data-scan-block][data-scan-current]')))) await page.keyboard.press(' ');
+  while (!(await page.evaluate(() => !!document.querySelector('details[data-scan-block][data-scan-current]')))) await page.keyboard.press(' ');
   await page.keyboard.press('Enter');
-  expect(await page.evaluate(() => !!document.querySelector('[data-scan-current]')?.closest('section[data-scan-block]') && document.querySelector('[data-scan-current]')?.matches('a[href]'))).toBe(true);
+  // going in opens the stage's fold; the light then moves through what is inside
+  expect(await page.evaluate(() => !!document.querySelector('details[data-scan-block][open]'))).toBe(true);
+  for (let i = 0; i < 40 && !(await page.evaluate(() => !!document.querySelector('[data-scan-current]')?.matches('a[href]'))); i++) await page.keyboard.press(' ');
+  expect(await page.evaluate(() => !!document.querySelector('[data-scan-current]')?.closest('details[data-scan-block]') && document.querySelector('[data-scan-current]')?.matches('a[href]'))).toBe(true);
 });

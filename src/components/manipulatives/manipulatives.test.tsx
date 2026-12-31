@@ -36,12 +36,26 @@ describe('UnitDot', () => {
   it('solid is one filled disc; ring is a hollow ring plus a centre dot (shape, not only color)', () => {
     const solid = render(<UnitDot />).container;
     expect(solid.querySelectorAll('circle')).toHaveLength(1);
-    expect(solid.querySelector('circle')!.getAttribute('fill')).toBe(MATH.one);
     const ring = render(<UnitDot variant="ring" />).container;
     const circles = ring.querySelectorAll('circle');
     expect(circles).toHaveLength(2);
-    expect(circles[0].getAttribute('fill')).toBe(MATH.oneSoft);
-    expect(circles[1].getAttribute('fill')).toBe(MATH.oneRim);
+    expect(circles[1].getAttribute('fill')).toBe(circles[0].getAttribute('stroke'));
+  });
+  it('one meaning per colour: a counting ball is brand green; a "one" of place value is yellow', () => {
+    // counting (the default): FROG green, the second group a white ring + dot in deep green
+    const ball = render(<UnitDot />).container.querySelector('circle')!;
+    expect([ball.getAttribute('fill'), ball.getAttribute('stroke')]).toEqual([FROG.body, FROG.rim]);
+    const ring = render(<UnitDot variant="ring" />).container.querySelectorAll('circle');
+    expect([ring[0].getAttribute('fill'), ring[0].getAttribute('stroke'), ring[1].getAttribute('fill')]).toEqual([NEUTRAL.surface, FROG.deep, FROG.deep]);
+    // place value: MATH.one yellow
+    const one = render(<UnitDot tone="place" />).container.querySelector('circle')!;
+    expect([one.getAttribute('fill'), one.getAttribute('stroke')]).toEqual([MATH.one, MATH.oneRim]);
+    const oneRing = render(<UnitDot tone="place" variant="ring" />).container.querySelectorAll('circle');
+    expect([oneRing[0].getAttribute('fill'), oneRing[1].getAttribute('fill')]).toEqual([MATH.oneSoft, MATH.oneRim]);
+    // ten-frames and dot groups count; a place-value mat's ones are place value
+    expect(render(<TenFrame a={3} />).container.querySelector('[data-unit="solid"] circle')!.getAttribute('fill')).toBe(FROG.body);
+    expect(render(<DotGroup a={3} />).container.querySelector('[data-unit="solid"] circle')!.getAttribute('fill')).toBe(FROG.body);
+    expect(render(<BaseTenNumber value={23} />).container.querySelector('[data-place="ones"] circle')!.getAttribute('fill')).toBe(MATH.one);
   });
   it('ghost is a dashed outline (not just faded); counted adds a tick; crossed adds a slash', () => {
     const ghost = render(<UnitDot ghost />).container.querySelector('circle')!;

@@ -127,7 +127,7 @@ function PlaceContent({ place, counts, col, top, p, unit }: { place: Place; coun
   }));
   return (
     <g data-place="ones">
-      <Units points={points} counts={{ a: counts.ones }} d={unit} />
+      <Units points={points} counts={{ a: counts.ones }} d={unit} tone="place" />
     </g>
   );
 }

@@ -155,7 +155,7 @@ function BigBills({ state, setState, level, record, say, finishPiece }: GameApi)
   useEffect(() => {
     const f = focus.current;
     focus.current = null;
-    (f === 'ask' ? askRef : f === 'next' ? nextRef : f === 'swap' ? swapRef : null)?.current?.focus();
+    (f === 'ask' ? askRef : f === 'next' ? nextRef : f === 'swap' ? swapRef : null)?.current?.focus({ preventScroll: true });
   });
 
   useEffect(() => {
@@ -256,15 +256,17 @@ function BigBills({ state, setState, level, record, say, finishPiece }: GameApi)
       <div className="bb" data-kind={task.kind} data-slot={s.done} data-solved={solved ? 'true' : 'false'}>
         <div className="bb__stage">
           <BillBoard task={task} hint={solved ? 0 : s.hint} solved={solved} swaps={s.swaps} tray={s.tray} animate={motion} label={boardLabel(task, { swaps: s.swaps, tray: pictureTray })} />
-          {task.kind === 'purses' && !solved && swapped && (swapped.more || swapped.last) && (
+          {/* stays once found (switched off), so the question below never jumps up */}
+          {task.kind === 'purses' && swapped && (swapped.more || swapped.last) && (
             <div className="bb__tools bb__tools--swap">
               <p className="bb__note" aria-live="polite">
                 <Zh speak>{swapNote}</Zh>
               </p>
-              <Button ref={swapRef} label="換一換" icon="swap" size="lg" onClick={swap} disabled={!swapped.more} />
+              <Button ref={swapRef} label="換一換" icon="swap" size="lg" onClick={swap} disabled={solved || !swapped.more} />
             </div>
           )}
-          {tray && !solved && status && (
+          {/* the tray stays once found (its buttons off), so the question below never jumps up */}
+          {tray && status && (
             <div className="bb__tools">
               <p className="bb__status" data-tray={status} aria-live="polite">
                 <Zh speak>{trayText(task, status)}</Zh>
@@ -272,8 +274,8 @@ function BigBills({ state, setState, level, record, say, finishPiece }: GameApi)
               {/* taking back on the left, laying on the right (CLAUDE.md §5); money small → large, left → right */}
               <div className="bb__tray-buttons">
                 <div className="bb__take" role="group" aria-label="拿回來">
-                  <Button label="拿回來" icon="minus" size="lg" onClick={takeOne} disabled={s.tray.length === 0} />
-                  <Button label="全部拿回來" icon="undo" variant="ghost" size="lg" onClick={takeAll} disabled={s.tray.length < 2} />
+                  <Button label="拿回來" icon="minus" size="lg" onClick={takeOne} disabled={solved || s.tray.length === 0} />
+                  <Button label="全部拿回來" icon="undo" variant="ghost" size="lg" onClick={takeAll} disabled={solved || s.tray.length < 2} />
                 </div>
                 <div className={`bb__put bb__put--${layKinds(task).length}`} role="group" aria-label="放錢">
                   {layKinds(task).map((k) => (
@@ -289,7 +291,7 @@ function BigBills({ state, setState, level, record, say, finishPiece }: GameApi)
                         </span>
                       }
                       onClick={() => put(k)}
-                      disabled={full}
+                      disabled={solved || full}
                     />
                   ))}
                 </div>
@@ -337,14 +339,14 @@ function BigBills({ state, setState, level, record, say, finishPiece }: GameApi)
             </div>
           )}
           {solved ? (
-            <div className="bb__found">
+            <div className="bb__found game-found">
               {equation && (
                 <p className="bb__equation">
                   {/* a long sum (100＋100＋100＋100＋100＝500) may wrap after a ＋ on a phone; it is read without the breaks */}
                   <Equation text={equation.replace(/([＋＝])/g, '\u200b$1')} speak={equation} size="lg" />
                 </p>
               )}
-              <p className="bb__found-line">
+              <p className="bb__found-line game-found__line">
                 <Zh speak>{found}</Zh>
               </p>
               <Button ref={nextRef} label={lastOfPiece ? '完成這一小段' : '下一個'} iconAfter="arrow-right" variant="primary" size="lg" onClick={next} />

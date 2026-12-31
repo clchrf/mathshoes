@@ -8,7 +8,7 @@ import { DEFAULT_UNIT, cellStroke, framePad, fiveStroke, frameStroke, pitchOf, r
 //   Nine light cell lines (cellStroke) keep each one countable; the line
 //   between cell 5 and 6 is the heaviest (fiveStroke) — the five inside every ten.
 //   No five-GAP: a ten is one object, so the five is a line, not a split.
-// Shape (a bar) + color (blue) together say "ten"; a unit is round and yellow.
+// Shape (a bar) + color (blue) together say "ten"; a "one" of place value is round and yellow.
 
 export type BarOrientation = 'horizontal' | 'vertical';
 

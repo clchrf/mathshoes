@@ -64,7 +64,7 @@ const SOURCES: Array<{ text: string; links?: Array<{ label: string; href: string
     links: [{ label: '研究依據（EVIDENCE.md）', href: `${REPO}/EVIDENCE.md` }],
   },
   {
-    text: '青蛙、角色、圖示和數學圖像都是數鞋自己畫的。字型是開放字型授權（SIL Open Font License）的 Noto Sans TC、Poppins 等，放在數鞋自己的網站上。',
+    text: '青蛙、角色、圖示和數學圖像都是數鞋自己畫的。字型是開放字型授權（SIL Open Font License）的 Noto Sans TC、Nunito 等，放在數鞋自己的網站上。',
   },
   {
     text: '數鞋不代表教育部、國家教育研究院或任何機關。如果發現題目、讀音或出處有錯，請到 GitHub 告訴我們。',

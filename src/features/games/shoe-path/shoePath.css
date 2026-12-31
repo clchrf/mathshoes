@@ -46,10 +46,10 @@
   cursor: pointer;
 }
 .sp-frog--moving {
-  transition: transform calc(var(--dur, 200ms) * 1.2) var(--ease-out);
+  transition: transform var(--t-move) var(--ease-out);
 }
 .sp-frog__hop {
-  animation: sp-hop calc(var(--dur, 200ms) * 1.3) var(--ease-out) 1;
+  animation: sp-hop var(--t-move) var(--ease-in-out) 1;
 }
 @keyframes sp-hop {
   45% {
@@ -83,7 +83,7 @@
   border: 3px dashed var(--c-line, #dde3e0);
 }
 .sp-die--settle {
-  animation: sp-settle 280ms var(--ease-spring) 1;
+  animation: sp-settle var(--t-enter) var(--ease-spring) 1;
 }
 @keyframes sp-settle {
   from {
@@ -125,10 +125,10 @@
   font-size: 1rem;
 }
 .sp-track__dot.is-done {
-  border: 2px solid var(--math-one-rim, #b57f00);
-  background: var(--math-one, #ffc23d);
+  border: 2px solid var(--accent-rim);
+  background: var(--accent);
   color: var(--c-ink, #1d2522);
-  animation: m-pop calc(var(--dur, 200ms) * 1.2) var(--ease-spring) 1;
+  animation: m-pop var(--t-enter) var(--ease-spring) 1;
 }
 
 .sp__actions {
@@ -138,7 +138,7 @@
   gap: var(--s-3, 12px);
 }
 .sp__actions .btn--xl {
-  min-width: 11rem;
+  min-width: min(11rem, 100%);
 }
 .sp-roll-icon {
   display: block;

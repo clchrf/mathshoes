@@ -202,7 +202,7 @@ describe('月曆 (calendar)', () => {
     expect(container.querySelector('td[data-ring], [data-col]')).toBeNull();
     pick(2);
     fireEvent.click(btn('確定'));
-    expect(box.say).toHaveBeenLastCalledWith('你選了星期二。8 日在月曆的第 2 排，第幾排不是星期幾。從 8 日的格子往上看，最上面一排寫的字才是星期幾。', 'hint');
+    expect(box.say).toHaveBeenLastCalledWith('你選了星期二。從 8 日的格子往上看，最上面的字才是星期幾。', 'hint');
     hint(3);
     expect(container.querySelector('td[data-ring]')?.getAttribute('data-day')).toBe('8');
     expect(container.querySelector('th[data-col]')?.getAttribute('data-wd')).toBe('4');

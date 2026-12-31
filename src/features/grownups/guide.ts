@@ -4,7 +4,8 @@
 //
 // Wording rule: these describe the RECORD, never the child. No scores,
 // percents, levels or comparisons (CLAUDE.md §1, §7).
-import { SKILLS, SKILL_BY_ID, STAGES } from '../../curriculum/skills/skills';
+// suggestions and 接下來通常是 leave out planned skills (skills.ts MAP_SKILLS)
+import { MAP_SKILLS as SKILLS, SKILL_BY_ID, STAGES } from '../../curriculum/skills/skills';
 import type { Skill, StageId } from '../../curriculum/types';
 import { skillStatus, type SkillObservation } from '../../engine/assessment/skillStatus';
 import { ACTIVITIES, type Activity } from '../../world/activities';

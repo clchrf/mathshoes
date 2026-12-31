@@ -69,7 +69,8 @@ export function useCardPreview(def: PreviewDef | undefined) {
   useEffect(() => {
     if (!def || run === 0 || !motion || autoPlays.current >= MAX_PLAYS) return;
     let timer = window.setTimeout(function tick() {
-      if (onScreen.current && !document.hidden) start(true);
+      // a dialog on top (the rest reminder) counts as not looked at
+      if (onScreen.current && !document.hidden && !document.querySelector('dialog[open]')) start(true);
       else timer = window.setTimeout(tick, 1000); // not looked at: wait, don't use up a play
     }, def.units * DUR_MS + REST_MS);
     return () => window.clearTimeout(timer);

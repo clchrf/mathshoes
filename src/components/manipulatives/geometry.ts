@@ -243,6 +243,8 @@ export interface UnitCounts {
 }
 
 export type UnitVariant = 'solid' | 'ring' | 'ghost';
+/** 'count': a counting ball (green); 'place': a "one" of place value (yellow). */
+export type UnitTone = 'count' | 'place';
 
 export function variantAt(i: number, a: number, b: number, ghost: number): UnitVariant | null {
   if (i < a) return 'solid';

@@ -10,8 +10,8 @@
 // width (head ≈ body). The cream V on the chest is the species' mark and is
 // never covered. 包包 carries a soft cloth tote in its left paw whose
 // front holds ten unit dots in two rows of five: "十個一包" (ten make one bag).
-// Flat fills, no outlines; colors from CAST.bear (+ MATH.one for the units).
-import { CAST, MATH } from '../../design/palette';
+// Flat fills, no outlines; colors from CAST.bear (+ the green counting balls on the ten bag).
+import { CAST, FROG } from '../../design/palette';
 import { CharacterSvg, Eyes, GroundShadow, Limb, Mouth, SoundArcs } from './face';
 import type { CharacterMood, CharacterPose, CharacterProps } from './types';
 
@@ -55,7 +55,7 @@ function TenBag({ x, y }: { x: number; y: number }) {
   const dots = [];
   for (let row = 0; row < 2; row++)
     for (let i = 0; i < 5; i++)
-      dots.push(<circle key={`${row}-${i}`} cx={x + 8 + i * 10} cy={y + 16 + row * 11} r={3.9} fill={MATH.one} stroke={MATH.oneRim} strokeWidth={1.5} />);
+      dots.push(<circle key={`${row}-${i}`} cx={x + 8 + i * 10} cy={y + 16 + row * 11} r={3.9} fill={FROG.body} stroke={FROG.rim} strokeWidth={1.5} />);
   return (
     <g data-part="ten-bag">
       <path d={`M${x + 2} ${y + 4}Q${x + 28} ${y} ${x + 54} ${y + 4}L${x + 56} ${y + 33}Q${x + 56} ${y + 40} ${x + 49} ${y + 40}H${x + 7}Q${x} ${y + 40} ${x} ${y + 33}Z`} fill={B.chestV} />

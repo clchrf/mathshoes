@@ -124,9 +124,9 @@ export default function FairShareWidget({ props, state, setState, hintLevel, mod
   }
 
   return (
-    <div className="widget cp-widget cp-fairshare">
+    <div className="widget comp-widget comp-fairshare">
       {controls && (
-        <div className="cp-controls">
+        <div className="comp-controls">
           <Stepper label={`${words.name}的數量`} value={s.items} min={0} max={maxItems} onChange={(v) => reset(v, s.groups)} decreaseLabel={`少一${words.measure}`} increaseLabel={`多一${words.measure}`} />
           <Segmented
             legend="幾隻青蛙"
@@ -140,24 +140,24 @@ export default function FairShareWidget({ props, state, setState, hintLevel, mod
         </div>
       )}
 
-      <div className="cp-pile">
-        <span className="cp-pile__label">
+      <div className="comp-pile">
+        <span className="comp-pile__label">
           <Zh>{`還沒分的${words.name}`}</Zh>
         </span>
         <div
-          className="cp-tray tray cp-pile__tray"
+          className="comp-tray tray comp-pile__tray"
           role="img"
           aria-label={assessment ? `還沒分的${words.name}` : `還沒分的${words.name}：${s.pile}${words.measure}`}
           data-speak={assessment ? `還沒分的${words.name}` : `還沒分的${words.name}有${countWord(s.pile)}${words.measure}`}
           data-speak-kind="content"
         >
           {s.pile === 0 ? (
-            <span className="cp-tray__empty" aria-hidden="true">
+            <span className="comp-tray__empty" aria-hidden="true">
               <Zh>分完了</Zh>
             </span>
           ) : (
             Array.from({ length: s.pile }, (_, i) => (
-              <span key={i} className="cp-ball">
+              <span key={i} className="comp-ball">
                 <Item kind={kind} size={size} />
               </span>
             ))
@@ -173,21 +173,21 @@ export default function FairShareWidget({ props, state, setState, hintLevel, mod
         )}
       </div>
 
-      <div className={`cp-frogs cp-frogs--${s.groups}`}>
+      <div className={`comp-frogs comp-frogs--${s.groups}`}>
         {s.shares.map((n, i) => (
-          <div className="cp-frog" key={i}>
+          <div className="comp-frog" key={i}>
             <FrogMascot size={settings.largeButtons ? 64 : 56} mood={s.fairDone && s.shares[0] > 0 ? 'happy' : 'default'} />
-            <span className="cp-frog__name">
+            <span className="comp-frog__name">
               <Zh>{`${places[i]}的青蛙`}</Zh>
             </span>
-            <div className={`cp-plate ${aligned ? 'is-aligned' : ''}`} role="img" aria-label={plateLabel(i)} data-speak={plateLabel(i)} data-speak-kind="content">
+            <div className={`comp-plate ${aligned ? 'is-aligned' : ''}`} role="img" aria-label={plateLabel(i)} data-speak={plateLabel(i)} data-speak-kind="content">
               {n === 0 ? (
-                <span className="cp-tray__empty" aria-hidden="true">
+                <span className="comp-tray__empty" aria-hidden="true">
                   <Zh>空的</Zh>
                 </span>
               ) : (
                 Array.from({ length: n }, (_, k) => (
-                  <span key={k} className={`cp-ball ${motion && arrived === i && k === n - 1 ? 'cp-arrive' : ''}`}>
+                  <span key={k} className={`comp-ball ${motion && arrived === i && k === n - 1 ? 'comp-arrive' : ''}`}>
                     <Item kind={kind} size={size} />
                   </span>
                 ))
@@ -215,12 +215,12 @@ export default function FairShareWidget({ props, state, setState, hintLevel, mod
       </div>
 
       {showStatus && (
-        <div className="cp-status" aria-live="polite">
+        <div className="comp-status" aria-live="polite">
           <p className="widget__status">
             <Zh>{status}</Zh>
           </p>
           {s.fairDone && s.items > 0 && (
-            <p className="cp-summary">
+            <p className="comp-summary">
               <Zh>
                 {s.leftover === 0
                   ? `${s.items}${words.measure}平均分給${s.groups}隻青蛙，每隻${s.each}${words.measure}，沒有剩下。`

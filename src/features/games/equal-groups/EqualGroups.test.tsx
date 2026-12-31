@@ -143,7 +143,7 @@ describe('一雙一雙 (equal-groups)', () => {
     expect(labels.some((l) => l?.startsWith('4 ×'))).toBe(false);
     pick('p:3:4');
     fireEvent.click(btn('確定'));
-    expect(box.say).toHaveBeenLastCalledWith('你選了 3 + 4 = 7。3 + 4 是把 3 和 4 合起來；圖上有 4 盒，每盒都有 3 顆，是 4 個 3。', 'hint');
+    expect(box.say).toHaveBeenLastCalledWith('你選了 3 + 4 = 7。圖上有 4 盒，每盒 3 顆，是 4 個 3。', 'hint');
     hint(4);
     expect(container.querySelector('.pond-hint__text')?.textContent).toMatch(/乘號前面寫 3。乘號後面要寫幾呢？/);
     expect(leaks(task, exposed(container))).toBe(false);

@@ -79,6 +79,19 @@ describe('同一個數 (number-match)', () => {
     }
   });
 
+  it('tapping a picture card before 確定 says only which card it is, never how many (no answer by ear)', () => {
+    const { box } = mount({ state: at(0, 11) });
+    const t = st(box).task;
+    const spoken = [...document.querySelectorAll('label.choice')].map((l) => l.getAttribute('data-speak') ?? '');
+    expect(spoken).toEqual(t.options.map((_, i) => `第 ${i + 1} 個十格板`));
+    for (const k of t.options) for (const said of spoken) expect(names(said, k) && said.includes(`${k} 個`)).toBe(false);
+    // once found, each card says how it looks
+    pick(String(t.n));
+    fireEvent.click(btn('確定'));
+    const after = [...document.querySelectorAll('label.choice')].map((l) => l.getAttribute('data-speak') ?? '');
+    expect(after.every((w) => w.startsWith('上面一排'))).toBe(true);
+  });
+
   it('select → 確定: a match is recorded as independent and shows all three looks', () => {
     const { box, container } = mount({ state: at(0, 5) });
     const n = st(box).task.n;

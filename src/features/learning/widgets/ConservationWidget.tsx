@@ -1,3 +1,5 @@
+import { FROG as FROG_PALETTE, NEUTRAL } from '../../../design/palette';
+
 import { BALL_EDGE } from '../../../components/math/Item';
 import { useId } from 'react';
 import { ChoiceGroup, Segmented, Stepper } from '../../../components/accessibility/Controls';
@@ -72,9 +74,9 @@ export const PREDICT_OPTIONS = [
 ];
 const RELATION_TEXT: Record<string, string> = { top: '上面比較多', same: '上面和下面一樣多', bottom: '下面比較多' };
 
-const FROG = '#91D63B';
-const DARK = '#41682B';
-const INK = '#171A16';
+const FROG = FROG_PALETTE.body;
+const DARK = FROG_PALETTE.deep;
+const INK = NEUTRAL.ink;
 const GREY = '#A8ACA4';
 const LINK_GAP = 70;
 const MIN_W = 560;
@@ -110,7 +112,7 @@ function Balls({ layout, dy, variant, motion, ring }: { layout: RowLayout; dy: n
             <circle r={r - 1} fill={FROG} stroke={BALL_EDGE} strokeWidth={2} />
           ) : (
             <>
-              <circle r={r - 1.5} fill="#FFFFFF" stroke={DARK} strokeWidth={3} />
+              <circle r={r - 1.5} fill={NEUTRAL.surface} stroke={DARK} strokeWidth={3} />
               <circle r={Math.max(3, r * 0.24)} fill={DARK} />
             </>
           )}

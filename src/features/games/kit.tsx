@@ -1,9 +1,11 @@
 // Small shared pieces for v2 games, so every game asks for help and picks an
 // answer the same way (predictable rhythm, BLUEPRINT §4.4).
 import { Button } from '../../components/accessibility/Button';
-import { ChoiceGroup, type ChoiceOption } from '../../components/accessibility/Controls';
+import { ChoiceGroup, ConfirmHint, type ChoiceOption } from '../../components/accessibility/Controls';
 import { Zh } from '../../components/zhuyin/ZhuyinText';
-import { useSettings } from '../settings/SettingsContext';
+import { useEffect, useRef } from 'react';
+import { useMotionAllowed, useSettings } from '../settings/SettingsContext';
+import { scrollBehavior } from '../../components/motion/motionTokens';
 
 /**
  * 提示 (a raised hand): each press shows the next level of help, from the
@@ -28,11 +30,31 @@ export function HintHand({
   const max = Math.min(5, hints.length);
   const next = level === 0 ? Math.min(settings.hintStart, max) : Math.min(max, level + 1);
   const text = level > 0 ? hints[Math.min(level, max) - 1] : null;
+  const textRef = useRef<HTMLParagraphElement>(null);
+  const motion = useMotionAllowed();
+  // A new hint: when it opens below the screen (phones), it comes into view.
+  useEffect(() => {
+    const el = textRef.current;
+    if (!el || level === 0) return;
+    const r = el.getBoundingClientRect();
+    if (r.bottom > window.innerHeight || r.top < 0) el.scrollIntoView?.({ block: 'nearest', behavior: scrollBehavior(motion) });
+    // only when the level changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [level]);
   return (
     <div className="pond-hint">
-      <Button label="提示" icon="hint" variant="ghost" size="lg" onClick={() => onLevel(next)} disabled={disabled || max === 0 || level >= max} />
+      <Button
+        label="提示"
+        icon="hint"
+        variant="ghost"
+        size="lg"
+        onClick={() => onLevel(next)}
+        disabled={disabled || max === 0 || level >= max}
+        // the last hint: focus goes to it (the button turns off)
+        focusFallback={() => textRef.current}
+      />
       {text && (
-        <p className="pond-hint__text" aria-live="polite">
+        <p className="pond-hint__text" aria-live="polite" ref={textRef} tabIndex={-1}>
           <Zh speak>{text}</Zh>
         </p>
       )}
@@ -81,11 +103,7 @@ export function PickAndConfirm({
         <Button label="重新選" icon="reselect" variant="ghost" onClick={onReset} disabled={locked || selected === null} />
         <Button label={confirmLabel} icon="check" variant="primary" size="lg" onClick={onConfirm} disabled={locked || selected === null || selected === confirmed} />
       </div>
-      {!locked && selected === null && (
-        <p className="confirm-hint">
-          <Zh speak>{'先選一個，再按確定。'}</Zh>
-        </p>
-      )}
+      <ConfirmHint show={!locked && selected === null} />
     </div>
   );
 }

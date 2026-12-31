@@ -552,7 +552,7 @@ export function retryLine(t: GroupsTask, chosen: string): string {
     const e = eqParts(chosen);
     const { size: n, count: k } = t.g;
     const w = THING_WORDS[t.g.thing];
-    if (e && e.op === '+') return `你選了 ${eqText(chosen)}。${n} + ${k} 是把 ${n} 和 ${k} 合起來；圖上有 ${k} ${w.group}，每${w.group}都有 ${n} ${w.unit}，是 ${k} 個 ${n}。`;
+    if (e && e.op === '+') return `你選了 ${eqText(chosen)}。圖上有 ${k} ${w.group}，每${w.group} ${n} ${w.unit}，是 ${k} 個 ${n}。`;
     const b = e ? e.b : k;
     return `你選了 ${eqText(chosen)}。${times(n, b)} 是 ${b} 個 ${n}，要 ${b} ${w.group}；圖上有 ${k} ${w.group}。`;
   }

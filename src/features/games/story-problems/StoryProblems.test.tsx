@@ -73,13 +73,13 @@ describe('小鎮故事題 (story-problems)', () => {
     const { container } = mount({ state: at(0, 7) });
     const t = st({ state: at(0, 7) }).task;
     for (const line of storyLines(t)) expect(container.textContent).toContain(line);
-    expect(container.querySelector('.sp__ask')?.textContent).toContain(storyQuestion(t));
+    expect(container.querySelector('.stp__ask')?.textContent).toContain(storyQuestion(t));
     const values = (screen.getAllByRole('radio') as HTMLInputElement[]).map((r) => Number(r.value));
     expect(values).toEqual([...values].sort((a, b) => a - b));
     expect(values).toContain(t.answer);
     expect(container.querySelector('.equation')).toBeNull();
     // every story sentence can be heard on its own
-    expect(container.querySelectorAll('.sp__line [data-speak]')).toHaveLength(storyLines(t).length);
+    expect(container.querySelectorAll('.stp__line [data-speak]')).toHaveLength(storyLines(t).length);
   });
 
   it('does not expose the answer before it is found, even with hints 1–4 open', () => {
@@ -106,16 +106,16 @@ describe('小鎮故事題 (story-problems)', () => {
   it('hint 3 draws the structure as bars with a ?; hint 4 writes the equation with a ?', () => {
     const { container } = mount({ state: { ...at(1, 4), hint: 2 } as State, level: 1 });
     const t = st({ state: at(1, 4) }).task;
-    expect(container.querySelector('.sp-picture')).toBeNull();
+    expect(container.querySelector('.stp-picture')).toBeNull();
     fireEvent.click(btn('提示'));
-    const pic = container.querySelector('.sp-picture')!;
+    const pic = container.querySelector('.stp-picture')!;
     expect(pic).not.toBeNull();
-    expect(pic.querySelectorAll('.sp-bar')).toHaveLength(2);
-    expect(pic.querySelectorAll('.sp-seg.is-unknown')).toHaveLength(1);
-    expect(pic.querySelector('.sp-seg.is-unknown .sp-seg__num')?.textContent).toBe('?');
-    expect(container.querySelector('.sp__model')).toBeNull();
+    expect(pic.querySelectorAll('.stp-bar')).toHaveLength(2);
+    expect(pic.querySelectorAll('.stp-seg.is-unknown')).toHaveLength(1);
+    expect(pic.querySelector('.stp-seg.is-unknown .stp-seg__num')?.textContent).toBe('?');
+    expect(container.querySelector('.stp__model')).toBeNull();
     fireEvent.click(btn('提示'));
-    expect(container.querySelector('.sp__model .equation')?.textContent).toBe(equationText(t));
+    expect(container.querySelector('.stp__model .equation')?.textContent).toBe(equationText(t));
   });
 
   it('a wrong confirm records once and keeps the problem; the right one is supported after that, then the equation is written out', () => {
@@ -137,10 +137,10 @@ describe('小鎮故事題 (story-problems)', () => {
     fireEvent.click(btn('確定'));
     expect(st(box).correct).toBe(true);
     expect(box.record).toHaveBeenLastCalledWith(skills, 'supported');
-    expect(container.querySelector('.sp__solved .equation')?.textContent).toBe(solvedText(t));
+    expect(container.querySelector('.stp__solved .equation')?.textContent).toBe(solvedText(t));
     const inv = inverseText(t);
-    if (inv) expect(container.querySelector('.sp__inverse .equation')?.textContent).toBe(inv);
-    expect(container.querySelector('.sp__found-line')?.textContent).toContain(String(t.answer));
+    if (inv) expect(container.querySelector('.stp__inverse .equation')?.textContent).toBe(inv);
+    expect(container.querySelector('.stp__found-line')?.textContent).toContain(String(t.answer));
   });
 
   it('a short piece is four problems, then the shell gets the finding (without repeating 剛剛你發現了)', () => {

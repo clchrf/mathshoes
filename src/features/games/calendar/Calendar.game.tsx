@@ -114,7 +114,7 @@ function CalendarGame({ state, setState, level, record, say, finishPiece }: Game
     const el = f === 'ask' ? askRef.current : f === 'next' ? nextRef.current : null;
     if (!el) return;
     focus.current = null;
-    el.focus();
+    el.focus({ preventScroll: true });
   });
 
   useEffect(() => {
@@ -226,8 +226,8 @@ function CalendarGame({ state, setState, level, record, say, finishPiece }: Game
             onConfirm={confirmPick}
           />
           {solved ? (
-            <div className="cal__found">
-              <p className="cal__found-line">
+            <div className="cal__found game-found">
+              <p className="cal__found-line game-found__line">
                 <Zh speak>{found}</Zh>
               </p>
               <Button ref={nextRef} label={lastOfPiece ? '完成這一小段' : '下一個'} iconAfter="arrow-right" variant="primary" size="lg" onClick={next} />
