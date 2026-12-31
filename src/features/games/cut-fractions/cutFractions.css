@@ -99,6 +99,8 @@
 .cf-pic--round .cf-lane__words {
   flex: 1 1 0;
   min-width: min(100%, 4.5em);
+  /* no wider than the words: with room to spare they stay next to the fraction */
+  max-width: max-content;
   text-align: center;
 }
 .cf-pic--round .cf-lane__words .zy-run {
