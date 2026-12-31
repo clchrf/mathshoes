@@ -1,0 +1,468 @@
+/* 倒一倒 — the picture on top (containers, cups, measuring cups, the 直式),
+   its buttons, then the question and the answers. The same look as 千的倉庫:
+   a sunken stage, white things with ink outlines, words in frames. Sizes
+   follow the room the picture has (container queries), so two containers,
+   two measuring cups or five small cups fit at 320px. */
+.pm {
+  display: grid;
+  gap: var(--s-4);
+  width: 100%;
+  max-width: 860px;
+  margin-inline: auto;
+  min-width: 0;
+}
+.pm-hidden {
+  visibility: hidden;
+}
+
+/* ---------- the picture ---------- */
+.pm__stage {
+  display: grid;
+  gap: var(--s-3);
+  min-width: 0;
+  padding: var(--s-4) var(--s-3) var(--s-3);
+  border-radius: 24px;
+  background: var(--surface-sunken, #f3f6f4);
+}
+.pm-board {
+  container-type: inline-size;
+  display: grid;
+  justify-items: center;
+  gap: var(--s-3);
+  min-width: 0;
+  --vh: 140px;
+}
+@container (min-width: 380px) {
+  .pm-board > * {
+    --vh: 170px;
+  }
+}
+@container (min-width: 600px) {
+  .pm-board > * {
+    --vh: 196px;
+  }
+}
+
+/* two containers side by side, standing on one line */
+.pm-pair {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--s-2) var(--s-5);
+}
+.pm-spot {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+.pm-spot__pic {
+  line-height: 0;
+}
+.pm-vessel {
+  display: block;
+  height: var(--vh);
+  width: auto;
+}
+.pm-spot__name {
+  display: grid;
+  justify-items: center;
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* rows of cups (counted), in fives; both rows start at the same place */
+.pm-rows {
+  display: grid;
+  gap: var(--s-2);
+  width: 100%;
+  max-width: 560px;
+}
+.pm-row {
+  display: grid;
+  grid-template-columns: 5.4em minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 48px;
+  padding: 4px 8px;
+  border-radius: 14px;
+  background: var(--surface, #fff);
+}
+.pm-row__label {
+  display: grid;
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.pm-row__label .zy-run {
+  flex-wrap: nowrap;
+}
+.pm-row__cups {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 6px 12px;
+  line-height: 0;
+}
+.pm-row__five {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  padding: 2px;
+  border-radius: 8px;
+}
+.pm-row__slot {
+  display: block;
+  border-radius: 6px;
+}
+/* hint 3: the fives framed (counting by fives) */
+.pm-rows--fives .pm-row__five[data-some='true'] {
+  outline: 2px dashed var(--c-ink, #1d2522);
+}
+/* hint 3: one cup against one cup */
+.pm-row__slot[data-pair='true'] {
+  outline: 2px dashed var(--c-ink, #1d2522);
+  outline-offset: 1px;
+}
+/* hint 3: 一個大杯子 ＝ 兩個小杯子 */
+.pm-key {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  padding: 4px 14px;
+  border: 2px dashed var(--c-ink, #1d2522);
+  border-radius: 14px;
+  background: var(--surface, #fff);
+  line-height: 0;
+}
+.pm-key__sign {
+  align-self: center;
+  font-family: var(--font-num);
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* measuring cups (rung 2): the cup, and room for 「你選的」 beside it */
+.pm-measure {
+  --mcup-w: 100px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--s-2);
+}
+@container (min-width: 280px) {
+  .pm-measure {
+    --mcup-w: 120px;
+  }
+  /* the bottle, the cup and 「你選的」 in one row */
+  .pm-measure--three {
+    --mcup-w: 92px;
+  }
+}
+@container (min-width: 380px) {
+  .pm-measure,
+  .pm-measure--three {
+    --mcup-w: 132px;
+  }
+}
+@container (min-width: 600px) {
+  .pm-measure,
+  .pm-measure--three {
+    --mcup-w: 172px;
+  }
+}
+.pm-cupspot {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 4px 4px 6px;
+  border: 2px solid transparent;
+  border-radius: 16px;
+}
+.pm-cupspot .mcup {
+  --mcup-w: inherit;
+}
+.pm-cupspot--chosen {
+  border: 2px dashed var(--c-ink, #1d2522);
+  background: var(--surface, #fff);
+}
+.pm-cupspot__caption,
+.pm-cupspot .pm-spot__name {
+  margin: 0;
+  min-height: 1.6em;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.pm-cupspot--bottle .pm-bottle {
+  height: calc(var(--mcup-w) * 1.2);
+}
+.pm-bottle {
+  display: block;
+  width: auto;
+}
+
+/* rung 3: 1 公升 bottles and small measuring cups, each with what it holds under it */
+.pm-bottles,
+.pm-cups__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: var(--s-2);
+}
+.pm-bottles {
+  max-width: 420px;
+}
+.pm-bottles__one,
+.pm-cups__one {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+/* the bottles grow with the stage (76px on a phone, about 110px on a wide screen) */
+.pm-bottles .pm-bottle {
+  height: calc(var(--vh) * 0.55);
+}
+@container (min-width: 600px) {
+  .pm-bottles {
+    max-width: 560px;
+  }
+}
+.pm-cups,
+.pm-chosen {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  --mcup-w: 48px;
+}
+.pm-board .pm-chosen {
+  --mcup-w: 36px;
+}
+@container (min-width: 380px) {
+  .pm-cups {
+    --mcup-w: 64px;
+  }
+}
+/* a wide stage has room: the cups (and 「你選的」) grow so the stage is not mostly empty */
+@container (min-width: 600px) {
+  .pm-cups {
+    --mcup-w: 80px;
+  }
+  .pm-board .pm-chosen {
+    --mcup-w: 48px;
+  }
+}
+.pm-cups .mcup,
+.pm-chosen .mcup {
+  --mcup-w: inherit;
+}
+.pm-cups__label {
+  margin: 0;
+  font-weight: 700;
+}
+.pm-chosen__label {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 8px;
+  margin: 0;
+  font-weight: 700;
+}
+/* 「你選的」 cups are small: the amount is written above them */
+.pm-chosen .pm-cups__row {
+  gap: 4px;
+}
+.pm-chosen {
+  padding: 4px 10px 8px;
+  border: 2px dashed var(--c-ink, #1d2522);
+  border-radius: 16px;
+  background: var(--surface, #fff);
+}
+.pm-tag {
+  display: grid;
+  justify-items: center;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.pm-tag__n {
+  font-size: 1rem;
+  font-weight: 800;
+}
+.pm-groups {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: var(--s-2) var(--s-4);
+}
+
+/* the 直式: 公升 over 公升, 毫升 over 毫升, a line, the result row */
+.pm-column {
+  justify-self: center;
+  border-collapse: collapse;
+  background: var(--surface, #fff);
+  border-radius: 16px;
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+.pm-column th {
+  padding: 6px 14px 2px;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 400;
+}
+.pm-column td {
+  min-width: 2.6em;
+  padding: 2px 14px;
+  text-align: right;
+  line-height: 1.4;
+}
+.pm-column .pm-column__op {
+  min-width: 0;
+  padding-inline: 8px 4px;
+  text-align: center;
+  font-size: 1.3rem;
+}
+.pm-column__result .pm-column__op {
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+.pm-column__under td {
+  border-bottom: 2.5px solid var(--c-ink, #1d2522);
+}
+.pm-column__result td {
+  padding-block: 4px 8px;
+}
+
+/* hint 3: the 毫升 column framed (add or take away the 毫升 first) */
+.pm-column--small tr:not(.pm-column__result) .pm-column__ml {
+  outline: 2.5px dashed var(--c-ink, #1d2522);
+  outline-offset: -3px;
+}
+
+/* the water moves once, when a button pours (0ms with 動畫 off or reduced motion) */
+.pm-animate .pm-water__level {
+  transition: transform var(--t-move) var(--ease-out);
+}
+.pm-animate .pm-spill {
+  animation: m-fade var(--t-move) var(--ease-out) var(--t-move) both;
+}
+.pm-water[data-empty='true'] {
+  visibility: hidden;
+}
+
+/* ---------- buttons under the picture ---------- */
+.pm__tools {
+  display: grid;
+  gap: var(--s-2);
+}
+.pm__note {
+  margin: 0;
+  min-height: 1.7em;
+  font-weight: 700;
+  text-align: center;
+}
+/* what undoes it on the left, what pours on the right (減少在左，增加在右) */
+.pm__tool-buttons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8em), 1fr));
+  gap: var(--s-3);
+  width: 100%;
+  max-width: 560px;
+  justify-self: center;
+}
+.pm__tool-buttons > .btn {
+  min-width: 0;
+  width: 100%;
+}
+/* 放大看 alone: its own width, in the middle */
+.pm__tool-buttons > .mcup-zoom:only-child {
+  width: auto;
+  justify-self: center;
+}
+
+/* ---------- the question ---------- */
+.pm__card {
+  display: grid;
+  gap: var(--s-4);
+  min-width: 0;
+  container-type: inline-size;
+}
+.pm__ask {
+  margin: 0;
+  font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem);
+}
+.pm__ask:focus {
+  outline: none;
+}
+/* on a phone, four amounts, or 公升 with 毫升: two by two, left → right, then top → bottom */
+@media (max-width: 600px) {
+  .pm__card--two .choices__grid {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    /* room for 再想想 (it hangs half under its option) above the next row */
+    row-gap: max(var(--s-3), 1.9em);
+  }
+}
+/* a narrow card with big text (320px at 150%): amounts in 公升/毫升 one per row, so 「700 毫升」 stays whole */
+@container (max-width: 14em) {
+  .pm__card--two .choices__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.pm__equation {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+@media (max-width: 420px) {
+  .pm__stage {
+    padding: var(--s-3) var(--s-2) var(--s-2);
+  }
+  /* the icon above the words, every word whole */
+  .pm__tool-buttons {
+    gap: var(--s-2);
+  }
+  .pm__tool-buttons > .btn {
+    flex-direction: column;
+    padding-inline: 6px;
+    gap: 2px;
+    font-size: 0.95rem;
+  }
+  .pm .choice {
+    padding-inline: 4px;
+  }
+  .pm-column {
+    font-size: 1.25rem;
+  }
+  .pm-column td {
+    padding-inline: 8px;
+  }
+}
+
+/* three in a row on the narrowest phones: 再想想 is wider than an option there;
+   a wider gap keeps it off the options beside it */
+@media (max-width: 360px) {
+  .pm__card:not(.pm__card--two) .choices__grid {
+    column-gap: max(var(--s-3), 1.5em);
+  }
+}
+
+/* Windows high contrast: the drawings keep their lines on a light card */
+@media (forced-colors: active) {
+  .pm-vessel,
+  .pm-cup,
+  .pm-bottle {
+    forced-color-adjust: none;
+  }
+  .pm-column__under td {
+    border-color: CanvasText;
+  }
+}

@@ -4,12 +4,12 @@
 // name next to it is the accessible name, and no picture shows a total that
 // a question will ask about. Every activity has its own picture (a test
 // checks it); an unknown id falls back to a neutral pair of units.
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { BaseTenNumber, ClockFace, Coin, DotGroup, FireflyGroup, HundredSquare, PlayBill, SteamerBasket, TenBar, TenFrame, ThousandCube, UnitDot } from '../../components/manipulatives';
 import { NumberPath } from '../../components/shoes/NumberPath';
 import { ShoeStairs } from '../../components/shoes/ShoeStairs';
 import { ShoeTrain } from '../../components/shoes/ShoeTrain';
-import { FROG, MATERIAL, NEUTRAL } from '../../design/palette';
+import { FRACTION, FROG, MATERIAL, NEUTRAL } from '../../design/palette';
 import { TONE } from '../../components/scenes/sceneTones';
 import { PENCIL, RIBBON } from '../games/measure/colors';
 import { ShoeShape } from '../town/art';
@@ -115,6 +115,55 @@ function DivideTile() {
           {berry(46.5 + g * 43, 25, `${g}c`)}
         </g>
       ))}
+    </svg>
+  );
+}
+
+/** 切一切: a strip of toast cut into four, one part jam with stripes, and a 蔥油餅 cut into four the same way (decorative, not a question). */
+function CutTile() {
+  const ink = NEUTRAL.ink;
+  const id = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const wedge = 'M86 25L86 8A17 17 0 0 1 103 25Z';
+  return (
+    <svg viewBox="0 0 110 50" width={110} height={50} aria-hidden="true" focusable="false">
+      <defs>
+        <pattern id={`${id}-jam`} patternUnits="userSpaceOnUse" width={6} height={6} patternTransform="rotate(45)">
+          <rect width={6} height={6} fill={FRACTION.jam} />
+          <rect width={2.2} height={6} fill={FRACTION.jamStripe} />
+        </pattern>
+      </defs>
+      <rect x={3} y={14} width={60} height={22} rx={5} fill={FRACTION.crust} />
+      <rect x={6} y={17} width={54} height={16} rx={3} fill={FRACTION.crumb} />
+      <rect x={3} y={14} width={15} height={22} fill={`url(#${id}-jam)`} />
+      {[18, 33, 48].map((x) => (
+        <line key={x} x1={x} x2={x} y1={14} y2={36} stroke={ink} strokeWidth={2.2} />
+      ))}
+      <rect x={3} y={14} width={60} height={22} rx={5} fill="none" stroke={ink} strokeWidth={2} />
+      <circle cx={86} cy={25} r={17} fill={FRACTION.pancake} />
+      <path d={wedge} fill={`url(#${id}-jam)`} />
+      <path d="M86 8V42M69 25H103" stroke={ink} strokeWidth={2.2} />
+      <circle cx={86} cy={25} r={17} fill="none" stroke={ink} strokeWidth={2} />
+    </svg>
+  );
+}
+
+/** 倒一倒: a tall thin bottle poured into a short wide jar, the jar's water at its top line (capacity; decorative, not a question). */
+function PourTile() {
+  const ink = NEUTRAL.ink;
+  return (
+    <svg viewBox="0 0 120 56" width={120} height={56} aria-hidden="true" focusable="false">
+      <rect x={10} y={10} width={18} height={42} fill={NEUTRAL.surface} />
+      <rect x={10} y={28} width={18} height={24} fill={MATERIAL.water} />
+      <line x1={10} x2={28} y1={28} y2={28} stroke={MATERIAL.waterLine} strokeWidth={2} />
+      <path d="M10 10V52H28V10" fill="none" stroke={ink} strokeWidth={2} strokeLinejoin="round" />
+      <rect x={8} y={4} width={22} height={6} rx={2} fill={NEUTRAL.sunken} stroke={ink} strokeWidth={1.6} />
+      <path d="M38 18Q52 6 66 18" fill="none" stroke={ink} strokeWidth={2} strokeLinecap="round" />
+      <path d="M61 13L66 18L59 20" fill="none" stroke={ink} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+      <rect x={72} y={28} width={40} height={24} fill={NEUTRAL.surface} />
+      <rect x={72} y={38} width={40} height={14} fill={MATERIAL.water} />
+      <line x1={72} x2={112} y1={38} y2={38} stroke={MATERIAL.waterLine} strokeWidth={2} />
+      <path d="M72 28V52H112V28" fill="none" stroke={ink} strokeWidth={2} strokeLinejoin="round" />
+      <rect x={69} y={23} width={46} height={5} rx={2} fill={NEUTRAL.sunken} stroke={ink} strokeWidth={1.6} />
     </svg>
   );
 }
@@ -378,12 +427,16 @@ const PICTURES: Partial<Record<string, () => ReactNode>> = {
       <UnitDot size={14} tone="place" />
     </Row>
   ),
+  // 倒一倒: a tall bottle poured into a short wide jar (capacity; decorative, not a question)
+  'pour-measure': () => <PourTile />,
   // 一雙一雙: three pairs of shoes, each pair in its own box (equal groups; decorative, not a question)
   'equal-groups': () => <PairsTile />,
   // 裝一裝、分一分: two paper bags, three strawberries in each (packing into equal bags; decorative, not a question)
   'pack-and-share': () => <BagsTile />,
   // 寫成除法: a ÷ and six strawberries ringed three by three (sharing written as division; decorative, not a question)
   'write-division': () => <DivideTile />,
+  // 切一切: a toast strip and a 蔥油餅, each cut into four, one part shaded with a pattern (decorative, not a question)
+  'cut-fractions': () => <CutTile />,
   'town-breakfast': () => (
     <Row gap={8}>
       <Coin value={10} size={52} />

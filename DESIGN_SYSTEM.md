@@ -30,7 +30,7 @@
 - 亮綠底一律配黑字（不配白字）。
 - **不只用顏色表示意義**：選取＝淺綠底＋黑框＋勾號＋「已選」文字；答對＝勾號＋文字；開關＝「開／關」文字；能力地圖＝形狀＋文字；第二組圓球＝空心＋圓點。
 - 「更清楚的邊框」設定（`data-contrast="high"`）加粗所有邊框。
-- 色碼只從 `src/design/palette.ts` 取用：`PALETTE`（插畫 v2）之外，`SCENE_TONE`（場景的深一階）、`COIN`／`STEAMER`／`LEAF`／`FIREFLY`／`BILL`（教具）、`PENCIL`／`RIBBON`、`MATERIAL`（真實物品：草莓、餅乾、化石、火箭……）也都放在這裡；舊的 `sceneTones.ts`、`manipulatives/colors.ts`、`measure/colors.ts` 只是轉出。舊的 v1 墨色 `#171A16` 已退休（`UI_V1` 刪除），所有圖都用 `NEUTRAL.ink`。
+- 色碼只從 `src/design/palette.ts` 取用：`PALETTE`（插畫 v2）之外，`SCENE_TONE`（場景的深一階）、`COIN`／`STEAMER`／`LEAF`／`FIREFLY`／`BILL`（教具）、`PENCIL`／`RIBBON`、`MATERIAL`（真實物品：草莓、餅乾、化石、火箭……）、`FRACTION`（切一切的食物和塗色）也都放在這裡；舊的 `sceneTones.ts`、`manipulatives/colors.ts`、`measure/colors.ts` 只是轉出。舊的 v1 墨色 `#171A16` 已退休（`UI_V1` 刪除），所有圖都用 `NEUTRAL.ink`。
 
 ### v2 色彩（池塘世界，2026-12-20 擁有者確認納入規範）
 
@@ -93,10 +93,12 @@
 | 位值的「十」 | 藍 `MATH.ten`＋`tenRim` | 長條／十條／十箱 | 同上：十條、十箱、直式的十位、數鞋的鞋底 |
 | 位值的「百」 | 珊瑚 `MATH.hundred`＋`hundredRim` | 方塊 | 同上 |
 | 位值的「千」 | 紫 `MATH.thousand`＋`thousandRim`（頂面、側面 `thousandSoft`）；三年級加上，2026-12-25 | 立方體（十個百格方塊一片疊一片，看得到頂面和側面的十層） | 同上：千的倉庫的位值表 |
+| 分數的「塗色」 | 果醬 `FRACTION.jam`＋淺色斜線 `jamStripe`；加上去的第二份是巧克力 `FRACTION.choc`＋淺色圓點 `chocDot`；三年級加上，2026-12-31 | 平分好的長條（長條蛋糕、吐司）或圓（蔥油餅），切線是墨色粗線；塗色一定**同時有花紋**（斜線／圓點），拿走的部分是虛線框、不塗色 | 切一切；`Fraction` 元件寫分數（分子在上、橫線、分母在下） |
 
 - 程式：`UnitDot`／`Units` 預設 `tone="count"`（綠）；位值的「一」傳 `tone="place"`（`PlaceValueMat`、`BaseTenNumber` 已經這樣做）。v1 的 `.ten-rod`、`.unit-cube`、直式的 `.cw-bar`、`.cw-dot` 用 `--math-ten`／`--math-one`。
 - 「千」的紫色怎麼選的（2026-12-25）：外框 `#4E3496` 對白底 9.3:1、填色 `#7152BE` 對白底 5.8:1；轉成灰階時亮度（CIE L*）43，和十的藍（62）、百的珊瑚（67）、一的黃（82）、品牌綠（79）都差 18 以上；用 Machado 2009 的綠色弱（deuteranopia）模擬，和十的藍差 ΔE 17、和百的珊瑚差 ΔE 101（用 Python 算，也看過灰階截圖）。和藍色在綠色弱模擬下最接近，所以「千」一定是立方體（看得到頂面和側面），不是方塊或長條：形狀才是主要的分法，顏色只是輔助。1000 元玩具紙鈔是淡紫色的紙，和千的紫色同一家。
 - 真實物品用自己的顏色（螢火蟲的光、錢幣、草莓），不算數學顏色。品牌綠也是主要按鈕的顏色，但圓球是圓的、按鈕是膠囊，形狀分得開。
+- **水**（倒一倒，2026-12-31 加上）：杯子、瓶子、量杯裡的水是淡水藍 `MATERIAL.water`（`#B5DDEB`，比十的藍淡很多、偏綠，不會看成「十」），水面一條深水藍的線 `MATERIAL.waterLine`（`#2A6A7E`，白底 6.1:1、水上 4.2:1）。水的淡色本身對白底只有 1.45:1，所以水有多少一定靠水面那條線和墨色的刻度看，不靠顏色。量杯和瓶子是白底墨線（`MeasuringCup`、倒一倒的 `Vessels`）。
 
 - **圓球**：平塗亮綠圓點，外圈中綠邊 `#5C9A2C`（白底對比 3.4:1，符合 WCAG 1.4.11），不加黑框。第二組用「空心＋圓點」（深綠 `#3F7A1C` 粗圈），兩組一看就分得出來。
 - **托盤**：白色膠囊裝圓球（`.tray`）。

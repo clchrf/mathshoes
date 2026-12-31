@@ -132,18 +132,19 @@ export const SKILLS: Skill[] = [
   { id: 'I14', stage: 'I', name: '分裝寫成除法', description: '18 顆、每袋 3 顆，可以裝 6 袋，也寫成 18 ÷ 3 = 6。', prerequisites: ['I6', 'I13'] },
   { id: 'I15', stage: 'I', name: '用乘法算除法', description: '24 ÷ 6 是多少？想一想：6 × 幾 = 24？3 的幾倍是 15，也用除法算。', prerequisites: ['I14', 'I12'] },
   { id: 'I16', stage: 'I', name: '餘數', description: '17 ÷ 5 = 3 … 2：裝了 3 袋，剩下的 2 顆是餘數，餘數一定比 5 小。', prerequisites: ['I15', 'I7'] },
-  // J 分數 (N-2-10, N-3-9; docs/ROADMAP.md batch 2, 切一切): planned, no activity yet.
+  // J 分數 (N-2-10, N-3-9; docs/ROADMAP.md batch 2): observed by 切一切 (cut-fractions, 試用中), one skill per rung.
   // Continuous quantities only (a bar, a round cake); no 真分數／假分數／帶分數 words in grade 3.
-  { id: 'J1', stage: 'J', name: '幾分之一', description: '平分成 4 份，一份是四分之一；沒有平分，就不是四分之一。', prerequisites: ['I5'], planned: true },
-  { id: 'J2', stage: 'J', name: '幾分之幾', description: '3 個五分之一是五分之三；五分之五和 1 一樣大。', prerequisites: ['J1'], planned: true },
-  { id: 'J3', stage: 'J', name: '比分數大小', description: '左邊對齊再比；切成越多份，一份就越小。', prerequisites: ['J2', 'B7'], planned: true },
-  { id: 'J4', stage: 'J', name: '同分母分數加減', description: '五分之二加五分之一，是 3 個五分之一，就是五分之三。', prerequisites: ['J2', 'D2'], planned: true },
+  { id: 'J1', stage: 'J', name: '幾分之一', description: '平分成 4 份，一份是四分之一；沒有平分，就不是四分之一。', prerequisites: ['I5'] },
+  { id: 'J2', stage: 'J', name: '幾分之幾', description: '3 個五分之一是五分之三；五分之五和 1 一樣大。', prerequisites: ['J1'] },
+  { id: 'J3', stage: 'J', name: '比分數大小', description: '左邊對齊再比；切成越多份，一份就越小。', prerequisites: ['J2', 'B7'] },
+  { id: 'J4', stage: 'J', name: '同分母分數加減', description: '五分之二加五分之一，是 3 個五分之一，就是五分之三。', prerequisites: ['J2', 'D2'] },
   // K 量和單位: 容量 (N-2-12, N-3-15; batch 2, 倒一倒) and 重量 (N-2-12, N-3-16; batch 3, 秤一秤),
-  // the same ladder as 量一量 (B7 → B8 → B9). Planned, no activity yet.
-  { id: 'K1', stage: 'K', name: '比容量', description: '把一瓶倒進另一瓶，看會不會滿出來；高的瓶子不一定裝得多。', prerequisites: ['B1'], planned: true },
-  { id: 'K2', stage: 'K', name: '用杯子量容量', description: '用一樣的杯子量，數一數可以倒幾杯；杯子大，杯數就少。', prerequisites: ['K1', 'A4'], planned: true },
-  { id: 'K3', stage: 'K', name: '公升和毫升', description: '看量杯上的刻度：1 公升是 1000 毫升。', prerequisites: ['K2', 'B9'], planned: true },
-  { id: 'K4', stage: 'K', name: '容量的換算和加減', description: '2 公升是 2000 毫升；1 公升 300 毫升再加 500 毫升，是 1 公升 800 毫升。', prerequisites: ['K3', 'E8'], planned: true },
+  // the same ladder as 量一量 (B7 → B8 → B9). K1–K4 are observed in 倒一倒 (pour-measure,
+  // trial); K5–K8 are planned, no activity yet.
+  { id: 'K1', stage: 'K', name: '比容量', description: '把一瓶倒進另一瓶，看會不會滿出來；高的瓶子不一定裝得多。', prerequisites: ['B1'] },
+  { id: 'K2', stage: 'K', name: '用杯子量容量', description: '用一樣的杯子量，數一數可以倒幾杯；杯子大，杯數就少。', prerequisites: ['K1', 'A4'] },
+  { id: 'K3', stage: 'K', name: '公升和毫升', description: '看量杯上的刻度：1 公升是 1000 毫升。', prerequisites: ['K2', 'B9'] },
+  { id: 'K4', stage: 'K', name: '容量的換算和加減', description: '2 公升是 2000 毫升；1 公升 300 毫升再加 500 毫升，是 1 公升 800 毫升。', prerequisites: ['K3', 'E8'] },
   { id: 'K5', stage: 'K', name: '比輕重', description: '天平往重的那一邊沉下去；大的東西不一定比較重。', prerequisites: ['B1'], planned: true },
   { id: 'K6', stage: 'K', name: '用積木秤重', description: '放一樣的積木，直到天平平了，數一數用了幾個。', prerequisites: ['K5', 'A4'], planned: true },
   { id: 'K7', stage: 'K', name: '公斤和公克', description: '看秤上的指針：1 公斤是 1000 公克。', prerequisites: ['K6', 'B9'], planned: true },

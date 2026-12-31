@@ -361,6 +361,16 @@ export const PLAY_IDEAS: PlayIdea[] = [
     skillIds: ['J3', 'J2'],
     ages: [7, 9],
   },
+  {
+    id: 'j-share-pancake',
+    strand: 'J',
+    title: '一起吃蔥油餅',
+    materials: '一張蔥油餅（或一張圓形的紙）',
+    steps: ['把蔥油餅平分成 6 份，問：「一份是幾分之一？」', '你吃 2 份、我吃 1 份，一起數：1 個六分之一、2 個、3 個，我們一共吃了六分之三。', '再問：「剩下幾個六分之一？」整張是六分之六，拿走六分之三，還剩六分之三。'],
+    say: '加和減，都是在數有幾個幾分之一。',
+    skillIds: ['J4', 'J2'],
+    ages: [8, 10],
+  },
   // K 量和單位 (planned for grade 3: docs/ROADMAP.md)
   {
     id: 'k-pour-water',
@@ -371,6 +381,16 @@ export const PLAY_IDEAS: PlayIdea[] = [
     say: '高的不一定裝得多，倒倒看就知道。',
     skillIds: ['K1', 'K2'],
     ages: [6, 9],
+  },
+  {
+    id: 'k-litre-cup',
+    strand: 'K',
+    title: '看量杯、找毫升',
+    materials: '一個量杯（廚房用的就可以）、家裡的水壺或飲料瓶、水',
+    steps: ['找一找瓶子或盒子上寫的「毫升」或「公升」。', '用量杯倒水，先看一小格是多少，再看水面在哪一條線。', '兩次 500 毫升倒在一起是 1000 毫升，就是 1 公升；水壺可以裝幾公升、幾毫升？'],
+    say: '1 公升就是 1000 毫升。',
+    skillIds: ['K3', 'K4'],
+    ages: [8, 10],
   },
   {
     id: 'k-heavy-light',

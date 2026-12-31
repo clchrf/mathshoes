@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { spoken, stubSpeech } from './helpers';
+import { answerValue as thouAnswer, thouTask, THOU_PIECE, type ThouTask } from '../src/engine/math/thousands';
 
 type Pieces = { th: number; h: number; t: number; o: number };
 type Task = { kind: string; answer?: number | string; n?: number; options?: number[]; thousands?: number; start?: Pieces; from?: number; by?: number; dir?: number; left?: number; right?: number; words?: boolean; bills?: boolean };
@@ -333,3 +334,66 @@ test('千的倉庫 with large buttons: every button at least 64px, nothing scrol
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await solve(page, { kind: 'build', n: 4050 });
 });
+
+// 確定 stays under the finger after a wrong answer, on every kind of task and
+// every rung: no layout shift, 確定 does not move, nothing scrolls sideways
+// (the caption and digit rows, 再想想 by the build 確定 and the comparison
+// answers keep their room from the start)
+for (const [width, textScale] of [
+  [390, 1],
+  [320, 1.5],
+] as const) {
+  test(`千的倉庫 at ${width}px, ${textScale * 100}% text: a wrong 確定 moves nothing on any kind of task`, async ({ page }) => {
+    test.slow();
+    await page.setViewportSize({ width, height: 844 });
+    await page.addInitScript(() => {
+      const w = window as unknown as { __shifts: { t: number; v: number }[] };
+      w.__shifts = [];
+      new PerformanceObserver((list) => {
+        for (const e of list.getEntries()) w.__shifts.push({ t: e.startTime, v: (e as unknown as { value: number }).value });
+      }).observe({ type: 'layout-shift', buffered: true });
+    });
+    await start(page, 3, textScale === 1 ? {} : { textScale });
+    const kinds = new Set<string>();
+    for (let level = 0; level < 4; level++)
+      for (let slot = 0; slot < THOU_PIECE; slot++) {
+        const task = thouTask(level, 11, slot) as ThouTask;
+        const answer = thouAnswer(task);
+        const build = task.kind === 'build';
+        const work = build || task.kind === 'unpack' || (task.kind === 'pack' && !task.bills) ? { th: task.kind === 'unpack' ? task.thousands : 0, h: 0, t: 0, o: 0 } : null;
+        const state = task.kind === 'pack' && !task.bills ? { ...saved(level, slot, task as Task), work: { ...task.start } } : saved(level, slot, task as Task, work);
+        await page.evaluate(([g]) => {
+          const p = JSON.parse(localStorage.getItem('mathshoes:v1:progress')!);
+          p.games.thousands = { state: g, updatedAt: 2 };
+          localStorage.setItem('mathshoes:v1:progress', JSON.stringify(p));
+        }, [state] as const);
+        await page.reload();
+        await page.locator(`.tw[data-kind="${task.kind}"]`).waitFor();
+        await page.waitForTimeout(400);
+        if (build) {
+          // one 百 more than the number has: never right
+          await btn(page, '放一個百').click();
+        } else {
+          const wrong = (await page.locator('main label.choice input').evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value))).find((v) => v !== answer)!;
+          await page.locator(`main label.choice:has(input[value="${wrong}"])`).click();
+        }
+        const conf = btn(page, '確定');
+        await conf.scrollIntoViewIfNeeded();
+        await page.waitForTimeout(300);
+        const before = (await conf.boundingBox())!;
+        const t0 = await page.evaluate(() => performance.now());
+        await conf.click();
+        await expect(page.locator('.tw')).toHaveAttribute('data-solved', 'false');
+        await expect(page.locator(build ? '.tw__mark:not(.tw__mark--off)' : 'main .choice.is-retry')).toBeVisible();
+        await page.waitForTimeout(500);
+        const after = (await conf.boundingBox())!;
+        const what = `${task.kind} (rung ${level}, slot ${slot})`;
+        const shift = await page.evaluate((t) => (window as unknown as { __shifts: { t: number; v: number }[] }).__shifts.filter((e) => e.t >= t).reduce((a, e) => a + e.v, 0), t0);
+        expect(shift, `${what}: layout shift`).toBeLessThan(0.01);
+        expect(Math.abs(after.y - before.y), `${what}: 確定 moved`).toBeLessThan(2);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth), `${what}: sideways`).toBeLessThanOrEqual(width);
+        kinds.add(task.kind);
+      }
+    expect([...kinds].sort()).toEqual(['build', 'compare', 'pack', 'read', 'step', 'unpack', 'write']);
+  });
+}

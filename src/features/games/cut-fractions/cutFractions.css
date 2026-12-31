@@ -1,0 +1,245 @@
+/* 切一切 — the picture on top (the food, cut and shaded; 2/5 + 1/5 above it;
+   切成幾份 or 擦一份｜塗一份 under it), then the question and the answers.
+   The same look as 千的倉庫: a sunken stage, white things with ink lines.
+   Bars of one task start at the same left edge and have the same length per
+   whole (lanes), so their lengths can be compared. Room for the second lane
+   (你選的, 平分成 4 份) is kept from the start: nothing moves when it shows. */
+.cf {
+  display: grid;
+  gap: var(--s-4);
+  width: 100%;
+  max-width: 860px;
+  margin-inline: auto;
+  min-width: 0;
+}
+
+/* ---------- the picture ---------- */
+.cf__stage {
+  display: grid;
+  gap: var(--s-3);
+  min-width: 0;
+  padding: var(--s-4) var(--s-3) var(--s-3);
+  border-radius: 24px;
+  background: var(--surface-sunken, #f3f6f4);
+}
+.cf__equation {
+  display: flex;
+  justify-content: center;
+  margin: 0;
+  max-width: 100%;
+}
+.cf__picture {
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+}
+.cf-pic {
+  display: grid;
+  gap: var(--s-2);
+  width: 100%;
+  max-width: 640px;
+  min-width: 0;
+}
+/* a 蔥油餅 alone, or with the second one beside it */
+.cf-pic--round {
+  justify-items: center;
+  max-width: 300px;
+}
+.cf-pic--round.cf-pic--pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: auto auto;
+  gap: var(--s-3);
+  max-width: 560px;
+}
+.cf-lane {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+/* side by side, the two captions share one row (the taller one sets it), so
+   the two 蔥油餅 stay level */
+.cf-pic--round.cf-pic--pair > .cf-lane {
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+}
+.cf-lane[data-shown='false'] {
+  visibility: hidden;
+}
+/* 上面 ⅗, 你選的 ⅖: words and the written fraction, left-aligned over the bar;
+   the room of a written fraction is kept even when there are no words yet.
+   Every caption a lane may show sits in the same cell (unseen), so a caption
+   that wraps in a narrow column has its room from the start. */
+.cf-lane__head {
+  display: grid;
+  min-width: 0;
+}
+.cf-lane__head > .cf-lane__caption {
+  grid-area: 1 / 1;
+  align-self: end;
+}
+.cf-lane__caption--room {
+  visibility: hidden;
+}
+.cf-lane__caption {
+  display: flex;
+  /* in a narrow column the fraction goes under the words, not the words one character a line */
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px var(--s-2);
+  min-height: calc(2.5 * min(1.1rem, 6vw));
+  margin: 0;
+  padding-inline: 6px;
+  font-weight: 700;
+}
+.cf-pic--round .cf-lane__caption {
+  justify-content: center;
+}
+/* over a 蔥油餅 (half the width): the words take what the fraction leaves,
+   and the fraction goes under them only when even four characters do not fit */
+.cf-pic--round .cf-lane__words {
+  flex: 1 1 0;
+  min-width: min(100%, 4.5em);
+  /* no wider than the words: with room to spare they stay next to the fraction */
+  max-width: max-content;
+  text-align: center;
+}
+.cf-pic--round .cf-lane__words .zy-run {
+  justify-content: center;
+}
+.cf-lane__pics {
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+}
+.cf-pic__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.cf-pic__svg--round {
+  max-width: 280px;
+}
+.cf-pic__digit {
+  font-family: var(--font-num);
+}
+
+/* ---------- buttons under the picture ---------- */
+.cf__tools {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-2);
+}
+/* 擦一份 on the left, 塗一份 on the right (減少在左，增加在右) */
+.cf__tool-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-3);
+  width: 100%;
+  max-width: 480px;
+}
+.cf__tool-buttons > .btn {
+  min-width: 0;
+  width: 100%;
+}
+
+/* ---------- the question ---------- */
+.cf__card {
+  display: grid;
+  gap: var(--s-4);
+  min-width: 0;
+}
+.cf__ask {
+  margin: 0;
+  font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem);
+}
+.cf__ask:focus {
+  outline: none;
+}
+/* a fraction card: the written fraction is the option (its words are for screen readers) */
+.cf .choice:has(.cf-option) {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+}
+.cf .choice:has(.cf-option) .choice__label {
+  display: none;
+}
+.cf .choice__label.num {
+  white-space: nowrap;
+}
+.cf__hand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--s-3);
+}
+.cf__mark {
+  margin: 0;
+  padding: 2px 14px;
+  border: 2px dashed var(--c-ink, #1d2522);
+  border-radius: 999px;
+  font-weight: 800;
+}
+.cf__mark[data-shown='false'] {
+  visibility: hidden;
+}
+.cf__found-equation {
+  display: flex;
+  justify-content: center;
+  margin: 0;
+  max-width: 100%;
+}
+
+@media (max-width: 420px) {
+  .cf__stage {
+    padding: var(--s-3) var(--s-2) var(--s-2);
+  }
+  .cf .choice {
+    padding-inline: 4px;
+  }
+  .cf__card--sides .choices__grid {
+    grid-auto-columns: minmax(min-content, 1fr);
+  }
+  .cf__card--sides .choice {
+    padding-inline: 2px;
+  }
+  .cf__card--sides .choice__label {
+    font-size: 1.1rem;
+  }
+  .cf .choice__mark .zy-run {
+    flex-wrap: nowrap;
+  }
+  .cf .choice__mark {
+    flex-wrap: wrap;
+    justify-content: center;
+    font-size: 0.8rem;
+  }
+  /* 擦一份｜塗一份: the icon above the words, the words on one line */
+  .cf__tool-buttons {
+    gap: var(--s-2);
+  }
+  .cf__tool-buttons > .btn {
+    flex-direction: column;
+    padding-inline: 6px;
+    gap: 2px;
+  }
+  .cf__tool-buttons .zy-run {
+    flex-wrap: nowrap;
+  }
+}
+@media (max-width: 360px) {
+  .cf__card--sides .choice__label {
+    font-size: 0.9rem;
+  }
+  .cf .choice__mark {
+    font-size: 0.75rem;
+  }
+}
+
+/* Windows high contrast: the food keeps its drawing (the patterns tell the parts apart) */
+@media (forced-colors: active) {
+  .cf-pic__svg {
+    forced-color-adjust: none;
+  }
+}

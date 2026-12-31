@@ -194,7 +194,8 @@ describe('grown-ups corner', () => {
     rememberGate();
     renderCorner('/grownups/learning');
     const all = [...document.querySelectorAll('details.gu-strand')] as HTMLDetailsElement[];
-    expect(all).toHaveLength(9);
+    // A–I, J since 切一切 and K since 倒一倒
+    expect(all).toHaveLength(11);
     expect(all.filter((d) => d.open)).toHaveLength(0);
     cleanup();
 

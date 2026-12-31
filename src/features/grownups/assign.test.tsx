@@ -69,7 +69,7 @@ describe('指定今天的冒險', () => {
   it('試用中 activities are shown disabled, with the reason, and say it when tapped', () => {
     rememberGate();
     mount();
-    for (const id of ['thousands', 'write-division']) {
+    for (const id of ['thousands', 'write-division', 'cut-fractions']) {
       expect(box(id).disabled).toBe(true);
       expect(said(card(id).querySelector('.as-pick__why'))).toContain('還沒有人審過數學和注音');
       expect(said(card(id).querySelector('.as-pick__tag'))).toBe('試用中');
@@ -77,7 +77,7 @@ describe('指定今天的冒險', () => {
     }
     // listed after the reviewed ones of its place
     const town = [...document.querySelectorAll<HTMLElement>('#assign-town [data-activity]')].map((el) => el.dataset.activity);
-    expect(town[town.length - 1]).toBe('write-division');
+    expect(town.slice(-2)).toEqual(['write-division', 'cut-fractions']);
     fireEvent.click(box('thousands'));
     expect(loadAssigned()).toEqual([]);
   });

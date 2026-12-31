@@ -197,6 +197,34 @@ export const MATERIAL = {
   hole: '#6F523B',
   dirt: '#5E4633',
   dirtDot: '#4A3727',
+  // water in a cup, bottle or measuring cup (倒一倒). Added 2026-12-31: no
+  // colour above is water on a math object (SCENE.pond is a backdrop wash).
+  // A pale aqua tint, much lighter and greener than MATH.ten (lake blue), so
+  // water never reads as "a ten". The tint is only 1.45:1 on white and is
+  // never what tells the amount: the top line (waterLine) and the ink scale
+  // do (WCAG 1.4.11).
+  water: '#B5DDEB',
+  // the water's top line: 6.1:1 on white, 4.2:1 on the water
+  waterLine: '#2A6A7E',
+} as const;
+
+/** 切一切 (cut-fractions): the foods cut into equal parts and what is spread
+ *  on the shaded parts. 塗色 is always jam WITH diagonal stripes; a second
+ *  amount added to it (2/5 + 1/5) is chocolate WITH dots, so a part is told
+ *  by its pattern, never by colour alone. None is a MATH hue: a fraction is
+ *  not a place value. Jam is 3.4:1 or more on every food. */
+export const FRACTION = {
+  sponge: '#F6DFA6', // 長條蛋糕
+  spongeTop: '#C68A47', // the cake's baked top (detail only)
+  crumb: '#FBF0D9', // 吐司
+  crust: '#C98B4E', // the toast's crust
+  pancake: '#F0CF8C', // 蔥油餅
+  pancakeSpot: '#DDAE66', // browned spots (detail only)
+  scallion: '#8DB86A', // the green onion in it (SCENE_TONE.leaf, detail only)
+  jam: '#B8466F', // 塗色: a shaded part (with stripes)
+  jamStripe: '#F6D3DF', // the stripes on jam
+  choc: '#6B4423', // the second amount added (with dots; MATERIAL.chocChip)
+  chocDot: '#F3E2CB', // the dots on chocolate
 } as const;
 
 /** 誰要玩？: the small animal each child picks on a shared device
