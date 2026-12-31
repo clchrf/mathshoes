@@ -46,12 +46,25 @@
 //   at most one    a sum over a whole kept to 五分之五
 //   other sign     adding when it says 減, subtracting when it says 加
 //   what is gone   the part taken away instead of the part left
+//   one piece      naming one piece (1/d) instead of the shaded part
+// and near fractions: one or two pieces more or less (3/5 → 2/5, 4/5), the
+// next unit fractions (1/4 → 1/5, 1/6, 1/7), one whole for a sum under 1.
 // When the child confirms one of them, the stage shows it (a second bar
 // under the first, or the dashed line where the chosen bar ends) and the
 // host says what it is, neutrally.
 //
 // No timers, nothing counts right answers. Fraction options are in order of
 // size, small → large, left → right; 上面｜一樣大｜下面 and 是｜不是 are fixed.
+// So that the place of the right card says nothing, the seed first picks
+// the place the answer will take, then a task that allows it, then the
+// slips on each side (misconceptions first, near fractions to fill in):
+// 1/4 can be the first card (1/4, 1/3, 3/4, 4/4) or the last (1/7, 1/6,
+// 1/5, 1/4). Two places cannot change: on a 蔥油餅 nothing is above one
+// whole, so 「全部塗滿」 on a circle is shaded, not read; and above a sum of
+// 1 or more there are only two cards (one or two pieces more), so of four
+// cards it is never the first (it is the second, third or last).
+// 是 and 不是 come about as often; 上面 and 下面 too (一樣大 is the answer
+// only for 五分之五 and 1: two different counts or unit fractions differ).
 // Hints 1–4, the picture's name and the retry lines never name the answer;
 // only hint 5 and the lines said after a right confirm do.
 // Integers only (rational.ts): no floating point anywhere here.
@@ -196,22 +209,55 @@ const between = (rand: Rand, lo: number, hi: number) => lo + Math.floor(rand() *
 const frac = (n: number, d: number) => rational(n, d);
 /** Within what the game shows: a positive fraction, denominator 2 … MAX_OPTION_DENOMINATOR (or 1 for a whole), at most 2. */
 const inRange = (r: Rational) => r.n >= 1 && (r.d >= 2 || r.n === 1) && r.d <= MAX_OPTION_DENOMINATOR && compare(r, MAX_VALUE) <= 0;
-/** Ascending by value; the first of two equal values is kept (so no two options are the same size). */
-function bySize(list: Rational[]): Rational[] {
-  const out: Rational[] = [];
-  for (const r of list) if (!out.some((o) => equals(o, r))) out.push(r);
-  return out.sort((a, b) => compare(a, b));
-}
-/** The answer and up to three slips (in the order given), small → large. */
-function withSlips(answer: Rational, slips: Rational[], round = false): Rational[] {
+const sameForm = (a: Rational, b: Rational) => a.n === b.n && a.d === b.d;
+/** Slips that can be cards beside `answer`, in the order given: in range, not a whole over 1, one of each size (no two equivalent fractions, none the answer's size); a circle shows one whole, so nothing bigger than one 蔥油餅 there. */
+function usable(answer: Rational, slips: Rational[], round: boolean): Rational[] {
   const keep: Rational[] = [];
   for (const s of slips) {
     if (!inRange(s) || s.d === 1 || equals(s, answer) || keep.some((k) => equals(k, s))) continue;
-    // a circle shows one whole: nothing bigger than one 蔥油餅 is offered there
     if (round && compare(s, whole(1)) > 0) continue;
     keep.push(s);
   }
-  return bySize([answer, ...keep.slice(0, 3)]);
+  return keep;
+}
+
+/**
+ * Answer cards: the answer and the slips, small → large (CLAUDE.md §5).
+ * `slips` are misconceptions, `near` neighbouring fractions (one piece more
+ * or less, the next unit fractions). Without `at`: the answer and the first
+ * `size − 1` slips. With `at`: the answer is card `at` (0 = the smallest)
+ * whenever the slips and near fractions allow it, the cards on each side
+ * taken in order (misconceptions first), so where the answer sits says
+ * nothing about it; `cardPlaces` lists the places it can take.
+ */
+function cards(answer: Rational, slips: Rational[], near: Rational[], size: number, round: boolean, at?: number): Rational[] {
+  const { below, above } = sides(answer, [...slips, ...near], round);
+  // as many cards as allow that place (`size`, fewer only where the slips run out: the same rule as cardPlaces)
+  if (at !== undefined) for (let n = size; n >= 2; n--) if (at < n && below.length >= at && above.length >= n - 1 - at) return [...below.slice(0, at), answer, ...above.slice(0, n - 1 - at)].sort(compare);
+  return [answer, ...usable(answer, slips, round).slice(0, size - 1)].sort(compare);
+}
+function sides(answer: Rational, list: Rational[], round: boolean) {
+  const keep = usable(answer, list, round);
+  return { below: keep.filter((r) => compare(r, answer) < 0), above: keep.filter((r) => compare(r, answer) > 0) };
+}
+/** The places the answer can take among `size` cards (among fewer only if no place gives `size`). */
+function cardPlaces(answer: Rational, list: Rational[], size: number, round: boolean): number[] {
+  const { below, above } = sides(answer, list, round);
+  for (let n = size; n >= 2; n--) {
+    const at = Array.from({ length: n }, (_, i) => i).filter((i) => below.length >= i && above.length >= n - 1 - i);
+    if (at.length) return at;
+  }
+  return [0];
+}
+/** A saved set of cards that could have come from these slips (any place of the answer, the cards of older versions too). */
+function cardsFit(o: unknown, answer: Rational, list: Rational[], round: boolean): boolean {
+  if (!Array.isArray(o) || o.length < 2 || o.length > 4 || !o.every(isRational)) return false;
+  const opts = o as Rational[];
+  const pool = usable(answer, list, round);
+  return (
+    opts.some((r) => sameForm(r, answer)) &&
+    opts.every((r, i) => (i === 0 || compare(opts[i - 1], r) < 0) && (sameForm(r, answer) || pool.some((p) => sameForm(p, r))))
+  );
 }
 
 /** The option value of a fraction: "3/5". */
@@ -229,43 +275,100 @@ export const fracWords = (r: Rational) => (r.d === 1 ? String(r.n) : toWords(r))
 /** Notation the speech manager reads: "3/5"; a whole is "1". */
 export const fracText = (r: Rational) => (r.d === 1 ? String(r.n) : toText(r));
 
+/** Near fractions of n/d: one piece more, one less, two more, two less (out-of-range ones drop out later). */
+const nearBy = (n: number, d: number) => [n + 1, n - 1, n + 2, n - 2].filter((m) => m >= 1).map((m) => frac(m, d));
+
+/** Cards per kind: 1/d and k/d four, everything shaded and a − b three, a + b four. */
+export const CARDS = { unit: 4, read: 4, readAll: 3, units: 3, add: 4, sub: 3 } as const;
+
 /**
  * One piece is 1/d; the slips: part-to-part (1 shaded, d − 1 not → 1/(d − 1)),
- * the part that is not shaded ((d − 1)/d), and all the pieces (d/d).
+ * the part that is not shaded ((d − 1)/d), and all the pieces (d/d); near:
+ * the next unit fractions down (1/(d + 1), 1/(d + 2), 1/(d + 3)), so 1/d is
+ * not always the smallest card.
  */
-export function unitOptions(d: number, round = false): Rational[] {
-  return withSlips(unit(d), [frac(1, d - 1), frac(d - 1, d), frac(d, d)], round);
+const unitSlips = (d: number) => [frac(1, d - 1), frac(d - 1, d), frac(d, d)];
+const unitNear = (d: number) => [unit(d + 1), unit(d + 2), unit(d + 3)];
+export function unitOptions(d: number, round = false, at?: number): Rational[] {
+  return cards(unit(d), unitSlips(d), unitNear(d), CARDS.unit, round, at);
 }
 
 /**
  * k of d shaded; the slips: part-to-part (k/(d − k)), the unshaded part
  * ((d − k)/d), numerator and denominator swapped (d/k, bars only, ≤ 2), and
- * all of it (d/d). Everything shaded (k = d): one piece (1/d) and one piece
- * short ((d − 1)/d).
+ * all of it (d/d); near: one piece (1/d), one or two pieces more or less.
+ * Everything shaded (k = d): one piece (1/d) and one piece short
+ * ((d − 1)/d); near: one piece more ((d + 1)/d, bars only), and so on.
  */
-export function readOptions(k: number, d: number, round = false): Rational[] {
-  if (k === d) return withSlips(frac(d, d), [unit(d), frac(d - 1, d)], round);
-  return withSlips(frac(k, d), [d - k >= 1 ? frac(k, d - k) : frac(d, d), frac(d - k, d), frac(d, k), frac(d, d)], round);
+const readSlips = (k: number, d: number) => (k === d ? [unit(d), frac(d - 1, d)] : [frac(k, d - k), frac(d - k, d), frac(d, k), frac(d, d)]);
+const readNear = (k: number, d: number) => (k === d ? nearBy(d, d) : [unit(d), ...nearBy(k, d)]);
+export function readOptions(k: number, d: number, round = false, at?: number): Rational[] {
+  return cards(frac(k, d), readSlips(k, d), readNear(k, d), k === d ? CARDS.readAll : CARDS.read, round, at);
 }
 
-/** How many 1/d in k/d; the slips: the denominator (d) and the unshaded parts (d − k). */
-export function unitsOptions(k: number, d: number): number[] {
-  return [...new Set([k, d - k, d].filter((v) => v >= 1))].sort((a, b) => a - b);
+/** How many 1/d in k/d; the slips: the unshaded parts (d − k) and the denominator (d); near: one or two more or fewer (1 … d). */
+const unitsSlips = (k: number, d: number) => [d - k, d];
+const unitsNear = (k: number) => [k + 1, k - 1, k + 2, k - 2];
+const countSides = (k: number, d: number) => {
+  const keep = [...new Set([...unitsSlips(k, d), ...unitsNear(k)])].filter((v) => v >= 1 && v <= d && v !== k);
+  return { below: keep.filter((v) => v < k), above: keep.filter((v) => v > k) };
+};
+export function unitsOptions(k: number, d: number, at?: number): number[] {
+  const size = CARDS.units;
+  const { below, above } = countSides(k, d);
+  if (at !== undefined && below.length >= at && above.length >= size - 1 - at) return [...below.slice(0, at), k, ...above.slice(0, size - 1 - at)].sort((a, b) => a - b);
+  return [...new Set([k, ...unitsSlips(k, d)].filter((v) => v >= 1))].sort((a, b) => a - b);
+}
+function unitsPlaces(k: number, d: number): number[] {
+  const { below, above } = countSides(k, d);
+  const at = [0, 1, 2].filter((i) => below.length >= i && above.length >= CARDS.units - 1 - i);
+  return at.length ? at : [0];
 }
 
-/** a + b; the slips: denominators added too, kept to one whole, subtracted instead, the part not shaded. */
-export function addOptions(a: Rational, b: Rational): Rational[] {
+/** a + b; the slips: denominators added too, kept to one whole, subtracted instead, the part not shaded; near: one or two pieces more or less. */
+function addSlips(a: Rational, b: Rational): Rational[] {
   const s = addSame(a, b);
   const slips = [frac(a.n + b.n, a.d + b.d)];
   if (s.n > s.d) slips.push(frac(s.d, s.d));
   if (a.n !== b.n) slips.push(frac(Math.abs(a.n - b.n), a.d));
   if (s.n < s.d) slips.push(frac(s.d - s.n, s.d));
-  return withSlips(s, slips);
+  return slips;
+}
+/** Near a sum: one or two pieces more or less, and under one whole, one whole (五分之五). */
+function addNear(a: Rational, b: Rational): Rational[] {
+  const s = addSame(a, b);
+  return s.n < s.d ? [...nearBy(s.n, s.d), frac(s.d, s.d)] : nearBy(s.n, s.d);
+}
+export function addOptions(a: Rational, b: Rational, at?: number): Rational[] {
+  return cards(addSame(a, b), addSlips(a, b), addNear(a, b), CARDS.add, false, at);
 }
 
-/** a − b; the slips: the part taken away, added instead. */
-export function subOptions(a: Rational, b: Rational): Rational[] {
-  return withSlips(subSame(a, b), [b, addSame(a, b)]);
+/** a − b; the slips: the part taken away, added instead; near: one or two pieces more or less. */
+const subSlips = (a: Rational, b: Rational) => [b, addSame(a, b)];
+export function subOptions(a: Rational, b: Rational, at?: number): Rational[] {
+  const r = subSame(a, b);
+  return cards(r, subSlips(a, b), nearBy(r.n, r.d), CARDS.sub, false, at);
+}
+
+/* the places the answer can take among each kind's cards */
+const unitPlaces = (d: number, round: boolean) => cardPlaces(unit(d), [...unitSlips(d), ...unitNear(d)], CARDS.unit, round);
+const readPlaces = (k: number, d: number, round: boolean) => cardPlaces(frac(k, d), [...readSlips(k, d), ...readNear(k, d)], k === d ? CARDS.readAll : CARDS.read, round);
+const addPlaces = (a: Rational, b: Rational) => cardPlaces(addSame(a, b), [...addSlips(a, b), ...addNear(a, b)], CARDS.add, false);
+const subPlaces = (a: Rational, b: Rational) => cardPlaces(subSame(a, b), [...subSlips(a, b), ...nearBy(a.n - b.n, a.d)], CARDS.sub, false);
+
+/**
+ * A task and the place of its answer among the cards, from the seed. The
+ * place comes first (each place about as often), then a group (a cut, as
+ * often as the others) and a task in it that allows that place: a small cut
+ * leaves the answer few places (1 − 2/3 = 1/3 has nothing smaller), so
+ * choosing the task first would put it in the same place again and again.
+ */
+function placeFirst<T>(rand: Rand, size: number, groups: T[][], placesOf: (c: T) => number[]): { task: T; at: number } {
+  const places = groups.map((g) => g.map(placesOf));
+  const open = Array.from({ length: size }, (_, i) => i).filter((i) => places.some((g) => g.some((p) => p.includes(i))));
+  const at = pick(rand, open);
+  const fits = groups.map((g, j) => g.filter((_, i) => places[j][i].includes(at))).filter((g) => g.length);
+  return { task: pick(rand, pick(rand, fits)), at };
 }
 
 /* -------------------------------------------------------------- the tasks */
@@ -294,7 +397,8 @@ export function evenAnswer(parts: number[], ask: EvenTask['ask']): YesNo {
 
 function evenTask(rand: Rand, food: Food, k: number, ask: EvenTask['ask']): EvenTask {
   const cuts = FAIR_CUTS[k];
-  const parts = rand() < 0.4 ? cuts.equal : pick(rand, cuts.unequal);
+  // 是 and 不是 about as often (an unequal cut is one of several, the equal one is one)
+  const parts = rand() < 0.5 ? cuts.equal : pick(rand, cuts.unequal);
   return { kind: 'even', food, parts: [...parts], ask, answer: evenAnswer(parts, ask) };
 }
 
@@ -312,12 +416,12 @@ function rungZero(rand: Rand, slot: number): FracTask {
     case 1: {
       const food = anyFood(rand);
       const d = isRound(food) ? 4 : pick(rand, [4, 8]);
-      return { kind: 'name', food, d, options: unitOptions(d, isRound(food)) };
+      return { kind: 'name', food, d, options: unitOptions(d, isRound(food), pick(rand, unitPlaces(d, isRound(food)))) };
     }
     case 2: {
       const food = anyFood(rand);
       const d = pick(rand, [3, 5, 6]);
-      return { kind: 'cut', food, d, options: unitOptions(d, isRound(food)) };
+      return { kind: 'cut', food, d, options: unitOptions(d, isRound(food), pick(rand, unitPlaces(d, isRound(food)))) };
     }
     default: {
       const food = anyFood(rand);
@@ -328,29 +432,44 @@ function rungZero(rand: Rand, slot: number): FracTask {
 
 const RUNG1_BAR = [3, 4, 5, 6, 8, 10];
 const RUNG1_ROUND = [3, 4, 5, 6, 8];
-/** k of d with a part-to-part and an unshaded slip that differ from it (k ≠ d − k). */
-function shadedCount(rand: Rand, d: number): number {
+/** The k of d to shade: 2 … d − 1, with a part-to-part and an unshaded slip that differ from it (k ≠ d − k). */
+function shadedCounts(d: number): number[] {
   const ks = Array.from({ length: d - 2 }, (_, i) => i + 2).filter((k) => 2 * k !== d);
-  return pick(rand, ks.length ? ks : [d - 1]);
+  return ks.length ? ks : [d - 1];
 }
 
 /** Rung 1: 幾分之幾. read, shade, units, then the whole (五分之五). */
 function rungOne(rand: Rand, slot: number): FracTask {
   const food = anyFood(rand);
-  const d = pick(rand, isRound(food) ? RUNG1_ROUND : RUNG1_BAR);
+  const round = isRound(food);
+  const ds = round ? RUNG1_ROUND : RUNG1_BAR;
+  const byCut = ds.map((d) => shadedCounts(d).map((k) => [d, k] as const));
   switch (slot) {
     case 0: {
-      const k = shadedCount(rand, d);
-      return { kind: 'read', food, d, k, options: readOptions(k, d, isRound(food)) };
+      const {
+        task: [d, k],
+        at,
+      } = placeFirst(rand, CARDS.read, byCut, ([d, k]) => readPlaces(k, d, round));
+      return { kind: 'read', food, d, k, options: readOptions(k, d, round, at) };
     }
-    case 1:
-      return { kind: 'shade', food, d, k: shadedCount(rand, d) };
+    case 1: {
+      const d = pick(rand, ds);
+      return { kind: 'shade', food, d, k: pick(rand, shadedCounts(d)) };
+    }
     case 2: {
-      const k = shadedCount(rand, d);
-      return { kind: 'units', food, d, k, options: unitsOptions(k, d) };
+      const {
+        task: [d, k],
+        at,
+      } = placeFirst(rand, CARDS.units, byCut, ([d, k]) => unitsPlaces(k, d));
+      return { kind: 'units', food, d, k, options: unitsOptions(k, d, at) };
     }
-    default:
-      return rand() < 0.5 ? { kind: 'read', food, d, k: d, options: readOptions(d, d, isRound(food)) } : { kind: 'shade', food, d, k: d };
+    default: {
+      // all of it: a bar is read (五分之五, with 五分之六 as a card above it);
+      // a 蔥油餅 is shaded, because on a circle nothing is above one whole and
+      // 五分之五 would always be the last card
+      const d = pick(rand, ds);
+      return round ? { kind: 'shade', food, d, k: d } : { kind: 'read', food, d, k: d, options: readOptions(d, d, false, pick(rand, readPlaces(d, d, false))) };
+    }
   }
 }
 
@@ -395,50 +514,59 @@ function rungTwo(rand: Rand, slot: number): FracTask {
  * cards of different sizes (1/6 + 3/6: 4/12, 2/6 and the unshaded 2/6 are all
  * one size, so that pair is not used).
  */
-function twoCounts(rand: Rand, d: number, sumLo: number, sumHi: number, each: number): [number, number] {
-  const pairs: Array<[number, number]> = [];
+function twoCounts(d: number, sumLo: number, sumHi: number, each: number): Array<[Rational, Rational]> {
+  const pairs: Array<[Rational, Rational]> = [];
   for (let a = 1; a <= each; a++)
-    for (let b = 1; b <= each; b++) if (a !== b && a + b >= sumLo && a + b <= sumHi && addOptions(frac(a, d), frac(b, d)).length >= 3) pairs.push([a, b]);
+    for (let b = 1; b <= each; b++) if (a !== b && a + b >= sumLo && a + b <= sumHi && usable(frac(a + b, d), addSlips(frac(a, d), frac(b, d)), false).length >= 2) pairs.push([frac(a, d), frac(b, d)]);
   if (!pairs.length) throw new RangeError(`no sum of two different counts of 1/${d} in ${sumLo}…${sumHi}`);
-  return pick(rand, pairs);
+  return pairs;
 }
 
 /** Rung 3: 同分母加減. A sum under 1, 1 − a part, a sum of 1 or more (≤ 2), a difference. */
 function rungThree(rand: Rand, slot: number): FracTask {
   const food = barFood(rand);
+  const add = (groups: Array<Array<[Rational, Rational]>>): AddTask => {
+    const {
+      task: [a, b],
+      at,
+    } = placeFirst(rand, CARDS.add, groups, ([a, b]) => addPlaces(a, b));
+    return { kind: 'add', food, a, b, options: addOptions(a, b, at) };
+  };
+  const sub = (groups: Array<Array<[Rational, Rational]>>, fromOne: boolean): SubTask => {
+    const {
+      task: [a, b],
+      at,
+    } = placeFirst(rand, CARDS.sub, groups, ([a, b]) => subPlaces(a, b));
+    return { kind: 'sub', food, a, b, fromOne, options: subOptions(a, b, at) };
+  };
   switch (slot) {
-    case 0: {
+    case 0:
       // a sum under one whole (three parts can only make 1 + 1: no two different counts)
-      const d = pick(rand, [4, 5, 6, 8, 10]);
-      const [a, b] = twoCounts(rand, d, 2, d - 1, d - 2);
-      return { kind: 'add', food, a: frac(a, d), b: frac(b, d), options: addOptions(frac(a, d), frac(b, d)) };
-    }
-    case 1: {
-      const d = pick(rand, [3, 4, 5, 6, 8, 10]);
-      const bs = Array.from({ length: d - 1 }, (_, i) => i + 1).filter((b) => 2 * b !== d);
-      const b = pick(rand, bs);
-      return { kind: 'sub', food, a: frac(d, d), b: frac(b, d), fromOne: true, options: subOptions(frac(d, d), frac(b, d)) };
-    }
-    case 2: {
+      return add([4, 5, 6, 8, 10].map((d) => twoCounts(d, 2, d - 1, d - 2)));
+    case 1:
+      return sub(
+        [3, 4, 5, 6, 8, 10].map((d) =>
+          Array.from({ length: d - 1 }, (_, i) => i + 1)
+            .filter((b) => 2 * b !== d)
+            .map((b): [Rational, Rational] => [frac(d, d), frac(b, d)]),
+        ),
+        true,
+      );
+    case 2:
       // 和等於 1 half the time; otherwise more than one whole, never more than 2
       // (cut into 4, a sum of 1 has only 4/8 and 2/4 as slips: one size, so not 4)
-      if (rand() < 0.5) {
-        const d = pick(rand, [3, 5, 6]);
-        const [a, b] = twoCounts(rand, d, d, d, d - 1);
-        return { kind: 'add', food, a: frac(a, d), b: frac(b, d), options: addOptions(frac(a, d), frac(b, d)) };
-      }
-      const d = pick(rand, [4, 5, 6]);
-      const [a, b] = twoCounts(rand, d, d + 1, 2 * d, d - 1);
-      return { kind: 'add', food, a: frac(a, d), b: frac(b, d), options: addOptions(frac(a, d), frac(b, d)) };
-    }
-    default: {
+      if (rand() < 0.5) return add([3, 5, 6].map((d) => twoCounts(d, d, d, d - 1)));
+      return add([4, 5, 6].map((d) => twoCounts(d, d + 1, 2 * d, d - 1)));
+    default:
       // a − b with a up to 2 (sometimes more than one whole); a + b ≤ 2 too, so "added instead" is a slip on screen
-      const d = pick(rand, [3, 4, 5, 6]);
-      const pairs: Array<[number, number]> = [];
-      for (let a = 2; a <= 2 * d; a++) for (let b = 1; b <= Math.min(a - 1, d, 2 * d - a); b++) if (a !== 2 * b && a !== d) pairs.push([a, b]);
-      const [a, b] = pick(rand, pairs);
-      return { kind: 'sub', food, a: frac(a, d), b: frac(b, d), fromOne: false, options: subOptions(frac(a, d), frac(b, d)) };
-    }
+      return sub(
+        [3, 4, 5, 6].map((d) => {
+          const pairs: Array<[Rational, Rational]> = [];
+          for (let a = 2; a <= 2 * d; a++) for (let b = 1; b <= Math.min(a - 1, d, 2 * d - a); b++) if (a !== 2 * b && a !== d) pairs.push([frac(a, d), frac(b, d)]);
+          return pairs;
+        }),
+        false,
+      );
   }
 }
 
@@ -486,8 +614,12 @@ export const RUNG_KINDS: FracKind[][] = [
 
 const int = (k: unknown, lo: number, hi: number): k is number => typeof k === 'number' && Number.isInteger(k) && k >= lo && k <= hi;
 const isFood = (f: unknown): f is Food => FOODS.includes(f as Food);
-const fracsEqual = (a: Rational[], b: Rational[]) => a.length === b.length && a.every((r, i) => r.n === b[i].n && r.d === b[i].d);
-const optionsOk = (o: unknown, expected: Rational[]) => Array.isArray(o) && o.every(isRational) && fracsEqual(o as Rational[], expected);
+/** Saved count cards: whole numbers 1 … d, small → large, the answer among them, the rest slips or near counts. */
+function countsFit(o: unknown, k: number, d: number): boolean {
+  if (!Array.isArray(o) || o.length < 2 || o.length > 4) return false;
+  const { below, above } = countSides(k, d);
+  return o.includes(k) && o.every((v, i) => int(v, 1, d) && (i === 0 || o[i - 1] < v) && (v === k || below.includes(v) || above.includes(v)));
+}
 
 /** A saved task we can show again (every derived value re-checked), or false. */
 export function isFracTask(raw: unknown): raw is FracTask {
@@ -498,19 +630,19 @@ export function isFracTask(raw: unknown): raw is FracTask {
       return Array.isArray(t.parts) && int(t.parts.length, 2, 6) && t.parts.every((p) => int(p, 1, 24)) && (t.ask === 'even' || t.ask === 'unit') && t.answer === evenAnswer(t.parts, t.ask);
     case 'name':
     case 'cut':
-      return int(t.d, 2, MAX_DENOMINATOR) && optionsOk(t.options, unitOptions(t.d, isRound(t.food)));
+      return int(t.d, 2, MAX_DENOMINATOR) && cardsFit(t.options, unit(t.d), [...unitSlips(t.d), ...unitNear(t.d)], isRound(t.food));
     case 'read':
-      return int(t.d, 2, MAX_DENOMINATOR) && int(t.k, 1, t.d) && optionsOk(t.options, readOptions(t.k, t.d, isRound(t.food)));
+      return int(t.d, 2, MAX_DENOMINATOR) && int(t.k, 1, t.d) && cardsFit(t.options, frac(t.k, t.d), [...readSlips(t.k, t.d), ...readNear(t.k, t.d)], isRound(t.food));
     case 'shade':
       return int(t.d, 2, MAX_DENOMINATOR) && int(t.k, 1, t.d);
     case 'units':
-      return int(t.d, 2, MAX_DENOMINATOR) && int(t.k, 1, t.d) && Array.isArray(t.options) && t.options.join() === unitsOptions(t.k, t.d).join();
+      return int(t.d, 2, MAX_DENOMINATOR) && int(t.k, 1, t.d) && countsFit(t.options, t.k, t.d);
     case 'compare':
       return !isRound(t.food) && isRational(t.top) && isRational(t.bottom) && inRange(t.top) && inRange(t.bottom) && ['same', 'whole', 'unit'].includes(t.pair) && t.answer === sideOf(t.top, t.bottom);
     case 'add':
-      return !isRound(t.food) && isRational(t.a) && isRational(t.b) && t.a.d === t.b.d && inRange(t.a) && inRange(t.b) && inRange(addSame(t.a, t.b)) && optionsOk(t.options, addOptions(t.a, t.b));
+      return !isRound(t.food) && isRational(t.a) && isRational(t.b) && t.a.d === t.b.d && inRange(t.a) && inRange(t.b) && inRange(addSame(t.a, t.b)) && cardsFit(t.options, addSame(t.a, t.b), [...addSlips(t.a, t.b), ...addNear(t.a, t.b)], false);
     case 'sub':
-      return !isRound(t.food) && isRational(t.a) && isRational(t.b) && t.a.d === t.b.d && inRange(t.a) && inRange(t.b) && t.b.n < t.a.n && typeof t.fromOne === 'boolean' && (!t.fromOne || t.a.n === t.a.d) && optionsOk(t.options, subOptions(t.a, t.b));
+      return !isRound(t.food) && isRational(t.a) && isRational(t.b) && t.a.d === t.b.d && inRange(t.a) && inRange(t.b) && t.b.n < t.a.n && typeof t.fromOne === 'boolean' && (!t.fromOne || t.a.n === t.a.d) && cardsFit(t.options, subSame(t.a, t.b), [...subSlips(t.a, t.b), ...nearBy(t.a.n - t.b.n, t.a.d)], false);
   }
 }
 

@@ -4,6 +4,7 @@ import {
   CUT_PIECE,
   FAIR_CUTS,
   MAX_DENOMINATOR,
+  MAX_OPTION_DENOMINATOR,
   RUNG_KINDS,
   addOptions,
   answerFrac,
@@ -160,6 +161,35 @@ describe('切一切: tasks', () => {
     expect(texts(subOptions(r(5, 5), r(2, 5)))).toEqual(['2/5', '3/5', '7/5']);
   });
 
+  it('the answer can take any place: misconceptions on each side first, then near fractions', () => {
+    // 1/4: first, or after the next unit fractions down
+    expect([0, 1, 2, 3].map((at) => texts(unitOptions(4, false, at)))).toEqual([
+      ['1/4', '1/3', '3/4', '4/4'],
+      ['1/5', '1/4', '1/3', '3/4'],
+      ['1/6', '1/5', '1/4', '1/3'],
+      ['1/7', '1/6', '1/5', '1/4'],
+    ]);
+    // 3/5 shaded: unshaded 2/5 and one piece 1/5 below; part-to-part, upside down, all of it above
+    expect([0, 1, 2, 3].map((at) => texts(readOptions(3, 5, false, at)))).toEqual([
+      ['3/5', '5/5', '3/2', '5/3'],
+      ['2/5', '3/5', '3/2', '5/3'],
+      ['1/5', '2/5', '3/5', '3/2'],
+      // only two cards are smaller than 3/5, so it cannot be the fourth: the misconceptions instead
+      ['2/5', '3/5', '3/2', '5/3'],
+    ]);
+    // a bar all shaded: 五分之五 with 五分之六 above it
+    expect(texts(readOptions(5, 5, false, 0))).toEqual(['5/5', '6/5', '7/5']);
+    // 五分之三是幾個五分之一: the count 3 last (near counts below)
+    expect(unitsOptions(3, 5, 2)).toEqual([1, 2, 3]);
+    expect(unitsOptions(3, 5, 0)).toEqual([3, 4, 5]);
+    // 1/8 + 2/8 first: the part not shaded 5/8, one piece more 4/8, one whole 8/8
+    expect(texts(addOptions(r(1, 8), r(2, 8), 0))).toEqual(['3/8', '4/8', '5/8', '8/8']);
+    // 4/5 + 3/5 never first (only 8/5 and 9/5 above it)
+    expect(texts(addOptions(r(4, 5), r(3, 5), 1))).toEqual(['7/10', '7/5', '8/5', '9/5']);
+    // 1 − 2/5 last: what is gone 2/5 and one piece less 1/5 below
+    expect(texts(subOptions(r(5, 5), r(2, 5), 2))).toEqual(['1/5', '2/5', '3/5']);
+  });
+
   it('a slot never repeats the task before it', () => {
     for (let level = 0; level < 4; level++)
       for (let slot = 0; slot < CUT_PIECE; slot++)
@@ -167,6 +197,43 @@ describe('切一切: tasks', () => {
           const prev = cutTask(level, seed, slot);
           expect(taskKey(cutTask(level, seed, slot, prev))).not.toBe(taskKey(prev));
         }
+  });
+
+  it('a seed gives the same task again (a saved piece resumes the same)', () => {
+    all((t, level, slot, seed) => expect(cutTask(level, seed, slot)).toEqual(t));
+  });
+
+  it('accepts saved tasks with the cards of the older version and of this one', () => {
+    const f = (n: number, d: number) => r(n, d);
+    const older: FracTask[] = [
+      { kind: 'name', food: 'cake', d: 4, options: [f(1, 4), f(1, 3), f(3, 4), f(4, 4)] },
+      { kind: 'cut', food: 'pancake', d: 5, options: [f(1, 5), f(1, 4), f(4, 5), f(5, 5)] },
+      { kind: 'read', food: 'toast', d: 5, k: 3, options: [f(2, 5), f(3, 5), f(3, 2), f(5, 3)] },
+      { kind: 'read', food: 'pancake', d: 5, k: 3, options: [f(2, 5), f(3, 5), f(5, 5)] },
+      { kind: 'read', food: 'pancake', d: 4, k: 4, options: [f(1, 4), f(3, 4), f(4, 4)] },
+      { kind: 'read', food: 'toast', d: 10, k: 3, options: [f(3, 10), f(3, 7), f(7, 10), f(10, 10)] },
+      { kind: 'units', food: 'pancake', d: 5, k: 3, options: [2, 3, 5] },
+      { kind: 'add', food: 'cake', a: f(4, 5), b: f(3, 5), options: [f(1, 5), f(7, 10), f(5, 5), f(7, 5)] },
+      { kind: 'add', food: 'cake', a: f(1, 5), b: f(3, 5), options: [f(1, 5), f(4, 10), f(4, 5)] },
+      { kind: 'sub', food: 'toast', a: f(5, 5), b: f(2, 5), fromOne: true, options: [f(2, 5), f(3, 5), f(7, 5)] },
+    ];
+    for (const t of older) expect(isFracTask(t), JSON.stringify(t)).toBe(true);
+    const now: FracTask[] = [
+      { kind: 'name', food: 'pancake', d: 4, options: unitOptions(4, true, 3) },
+      { kind: 'read', food: 'cake', d: 5, k: 5, options: readOptions(5, 5, false, 0) },
+      { kind: 'units', food: 'cake', d: 5, k: 3, options: [1, 2, 3] },
+      { kind: 'add', food: 'cake', a: f(2, 5), b: f(1, 5), options: addOptions(f(2, 5), f(1, 5), 0) },
+    ];
+    for (const t of now) expect(isFracTask(t), JSON.stringify(t)).toBe(true);
+    // not a card set this task can have: no answer, out of order, a stranger, two of one size, over one 蔥油餅, a count over d
+    const name = (options: Rational[], food: FracTask['food'] = 'cake'): FracTask => ({ kind: 'name', food, d: 4, options });
+    expect(isFracTask(name([f(1, 3), f(3, 4), f(4, 4)]))).toBe(false);
+    expect(isFracTask(name([f(1, 3), f(1, 4), f(3, 4)]))).toBe(false);
+    expect(isFracTask(name([f(1, 4), f(1, 3), f(2, 3)]))).toBe(false);
+    expect(isFracTask(name([f(1, 4), f(2, 8), f(3, 4)]))).toBe(false);
+    expect(isFracTask({ kind: 'read', food: 'pancake', d: 5, k: 3, options: [f(2, 5), f(3, 5), f(3, 2)] })).toBe(false);
+    expect(isFracTask({ kind: 'units', food: 'cake', d: 5, k: 3, options: [3, 5, 6] })).toBe(false);
+    expect(isFracTask({ kind: 'units', food: 'cake', d: 5, k: 3, options: [5, 3, 2] })).toBe(false);
   });
 
   it('rejects saved tasks that do not add up', () => {
@@ -232,6 +299,73 @@ describe('切一切: tasks', () => {
   });
 });
 
+describe('切一切: where the right card is', () => {
+  /** The right card's place among the options ('top' 0 · 'same' 1 · 'bottom' 2; 是 0 · 不是 1), or null (shading has no cards). */
+  function placeOf(t: FracTask): number | null {
+    switch (t.kind) {
+      case 'even':
+        return ['yes', 'no'].indexOf(t.answer);
+      case 'compare':
+        return ['top', 'same', 'bottom'].indexOf(t.answer);
+      case 'shade':
+        return null;
+      case 'units':
+        return t.options.indexOf(t.k);
+      default:
+        return t.options.map(fracValue).indexOf(answerValue(t));
+    }
+  }
+  const MANY = Array.from({ length: 600 }, (_, i) => i + 1);
+
+  it('in every slot of every rung (each kind, bars and circles apart), the right card is not always in the same place, and no place has most of them', () => {
+    for (let level = 0; level < CUT_LEVELS.length; level++)
+      for (let slot = 0; slot < CUT_PIECE; slot++) {
+        const groups = new Map<string, number[]>();
+        for (const seed of MANY) {
+          const t = cutTask(level, seed, slot);
+          const at = placeOf(t);
+          if (at === null) continue;
+          expect(at, JSON.stringify(t)).toBeGreaterThanOrEqual(0);
+          for (const key of [`${t.kind}`, `${t.kind} ${isRound(t.food) ? 'circle' : 'bar'}`]) groups.set(key, [...(groups.get(key) ?? []), at]);
+        }
+        for (const [key, places] of groups) {
+          const where = `rung ${level} slot ${slot} ${key}`;
+          const counts = new Map<number, number>();
+          for (const p of places) counts.set(p, (counts.get(p) ?? 0) + 1);
+          expect(counts.size, `${where}: ${JSON.stringify([...counts])}`).toBeGreaterThanOrEqual(2);
+          // (a group of a handful of tasks says little: only groups of 30 or more are held to the share)
+          if (places.length >= 30) expect(Math.max(...counts.values()) / places.length, `${where}: ${JSON.stringify([...counts])}`).toBeLessThanOrEqual(0.6);
+        }
+      }
+  });
+
+  it('cards of three or four put the right one in at least three places in each slot (a sum of 1 or more: never first, see the engine)', () => {
+    for (let level = 0; level < CUT_LEVELS.length; level++)
+      for (let slot = 0; slot < CUT_PIECE; slot++) {
+        const places = new Set<number>();
+        let cards = 0;
+        for (const seed of MANY) {
+          const t = cutTask(level, seed, slot);
+          if (!('options' in t)) continue;
+          cards = Math.max(cards, t.options.length);
+          places.add(placeOf(t)!);
+        }
+        if (cards >= 3) expect(places.size, `rung ${level} slot ${slot}: ${[...places]}`).toBeGreaterThanOrEqual(3);
+      }
+  });
+
+  it('every card is the answer, a misconception or a near fraction of the same task; equal sizes never sit together; all at most 2 (on a 蔥油餅 at most 1)', () => {
+    all((t) => {
+      if (!('options' in t) || t.kind === 'units') return;
+      for (let i = 1; i < t.options.length; i++) expect(compare(t.options[i - 1], t.options[i]), JSON.stringify(t)).toBe(-1);
+      for (const o of t.options) {
+        expect(compare(o, isRound(t.food) ? whole(1) : whole(2)), JSON.stringify(t)).toBeLessThanOrEqual(0);
+        expect(o.d, JSON.stringify(t)).toBeLessThanOrEqual(MAX_OPTION_DENOMINATOR);
+      }
+    });
+  });
+});
+
 describe('切一切: words never give the answer away', () => {
   /** The words that would answer an even/compare task. */
   const sayAnswer = (t: FracTask, s: string) =>
@@ -283,6 +417,10 @@ describe('切一切: words never give the answer away', () => {
       for (const w of wrongs) {
         const line = retryLine(t, w.chosen, w.shaded ?? 0);
         expect(line).not.toMatch(/錯/);
+        // the host says what was chosen (every slip and near fraction has its line)
+        const c = parseFrac(w.chosen);
+        if (c) expect(namesFraction([line], c), line).toBe(true);
+        if (t.kind === 'units') expect(line).toContain(`你選了 ${w.chosen}：`);
         const view = { ...VIEW, chosen: w.chosen, shaded: w.shaded ?? 0 };
         const label = pictureLabel(t, view);
         // shade says what was asked (the task's own words): its answer is the count
