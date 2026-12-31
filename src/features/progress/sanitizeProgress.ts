@@ -4,6 +4,7 @@
 // (never the whole record), so one bad value can never blank the site.
 import type { SkillObservation } from '../../engine/assessment/skillStatus';
 import type { ActivityLogEntry, AssessmentAnswer, AssessmentRecord, GameSave, LessonProgress, Progress, RecentItem } from './ProgressContext';
+import { DAY_KEY, PRACTICE_DAYS_KEPT } from './practiceDays';
 
 const RESULTS = ['independent', 'supported', 'incorrect', 'skipped'] as const;
 const RECENT_KINDS = ['lesson', 'lab', 'play', 'tool', 'explore', 'print', 'town'] as const;
@@ -37,6 +38,7 @@ function skill(v: unknown): SkillObservation | null {
   if (typeof v.lastAt === 'number' && Number.isFinite(v.lastAt)) o.lastAt = v.lastAt;
   if (Array.isArray(v.indDays)) o.indDays = strings(v.indDays, 12);
   if (Array.isArray(v.indContexts)) o.indContexts = strings(v.indContexts, 12);
+  if (typeof v.masteredOn === 'string' && DAY_KEY.test(v.masteredOn)) o.masteredOn = v.masteredOn;
   // right on the first 確定 (the games' step-up counts only these); never more than the right answers
   if (typeof v.firstTry === 'number' && Number.isFinite(v.firstTry)) o.firstTry = Math.min(count(v.firstTry), o.independent + o.supported);
   return o;
@@ -93,10 +95,16 @@ function logEntry(v: unknown): ActivityLogEntry | null {
   return { pieces: count(v.pieces), lastAt: time(v.lastAt) };
 }
 
+/** A list of local day keys (the newest PRACTICE_DAYS_KEPT); anything else in it is dropped. */
+function dayList(v: unknown): string[] | null {
+  if (!Array.isArray(v)) return null;
+  return v.filter((x): x is string => typeof x === 'string' && DAY_KEY.test(x)).slice(-PRACTICE_DAYS_KEPT);
+}
+
 /** A Progress the app can always render: unknown or broken parts become empty. */
 export function sanitizeProgress(raw: unknown): Progress {
   if (!isObj(raw) || raw.version !== 1) return { version: 1, skills: {}, lessons: {}, assessment: null, recent: [], games: {}, activityLog: {} };
-  return {
+  const p: Progress = {
     version: 1,
     skills: byId(raw.skills, skill),
     lessons: byId(raw.lessons, lesson),
@@ -105,4 +113,7 @@ export function sanitizeProgress(raw: unknown): Progress {
     games: byId(raw.games, gameSave),
     activityLog: byId(raw.activityLog, logEntry),
   };
+  // only records that keep practice days have them (older ones load as before)
+  if (isObj(raw.practiceDays)) p.practiceDays = byId(raw.practiceDays, dayList);
+  return p;
 }

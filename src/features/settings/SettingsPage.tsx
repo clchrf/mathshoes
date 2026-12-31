@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Zh } from '../../components/zhuyin/ZhuyinText';
-import { Button } from '../../components/accessibility/Button';
+import { Button, LinkButton } from '../../components/accessibility/Button';
 import { Segmented, Stepper, Switch } from '../../components/accessibility/Controls';
 import { BallGroup } from '../../components/math/BallGroup';
 import { Equation } from '../../components/math/Equation';
@@ -11,6 +11,8 @@ import { useSettings } from './SettingsContext';
 import { VOICE_SAMPLE, VoicePicker } from './VoicePicker';
 import { AdultGate } from '../grownups/AdultGate';
 import { isGatePassed, rememberGate } from '../grownups/gate';
+import { useProfiles } from '../profiles/ProfilesContext';
+import { animalName } from '../profiles/profiles';
 import { LIMITS, type MotionMode, type PieceSize, type ScanKeys, type ScanMode, type SpeechMode, type ZhuyinMode } from './settingsModel';
 import '../progress/pages.css';
 
@@ -70,6 +72,9 @@ export function SettingsPage() {
   const { settings: s, update, reset } = useSettings();
   const { snapshot, say } = useSpeech();
   const { clearProgress } = useProgress();
+  // two or more children: settings and records are this child's own
+  const { current, mode } = useProfiles();
+  const who = current ? animalName(current.animal) : null;
   const [confirmClear, setConfirmClear] = useState(false);
   const [cleared, setCleared] = useState(false);
   // 休息提醒 and clearing records are for grown-ups (owner decision 2026-12-20);
@@ -122,6 +127,11 @@ export function SettingsPage() {
       <p className="muted">
         <Zh speak>這些是每個人都可以用的學習方式。選你覺得舒服的就好，改了以後馬上就會看到。</Zh>
       </p>
+      {who && (
+        <p className="muted">
+          <Zh speak>{`這裡是${who}的設定，其他孩子的設定不會改變。`}</Zh>
+        </p>
+      )}
 
       <div className="settings-layout">
         <div className="stack-lg">
@@ -324,9 +334,20 @@ export function SettingsPage() {
             <p className="muted">
               <Zh>學習紀錄只存在這台裝置的瀏覽器裡，不會傳到網路上。</Zh>
             </p>
+            <p className="muted">
+              <Zh>要換手機或平板？可以先在家長角落把紀錄存成檔案，再到另一台裝置載入。</Zh>
+            </p>
+            <div className="row">
+              <LinkButton to="/grownups/backup" label="紀錄備份和搬家" icon="box" />
+            </div>
+            {mode === 'demo' && (
+              <p>
+                <Zh>現在是大人示範：示範時做的事都不會記錄。</Zh>
+              </p>
+            )}
             <div className="row">
               <Button label="設定改回預設" icon="replay" onClick={resetOwn} />
-              {grownup && !confirmClear ? (
+              {grownup && !confirmClear && mode !== 'demo' ? (
                 <Button
                   label="清除學習紀錄"
                   icon="close"
@@ -338,11 +359,15 @@ export function SettingsPage() {
                 />
               ) : null}
             </div>
-            {!grownup && askGrownup('set-data')}
+            {!grownup && mode !== 'demo' && askGrownup('set-data')}
             {grownup && confirmClear && (
               <div className="confirm-box" role="alert">
                 <p>
-                  <Zh>確定要清除嗎？上過的課程、探險結果和能力地圖都會刪掉，不能復原。設定會保留。</Zh>
+                  <Zh>
+                    {who
+                      ? `確定要清除${who}的學習紀錄嗎？${who}上過的課程、探險結果和能力地圖都會刪掉，不能復原。設定會保留，其他孩子的紀錄不會改變。`
+                      : '確定要清除嗎？上過的課程、探險結果和能力地圖都會刪掉，不能復原。設定會保留。'}
+                  </Zh>
                 </p>
                 <div className="row">
                   <Button label="取消" onClick={() => setConfirmClear(false)} />
@@ -361,7 +386,7 @@ export function SettingsPage() {
             )}
             {cleared && (
               <p role="status">
-                <Zh>學習紀錄已經清除了。</Zh>
+                <Zh>{who ? `${who}的學習紀錄已經清除了。` : '學習紀錄已經清除了。'}</Zh>
               </p>
             )}
           </SettingsGroup>

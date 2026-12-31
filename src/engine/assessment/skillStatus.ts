@@ -23,6 +23,12 @@ export interface SkillObservation {
    * independent + supported, the old count, so no child loses a rung.
    */
   firstTry?: number;
+  /**
+   * local day (YYYY-MM-DD) the record first reached 'independent' (學會 by
+   * the rule below), for the grown-ups' one-page summary. Records from before
+   * this was kept have none.
+   */
+  masteredOn?: string;
 }
 
 export type ObservationResult = 'independent' | 'supported' | 'incorrect' | 'skipped';
@@ -74,6 +80,8 @@ export function addObservation(
   }
   o[result] += 1;
   o.lastAt = at;
+  // the first time the record reaches 學會, keep the day (it stays even if a later answer does not fit)
+  if (!o.masteredOn && skillStatus(obs) !== 'independent' && skillStatus(o) === 'independent') o.masteredOn = dayKey(at);
   return o;
 }
 

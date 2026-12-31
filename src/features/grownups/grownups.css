@@ -371,6 +371,15 @@
 .gu-empty > * + * {
   margin-top: var(--s-3);
 }
+/* 孩子在學什麼 → 給老師、治療師看的一頁 */
+.gu-share {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
+  max-width: none;
+  margin: 0;
+}
 .gu-strand-index ul,
 .gu-jump ul {
   display: flex;

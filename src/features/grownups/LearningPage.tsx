@@ -264,7 +264,13 @@ export function LearningPage() {
       </div>
 
       {hasRecords(records) ? (
-        <Summary records={records} />
+        <>
+          <Summary records={records} />
+          <p className="gu-share">
+            <Zh>要和老師、治療師分享時，可以把這些紀錄整理成一頁印出來：</Zh>
+            <LinkButton to="/grownups/summary" label="給老師、治療師看的一頁" icon="page" variant="secondary" />
+          </p>
+        </>
       ) : (
         <section className="panel gu-empty" aria-labelledby="empty-title">
           <h2 id="empty-title">

@@ -1,4 +1,5 @@
 /// <reference types="vitest/config" />
+import { execSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
@@ -61,10 +62,35 @@ function pdfjsCmaps(): Plugin {
   };
 }
 
+// The site version a grown-up's 意見回饋 letter names: the build date (Taiwan
+// time) and the short git commit when there is one (GitHub Actions gives
+// GITHUB_SHA; a local build asks git). Without git it is the date alone.
+export function buildId(now = new Date()): string {
+  let date: string;
+  try {
+    date = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+  } catch {
+    date = now.toISOString().slice(0, 10);
+  }
+  let commit = (process.env.GITHUB_SHA ?? '').slice(0, 7);
+  if (!commit) {
+    try {
+      commit = execSync('git rev-parse --short=7 HEAD', { stdio: ['ignore', 'pipe', 'ignore'], cwd: fileURLToPath(new URL('.', import.meta.url)) })
+        .toString()
+        .trim();
+    } catch {
+      commit = '';
+    }
+  }
+  return /^[0-9a-f]{7,40}$/.test(commit) ? `${date} ${commit}` : date;
+}
+
 // base: set VITE_BASE=/repo-name/ when deploying to a sub-path (e.g. GitHub Pages)
 export default defineConfig({
   base: process.env.VITE_BASE ?? '/',
   plugins: [react(), securityMeta(), pdfjsCmaps(), leanFonts(), offline(), bootScreen()],
+  // read only by src/features/feedback/buildInfo.ts
+  define: { __MATHSHOES_BUILD__: JSON.stringify(buildId()) },
   build: {
     // old phones (iOS 15, older Chrome): see vite-plugins/oldBrowsers.ts
     target: BROWSER_TARGET,

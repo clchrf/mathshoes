@@ -162,6 +162,13 @@ const GLYPHS = {
     </>
   ),
   print: <path d="M7.5 8.5v-4h9v4M7.5 17H5.5a2 2 0 0 1-2-2v-4.5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2V15a2 2 0 0 1-2 2h-2M7.5 13.5h9V20h-9z" />,
+  page: (
+    // 一頁: one sheet (the tall keyline) with a few lines of writing, the last one short.
+    <>
+      <rect x="5.5" y="3.5" width="13" height="17" rx="2" />
+      <path d="M9 8.5h6M9 12h6M9 15.5h3.5" />
+    </>
+  ),
   lab: <path d="M9 3.5h6M10 3.5v5.8L5 17.7A1.9 1.9 0 0 0 6.7 20.5h10.6a1.9 1.9 0 0 0 1.7-2.8L14 9.3V3.5M7.3 15h9.4" />,
   'play-area': (
     // 遊樂場: a swing. Every 4-year-old knows a playground swing.
@@ -181,6 +188,16 @@ const GLYPHS = {
       <path d="M3.5 20a5 5 0 0 1 10 0" />
       <circle cx="17.3" cy="12.4" r="2.2" />
       <path d="M14.4 20a2.9 2.9 0 0 1 5.8 0" />
+    </>
+  ),
+  children: (
+    // 幾個孩子: two children side by side, the same size (no one first), head-and-
+    // shoulders only, like 家長: no hair, clothes or other gender cues.
+    <>
+      <circle cx="7.5" cy="9.2" r="2.6" />
+      <path d="M3.3 20a4.2 4.2 0 0 1 8.4 0" />
+      <circle cx="16.5" cy="9.2" r="2.6" />
+      <path d="M12.3 20a4.2 4.2 0 0 1 8.4 0" />
     </>
   ),
   story: (
@@ -215,6 +232,20 @@ const GLYPHS = {
   break: (
     // 休息一下: a warm cup (not a moon: the moon belongs to the night sky).
     <path d="M5 9.5h11V14a4.5 4.5 0 0 1-4.5 4.5h-2A4.5 4.5 0 0 1 5 14zM16 10.8h1.1a2.2 2.2 0 0 1 0 4.4H16M8.6 3.6c-.9 1 .9 1.7 0 2.8M12.4 3.6c-.9 1 .9 1.7 0 2.8M4 21h13" />
+  ),
+  mail: (
+    // 意見回饋 › 用電子郵件寄出: a closed envelope (wide keyline).
+    <>
+      <rect x="3.5" y="5.5" width="17" height="13" rx="2" />
+      <path d="M4.5 7.2l7.5 5.6 7.5-5.6" />
+    </>
+  ),
+  copy: (
+    // 複製內容: two sheets, the copy in front (lower right).
+    <>
+      <rect x="9" y="8.5" width="11.5" height="12" rx="2" />
+      <path d="M15 8.5V5.5a2 2 0 0 0-2-2H5.5a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2H9" />
+    </>
   ),
 
   // --- reading & display preferences --------------------------------------

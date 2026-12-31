@@ -2,12 +2,14 @@
 // digits are written as Chinese number WORDS (七、二、五); the keypad shows
 // numerals. Reading the words is easy for an adult and hard for a young
 // child; there is no timer and no long-press. It is a speed bump, not a lock
-// or a security feature. Passing is remembered for this browser session.
+// or a security feature. Passing is remembered for this browser session
+// (a tab-level key: the same for every child, see storage.ts).
+import { PREFIX, TAB_KEYS, readTab, writeTab } from '../../engine/persistence/storage';
 
 export const DIGIT_WORDS = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'] as const;
 
 /** sessionStorage key (same prefix as the local records) */
-export const GATE_KEY = 'mathshoes:v1:grownups-ok';
+export const GATE_KEY = PREFIX + TAB_KEYS.gate;
 export const GATE_LENGTH = 3;
 
 /** Three different digits 0–9, never the same as the previous challenge. */
@@ -35,17 +37,10 @@ export function pressDigit(challenge: readonly number[], entered: readonly numbe
 }
 
 export function isGatePassed(): boolean {
-  try {
-    return globalThis.sessionStorage?.getItem(GATE_KEY) === '1';
-  } catch {
-    return false;
-  }
+  return readTab(TAB_KEYS.gate) === '1';
 }
 
+/** Storage blocked: the check simply appears again next time. */
 export function rememberGate(): void {
-  try {
-    globalThis.sessionStorage?.setItem(GATE_KEY, '1');
-  } catch {
-    // storage blocked: the check simply appears again next time
-  }
+  writeTab(TAB_KEYS.gate, '1');
 }

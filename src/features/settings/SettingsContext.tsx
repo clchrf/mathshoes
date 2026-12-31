@@ -1,5 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { loadJSON, saveJSON } from '../../engine/persistence/storage';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { DEVICE_KEYS, FIRST_CHILD_ID, currentScope, loadDeviceJSON, loadJSON, readChildJSON, saveDeviceJSON, saveJSON } from '../../engine/persistence/storage';
 import { DEFAULT_SETTINGS, sanitizeSettings, type Settings } from './settingsModel';
 
 interface SettingsContextValue {
@@ -28,12 +28,46 @@ export function applySettingsToDocument(s: Settings, root: HTMLElement = documen
   root.lang = 'zh-Hant-TW';
 }
 
+/**
+ * The reading voice belongs to the device, not the child (voices are the
+ * device's own). Saved as a device key once a second child exists; before
+ * that (and for anyone when that key is missing) it is the voice in the first
+ * child's settings, where it always was.
+ */
+function deviceVoice(): string {
+  const v = loadDeviceJSON<unknown>(DEVICE_KEYS.speechVoice, null);
+  if (typeof v === 'string' && v.length <= 300) return v;
+  return sanitizeSettings(readChildJSON<unknown>(FIRST_CHILD_ID, 'settings', null)).speechVoice;
+}
+
+/**
+ * Whether the voice lives in the device key: not on a one-child device (its
+ * one child keeps the voice in its settings, and nothing else is read).
+ */
+function voiceOnDevice(): boolean {
+  const scope = currentScope();
+  return scope.kind !== 'child' || scope.childId !== FIRST_CHILD_ID || scope.shared;
+}
+
+/** This child's settings (storage.ts decides whose), with the device's voice. */
+function loadSettings(): Settings {
+  const s = sanitizeSettings(loadJSON('settings', DEFAULT_SETTINGS));
+  if (voiceOnDevice()) s.speechVoice = deviceVoice();
+  return s;
+}
+
 export function SettingsProvider({ children }: { children: ReactNode }) {
-  const [settings, setSettings] = useState<Settings>(() => sanitizeSettings(loadJSON('settings', DEFAULT_SETTINGS)));
+  const [settings, setSettings] = useState<Settings>(loadSettings);
+  const savedVoice = useRef(settings.speechVoice);
 
   useEffect(() => {
     applySettingsToDocument(settings);
     saveJSON('settings', settings);
+    // a one-child device keeps the voice in its settings only (no new key)
+    if (settings.speechVoice !== savedVoice.current) {
+      savedVoice.current = settings.speechVoice;
+      if (voiceOnDevice()) saveDeviceJSON(DEVICE_KEYS.speechVoice, settings.speechVoice);
+    }
   }, [settings]);
 
   const update = useCallback((patch: Partial<Settings>) => setSettings((prev) => sanitizeSettings({ ...prev, ...patch })), []);

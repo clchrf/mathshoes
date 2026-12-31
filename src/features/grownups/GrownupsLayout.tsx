@@ -3,6 +3,7 @@ import { Zh } from '../../components/zhuyin/ZhuyinText';
 import { LinkButton } from '../../components/accessibility/Button';
 import { UiIcon } from '../../components/icons/UiIcon';
 import { GROWNUPS_SECTIONS, sectionTo } from './sections';
+import { WhoseRecords } from '../profiles/WhoIsPlaying';
 import './grownups.css';
 
 /**
@@ -21,6 +22,8 @@ export function GrownupsLayout() {
             <Zh>家長角落</Zh>
           </p>
         </div>
+        {/* two or more children on this device: whose records these pages show */}
+        <WhoseRecords className="gu-bar__inner" />
         <nav className="gu-nav" aria-label="家長角落">
           <ul>
             {GROWNUPS_SECTIONS.map((s) => (

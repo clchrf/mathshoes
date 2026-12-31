@@ -87,7 +87,7 @@ describe('我做完了 needs something done in this visit', () => {
     act(() => btn('下車一位').click());
     expect(doneBar().dataset.ready).toBe('true');
     expect(doneBar().hasAttribute('inert')).toBe(false);
-    expect(sessionStorage.getItem(visitWorkKey(BUS.id))).toBe('1');
+    expect(sessionStorage.getItem(`mathshoes:v1:${visitWorkKey(BUS.id)}`)).toBe('1');
     fireEvent.click(btn('我做完了'));
     expect(logged()).toEqual([BUS.id]);
     expect(document.body.textContent).toContain('place');

@@ -1,0 +1,104 @@
+/* 意見回饋 (FeedbackPage.tsx): a grown-ups' page in the one site look. */
+.fb {
+  max-width: 46rem;
+}
+.fb-care {
+  border-left: var(--bw-strong) solid var(--accent-rim);
+}
+
+/* the grown-up's own words */
+.fb-note {
+  display: block;
+  width: 100%;
+  min-height: 14em;
+  padding: var(--s-3);
+  border: var(--bw-ui) solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  font-size: 1rem;
+  line-height: 1.6;
+  resize: vertical;
+}
+.fb-note:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* what the letter says about the page, device and settings */
+.fb-facts {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+}
+.fb-facts__row {
+  display: grid;
+  grid-template-columns: minmax(6.5em, max-content) 1fr;
+  gap: var(--s-1) var(--s-3);
+  padding-bottom: var(--s-2);
+  border-bottom: var(--bw) solid var(--hairline);
+}
+.fb-facts__row:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.fb-facts dt {
+  font-weight: 800;
+}
+.fb-facts dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 420px) {
+  .fb-facts__row {
+    grid-template-columns: 1fr;
+  }
+}
+.fb-address {
+  font-family: var(--font-num);
+  font-weight: 800;
+  -webkit-user-select: all;
+  user-select: all;
+}
+
+.fb-status {
+  margin: 0;
+}
+.fb-status:not(:empty) {
+  padding: var(--s-2) var(--s-4);
+  border-left: var(--bw-strong) solid var(--accent-rim);
+  background: var(--accent-soft);
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+}
+.fb-long {
+  margin: 0;
+  padding: var(--s-2) var(--s-4);
+  border-left: var(--bw-strong) solid var(--grid-line);
+}
+
+/* the whole letter, exactly as it will be sent */
+.fb-letter__summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--btn-min);
+  padding: var(--s-2) var(--s-4);
+  border-radius: var(--r-pill);
+  background: var(--pill);
+  font-weight: 800;
+  cursor: pointer;
+}
+.fb-letter__summary:hover {
+  background: var(--pill-hover);
+}
+.fb-letter__text {
+  margin: var(--s-3) 0 0;
+  padding: var(--s-3);
+  border: var(--bw) solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface-well);
+  font-family: var(--font-zh);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

@@ -9,8 +9,12 @@
 // - after that, the error reaches the ErrorBoundary, which shows a calm note
 //   whose 再試一次 reloads the page (see isChunkLoadError).
 // Nothing is reported anywhere.
+// The flag is tab-level, not a child's record (storage.ts TAB_KEYS). It reads
+// sessionStorage itself on purpose: storage that throws must count as "already
+// reloaded", so a blocked storage can never cause a reload loop.
+import { PREFIX, TAB_KEYS } from '../engine/persistence/storage';
 
-const RELOADED_KEY = 'mathshoes:v1:chunk-reload';
+const RELOADED_KEY = PREFIX + TAB_KEYS.chunkReload;
 
 /** True while the page is reloading itself because a file failed to load. */
 let reloading = false;

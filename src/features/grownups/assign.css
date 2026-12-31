@@ -1,0 +1,166 @@
+/* 指定今天的冒險 (家長角落 › assign): the picks so far, then a checkbox card
+   per activity in a group per place. Chosen = ink border, soft green fill,
+   a check in the box and 排第 N 個 in words (never colour alone). */
+
+.as-now > * + * {
+  margin-top: var(--s-3);
+}
+.as-now h2 {
+  margin: 0;
+}
+.as-now__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+.as-now__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-3);
+}
+.as-now__n {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: var(--bw-strong) solid var(--c-ink);
+  border-radius: 50%;
+  background: var(--surface);
+  font-weight: 800;
+}
+.as-now__name {
+  font-weight: var(--fw-title);
+}
+.as-now__place {
+  font-size: var(--fs-small);
+}
+.as-now__said:empty {
+  display: none;
+}
+
+/* ---------- a group per place (the corner's disclosure look) ---------- */
+.as-place__badge {
+  flex: none;
+}
+.as-place__name {
+  margin: 0;
+  font-size: var(--fs-h3);
+}
+.as-place__set {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.as-picks {
+  display: grid;
+  gap: var(--s-3);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+}
+.as-picks > li {
+  display: flex;
+}
+
+/* ---------- one activity: the whole card is the checkbox's label ---------- */
+.as-pick {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-3);
+  width: 100%;
+  min-height: var(--btn-min);
+  padding: var(--s-3) var(--s-4);
+  border: var(--bw-ui, 2px) solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.as-pick:hover:not(.is-off) {
+  border-color: var(--c-ink);
+}
+.as-pick.is-on {
+  border-color: var(--c-ink);
+  background: var(--accent-soft);
+}
+/* focus: a frame round the whole card; browsers without :has() frame the box instead */
+.as-pick:has(input:focus-visible) {
+  outline: var(--bw-strong) solid var(--focus);
+  outline-offset: 3px;
+}
+@supports not selector(:has(a)) {
+  .as-pick input:focus-visible + .as-pick__box {
+    outline: var(--bw-strong) solid var(--focus);
+    outline-offset: 3px;
+  }
+}
+/* cannot be chosen now (試用中, or three are chosen): dashed, like a button that cannot be pressed */
+.as-pick.is-off {
+  cursor: not-allowed;
+  border-style: dashed;
+  border-color: var(--text-muted);
+  color: var(--text-muted);
+}
+.as-pick__box {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-top: 2px;
+  border: var(--bw-strong) solid var(--c-ink);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--c-ink);
+}
+.as-pick.is-on .as-pick__box {
+  background: var(--accent);
+}
+.as-pick.is-off .as-pick__box {
+  border-style: dashed;
+  border-color: var(--text-muted);
+}
+.as-pick__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  min-width: 0;
+}
+.as-pick__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-2);
+}
+.as-pick__name {
+  font-size: 1.1rem;
+  font-weight: var(--fw-title);
+}
+.as-pick__tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--s-2);
+  border: var(--bw) solid currentColor;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
+.as-pick__tag--order {
+  border-color: var(--c-ink);
+  background: var(--surface);
+  color: var(--c-ink);
+}
+.as-pick__purpose,
+.as-pick__why {
+  font-size: var(--fs-small);
+}
+.as-pick__purpose {
+  color: var(--text-muted);
+}
+.as-pick__why {
+  font-weight: 700;
+}
