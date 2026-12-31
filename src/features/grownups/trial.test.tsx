@@ -112,6 +112,9 @@ describe('planned skills stay off the maps until their activity ships', () => {
     for (const s of SKILLS.filter((k) => k.planned)) expect(document.getElementById(`skill-${s.id}`), s.id).toBeNull();
     expect(document.getElementById('skill-I12')).toBeTruthy();
     expect(document.getElementById('strand-J')).toBeTruthy();
-    expect(document.getElementById('strand-K')).toBeNull();
+    // strand K opens with 倒一倒 (K1–K4); 秤一秤 (K5–K8) is still planned
+    expect(document.getElementById('strand-K')).toBeTruthy();
+    expect(document.getElementById('skill-K4')).toBeTruthy();
+    expect(document.getElementById('skill-K5')).toBeNull();
   });
 });
