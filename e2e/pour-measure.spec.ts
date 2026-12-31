@@ -120,10 +120,11 @@ test('倒一倒 rung 1: 倒一杯 by keyboard until it is full; a wrong count po
   expect(s.task.kind).toBe('count');
   const t = s.task as Extract<PourTaskAny, { kind: 'count' }>;
   expect(await leaks(page, t)).toBe(false);
-  const wrong = String(t.answer - 1);
+  // a smaller count pours that many; a bigger one pours until it is full (the answer may be any of the three)
+  const wrong = t.options.find((n) => n < t.answer) ?? t.options.find((n) => n !== t.answer)!;
   await page.locator(`main input[value="${wrong}"]`).check({ force: true });
   await btn(page, '確定').click();
-  await expect(page.locator('.pm-row').first()).toHaveAttribute('data-count', wrong);
+  await expect(page.locator('.pm-row').first()).toHaveAttribute('data-count', String(Math.min(wrong, t.answer)));
   await btn(page, '倒掉').click();
   await expect(page.locator('.pm-row').first()).toHaveAttribute('data-count', '0');
   await btn(page, '倒一杯').focus();
@@ -132,9 +133,12 @@ test('倒一倒 rung 1: 倒一杯 by keyboard until it is full; a wrong count po
   await expect(page.locator('.pm__note')).toContainText('滿了');
   await solve(page, t, true);
   await page.keyboard.press('Enter');
-  for (const kind of ['cups', 'big-cup', 'mixed']) {
+  // the other three come in the piece's own order, each once
+  const seen: string[] = [];
+  for (let i = 1; i < 4; i++) {
     s = await state(page);
-    expect(s.task.kind).toBe(kind);
+    const kind = s.task.kind;
+    seen.push(kind);
     for (let h = 0; h < 3; h++) await btn(page, '提示').click();
     expect(await leaks(page, s.task)).toBe(false);
     if (kind === 'mixed') {
@@ -142,8 +146,9 @@ test('倒一倒 rung 1: 倒一杯 by keyboard until it is full; a wrong count po
       await expect(page.locator('.pm-row').nth(2)).not.toHaveClass(/pm-hidden/);
     }
     await solve(page, s.task, kind === 'cups');
-    await btn(page, kind === 'mixed' ? '完成這一小段' : '下一個').click();
+    await btn(page, i === 3 ? '完成這一小段' : '下一個').click();
   }
+  expect([...seen].sort()).toEqual(['big-cup', 'cups', 'mixed']);
   await expect(page.locator('main')).toContainText('杯子大，杯數就少');
 });
 
@@ -181,11 +186,13 @@ test('倒一倒 rung 2: 放大看 keeps its place and moves nothing; a wrong rea
 
 test('倒一倒 rung 3: 倒在一起 regroups 1000 毫升 into a cup; a wrong sum shows in the 直式 and in cups; a piece ends with one finding', async ({ page }) => {
   await start(page, 3, { speechMode: 'all' });
+  const seen: string[] = [];
   for (let i = 0; i < 4; i++) {
     const s = await state(page);
-    expect(s.task.kind).toBe(['convert', 'add', 'add', 'sub'][i]);
+    seen.push(s.task.kind);
     expect(await leaks(page, s.task)).toBe(false);
-    if (i === 2 && s.task.kind === 'add') {
+    // the add that fills a cup to 1000 毫升 (it comes at any of the last three places)
+    if (s.task.kind === 'add' && s.task.a.small + s.task.b.small >= 1000) {
       const wrong = s.task.options.find((o) => o !== answerValue(s.task))!;
       await page.locator(`main input[value="${wrong}"]`).check({ force: true });
       await btn(page, '確定').click();
@@ -200,6 +207,8 @@ test('倒一倒 rung 3: 倒在一起 regroups 1000 毫升 into a cup; a wrong su
     await expect(page.locator('.pm__equation')).toContainText('＝');
     await btn(page, i === 3 ? '完成這一小段' : '下一個').click();
   }
+  expect(seen[0]).toBe('convert');
+  expect(seen.slice(1).sort()).toEqual(['add', 'add', 'sub']);
   await expect(btn(page, '再一小段')).toBeVisible();
   await expect(page.locator('main')).toContainText('剛剛你發現了');
   await expect(page.locator('main')).toContainText('毫升滿 1000，就換成 1 公升');
@@ -275,6 +284,8 @@ test('倒一倒 on a 320px phone at 150% text: every rung fits with hint 4 open,
     [2, { kind: 'litre', options: ['0:100', '0:900', '0:1000'] }],
     [2, { kind: 'read', cup: 3000, ml: 2900, options: ['2:800', '2:890', '2:900', '3:0'] }],
     [3, { kind: 'sub', a: { big: 3, small: 200 }, b: { big: 1, small: 700 }, options: ['0:700', '1:500', '2:500'] }],
+    // a near amount one cup more: 「你選的」 keeps room for five cups
+    [3, { kind: 'convert', from: { big: 3, small: 900 }, whole: false, options: ['0:1200', '0:3900', '0:4000', '0:4900'] }],
   ];
   await start(page, 0, { textScale: 1.5 }, saved(...[tasks[0][0], 0, tasks[0][1]] as const));
   for (const [i, [rung, task]] of tasks.entries()) {
