@@ -48,7 +48,7 @@
 // lines said after a right confirm do. Amounts are written one way
 // (units.ts amountText), so speech reads exactly what is shown.
 import { numberToChinese } from './numbers';
-import { CAPACITY, addCompound, amountText, compoundKey, fromSmall, isCanonical, isCompound, parseCompoundKey, subCompound, toSmall, type Compound } from './units';
+import { addCompound, amountText, compoundKey, fromSmall, isCanonical, isCompound, parseCompoundKey, subCompound, toSmall, type Compound } from './units';
 
 /* ------------------------------------------------------------------ types */
 
@@ -618,9 +618,15 @@ export function levelWords(cup: 1000 | 3000, level: number): string {
   return `水面在${from}再往上 ${ticks} 小格`;
 }
 
-/** What the picture of a task shows; `poured`: the task's button was used (or a count of cups). Never the answer. */
+/**
+ * What the picture of a task shows; `poured`: the task's button was used (or
+ * a count of cups); `tags`: the amount is written under each cup (rung 3:
+ * always for adding and subtracting, from hint 3 for writing in 毫升).
+ * Never the answer.
+ */
 export interface BoardView {
   poured: number;
+  tags?: boolean;
 }
 export function boardLabel(t: PourTaskAny, view: BoardView): string {
   const name = (v: Vessel) => SHAPE_NAME[v.shape];
@@ -650,11 +656,12 @@ export function boardLabel(t: PourTaskAny, view: BoardView): string {
     case 'litre':
       return view.poured ? `瓶子空了。1 公升的量杯，${levelWords(1000, 1000)}。` : '一瓶 1 公升的水，和一個空的 1 公升量杯。';
     case 'convert':
-      return t.whole ? `${t.from.big} 瓶 1 公升的水。` : `${amountText(t.from)}的水：${cupsWords(cupsFor(t.from))}。`;
+      if (t.whole) return `${t.from.big} 瓶 1 公升的水${view.tags ? '，每一瓶下面寫著 1000 毫升' : ''}。`;
+      return `${amountText(t.from)}的水：${view.tags ? cupList(cupsFor(t.from)) : cupsWords(cupsFor(t.from))}。`;
     case 'add':
     case 'sub': {
       if (!view.poured) return t.kind === 'add' ? `左邊有 ${amountText(t.a)}的水，右邊有 ${amountText(t.b)}的水。` : `量杯裡有 ${amountText(t.a)}的水。`;
-      return `${t.kind === 'add' ? '倒在一起了' : `倒出 ${amountText(t.b)}了`}：${cupsWords(resultCups(t))}。`;
+      return `${t.kind === 'add' ? '倒在一起了' : `倒出 ${amountText(t.b)}了`}。量杯裡${t.kind === 'add' ? '' : '剩下'}：${cupList(resultCups(t))}。`;
     }
   }
 }
@@ -682,6 +689,13 @@ export function cupsWords(cups: number[]): string {
   for (const p of parts) out.push(`一個量杯${levelWords(1000, p).replace(/^水面/, '，水面')}`);
   if (empty && !full && !parts.length) out.push('空的量杯');
   return out.join('；');
+}
+
+/** 「1000 毫升、1000 毫升、200 毫升，還有 1 個空的量杯」: what the tags under the cups say. */
+export function cupList(cups: number[]): string {
+  const full = cups.filter((c) => c > 0).map((c) => `${c} 毫升`);
+  const empty = cups.filter((c) => c <= 0).length;
+  return [full.join('、'), empty ? `${full.length ? '還有 ' : ''}${empty} 個空的量杯` : ''].filter(Boolean).join('，');
 }
 
 /**
@@ -759,7 +773,7 @@ export function pourHints(t: PourTaskAny): string[] {
       return [
         `${V}現在是空的。按「倒一杯」，倒一杯，數一杯。`,
         '一杯一杯倒，倒到滿為止；每倒一杯，下面就多一個小杯子。',
-        '看下面的小杯子：五個五個排好了，五個一數。',
+        '看下面的小杯子：五個五個排好了，可以五個五個數。',
         '我先倒了兩杯：一杯、兩杯。接著倒下去，倒到滿。',
         `${V}可以裝 ${t.answer} 杯水。`,
       ];

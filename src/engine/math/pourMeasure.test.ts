@@ -13,6 +13,7 @@ import {
   boardLabel,
   convertSlips,
   cupsAmount,
+  cupList,
   cupsFor,
   findingLine,
   foundEquation,
@@ -42,7 +43,7 @@ const SEEDS = Array.from({ length: 160 }, (_, i) => i + 1);
 const all = (level: number) => SEEDS.flatMap((seed) => Array.from({ length: POUR_PIECE }, (_, slot) => pourTaskFor(level, seed, slot)));
 const optionsOf = (t: PourTaskAny): string[] => ('options' in t ? t.options.map(String) : t.kind === 'big-cup' ? ['fewer', 'same', 'more'] : ['left', 'same', 'right']);
 /** Every text a task can show or say before it is answered (hints 1–4 included). */
-const before = (t: PourTaskAny, poured: number) => [askText(t), lookLine(t), boardLabel(t, { poured }), ...pourHints(t).slice(0, 4)];
+const before = (t: PourTaskAny, poured: number) => [askText(t), lookLine(t), boardLabel(t, { poured }), boardLabel(t, { poured, tags: true }), ...pourHints(t).slice(0, 4)];
 
 describe('倒一倒: the ladder', () => {
   it('has four rungs, one skill each, four tasks a piece', () => {
@@ -224,6 +225,13 @@ describe('倒一倒: cups you can see', () => {
     expect(cupsAmount(resultCups(t))).toEqual({ big: 1, small: 700 });
     const whole: SubTask = { kind: 'sub', a: { big: 3, small: 100 }, b: { big: 1, small: 400 }, options: [] };
     expect(cupsAmount(resultCups(whole))).toEqual({ big: 1, small: 700 });
+  });
+
+  it('the tags under the cups, said', () => {
+    expect(cupList([1000, 1000, 200])).toBe('1000 毫升、1000 毫升、200 毫升');
+    expect(cupList([1000, 700, 0])).toBe('1000 毫升、700 毫升，還有 1 個空的量杯');
+    const t: AddTask = { kind: 'add', a: { big: 1, small: 700 }, b: { big: 0, small: 500 }, options: [] };
+    expect(boardLabel(t, { poured: 1 })).toBe('倒在一起了。量杯裡：1000 毫升、1000 毫升、200 毫升。');
   });
 
   it('every add and subtract task ends with cups that hold the answer', () => {
