@@ -4,6 +4,7 @@ export { DotGroup, dotGroupLayout, type DotLayout } from './DotGroup';
 export { TenFrame, TenFrameShape, FrameLines, frameFill } from './TenFrame';
 export { TenBar, TenBarShape, type BarOrientation } from './TenBar';
 export { HundredSquare, HundredSquareShape } from './HundredSquare';
+export { ThousandCube, ThousandCubeShape, CUBE_DEPTH, cubeBox } from './ThousandCube';
 export { BaseTenNumber, PlaceValueMat, baseTenLayout, splitValue, type Place, type PlaceCounts } from './PlaceValueMat';
 export { Dice, DiceShape } from './Dice';
 export { Coin, CoinShape, COIN_VALUES, coinDiameter, type CoinValue } from './Coin';

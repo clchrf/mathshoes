@@ -186,6 +186,16 @@ export const PLAY_IDEAS: PlayIdea[] = [
     skillIds: ['E5', 'E6'],
     ages: [6, 8],
   },
+  {
+    id: 'e-four-digits',
+    strand: 'E',
+    title: '家裡的四位數',
+    materials: '月曆、收據或商品的價錢標籤（找有四個數字的數）',
+    steps: ['找一個四位數，例如收據上的 1050 元，一起念出來。', '說說它是幾個千、幾個百、幾個十、幾個一；哪一位沒有，就寫 0。', '問：「再多一百是多少？再多一千呢？」也可以倒過來少一百。'],
+    say: '一千零五十元，是一個千和五個十；百位沒有，要寫 0。',
+    skillIds: ['E8', 'E9'],
+    ages: [8, 10],
+  },
   // F 直式運算
   {
     id: 'f-receipt',
@@ -319,6 +329,16 @@ export const PLAY_IDEAS: PlayIdea[] = [
     say: '慢慢想沒關係：先算會的，再多一點或少一點。',
     skillIds: ['I9', 'I10'],
     ages: [7, 9],
+  },
+  {
+    id: 'i-write-division',
+    strand: 'I',
+    title: '點心寫成除法',
+    materials: '18 顆小番茄（或小餅乾）、幾個小盤子和小袋子、紙和筆',
+    steps: ['平分給 3 個盤子，一圈一圈放，再一起寫成 18 ÷ 3 = 6：每個盤子 6 顆。', '每袋裝 3 顆，一袋一袋裝，也寫成 18 ÷ 3 = 6：這一次的 6 是 6 袋。', '再試 17 顆、每袋 5 顆：寫成 17 ÷ 5 = 3 … 2，剩下的 2 顆是餘數。'],
+    say: '剩下的還能再裝一袋嗎？',
+    skillIds: ['I13', 'I14', 'I16'],
+    ages: [8, 10],
   },
   // J 分數 (planned for grade 3: docs/ROADMAP.md)
   {

@@ -12,6 +12,7 @@ import { DotGroup, type DotLayout } from './DotGroup';
 import { FireflyGroup, Firefly } from './Firefly';
 import { DICE_PIPS, DEFAULT_UNIT, fivePosition, pitchOf, scatterPositions } from './geometry';
 import { HundredSquare } from './HundredSquare';
+import { ThousandCube } from './ThousandCube';
 import { LilyPad } from './LilyPad';
 import { BaseTenNumber, PlaceValueMat, splitValue } from './PlaceValueMat';
 import { SteamerBasket, SteamerStack } from './SteamerBasket';
@@ -185,6 +186,17 @@ describe('TenBar and HundredSquare', () => {
     const rect = container.querySelector('rect')!;
     expect(Number(rect.getAttribute('width'))).toBeCloseTo(10 * pitchOf(DEFAULT_UNIT), 1);
   });
+  it('a thousand is a cube: a hundred-square in front and ten layers on the lid and the side, in its own colour', () => {
+    const { container } = render(<ThousandCube />);
+    // nine lines between the ten layers, on the lid and on the side; the fifth is the heavy five line
+    expect(container.querySelectorAll('line[data-layer]')).toHaveLength(9 * 2);
+    const front = container.querySelectorAll('rect');
+    expect(Number(front[0].getAttribute('width'))).toBeCloseTo(10 * pitchOf(DEFAULT_UNIT), 1);
+    expect(front[0].getAttribute('fill')).toBe(MATH.thousand);
+    // a different shape from the square: the lid and the side are polygons
+    expect(container.querySelectorAll('polygon').length).toBeGreaterThanOrEqual(2);
+    expect([MATH.one, MATH.ten, MATH.hundred]).not.toContain(MATH.thousand);
+  });
 });
 
 describe('place value', () => {
@@ -324,6 +336,7 @@ describe('every manipulative', () => {
     ['TenFrame', <TenFrame double a={8} b={5} highlightEmpty />],
     ['TenBar', <TenBar />],
     ['HundredSquare', <HundredSquare />],
+    ['ThousandCube', <ThousandCube />],
     ['BaseTenNumber', <BaseTenNumber value={100} showHundreds separators />],
     ['Dice', <Dice value={5} />],
     ['Coin', <Coin value={50} />],

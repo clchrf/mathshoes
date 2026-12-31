@@ -1,6 +1,6 @@
 // The grade-3 skills written down in batch 0 (docs/ROADMAP.md): batches 1–3
-// need I13–I16, E7–E10, J1–J4, K1–K8 and G18–G21. They are planned (no
-// activity yet), have real prerequisites, a grown-up guide line, and every
+// need I13–I16, E7–E10, J1–J4, K1–K8 and G18–G21. They are planned until
+// their activity ships (batch 1: I13–I16 in 寫成除法, E7–E10 in 千的倉庫; 試用中), have real prerequisites, a grown-up guide line, and every
 // character reads the way 教育部《國語辭典簡編本》 has it.
 import { describe, expect, it } from 'vitest';
 import { annotate, missingReadings } from '../../components/zhuyin/annotate';
@@ -12,18 +12,26 @@ import { SKILLS, SKILL_BY_ID, STAGES } from './skills';
 
 const range = (p: string, a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => `${p}${a + i}`);
 const GRADE3 = [...range('I', 13, 16), ...range('E', 7, 10), ...range('J', 1, 4), ...range('K', 1, 8), ...range('G', 18, 21)];
+/** Shipped so far (batch 1): 寫成除法 observes I13–I16, 千的倉庫 E7–E10. */
+const SHIPPED = [...range('I', 13, 16), ...range('E', 7, 10)];
 
 /** reading of each hanzi in `text`, as the site shows it */
 const readings = (text: string) => annotate(text).flatMap((t) => (t.kind === 'han' ? [`${t.char}${t.reading}`] : []));
 
 describe('grade-3 skills (batch 0)', () => {
-  it('has all 24, each planned, with no activity yet', () => {
+  it('has all 24: the shipped ones observed by a 試用中 activity, the rest planned with no activity yet', () => {
     for (const id of GRADE3) {
       expect(SKILL_BY_ID[id], id).toBeTruthy();
-      expect(SKILL_BY_ID[id].planned, id).toBe(true);
-      expect(ACTIVITIES.some((a) => a.skillIds.includes(id)), id).toBe(false);
+      const shipped = SHIPPED.includes(id);
+      expect(SKILL_BY_ID[id].planned, id).toBe(shipped ? undefined : true);
+      const observers = ACTIVITIES.filter((a) => a.skillIds.includes(id));
+      if (shipped) {
+        expect(observers.length, id).toBeGreaterThan(0);
+        // until a person reviews it (docs/ROADMAP.md §5)
+        expect(observers.every((a) => a.trial), id).toBe(true);
+      } else expect(observers, id).toEqual([]);
     }
-    expect(SKILLS.filter((s) => s.planned).map((s) => s.id).sort()).toEqual([...GRADE3].sort());
+    expect(SKILLS.filter((s) => s.planned).map((s) => s.id).sort()).toEqual(GRADE3.filter((id) => !SHIPPED.includes(id)).sort());
   });
 
   it('names the strands as the plan does', () => {

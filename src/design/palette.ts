@@ -7,10 +7,12 @@
 //   backgrounds stay low-saturation and slightly cool so the things that
 //   matter pop out and long sessions do not tire the eyes.
 // - Every hue has exactly ONE meaning. Green = the frog and "go".
-//   Yellow = one (a unit). Blue = a ten. Coral = a hundred. Character
+//   Yellow = one (a unit). Blue = a ten. Coral = a hundred. Violet = a
+//   thousand (grade 3; the 1000 元 play bill is pale lilac paper). Character
 //   colors are their real animal colors at moderate saturation.
 // - Meaning is never carried by color alone: units are round, tens are bars,
-//   hundreds are squares; a second group is hollow with a center dot.
+//   hundreds are squares, thousands are cubes; a second group is hollow with
+//   a center dot.
 //
 // Contrast notes are against white (#FFFFFF) unless stated.
 
@@ -46,6 +48,13 @@ export const MATH = {
   hundred: '#FF7E5F', // a hundred (square): coral
   hundredRim: '#C24D30', // 4.8:1
   hundredSoft: '#FFE3DA',
+  // a thousand (cube): violet. Chosen 2026-12-25 to differ from the other
+  // place colours in lightness too (greyscale L* 43 vs 62 blue, 67 coral,
+  // 79 green, 82 yellow) and under a deuteranopia simulation (Machado 2009:
+  // ΔE 17 from blue, 101 from coral); the cube's shape carries the meaning.
+  thousand: '#7152BE',
+  thousandRim: '#4E3496', // 9.3:1
+  thousandSoft: '#E6DFF6',
 } as const;
 
 /** Taiwan-native companion characters: real animal colors, moderate saturation. */

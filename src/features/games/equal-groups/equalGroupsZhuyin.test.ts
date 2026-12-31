@@ -78,9 +78,9 @@ describe('一雙一雙: zhuyin', () => {
   it('polyphones by context: 數 the verb ㄕㄨˇ, the noun ㄕㄨˋ; 轉 ㄓㄨㄢˇ; 了 neutral; 少 ㄕㄠˇ; 一 keeps its own tone; 和 ㄏㄜˊ; 還 ㄏㄞˊ; 長 ㄔㄤˊ', () => {
     expect(lines.some((s) => s.includes('三個三個數'))).toBe(true);
     expect(lines.some((s) => s.includes('十個十個數'))).toBe(true);
-    // 數 the noun is ㄕㄨˋ: after 的 (旁邊寫的數), in 數量 and 份數, and 兩個數交換 (the grown-ups' guide)
+    // 數 the noun is ㄕㄨˋ: after 的 (旁邊寫的數), in 數量 and 份數, and 兩個數交換 (the grown-ups' guide); 餘數 (寫成除法's play idea)
     expect(lines.some((s) => s.includes('寫的數'))).toBe(true);
-    const noun = (r: At) => r.before === '的' || r.after === '量' || r.before === '份' || (r.before === '個' && r.after === '交');
+    const noun = (r: At) => r.before === '的' || r.after === '量' || r.before === '份' || r.before === '餘' || (r.before === '個' && r.after === '交');
     expect(wrongly(lines, '數', (r) => r.reading === (noun(r) ? 'ㄕㄨˋ' : 'ㄕㄨˇ'))).toEqual([]);
     expect(wrongly(lines, '轉', (r) => r.reading === 'ㄓㄨㄢˇ')).toEqual([]);
     expect(wrongly(lines, '了', (r) => r.reading === '˙ㄌㄜ')).toEqual([]);

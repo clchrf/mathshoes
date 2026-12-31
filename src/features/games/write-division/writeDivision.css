@@ -1,0 +1,173 @@
+/* 寫成除法 — the basket, frogs and bags of 裝一裝、分一分 (packShare.css), the
+   equations, the buttons that act, then the question. */
+.wd {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-4);
+  width: 100%;
+  max-width: 860px;
+  margin-inline: auto;
+  min-width: 0;
+}
+
+/* ---------- the bags: two rows of five places, kept from the start ---------- */
+.wd-bags {
+  --bag-w: 58px;
+  --item: 14px;
+  /* a bag holds up to three rows of three */
+  --bag-h: calc(var(--bag-rows, 1) * (var(--item) + 2px) + 20px);
+  display: grid;
+  grid-template-columns: repeat(5, var(--bag-w));
+  grid-auto-rows: var(--bag-h);
+  justify-content: center;
+  gap: var(--s-2);
+  /* room for ten bags, so packing, a short last bag and finishing never move the page */
+  min-height: calc(2 * var(--bag-h) + var(--s-2));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wd-bag {
+  display: block;
+}
+.wd-bag__body.pk-bag__body {
+  width: var(--bag-w);
+  min-height: 0;
+  height: var(--bag-h);
+  padding: 10px 3px 3px;
+  gap: 2px;
+  align-content: flex-start;
+}
+.wd-bag__body .pk-thing {
+  width: var(--item);
+  height: auto;
+}
+/* an empty place in the short last bag: a dashed ring, the size of one thing */
+.wd-empty {
+  display: inline-block;
+  width: var(--item);
+  height: var(--item);
+  border: 1.5px dashed var(--c-ink, #1d2522);
+  border-radius: 50%;
+}
+/* the short last bag: a dashed outline (shape, not colour) */
+.wd-bag--short .wd-bag__body {
+  border-style: dashed;
+}
+.wd-bag[data-new] {
+  animation: m-arrive var(--t-move) var(--ease-out) 1 both;
+}
+.wd-pic__caption {
+  min-height: calc(2lh + 0.5em);
+}
+/* the basket keeps the height of the full basket (rows of ten, a group is 32px
+   high with 8px between rows), so packing and a right answer move nothing */
+.wd .pk-basket__in {
+  min-height: calc(var(--rows, 1) * 40.5px - 8px);
+}
+
+/* ---------- the equations ---------- */
+.wd-eqs {
+  display: grid;
+  /* the words wrap inside the card; only an equation stays on one line */
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: var(--s-2);
+  width: 100%;
+  min-width: 0;
+  padding: var(--s-3);
+  border: 1px solid var(--c-line, #dfe5e1);
+  border-radius: 18px;
+  background: var(--c-white, #fff);
+}
+.wd-eqs__lead,
+.wd-eqs__note {
+  margin: 0;
+  font-weight: 700;
+  text-align: center;
+}
+.wd-eqs__note {
+  font-size: 0.95rem;
+}
+.wd-eqs__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-2) var(--s-6, 2rem);
+  /* one line of equations is always there (a story to work out shows them once found) */
+  min-height: 2.4em;
+  /* big, but 17 ÷ 5 = ? … ? still fits on one line on a 320px phone with 150% text */
+  font-size: min(clamp(1.5rem, 1.3rem + 1vw, 2rem), 7vw);
+}
+.wd-eq {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  margin: 0;
+  font-weight: 800;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+/* a blank: a dashed box with 「?」 that keeps its width when the number goes in */
+.wd-eq__blank {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.6em;
+  padding: 0 0.15em;
+  border: 2px dashed var(--c-ink, #1d2522);
+  border-radius: 10px;
+}
+.wd-eq__blank.is-filled {
+  border-style: solid;
+}
+
+/* ---------- the question ---------- */
+.wd__status {
+  min-height: 1lh;
+}
+/* a story: the two stories one above the other, each in full */
+.wd[data-kind='story'] .choices__grid {
+  grid-auto-flow: row;
+}
+.wd[data-kind='story'] .choice {
+  padding: var(--s-3);
+}
+.wd .choice__label.num {
+  white-space: nowrap;
+}
+
+@media (max-width: 420px) {
+  /* four numbers: two by two on a phone, left → right, then top → bottom (as in 皮夾 and 乘法花圃) */
+  .wd:not([data-kind='story']) .choices__grid {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .wd:not([data-kind='story']) .choice__label .zy-run {
+    flex-wrap: nowrap;
+  }
+  .wd .choice__mark {
+    flex-wrap: wrap;
+    justify-content: center;
+    font-size: 0.8rem;
+  }
+  .wd .choice__mark .zy-run {
+    flex-wrap: nowrap;
+  }
+  .wd-eqs {
+    padding: var(--s-2);
+  }
+}
+@media (max-width: 360px) {
+  .wd-bags {
+    --bag-w: 48px;
+    --item: 12px;
+    gap: 6px;
+  }
+  /* ten in a row in the basket even with 150% text, so its kept height holds */
+  .wd .pk-basket__in {
+    gap: 6px 4px;
+  }
+  .wd .pk-basket .pk-thing {
+    width: 17px;
+  }
+}
