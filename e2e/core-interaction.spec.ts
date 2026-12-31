@@ -117,11 +117,12 @@ test.describe('on a phone', () => {
       await page.locator('.game-shell__stage label.choice').first().waitFor();
       await page.waitForTimeout(500);
       let tested = false;
-      // The answer is not known here: try a different option on each task (from
-      // the last one back), so a run of first-try right answers can't hide the test.
-      for (let attempt = 0; attempt < 6 && !tested; attempt++) {
+      // The answer is not known here: try a random option on each task, so a run of
+      // first-try right answers can't hide the test (a fixed order could line up with
+      // a game's own order; where answers sit is checked in each game's unit tests).
+      for (let attempt = 0; attempt < 12 && !tested; attempt++) {
         const values = await page.locator('main label.choice input:not([disabled])').evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value));
-        for (const v of [values[(values.length - 1 - (attempt % values.length) + values.length) % values.length]]) {
+        for (const v of [values[Math.floor(Math.random() * values.length)]]) {
           if (!(await page.locator(`main input[value="${v}"]`).isEnabled())) break;
           await tap(page, radio(v));
           await page.waitForTimeout(300);
