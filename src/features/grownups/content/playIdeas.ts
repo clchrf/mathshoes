@@ -361,6 +361,16 @@ export const PLAY_IDEAS: PlayIdea[] = [
     skillIds: ['J3', 'J2'],
     ages: [7, 9],
   },
+  {
+    id: 'j-share-pancake',
+    strand: 'J',
+    title: '一起吃蔥油餅',
+    materials: '一張蔥油餅（或一張圓形的紙）',
+    steps: ['把蔥油餅平分成 6 份，問：「一份是幾分之一？」', '你吃 2 份、我吃 1 份，一起數：1 個六分之一、2 個、3 個，我們一共吃了六分之三。', '再問：「剩下幾個六分之一？」整張是六分之六，拿走六分之三，還剩六分之三。'],
+    say: '加和減，都是在數有幾個幾分之一。',
+    skillIds: ['J4', 'J2'],
+    ages: [8, 10],
+  },
   // K 量和單位 (planned for grade 3: docs/ROADMAP.md)
   {
     id: 'k-pour-water',

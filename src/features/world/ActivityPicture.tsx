@@ -4,12 +4,12 @@
 // name next to it is the accessible name, and no picture shows a total that
 // a question will ask about. Every activity has its own picture (a test
 // checks it); an unknown id falls back to a neutral pair of units.
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { BaseTenNumber, ClockFace, Coin, DotGroup, FireflyGroup, HundredSquare, PlayBill, SteamerBasket, TenBar, TenFrame, ThousandCube, UnitDot } from '../../components/manipulatives';
 import { NumberPath } from '../../components/shoes/NumberPath';
 import { ShoeStairs } from '../../components/shoes/ShoeStairs';
 import { ShoeTrain } from '../../components/shoes/ShoeTrain';
-import { FROG, MATERIAL, NEUTRAL } from '../../design/palette';
+import { FRACTION, FROG, MATERIAL, NEUTRAL } from '../../design/palette';
 import { TONE } from '../../components/scenes/sceneTones';
 import { PENCIL, RIBBON } from '../games/measure/colors';
 import { ShoeShape } from '../town/art';
@@ -115,6 +115,34 @@ function DivideTile() {
           {berry(46.5 + g * 43, 25, `${g}c`)}
         </g>
       ))}
+    </svg>
+  );
+}
+
+/** 切一切: a strip of toast cut into four, one part jam with stripes, and a 蔥油餅 cut into four the same way (decorative, not a question). */
+function CutTile() {
+  const ink = NEUTRAL.ink;
+  const id = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const wedge = 'M86 25L86 8A17 17 0 0 1 103 25Z';
+  return (
+    <svg viewBox="0 0 110 50" width={110} height={50} aria-hidden="true" focusable="false">
+      <defs>
+        <pattern id={`${id}-jam`} patternUnits="userSpaceOnUse" width={6} height={6} patternTransform="rotate(45)">
+          <rect width={6} height={6} fill={FRACTION.jam} />
+          <rect width={2.2} height={6} fill={FRACTION.jamStripe} />
+        </pattern>
+      </defs>
+      <rect x={3} y={14} width={60} height={22} rx={5} fill={FRACTION.crust} />
+      <rect x={6} y={17} width={54} height={16} rx={3} fill={FRACTION.crumb} />
+      <rect x={3} y={14} width={15} height={22} fill={`url(#${id}-jam)`} />
+      {[18, 33, 48].map((x) => (
+        <line key={x} x1={x} x2={x} y1={14} y2={36} stroke={ink} strokeWidth={2.2} />
+      ))}
+      <rect x={3} y={14} width={60} height={22} rx={5} fill="none" stroke={ink} strokeWidth={2} />
+      <circle cx={86} cy={25} r={17} fill={FRACTION.pancake} />
+      <path d={wedge} fill={`url(#${id}-jam)`} />
+      <path d="M86 8V42M69 25H103" stroke={ink} strokeWidth={2.2} />
+      <circle cx={86} cy={25} r={17} fill="none" stroke={ink} strokeWidth={2} />
     </svg>
   );
 }
@@ -384,6 +412,8 @@ const PICTURES: Partial<Record<string, () => ReactNode>> = {
   'pack-and-share': () => <BagsTile />,
   // 寫成除法: a ÷ and six strawberries ringed three by three (sharing written as division; decorative, not a question)
   'write-division': () => <DivideTile />,
+  // 切一切: a toast strip and a 蔥油餅, each cut into four, one part shaded with a pattern (decorative, not a question)
+  'cut-fractions': () => <CutTile />,
   'town-breakfast': () => (
     <Row gap={8}>
       <Coin value={10} size={52} />

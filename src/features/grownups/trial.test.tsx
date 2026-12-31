@@ -99,10 +99,10 @@ describe('試用中 never shows on the child’s tile', () => {
 });
 
 describe('planned skills stay off the maps until their activity ships', () => {
-  it('MAP_SKILLS leaves out exactly the planned skills, and strands J and K wait', () => {
+  it('MAP_SKILLS leaves out exactly the planned skills, and strand K waits (J came with 切一切)', () => {
     expect(MAP_SKILLS).toEqual(SKILLS.filter((s) => !s.planned));
     expect(MAP_SKILLS.some((s) => s.planned)).toBe(false);
-    expect(MAP_STAGES.map((s) => s.id)).toEqual(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I']);
+    expect(MAP_STAGES.map((s) => s.id)).toEqual(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J']);
     expect(STAGES.map((s) => s.id)).toEqual(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K']);
   });
 
@@ -111,6 +111,7 @@ describe('planned skills stay off the maps until their activity ships', () => {
     wrap('/grownups/learning', <Route path="/grownups/*" element={<GrownupsRoutes />} />);
     for (const s of SKILLS.filter((k) => k.planned)) expect(document.getElementById(`skill-${s.id}`), s.id).toBeNull();
     expect(document.getElementById('skill-I12')).toBeTruthy();
-    expect(document.getElementById('strand-J')).toBeNull();
+    expect(document.getElementById('strand-J')).toBeTruthy();
+    expect(document.getElementById('strand-K')).toBeNull();
   });
 });

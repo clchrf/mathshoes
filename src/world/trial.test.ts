@@ -16,10 +16,10 @@ function trialOf(id: string, patch: Partial<Activity> = {}): Activity {
 }
 
 describe('試用中: data', () => {
-  it('the grade-3 activities ship 試用中 (batch 1: 寫成除法, 千的倉庫); none of the reviewed ones is', () => {
+  it('the grade-3 activities ship 試用中 (batch 1: 寫成除法, 千的倉庫; batch 2: 切一切); none of the reviewed ones is', () => {
     // each batch adds its activities with trial: true; the rest of the file still holds
     const trial = ACTIVITIES.filter((a) => a.trial);
-    expect(trial.map((a) => a.id).sort()).toEqual(['thousands', 'write-division']);
+    expect(trial.map((a) => a.id).sort()).toEqual(['cut-fractions', 'thousands', 'write-division']);
     for (const a of trial) expect(a.ages[0], a.id).toBeGreaterThanOrEqual(8);
   });
 

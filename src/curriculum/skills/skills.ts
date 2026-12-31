@@ -132,12 +132,12 @@ export const SKILLS: Skill[] = [
   { id: 'I14', stage: 'I', name: '分裝寫成除法', description: '18 顆、每袋 3 顆，可以裝 6 袋，也寫成 18 ÷ 3 = 6。', prerequisites: ['I6', 'I13'] },
   { id: 'I15', stage: 'I', name: '用乘法算除法', description: '24 ÷ 6 是多少？想一想：6 × 幾 = 24？3 的幾倍是 15，也用除法算。', prerequisites: ['I14', 'I12'] },
   { id: 'I16', stage: 'I', name: '餘數', description: '17 ÷ 5 = 3 … 2：裝了 3 袋，剩下的 2 顆是餘數，餘數一定比 5 小。', prerequisites: ['I15', 'I7'] },
-  // J 分數 (N-2-10, N-3-9; docs/ROADMAP.md batch 2, 切一切): planned, no activity yet.
+  // J 分數 (N-2-10, N-3-9; docs/ROADMAP.md batch 2): observed by 切一切 (cut-fractions, 試用中), one skill per rung.
   // Continuous quantities only (a bar, a round cake); no 真分數／假分數／帶分數 words in grade 3.
-  { id: 'J1', stage: 'J', name: '幾分之一', description: '平分成 4 份，一份是四分之一；沒有平分，就不是四分之一。', prerequisites: ['I5'], planned: true },
-  { id: 'J2', stage: 'J', name: '幾分之幾', description: '3 個五分之一是五分之三；五分之五和 1 一樣大。', prerequisites: ['J1'], planned: true },
-  { id: 'J3', stage: 'J', name: '比分數大小', description: '左邊對齊再比；切成越多份，一份就越小。', prerequisites: ['J2', 'B7'], planned: true },
-  { id: 'J4', stage: 'J', name: '同分母分數加減', description: '五分之二加五分之一，是 3 個五分之一，就是五分之三。', prerequisites: ['J2', 'D2'], planned: true },
+  { id: 'J1', stage: 'J', name: '幾分之一', description: '平分成 4 份，一份是四分之一；沒有平分，就不是四分之一。', prerequisites: ['I5'] },
+  { id: 'J2', stage: 'J', name: '幾分之幾', description: '3 個五分之一是五分之三；五分之五和 1 一樣大。', prerequisites: ['J1'] },
+  { id: 'J3', stage: 'J', name: '比分數大小', description: '左邊對齊再比；切成越多份，一份就越小。', prerequisites: ['J2', 'B7'] },
+  { id: 'J4', stage: 'J', name: '同分母分數加減', description: '五分之二加五分之一，是 3 個五分之一，就是五分之三。', prerequisites: ['J2', 'D2'] },
   // K 量和單位: 容量 (N-2-12, N-3-15; batch 2, 倒一倒) and 重量 (N-2-12, N-3-16; batch 3, 秤一秤),
   // the same ladder as 量一量 (B7 → B8 → B9). Planned, no activity yet.
   { id: 'K1', stage: 'K', name: '比容量', description: '把一瓶倒進另一瓶，看會不會滿出來；高的瓶子不一定裝得多。', prerequisites: ['B1'], planned: true },
