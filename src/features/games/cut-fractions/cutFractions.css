@@ -47,6 +47,7 @@
 }
 .cf-pic--round.cf-pic--pair {
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: auto auto;
   gap: var(--s-3);
   max-width: 560px;
 }
@@ -55,21 +56,52 @@
   gap: 2px;
   min-width: 0;
 }
+/* side by side, the two captions share one row (the taller one sets it), so
+   the two 蔥油餅 stay level */
+.cf-pic--round.cf-pic--pair > .cf-lane {
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+}
 .cf-lane[data-shown='false'] {
   visibility: hidden;
 }
 /* 上面 ⅗, 你選的 ⅖: words and the written fraction, left-aligned over the bar;
-   the room of a written fraction is kept even when there are no words yet */
+   the room of a written fraction is kept even when there are no words yet.
+   Every caption a lane may show sits in the same cell (unseen), so a caption
+   that wraps in a narrow column has its room from the start. */
+.cf-lane__head {
+  display: grid;
+  min-width: 0;
+}
+.cf-lane__head > .cf-lane__caption {
+  grid-area: 1 / 1;
+  align-self: end;
+}
+.cf-lane__caption--room {
+  visibility: hidden;
+}
 .cf-lane__caption {
   display: flex;
+  /* in a narrow column the fraction goes under the words, not the words one character a line */
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--s-2);
+  gap: 2px var(--s-2);
   min-height: calc(2.5 * min(1.1rem, 6vw));
   margin: 0;
   padding-inline: 6px;
   font-weight: 700;
 }
 .cf-pic--round .cf-lane__caption {
+  justify-content: center;
+}
+/* over a 蔥油餅 (half the width): the words take what the fraction leaves,
+   and the fraction goes under them only when even four characters do not fit */
+.cf-pic--round .cf-lane__words {
+  flex: 1 1 0;
+  min-width: min(100%, 4.5em);
+  text-align: center;
+}
+.cf-pic--round .cf-lane__words .zy-run {
   justify-content: center;
 }
 .cf-lane__pics {
@@ -146,6 +178,9 @@
   border: 2px dashed var(--c-ink, #1d2522);
   border-radius: 999px;
   font-weight: 800;
+}
+.cf__mark[data-shown='false'] {
+  visibility: hidden;
 }
 .cf__found-equation {
   display: flex;

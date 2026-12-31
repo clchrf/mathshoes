@@ -639,15 +639,24 @@ export interface WholePic {
   /** hint: dashed lines that would cut the whole into this many equal pieces */
   ghost?: number;
 }
-export interface Lane {
-  id: 'main' | 'second' | 'top' | 'bottom';
+/** The words over a lane: 你選的 ⅖, 平分成 4 份. */
+export interface Caption {
   /** words above the picture ('' for none) */
   caption: string;
   /** a fraction after the caption */
   frac: Rational | null;
+}
+export interface Lane extends Caption {
+  id: 'main' | 'second' | 'top' | 'bottom';
   wholes: WholePic[];
   /** false: the room is kept but nothing shows (so nothing moves when it appears) */
   shown: boolean;
+  /**
+   * Every caption this lane may show after a wrong confirm. Their room is kept
+   * from the start (drawn unseen in the same place), so a caption that wraps
+   * in a narrow column never moves the picture or 確定 when it appears.
+   */
+  room: Caption[];
 }
 export interface Stage {
   round: boolean;
@@ -713,9 +722,11 @@ export function roomOf(t: FracTask): number {
 /** Where the second picture is: under a bar, beside a circle. */
 const whereSecond = (t: FracTask) => (isRound(t.food) ? '旁邊' : '下面');
 
-/** A chosen option shown under the picture: 你選的 + that fraction. */
-function chosenLane(chosen: Rational | null, shown: boolean): Lane {
-  return { id: 'second', caption: '你選的', frac: chosen, wholes: chosen ? wholesOf(chosen) : [], shown: shown && !!chosen };
+const CHOSE = '你選的';
+/** A chosen option shown under the picture: 你選的 + that fraction; room for every option that can be chosen wrongly. */
+function chosenLane(chosen: Rational | null, options: Rational[], answer: Rational): Lane {
+  const room = options.filter((o) => !equals(o, answer)).map((o) => ({ caption: CHOSE, frac: o }));
+  return { id: 'second', caption: CHOSE, frac: chosen, wholes: chosen ? wholesOf(chosen) : [], shown: !!chosen, room };
 }
 
 /** The picture for a task as the child sees it now. */
@@ -725,13 +736,14 @@ export function stagePicture(t: FracTask, v: View): Stage {
   const room = roomOf(t);
   const hint = v.solved ? 0 : v.hint;
   const chosen = v.solved ? null : parseFrac(v.chosen);
-  const main = (wholes: WholePic[], caption = '', f: Rational | null = null): Lane => ({ id: 'main', caption, frac: f, wholes, shown: true });
+  const main = (wholes: WholePic[], caption = '', f: Rational | null = null, room: Caption[] = []): Lane => ({ id: 'main', caption, frac: f, wholes, shown: true, room });
   switch (t.kind) {
     case 'even': {
       const k = t.parts.length;
       const fills: Fill[] = t.parts.map((_, i) => (t.ask === 'unit' && i === 0 ? 'stripes' : 'none'));
       const fair: WholePic = { parts: equalParts(k), fills: fills.slice() };
       const show = v.solved || v.chosen !== null;
+      const words: Caption = { caption: `平分成 ${k} 份`, frac: t.ask === 'unit' && k > 2 ? unit(k) : null };
       return {
         round,
         span,
@@ -739,7 +751,7 @@ export function stagePicture(t: FracTask, v: View): Stage {
         mark: null,
         lanes: [
           main([{ parts: t.parts, fills, ticks: hint >= 3 }]),
-          { id: 'second', caption: `平分成 ${k} 份`, frac: t.ask === 'unit' && k > 2 ? unit(k) : null, wholes: [{ ...fair, ticks: hint >= 3 }], shown: show },
+          { id: 'second', ...words, wholes: [{ ...fair, ticks: hint >= 3 }], shown: show, room: [words] },
         ],
       };
     }
@@ -749,11 +761,11 @@ export function stagePicture(t: FracTask, v: View): Stage {
       const pic: WholePic = { parts: equalParts(cuts), fills: equalParts(cuts).map((_, i) => (cuts >= 2 && i === 0 ? 'stripes' : 'none')) };
       if (t.kind === 'cut' && hint >= 3 && cuts !== t.d) pic.ghost = t.d;
       const shown = t.kind === 'name' && hint >= 3 ? numbered([pic], 'all') : [pic];
-      return { round, span, room, mark: null, lanes: [main(shown, '', v.solved ? unit(t.d) : null), chosenLane(chosen, true)] };
+      return { round, span, room, mark: null, lanes: [main(shown, '', v.solved ? unit(t.d) : null), chosenLane(chosen, t.options, unit(t.d))] };
     }
     case 'read': {
       const pics = runOf(t.d, [['stripes', t.k]], 1);
-      return { round, span, room, mark: null, lanes: [main(hint >= 3 ? numbered(pics, 'all') : pics, '', v.solved ? frac(t.k, t.d) : null), chosenLane(chosen, true)] };
+      return { round, span, room, mark: null, lanes: [main(hint >= 3 ? numbered(pics, 'all') : pics, '', v.solved ? frac(t.k, t.d) : null), chosenLane(chosen, t.options, frac(t.k, t.d))] };
     }
     case 'shade': {
       const pics = runOf(t.d, [['stripes', v.solved ? t.k : v.shaded]], 1);
@@ -763,19 +775,16 @@ export function stagePicture(t: FracTask, v: View): Stage {
         span,
         room,
         mark: null,
-        lanes: [main(hint >= 3 ? numbered(pics, 'all') : pics, wrong ? '你塗的' : '', v.solved ? frac(t.k, t.d) : wrong ? frac(v.shaded, t.d) : null)],
+        // 你塗的 ⅘: a written fraction is as wide as its denominator
+        lanes: [main(hint >= 3 ? numbered(pics, 'all') : pics, wrong ? '你塗的' : '', v.solved ? frac(t.k, t.d) : wrong ? frac(v.shaded, t.d) : null, [{ caption: '你塗的', frac: unit(t.d) }])],
       };
     }
     case 'units': {
       const pics = runOf(t.d, [['stripes', t.k]], 1);
       const m = v.solved || v.chosen === null ? null : Number(v.chosen);
-      return {
-        round,
-        span,
-        room,
-        mark: null,
-        lanes: [main(hint >= 3 ? numbered(pics, ['stripes']) : pics, '', v.solved ? frac(t.k, t.d) : null), { ...chosenLane(m ? frac(m, t.d) : null, true), caption: m ? `你選的 ${m} 個${toWords(unit(t.d))}` : '你選的' }],
-      };
+      const chose = (c: number): Caption => ({ caption: `${CHOSE} ${c} 個${toWords(unit(t.d))}`, frac: frac(c, t.d) });
+      const second: Lane = { id: 'second', ...(m ? chose(m) : { caption: CHOSE, frac: null }), wholes: m ? wholesOf(frac(m, t.d)) : [], shown: !!m, room: t.options.filter((c) => c !== t.k).map(chose) };
+      return { round, span, room, mark: null, lanes: [main(hint >= 3 ? numbered(pics, ['stripes']) : pics, '', v.solved ? frac(t.k, t.d) : null), second] };
     }
     case 'compare': {
       const wrongSide = v.solved ? null : (v.chosen as Side | null);
@@ -786,20 +795,20 @@ export function stagePicture(t: FracTask, v: View): Stage {
         room,
         mark,
         lanes: [
-          { id: 'top', caption: '上面', frac: t.top, wholes: wholesOf(t.top), shown: true },
-          { id: 'bottom', caption: '下面', frac: t.bottom, wholes: wholesOf(t.bottom), shown: true },
+          { id: 'top', caption: '上面', frac: t.top, wholes: wholesOf(t.top), shown: true, room: [] },
+          { id: 'bottom', caption: '下面', frac: t.bottom, wholes: wholesOf(t.bottom), shown: true, room: [] },
         ],
       };
     }
     case 'add': {
       const s = addSame(t.a, t.b);
       const pics = runOf(t.a.d, [['stripes', t.a.n], ['dots', t.b.n]], Math.ceil(s.n / s.d));
-      return { round: false, span, room, mark: null, lanes: [main(hint >= 3 ? numbered(pics, ['stripes', 'dots']) : pics, '', v.solved ? s : null), chosenLane(chosen, true)] };
+      return { round: false, span, room, mark: null, lanes: [main(hint >= 3 ? numbered(pics, ['stripes', 'dots']) : pics, '', v.solved ? s : null), chosenLane(chosen, t.options, s)] };
     }
     case 'sub': {
       const r = subSame(t.a, t.b);
       const pics = runOf(t.a.d, [['stripes', r.n], ['gone', t.b.n]], Math.ceil(t.a.n / t.a.d));
-      return { round: false, span, room, mark: null, lanes: [main(hint >= 3 ? numbered(pics, ['stripes']) : pics, '', v.solved ? r : null), chosenLane(chosen, true)] };
+      return { round: false, span, room, mark: null, lanes: [main(hint >= 3 ? numbered(pics, ['stripes']) : pics, '', v.solved ? r : null), chosenLane(chosen, t.options, r)] };
     }
   }
 }

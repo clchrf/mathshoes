@@ -15,7 +15,7 @@ import { useId, type ReactNode } from 'react';
 import { FRACTION, NEUTRAL } from '../../../design/palette';
 import { Fraction } from '../../../components/math/Fraction';
 import { Zh } from '../../../components/zhuyin/ZhuyinText';
-import type { Fill, Lane, Stage, WholePic } from '../../../engine/math/cutFractions';
+import type { Caption as CaptionWords, Fill, Lane, Stage, WholePic } from '../../../engine/math/cutFractions';
 import type { Rational } from '../../../engine/math/rational';
 
 type FoodLook = 'cake' | 'toast' | 'pancake';
@@ -237,12 +237,13 @@ function BarRow({ wholes, span, food, mark, reserve }: { wholes: WholePic[]; spa
   );
 }
 
-function Caption({ lane }: { lane: Lane }) {
+/** 你選的 ⅖ over a lane; `room`: drawn unseen, only to keep its room. */
+function Caption({ words, room = false }: { words: CaptionWords; room?: boolean }) {
   return (
-    <p className="cf-lane__caption">
-      {lane.caption ? <Zh>{lane.caption}</Zh> : null}
-      {lane.frac ? <Fraction n={lane.frac.n} d={lane.frac.d} size="sm" decorative /> : null}
-      {!lane.caption && !lane.frac ? '\u00a0' : null}
+    <p className={`cf-lane__caption${room ? ' cf-lane__caption--room' : ''}`} aria-hidden={room || undefined}>
+      {words.caption ? <Zh className="cf-lane__words">{words.caption}</Zh> : null}
+      {words.frac ? <Fraction n={words.frac.n} d={words.frac.d} size="sm" decorative /> : null}
+      {!words.caption && !words.frac ? '\u00a0' : null}
     </p>
   );
 }
@@ -262,7 +263,13 @@ function LaneView({ lane, stage, food, rows, animate }: { lane: Lane; stage: Sta
   }
   return (
     <div className={`cf-lane cf-lane--${lane.id}`} data-lane={lane.id} data-shown={shown ? 'true' : 'false'}>
-      {shown ? <Caption lane={lane} /> : <p className="cf-lane__caption">{'\u00a0'}</p>}
+      {/* every caption the lane may show takes the same place, so the tallest keeps the room */}
+      <div className="cf-lane__head">
+        {lane.room.map((words, i) => (
+          <Caption key={i} words={words} room />
+        ))}
+        {shown ? <Caption words={lane} /> : <p className="cf-lane__caption">{'\u00a0'}</p>}
+      </div>
       {/* the picture of what was chosen comes in once (only when motion is allowed) */}
       <div className={`cf-lane__pics${animate && shown && lane.id === 'second' ? ' m-arrive' : ''}`}>{body}</div>
     </div>

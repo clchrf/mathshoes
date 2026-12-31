@@ -251,6 +251,33 @@ describe('切一切 (cut-fractions)', () => {
     expect(found).toEqual(['一等於五分之五']);
   });
 
+  it('the second picture’s caption has its room from the start (unseen, not read), so a wrong 確定 moves nothing', () => {
+    const room = (c: HTMLElement) => [...lane(c, 'second').querySelectorAll('.cf-lane__caption--room')];
+    // 蔥油餅 cut into 4: 平分成 4 份 ¼ waits beside it, hidden
+    const even: FracTask = { kind: 'even', food: 'pancake', parts: [4, 2, 3, 3], ask: 'unit', answer: 'no' };
+    let m = mount({ state: slotState(0, 3, 0, even), level: 0 });
+    expect(room(m.container).map((p) => [p.querySelector('.sr-only')?.textContent, p.querySelector('.frac')?.textContent])).toEqual([['平分成 4 份', '14']]);
+    expect(room(m.container).every((p) => p.getAttribute('aria-hidden') === 'true')).toBe(true);
+    m.unmount();
+    // 五分之三是幾個五分之一？ room for 你選的 2 個… and 你選的 5 個…, never for the answer (3 個)
+    const units: FracTask = { kind: 'units', food: 'pancake', d: 5, k: 3, options: [2, 3, 5] };
+    m = mount({ state: slotState(1, 3, 2, units), level: 1 });
+    const words = room(m.container).map((p) => p.querySelector('.sr-only')?.textContent);
+    expect(words).toEqual(['你選的 2 個五分之一', '你選的 5 個五分之一']);
+    pick('5');
+    fireEvent.click(btn('確定'));
+    expect(lane(m.container, 'second').getAttribute('data-shown')).toBe('true');
+    expect(room(m.container)).toHaveLength(2);
+    m.unmount();
+    // shading: 再想想 by 確定 is there from the start, unseen
+    const shade: FracTask = { kind: 'shade', food: 'cake', d: 5, k: 3 };
+    m = mount({ state: slotState(1, 3, 1, shade), level: 1 });
+    expect(m.container.querySelector('.cf__mark')?.getAttribute('data-shown')).toBe('false');
+    fireEvent.click(btn('塗一份'));
+    fireEvent.click(btn('確定'));
+    expect(m.container.querySelector('.cf__mark')?.getAttribute('data-shown')).toBe('true');
+  });
+
   it('with motion off, the chosen picture appears without coming in', () => {
     localStorage.setItem('mathshoes:v1:settings', JSON.stringify({ motion: 'off' }));
     const task: FracTask = { kind: 'name', food: 'cake', d: 4, options: unitOptions(4) };

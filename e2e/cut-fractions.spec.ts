@@ -288,6 +288,64 @@ test('切一切 with motion off: the chosen picture appears without coming in', 
   expect(await page.locator('.cf .m-arrive').count()).toBe(0);
 });
 
+test('切一切 on a phone: a wrong 確定 beside a 蔥油餅 moves nothing (the second one and its caption have their room); the two stay level', async ({ page }) => {
+  // simulated touch and text sizes only, not real devices
+  const ROUND: Array<[number, Task, string, Record<string, unknown>]> = [
+    [0, { kind: 'even', food: 'pancake', parts: [5, 7], ask: 'unit', answer: 'no' }, 'yes', {}],
+    [0, { kind: 'even', food: 'pancake', parts: [4, 2, 3, 3], ask: 'unit', answer: 'no' }, 'yes', {}],
+    [0, { kind: 'name', food: 'pancake', d: 4, options: [f(1, 4), f(1, 3), f(3, 4), f(4, 4)] }, '3/4', {}],
+    [1, { kind: 'units', food: 'pancake', d: 5, k: 3, options: [2, 3, 5] }, '5', {}],
+    [1, { kind: 'shade', food: 'pancake', d: 5, k: 3 }, '', { shaded: 2 }],
+  ];
+  await page.addInitScript(() => {
+    const w = window as unknown as { __shift: number };
+    w.__shift = 0;
+    new PerformanceObserver((list) => {
+      for (const e of list.getEntries()) w.__shift += (e as unknown as { value: number }).value;
+    }).observe({ type: 'layout-shift' });
+  });
+  await start(page, 1, { motion: 'on' });
+  for (const [width, settings] of [
+    [390, {}],
+    [320, { textScale: 1.5, largeButtons: true }],
+  ] as const) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const [rung, task, wrong, extra] of ROUND) {
+      await page.evaluate(
+        ([g, set]) => {
+          localStorage.setItem('mathshoes:v1:settings', JSON.stringify(set));
+          const p = JSON.parse(localStorage.getItem('mathshoes:v1:progress')!);
+          p.games['cut-fractions'] = { state: g, updatedAt: 2 };
+          localStorage.setItem('mathshoes:v1:progress', JSON.stringify(p));
+        },
+        [saved(rung, 1, task, extra), { motion: 'on', ...settings }] as const,
+      );
+      await page.reload();
+      await page.locator('.cf').waitFor();
+      expect((await state(page)).task).toEqual(task);
+      if (wrong) await page.locator(`main input[value="${wrong}"]`).check({ force: true });
+      const confirm = btn(page, '確定');
+      await confirm.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(300);
+      const before = (await confirm.boundingBox())!;
+      const picture = (await page.locator('.cf__picture').boundingBox())!;
+      await page.evaluate(() => ((window as unknown as { __shift: number }).__shift = 0));
+      await confirm.click();
+      await expect(page.locator('.cf .choice.is-retry, .cf__mark[data-shown="true"]')).toHaveCount(1);
+      await page.waitForTimeout(500);
+      const where = `${width}px ${task.kind}`;
+      expect(Math.abs((await confirm.boundingBox())!.y - before.y), `${where}: 確定 moved`).toBeLessThan(1);
+      expect((await page.locator('.cf__picture').boundingBox())!.height, `${where}: the picture changed size`).toBeCloseTo(picture.height, 0);
+      expect(await page.evaluate(() => (window as unknown as { __shift: number }).__shift), `${where}: layout shift`).toBeLessThan(0.005);
+      if (task.kind !== 'shade') {
+        await expect(page.locator('.cf-lane--second')).toHaveAttribute('data-shown', 'true');
+        const tops = await page.locator('.cf-pic__svg--round').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+        expect(new Set(tops).size, `${where}: the two 蔥油餅 are level`).toBe(1);
+      }
+    }
+  }
+});
+
 /** Nothing scrolls sideways; every button is inside the screen. */
 async function fits(page: Page, width: number) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);

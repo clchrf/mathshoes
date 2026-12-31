@@ -294,11 +294,10 @@ function CutFractions({ state, setState, level, record, say, finishPiece }: Game
           )}
           {shading && !solved && (
             <div className="cf__hand">
-              {showWrong && (
-                <p className="cf__mark">
-                  <Zh>{'再想想'}</Zh>
-                </p>
-              )}
+              {/* kept in place (unseen until a wrong 確定), so 確定 never moves when it shows */}
+              <p className="cf__mark" data-shown={showWrong ? 'true' : 'false'}>
+                <Zh>{'再想想'}</Zh>
+              </p>
               <Button label="確定" icon="check" variant="primary" size="lg" onClick={confirmShade} disabled={s.shaded === 0 || showWrong} />
             </div>
           )}
