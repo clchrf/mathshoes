@@ -86,6 +86,7 @@ export const ACTIVITIES: Activity[] = [
   { id: 'column-add', placeId: 'warehouse', kind: 'lesson', ref: 'column-add', name: '直式加法', invite: '個位對個位，十位對十位。', purpose: '直式加法與進位。', skillIds: lessonSkills('column-add'), ages: [7, 8] },
   { id: 'column-sub', placeId: 'warehouse', kind: 'lesson', ref: 'column-sub', name: '直式減法', invite: '不夠減，就拆開一包十。', purpose: '直式減法與退位。', skillIds: lessonSkills('column-sub'), ages: [7, 8] },
   { id: 'thousands', placeId: 'warehouse', kind: 'game', ref: 'thousands', name: '千的倉庫', invite: '倉庫裡的大方塊是一個千。我們一起拆開、裝箱、數一數！', purpose: '一萬以內的數（108 課綱 N-3-1，只到一萬）：用「十個百裝一箱」「拆開一個千」看出十個百是一千；在位值表（千位、百位、十位、個位）讀和寫四位數，沒有的位寫 0（三千零五寫成 3005）、中間的 0 念「零」；一千一千、一百一百、十個十個往前往後數，跨過整千（3990 再多 10 是 4000），比大小先看有幾位、再從千位比；十個千是一萬，9999 再多 1 是 10000。', skillIds: ['E7', 'E8', 'E9', 'E10'], ages: [8, 10], trial: true },
+  { id: 'pour-measure', placeId: 'warehouse', kind: 'game', ref: 'pour-measure', name: '倒一倒', invite: '哪一個裝得多？倒倒看！再用杯子和量杯量一量。', purpose: '容量（108 課綱 N-2-12、N-3-15）：先不用單位，把一個容器的水倒進另一個，看滿出來還是沒裝滿（高的不一定裝得多，形狀不同也可能一樣多）；再用一樣的杯子倒一杯、數杯數，杯子大，杯數就少；接著看 1 公升和 3 公升量杯的刻度，1 公升是 1000 毫升；最後公升和毫升互換（公升數是個位數），用量杯倒在一起、倒出來做複名數加減，毫升滿 1000 換成 1 公升（複名數只加減、不做乘除）。', skillIds: ['K1', 'K2', 'K3', 'K4'], ages: [7, 10], trial: true },
 
   // 規律花園 · 穿山甲排排
   { id: 'garden-patterns', placeId: 'garden', kind: 'game', ref: 'garden-patterns', name: '接著種花', invite: '花一排一排種，接下去要種什麼？', purpose: '重複的規律（AB、ABB、ABC）：接下去、補上缺的、找出一再重複的那一段。', skillIds: ['G2', 'G3', 'G4'], ages: [4, 8] },

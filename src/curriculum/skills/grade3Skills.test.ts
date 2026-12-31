@@ -12,8 +12,8 @@ import { SKILLS, SKILL_BY_ID, STAGES } from './skills';
 
 const range = (p: string, a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => `${p}${a + i}`);
 const GRADE3 = [...range('I', 13, 16), ...range('E', 7, 10), ...range('J', 1, 4), ...range('K', 1, 8), ...range('G', 18, 21)];
-/** Shipped so far (batch 1): 寫成除法 observes I13–I16, 千的倉庫 E7–E10; (batch 2) 切一切 J1–J4. */
-const SHIPPED = [...range('I', 13, 16), ...range('E', 7, 10), ...range('J', 1, 4)];
+/** Shipped so far (batch 1): 寫成除法 observes I13–I16, 千的倉庫 E7–E10; batch 2: 切一切 J1–J4, 倒一倒 K1–K4. */
+const SHIPPED = [...range('I', 13, 16), ...range('E', 7, 10), ...range('J', 1, 4), ...range('K', 1, 4)];
 
 /** reading of each hanzi in `text`, as the site shows it */
 const readings = (text: string) => annotate(text).flatMap((t) => (t.kind === 'han' ? [`${t.char}${t.reading}`] : []));

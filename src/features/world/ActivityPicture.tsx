@@ -147,6 +147,27 @@ function CutTile() {
   );
 }
 
+/** 倒一倒: a tall thin bottle poured into a short wide jar, the jar's water at its top line (capacity; decorative, not a question). */
+function PourTile() {
+  const ink = NEUTRAL.ink;
+  return (
+    <svg viewBox="0 0 120 56" width={120} height={56} aria-hidden="true" focusable="false">
+      <rect x={10} y={10} width={18} height={42} fill={NEUTRAL.surface} />
+      <rect x={10} y={28} width={18} height={24} fill={MATERIAL.water} />
+      <line x1={10} x2={28} y1={28} y2={28} stroke={MATERIAL.waterLine} strokeWidth={2} />
+      <path d="M10 10V52H28V10" fill="none" stroke={ink} strokeWidth={2} strokeLinejoin="round" />
+      <rect x={8} y={4} width={22} height={6} rx={2} fill={NEUTRAL.sunken} stroke={ink} strokeWidth={1.6} />
+      <path d="M38 18Q52 6 66 18" fill="none" stroke={ink} strokeWidth={2} strokeLinecap="round" />
+      <path d="M61 13L66 18L59 20" fill="none" stroke={ink} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+      <rect x={72} y={28} width={40} height={24} fill={NEUTRAL.surface} />
+      <rect x={72} y={38} width={40} height={14} fill={MATERIAL.water} />
+      <line x1={72} x2={112} y1={38} y2={38} stroke={MATERIAL.waterLine} strokeWidth={2} />
+      <path d="M72 28V52H112V28" fill="none" stroke={ink} strokeWidth={2} strokeLinejoin="round" />
+      <rect x={69} y={23} width={46} height={5} rx={2} fill={NEUTRAL.sunken} stroke={ink} strokeWidth={1.6} />
+    </svg>
+  );
+}
+
 /** 乘法花圃: a small flower bed, three rows of four flowers on strips of soil (equal rows; decorative, not a question). */
 function FlowerBedTile() {
   const p = 15;
@@ -406,6 +427,8 @@ const PICTURES: Partial<Record<string, () => ReactNode>> = {
       <UnitDot size={14} tone="place" />
     </Row>
   ),
+  // 倒一倒: a tall bottle poured into a short wide jar (capacity; decorative, not a question)
+  'pour-measure': () => <PourTile />,
   // 一雙一雙: three pairs of shoes, each pair in its own box (equal groups; decorative, not a question)
   'equal-groups': () => <PairsTile />,
   // 裝一裝、分一分: two paper bags, three strawberries in each (packing into equal bags; decorative, not a question)

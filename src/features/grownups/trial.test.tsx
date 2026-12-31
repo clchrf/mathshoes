@@ -99,10 +99,10 @@ describe('試用中 never shows on the child’s tile', () => {
 });
 
 describe('planned skills stay off the maps until their activity ships', () => {
-  it('MAP_SKILLS leaves out exactly the planned skills, and strand K waits (J came with 切一切)', () => {
+  it('MAP_SKILLS leaves out exactly the planned skills; strands J (切一切) and K (倒一倒: K1–K4) are on the maps', () => {
     expect(MAP_SKILLS).toEqual(SKILLS.filter((s) => !s.planned));
     expect(MAP_SKILLS.some((s) => s.planned)).toBe(false);
-    expect(MAP_STAGES.map((s) => s.id)).toEqual(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J']);
+    expect(MAP_STAGES.map((s) => s.id)).toEqual(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K']);
     expect(STAGES.map((s) => s.id)).toEqual(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K']);
   });
 

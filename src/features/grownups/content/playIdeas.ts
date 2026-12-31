@@ -383,6 +383,16 @@ export const PLAY_IDEAS: PlayIdea[] = [
     ages: [6, 9],
   },
   {
+    id: 'k-litre-cup',
+    strand: 'K',
+    title: '看量杯、找毫升',
+    materials: '一個量杯（廚房用的就可以）、家裡的水壺或飲料瓶、水',
+    steps: ['找一找瓶子或盒子上寫的「毫升」或「公升」。', '用量杯倒水，先看一小格是多少，再看水面在哪一條線。', '兩次 500 毫升倒在一起是 1000 毫升，就是 1 公升；水壺可以裝幾公升、幾毫升？'],
+    say: '1 公升就是 1000 毫升。',
+    skillIds: ['K3', 'K4'],
+    ages: [8, 10],
+  },
+  {
     id: 'k-heavy-light',
     strand: 'K',
     title: '掂一掂、秤一秤',
