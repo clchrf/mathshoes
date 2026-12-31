@@ -175,7 +175,12 @@ function DigitLine({ row, line }: { row: DigitRow | null; line: number }) {
   return (
     <>
       <span className="tw-caption" style={{ gridRow: line }} data-row={row?.kind}>
-        {row?.caption ? <Zh>{row.caption}</Zh> : '\u00a0'}
+        <span className="tw-caption__text">{row?.caption ? <Zh>{row.caption}</Zh> : '\u00a0'}</span>
+        {/* the height of a caption from the start (zhuyin makes it taller than
+            an empty row), so 你選的 after 確定 moves nothing below it */}
+        <span className="tw-caption__room" aria-hidden="true">
+          <Zh>{'你選的'}</Zh>
+        </span>
       </span>
       {PLACES.map((k, c) => (
         <span key={k} className={`tw-cell tw-digit num tw-c${c + 1}`} style={{ gridRow: line + 1, gridColumn: c + 1 }} data-row={row?.kind} data-digit={k}>

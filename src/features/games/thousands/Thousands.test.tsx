@@ -156,6 +156,8 @@ describe('千的倉庫 (thousands)', () => {
     const labels = [...container.querySelectorAll('.tw__steppers button')].map((b) => b.getAttribute('data-speak'));
     expect(labels).toEqual(['拿走一個千', '放一個千', '拿走一個百', '放一個百', '拿走一個十', '放一個十', '拿走一個一', '放一個一']);
     expect(btn('確定').disabled).toBe(true);
+    // 再想想 keeps its place in the row from the start, unseen
+    expect(container.querySelector('.tw__mark')?.className).toMatch(/tw__mark--off/);
     build(450);
     expect(count(container, 'h')).toBe(4);
     fireEvent.click(btn('確定'));
@@ -163,6 +165,7 @@ describe('千的倉庫 (thousands)', () => {
     expect(box.record).toHaveBeenLastCalledWith(['E8'], 'incorrect');
     expect(digitRow(container)).toBe('|4|5|0');
     expect(container.querySelector('.tw__mark')?.textContent).toMatch(/再想想/);
+    expect(container.querySelector('.tw__mark')?.className).not.toMatch(/tw__mark--off/);
     expect(btn('確定').disabled).toBe(true);
     fireEvent.click(btn('全部拿走'));
     build(4050);

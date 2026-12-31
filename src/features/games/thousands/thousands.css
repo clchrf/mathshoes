@@ -204,12 +204,29 @@
   color: var(--text-muted, #56625d);
   line-height: 1.4;
 }
+/* the caption and an unseen 你選的 share one cell: the row is a caption's height
+   whether or not a caption is shown */
+.tw-caption {
+  display: grid;
+}
+.tw-caption > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.tw-caption__room {
+  visibility: hidden;
+}
 .tw-digit {
   min-height: 1.3em;
   padding-block: 0 4px;
   font-size: 1.9rem;
   font-weight: 800;
   line-height: 1.2;
+}
+/* an empty cell holds a line of the same font as a digit (a zero-width
+   space), so filling the row after 確定 does not make it taller */
+.tw-digit::before {
+  content: '\200b';
 }
 .tw-digit[data-row='chosen'] {
   text-decoration: underline dashed 2px;
@@ -414,6 +431,9 @@
   border-radius: 999px;
   font-weight: 800;
 }
+.tw__mark--off {
+  visibility: hidden;
+}
 .tw__equation {
   margin: 0;
   max-width: 100%;
@@ -471,8 +491,14 @@
   .tw__card--sides .choice {
     padding-inline: 2px;
   }
+  /* 左邊｜一樣大｜右邊 stay in one row (CLAUDE.md §5) and inside the card:
+     with very large text the words shrink to the card's width (still larger
+     than at normal text), so nothing scrolls sideways */
+  .tw__card--sides {
+    container-type: inline-size;
+  }
   .tw__card--sides .choice__label {
-    font-size: 1.1rem;
+    font-size: min(1.1rem, 6.2cqi);
   }
   .tw__card--sides .choice__label .zy-run,
   .tw .choice__mark .zy-run {
@@ -486,7 +512,7 @@
 }
 @media (max-width: 360px) {
   .tw__card--sides .choice__label {
-    font-size: 0.9rem;
+    font-size: min(0.9rem, 6.2cqi);
   }
   .tw .choice__mark {
     font-size: 0.75rem;

@@ -430,11 +430,10 @@ function Thousands({ state, setState, level, record, say, finishPiece }: GameApi
           )}
           {building && !solved && (
             <div className="tw__hand">
-              {showWrong && (
-                <p className="tw__mark">
-                  <Zh>{'再想想'}</Zh>
-                </p>
-              )}
+              {/* kept in the row (unseen) until a wrong 確定, so showing it moves nothing */}
+              <p className={showWrong ? 'tw__mark' : 'tw__mark tw__mark--off'} aria-hidden={showWrong ? undefined : true}>
+                <Zh>{'再想想'}</Zh>
+              </p>
               <Button label="全部拿走" icon="undo" variant="ghost" size="lg" onClick={() => commit({ work: noPieces() })} disabled={valueOf(work) === 0} />
               <Button label="確定" icon="check" variant="primary" size="lg" onClick={confirmBuild} disabled={valueOf(work) === 0 || showWrong} />
             </div>
